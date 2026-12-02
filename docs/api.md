@@ -4,7 +4,7 @@ JSON HTTP server on the ESP32-C3. Source: [`src/http/`](../src/http/). Every rou
 
 Listens on **port 80** after STA Wi-Fi connects, or during setup AP mode at `http://192.168.4.1/`. Base URL is the board IP (OLED / serial) or `http://tiny-engineer.local` (mDNS, 2.4 GHz only).
 
-Outbound events (device → host) use a separate WebSocket on **port 81** at path `/events` while this HTTP server is running, and the same JSON on USB serial as `Evt` frames. See [Outbound events](#outbound-events).
+Outbound events (device → host) use a separate WebSocket on **port 81** at path `/events` while this HTTP server is running, and the same JSON on USB serial as `Evt` frames. Microphone PCM uses the same port at `/mic`. See [Outbound events](#outbound-events).
 
 Optional auth: when an `access_token` is configured in settings, all JSON API routes require `Authorization: Bearer <token>`. Empty token (default) means no auth. `GET /auth` is always public and reports whether auth is required. Missing/wrong token → **401** `{"ok":false,"error":"unauthorized"}`. HTML panel routes stay public (the UI prompts for the token). Replies are `Content-Type: application/json`. Routes that take parameters (except `POST /anim` and `/play`) read a JSON object body sent with `Content-Type: application/json`; query parameters or form fields on those routes → **400** `send a JSON body with Content-Type: application/json`, and a body that is not a JSON object → **400** `body must be a JSON object`. CORS: requests with an `Origin` header get `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Headers: Authorization, Content-Type` and `Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS`; a preflight `OPTIONS` gets **200**.
 
@@ -16,9 +16,9 @@ Firmware answers mDNS A and AAAA (IPv6 link-local) so macOS does not wait 2–3s
 
 ## Outbound events
 
-The default build does not emit events. The WebSocket and serial paths stay up so an extension or a mod can publish. The only built-in producer is the push-button extension, off until `push_button` is enabled. Mods such as the [bell button](../mods/bell_button/README.md) use that extension.
+The default build does not emit events. The WebSocket and serial paths stay up so an extension or a mod can publish. Built-in producers are the push-button extension (`push_button`) and the microphone extension (`mic`), each off until enabled. Mods such as the [bell button](../mods/bell_button/README.md) use the push-button extension.
 
-Producers publish a versioned JSON envelope to every connected WebSocket client and as one serial `Evt` frame. REST stays inbound-only; WebSocket client payloads are ignored. There is no replay of past events. Binary WebSocket frames are reserved for later audio streaming and are not sent yet.
+Producers publish a versioned JSON envelope to `/events` clients and as one serial `Evt` frame. REST stays inbound-only; WebSocket client payloads are ignored. There is no replay of past events. PCM is binary on `/mic` only, never on `/events`.
 
 ```json
 {"v":1,"type":"button.down","source":"push-button","ms":123456}
@@ -40,6 +40,14 @@ Push-button producer (`source` `push-button`) publishes:
 | `button.double_click` | Second short press whose down falls within 350 ms of the first short up (no `button.click` for that pair) |
 | `button.long_click` | Still held after **800 ms**; later release is `button.up` only (no click / double_click) |
 
+Microphone producer (`source` `mic`) publishes only:
+
+| `type` | When |
+| --- | --- |
+| `mic.down` / `mic.up` | Debounced press / release. No click, double-click, or long-click |
+
+PCM for that hold is a separate binary stream (below), not a JSON event.
+
 ### WebSocket `ws://<host>:81/events`
 
 Starts and stops with the HTTP server (Wi‑Fi or setup AP). USB-only mode does not listen. Cap is **4** clients. The device has **no TLS** on port 81 — use `ws://` from an `http:` robot base URL only. `tiny-engineer watch` rejects `https:` bases (no `wss://` and no plain `ws://` fallback).
@@ -57,6 +65,20 @@ websocat "ws://tiny-engineer.local:81/events?token=YOUR_TOKEN"
 Same JSON payload as the WebSocket text frame, packed as a typed serial message (`Evt`). No Bearer. Best-effort: if the CDC transmit buffer cannot take the frame, that serial copy is dropped and WebSocket delivery is unaffected. See [serial.md](serial.md).
 
 CLI: `tiny-engineer watch` (`http:` base → WebSocket; `--transport serial` → `Evt` frames).
+
+### WebSocket `ws://<host>:81/mic`
+
+Same port, token rule, and lifetime as `/events`. USB-only mode does not listen. Binary frames are `uint16` little-endian sequence, then signed 16-bit little-endian mono samples at 22050 Hz. Sequence starts at 0 on each press. Client payloads are ignored. `tiny-engineer record <file>` writes a WAV from this socket plus `mic.down` / `mic.up` on `/events`. `https:` bases are rejected.
+
+```bash
+websocat -b "ws://tiny-engineer.local:81/mic"
+```
+
+Serial carries the same chunk as stream kind **5** (no credit). A full transmit buffer drops that copy.
+
+### Play cut off by push-to-talk
+
+A press during `POST /play` stops the speaker immediately. The play response is **409** `{"ok":false,"error":"preempted"}`. The cut clip does not resume. A new play while the button is held is **503** `busy`. `GET /health` still answers once the play handler has returned.
 
 ## Endpoints
 
@@ -171,6 +193,9 @@ curl http://tiny-engineer.local/settings
   "serial_log": false,
   "push_button": false,
   "push_button_pin": 20,
+  "mic": false,
+  "mic_data_pin": 6,
+  "mic_ptt_pin": 7,
   "lcd1602": false,
   "lcd1602_backlight_sleep": true,
   "lcd1602_welcome_hello": false,
@@ -201,6 +226,9 @@ curl http://tiny-engineer.local/settings
 | `serial_log` | USB serial debug logging (default **false**). When off, diagnostic `Serial` output is suppressed |
 | `push_button` | Extension-port push-button reader (default **false**). When on, publishes immediate `button.down` / `button.up` plus `button.click` / `button.double_click` / `button.long_click` (see [Outbound events](#outbound-events)). Applies **immediately**. Local reactions use [Actions](#get-settingsactions) |
 | `push_button_pin` | GPIO on the Extension port for the push-button: **6**, **7**, **20**, or **21** (default **20**). Persists when `push_button` is off. Applies **immediately** when the extension is on |
+| `mic` | Extension-port I2S microphone (default **false**). When on, a push-to-talk press publishes `mic.down` / `mic.up` and streams PCM. Applies **immediately**. The speaker is silent for the hold |
+| `mic_data_pin` | Microphone data GPIO on the Extension port: **6**, **7**, **20**, or **21** (default **6**). Must differ from `mic_ptt_pin`. Persists when `mic` is off. Applies **immediately** when the extension is on |
+| `mic_ptt_pin` | Push-to-talk GPIO on the Extension port: **6**, **7**, **20**, or **21** (default **7**). Must differ from `mic_data_pin`. Persists when `mic` is off. Applies **immediately** when the extension is on |
 | `lcd1602` | Waveshare LCD1602 I2C extension (default **false**). When on, serves `/extensions/lcd1602/…`. Applies **immediately**. Emits no events |
 | `lcd1602_backlight_sleep` | Follow sleep: dim backlight on sleep and light to **100** on wake (default **true**). When false, enable/boot turns backlight on (including when `last` brightness is 0) and sleep/wake leave brightness alone. Persists when off. Applies **immediately** |
 | `lcd1602_welcome_hello` | Show centered **HELLO** / **HUMAN** on the LCD during every `welcome` animation (default **false**). Text/clear during the overlay queues (last-wins); `GET` returns logical stash/pending, not HELLO. Persists when off. Applies **immediately** |
@@ -222,7 +250,7 @@ curl http://tiny-engineer.local/settings
 
 ### `POST /settings`
 
-Update one or more settings from a JSON object body. Values are written to NVS. `sleep_timeout`, `volume`, `welcome`, `serial_log`, `push_button`, `push_button_pin`, `lcd1602`, `lcd1602_backlight_sleep`, `lcd1602_welcome_hello`, `lcd1602_boot`, `lcd1602_line1`, `lcd1602_line2`, `continuous_timeout`, `eyes_style`, `access_token`, and `face_pose` apply immediately (`face_pose` from the next time `talking` or `attention` starts); a changed `hostname` or `loading` takes effect on the **next reboot**. WiFi networks are set with [`PUT /settings/wifi`](#put-settingswifi). On-device Actions are set with [`PUT /settings/actions`](#put-settingsactions). Servo ranges (`servo_mins` + `servo_maxs`), RGB LED mapping (`rgb_order`) and OLED rotation (`oled_rotate_180`) are **setup AP only** and apply immediately. Requires Bearer when auth is enabled.
+Update one or more settings from a JSON object body. Values are written to NVS. `sleep_timeout`, `volume`, `welcome`, `serial_log`, `push_button`, `push_button_pin`, `mic`, `mic_data_pin`, `mic_ptt_pin`, `lcd1602`, `lcd1602_backlight_sleep`, `lcd1602_welcome_hello`, `lcd1602_boot`, `lcd1602_line1`, `lcd1602_line2`, `continuous_timeout`, `eyes_style`, `access_token`, and `face_pose` apply immediately (`face_pose` from the next time `talking` or `attention` starts); a changed `hostname` or `loading` takes effect on the **next reboot**. WiFi networks are set with [`PUT /settings/wifi`](#put-settingswifi). On-device Actions are set with [`PUT /settings/actions`](#put-settingsactions). Servo ranges (`servo_mins` + `servo_maxs`), RGB LED mapping (`rgb_order`) and OLED rotation (`oled_rotate_180`) are **setup AP only** and apply immediately. Requires Bearer when auth is enabled.
 
 ```bash
 curl -X POST "http://tiny-engineer.local/settings" \
@@ -252,6 +280,9 @@ curl -X POST "http://192.168.4.1/settings" \
   "serial_log": false,
   "push_button": false,
   "push_button_pin": 20,
+  "mic": false,
+  "mic_data_pin": 6,
+  "mic_ptt_pin": 7,
   "lcd1602": false,
   "lcd1602_backlight_sleep": true,
   "lcd1602_welcome_hello": false,
@@ -283,6 +314,9 @@ curl -X POST "http://192.168.4.1/settings" \
 | `serial_log` | boolean | USB serial debug logging |
 | `push_button` | boolean | Extension-port push-button (default **false**) |
 | `push_button_pin` | integer | Extension-port GPIO **6**, **7**, **20**, or **21** (default **20**); persists when off |
+| `mic` | boolean | Extension-port I2S microphone (default **false**); immediate |
+| `mic_data_pin` | integer | Microphone data GPIO **6**, **7**, **20**, or **21** (default **6**); must differ from `mic_ptt_pin` |
+| `mic_ptt_pin` | integer | Push-to-talk GPIO **6**, **7**, **20**, or **21** (default **7**); must differ from `mic_data_pin` |
 | `lcd1602` | boolean | Waveshare LCD1602 extension (default **false**) |
 | `lcd1602_backlight_sleep` | boolean | Dim on sleep / light on wake (default **true**) |
 | `lcd1602_welcome_hello` | boolean | HELLO/HUMAN on welcome (default **false**) |
@@ -384,6 +418,9 @@ curl -X POST "http://tiny-engineer.local/settings/reset"
   "serial_log": false,
   "push_button": false,
   "push_button_pin": 20,
+  "mic": false,
+  "mic_data_pin": 6,
+  "mic_ptt_pin": 7,
   "lcd1602": false,
   "lcd1602_backlight_sleep": true,
   "lcd1602_welcome_hello": false,
@@ -854,6 +891,7 @@ Errors arrive before any audio plays:
 | `400` | `name must be talking, typing, reading, thinking, waiting or none` | `{name}` is unknown or has its own sound |
 | `415` | `expected 16-bit mono PCM at 22050 Hz` | WAV format or sample rate differs |
 | `415` | `not a WAV file`, `no audio data` | Body is not a RIFF/WAVE file, or has no `data` chunk |
+| `409` | `preempted` | Push-to-talk cut the clip. The speaker stopped; the clip does not resume |
 
 ## Errors
 

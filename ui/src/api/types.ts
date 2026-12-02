@@ -38,6 +38,9 @@ export interface Settings {
   serial_log: boolean;
   push_button: boolean;
   push_button_pin: number;
+  mic: boolean;
+  mic_data_pin: number;
+  mic_ptt_pin: number;
   lcd1602: boolean;
   lcd1602_backlight_sleep: boolean;
   lcd1602_welcome_hello: boolean;

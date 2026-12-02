@@ -14,6 +14,9 @@ constexpr bool SETTINGS_DEFAULT_WELCOME = true;
 constexpr bool SETTINGS_DEFAULT_SERIAL_LOG = false;
 constexpr bool SETTINGS_DEFAULT_PUSH_BUTTON = false;
 constexpr uint8_t SETTINGS_DEFAULT_PUSH_BUTTON_PIN = 20;
+constexpr bool SETTINGS_DEFAULT_MIC = false;
+constexpr uint8_t SETTINGS_DEFAULT_MIC_DATA_PIN = 6;
+constexpr uint8_t SETTINGS_DEFAULT_MIC_PTT_PIN = 7;
 constexpr const char* SETTINGS_DEFAULT_PUSH_BUTTON_SOUND = "none";
 constexpr size_t SETTINGS_PUSH_BUTTON_SOUND_MAX_LEN = 8;
 constexpr bool SETTINGS_DEFAULT_LCD1602 = false;
@@ -77,6 +80,9 @@ struct SettingsPatch {
   std::optional<bool> serialLog;
   std::optional<bool> pushButton;
   std::optional<uint8_t> pushButtonPin;
+  std::optional<bool> mic;
+  std::optional<uint8_t> micDataPin;
+  std::optional<uint8_t> micPttPin;
   std::optional<bool> lcd1602;
   std::optional<bool> lcd1602BacklightSleep;
   std::optional<bool> lcd1602WelcomeHello;
@@ -112,6 +118,9 @@ bool settingsWelcomeEnabled();
 bool settingsSerialLogEnabled();
 bool settingsPushButton();
 uint8_t settingsPushButtonPin();
+bool settingsMic();
+uint8_t settingsMicDataPin();
+uint8_t settingsMicPttPin();
 bool settingsLcd1602();
 bool settingsLcd1602BacklightSleep();
 bool settingsLcd1602WelcomeHello();
@@ -159,6 +168,14 @@ bool settingsValidateWifiSsid(const char* wifiSsid);
 bool settingsValidateWifiPassword(const char* wifiPassword);
 bool settingsValidateRgbOrder(const char* rgbOrder);
 bool settingsValidatePushButtonPin(uint8_t pin);
+bool settingsValidateMicPin(uint8_t pin);
+// False when either pin is outside the allowlist or both pins are the same.
+// `currentData` / `currentPtt` fill pins the patch leaves unset.
+const char* settingsMicPinPatchError(
+  const SettingsPatch& patch,
+  uint8_t currentData,
+  uint8_t currentPtt
+);
 bool settingsValidatePushButtonSound(const char* sound);
 bool settingsValidateLcd1602Boot(const char* boot);
 bool settingsValidateLcd1602Line(const char* line, size_t len);

@@ -17,6 +17,9 @@ struct ExtPinClaim {
 // Fills `out` when the push-button extension is enabled. Returns whether a claim was written.
 bool pinClaimPushButton(bool enabled, uint8_t pin, ExtPinClaim& out);
 
+// Fills `out` when the microphone extension is enabled. Claims data and PTT pins.
+bool pinClaimMic(bool enabled, uint8_t dataPin, uint8_t pttPin, ExtPinClaim& out);
+
 // True when two or more enabled claims share a GPIO. Writes a plain message when `message` is set.
 bool pinClaimsConflict(
   const ExtPinClaim* claims,

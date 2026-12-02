@@ -1,7 +1,7 @@
 import { getBaseUrl, getHttpAuthToken, resolveTransport } from "../config/env.js";
 import { userConfigDir } from "../config/paths.js";
 import { followDaemonChannel } from "../daemon/client.js";
-import { eventsWebSocketUrl, redactEventsUrl } from "../robot/events-url.js";
+import { deviceWebSocketOptions, eventsWebSocketUrl, redactEventsUrl } from "../robot/events-url.js";
 import { parseMessage, SerialMsgType } from "../robot/serial/protocol.js";
 import { parseCommonArgs } from "../util/args.js";
 
@@ -88,7 +88,7 @@ Serial prints Evt payloads from the host daemon and does not open the tty.
   }
 
   await new Promise((resolve) => {
-    const socket = new WebSocket(wsUrl, { handshakeTimeout: 2000 });
+    const socket = new WebSocket(wsUrl, deviceWebSocketOptions);
 
     socket.on("open", () => {
       out.info(`watch ${redactEventsUrl(wsUrl)} (Ctrl+C to stop)`);

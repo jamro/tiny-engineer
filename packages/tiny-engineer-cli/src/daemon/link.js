@@ -21,6 +21,8 @@ export function createSerialLink({ connect, preferredPort = null }) {
   /** @type {Set<(line: string) => void>} */
   const eventSubs = new Set();
   /** @type {Set<(line: string) => void>} */
+  const audioSubs = new Set();
+  /** @type {Set<(line: string) => void>} */
   const logSubs = new Set();
   /** @type {Set<(reason: "drop" | "release") => void>} */
   const linkDownSubs = new Set();
@@ -54,6 +56,12 @@ export function createSerialLink({ connect, preferredPort = null }) {
       const line = payload.toString("utf8");
       for (const fn of logSubs) fn(line);
     });
+    if (typeof opened.client.setMicHandler === "function") {
+      opened.client.setMicHandler((frame) => {
+        const line = Buffer.from(frame).toString("base64");
+        for (const fn of audioSubs) fn(line);
+      });
+    }
     if (typeof opened.client.setCloseHandler === "function") {
       opened.client.setCloseHandler(() => {
         if (session === opened) markDown();
@@ -203,11 +211,12 @@ export function createSerialLink({ connect, preferredPort = null }) {
       }
     },
     /**
-     * @param {"serial.events" | "serial.logs"} channel
+     * @param {"serial.events" | "serial.logs" | "serial.audio"} channel
      * @param {(line: string) => void} fn
      */
     subscribe(channel, fn) {
-      const set = channel === "serial.logs" ? logSubs : eventSubs;
+      const set =
+        channel === "serial.logs" ? logSubs : channel === "serial.audio" ? audioSubs : eventSubs;
       set.add(fn);
       return () => set.delete(fn);
     },

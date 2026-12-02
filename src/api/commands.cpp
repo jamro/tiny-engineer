@@ -7,6 +7,7 @@
 #include "audio/audio.h"
 #include "display/oled.h"
 #include "extensions/lcd1602/lcd1602.h"
+#include "extensions/mic/mic.h"
 #include "extensions/push_button/push_button.h"
 #include "hardware/i2c_health.h"
 
@@ -41,11 +42,20 @@ ApiResult apiFactoryReset() {
     return {false, 500, "factory reset failed"};
   }
   pushButtonApplyFromSettings();
+  micApplyFromSettings();
   return {true, 200, nullptr};
 }
 
 ApiResult apiSaveSettings(const SettingsPatch& patch) {
   if (patch.invalidField() != nullptr) {
+    return {false, 400, "invalid settings"};
+  }
+  if (const char* micPin = settingsMicPinPatchError(
+        patch,
+        settingsMicDataPin(),
+        settingsMicPttPin()
+      );
+      micPin != nullptr) {
     return {false, 400, "invalid settings"};
   }
   if (const char* linkErr = settingsLinkModePatchDenied(
@@ -68,6 +78,9 @@ ApiResult apiSaveSettings(const SettingsPatch& patch) {
   }
   if (patch.pushButton.has_value() || patch.pushButtonPin.has_value()) {
     pushButtonApplyFromSettings();
+  }
+  if (patch.mic.has_value() || patch.micDataPin.has_value() || patch.micPttPin.has_value()) {
+    micApplyFromSettings();
   }
   if (lcdNeedsApply) {
     lcd1602ApplyFromSettings(&patch);

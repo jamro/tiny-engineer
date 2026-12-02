@@ -1,4 +1,5 @@
 #include "events/hub.h"
+#include "extensions/mic/mic.h"
 
 #include "actions/dispatch.h"
 
@@ -16,20 +17,33 @@ namespace {
 constexpr uint16_t kEventsPort = 81;
 constexpr size_t kMaxClients = 4;
 
+enum class WsRole : uint8_t {
+  None = 0,
+  Events = 1,
+  Mic = 2,
+};
+
 WebSocketsServer g_ws(kEventsPort);
 bool g_started = false;
+WsRole g_role[kMaxClients] = {};
+
+bool pathIs(const char* url, const char* path) {
+  if (url == nullptr || path == nullptr) {
+    return false;
+  }
+  const size_t n = strlen(path);
+  if (strncmp(url, path, n) != 0) {
+    return false;
+  }
+  return url[n] == '\0' || url[n] == '?' || url[n] == '#';
+}
 
 bool pathIsEvents(const char* url) {
-  if (url == nullptr || url[0] == '\0') {
-    return false;
-  }
+  return pathIs(url, "/events");
+}
 
-  // "/events" or "/events?token=..."
-  if (strncmp(url, "/events", 7) != 0) {
-    return false;
-  }
-
-  return url[7] == '\0' || url[7] == '?' || url[7] == '#';
+bool pathIsMic(const char* url) {
+  return pathIs(url, "/mic");
 }
 
 int hexNibble(char c) {
@@ -126,15 +140,26 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
   switch (type) {
     case WStype_CONNECTED: {
       const char* url = reinterpret_cast<const char*>(payload);
-      if (!pathIsEvents(url) || !tokenOk(url)) {
+      WsRole role = WsRole::None;
+      if (pathIsEvents(url)) {
+        role = WsRole::Events;
+      } else if (pathIsMic(url)) {
+        role = WsRole::Mic;
+      }
+      if (role == WsRole::None || !tokenOk(url) || num >= kMaxClients) {
         g_ws.disconnect(num);
         return;
       }
+      g_role[num] = role;
       break;
     }
+    case WStype_DISCONNECTED:
+      if (num < kMaxClients) {
+        g_role[num] = WsRole::None;
+      }
+      break;
     case WStype_TEXT:
     case WStype_BIN:
-      // Outbound only — ignore client payloads.
       break;
     default:
       break;
@@ -161,6 +186,9 @@ void eventsHubEnd() {
 
   g_ws.close();
   g_started = false;
+  for (WsRole& role : g_role) {
+    role = WsRole::None;
+  }
   serialLogPrintln("Events: stopped");
 }
 
@@ -178,6 +206,9 @@ void eventsHubDisconnectAll() {
   }
 
   g_ws.disconnect();
+  for (WsRole& role : g_role) {
+    role = WsRole::None;
+  }
 }
 
 void publishEvent(const char* type, const char* source) {
@@ -198,7 +229,11 @@ void publishEvent(const char* type, const char* source) {
   }
 
   if (g_started) {
-    g_ws.broadcastTXT(json, len);
+    for (uint8_t i = 0; i < kMaxClients; i++) {
+      if (g_role[i] == WsRole::Events) {
+        g_ws.sendTXT(i, json, len);
+      }
+    }
   }
 
   serialLinkEmitEvent(json, len);
@@ -206,6 +241,16 @@ void publishEvent(const char* type, const char* source) {
 }
 
 void publishBinary(const uint8_t* data, size_t length) {
-  (void)data;
-  (void)length;
+  micWsSend(data, length);
+}
+
+void micWsSend(const uint8_t* frame, size_t length) {
+  if (!g_started || frame == nullptr || length == 0) {
+    return;
+  }
+  for (uint8_t i = 0; i < kMaxClients; i++) {
+    if (g_role[i] == WsRole::Mic) {
+      g_ws.sendBIN(i, frame, length);
+    }
+  }
 }

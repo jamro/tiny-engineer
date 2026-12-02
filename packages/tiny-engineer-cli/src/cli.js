@@ -16,6 +16,7 @@ import { runDaemon } from "./daemon/commands.js";
 import { runMonitor } from "./commands/monitor.js";
 import { runPort } from "./commands/port.js";
 import { runRules } from "./commands/rules.js";
+import { runRecord } from "./commands/record.js";
 import { runWatch } from "./commands/watch.js";
 import { get as getIntegration, list as listIntegrations } from "./integrations/registry.js";
 import { validateAnimName, validatePlayAnimName } from "./robot/client.js";
@@ -62,6 +63,7 @@ Commands:
   reset [--yes]           Factory-reset device (confirm or --yes)
   monitor                 Print serial LOG frames (via the host daemon)
   watch                   Print outbound events (WebSocket or serial Evt)
+  record <file|->         Save microphone PCM (WAV, or raw s16le on -)
   rules list|add|remove   Run a host program when the robot emits an event
   port [--probe]          List serial ports and the auto-detect choice
   daemon start|release|disable|status|restart|install|uninstall|stop
@@ -361,6 +363,9 @@ export async function run(argv) {
       return;
     case "watch":
       await runWatch(out, rest);
+      return;
+    case "record":
+      await runRecord(out, rest);
       return;
     case "rules":
       await runRules(out, rest);

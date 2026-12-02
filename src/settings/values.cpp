@@ -19,6 +19,9 @@ SettingsValues SettingsValues::defaults() {
   values.serialLog = SETTINGS_DEFAULT_SERIAL_LOG;
   values.pushButton = SETTINGS_DEFAULT_PUSH_BUTTON;
   values.pushButtonPin = SETTINGS_DEFAULT_PUSH_BUTTON_PIN;
+  values.mic = SETTINGS_DEFAULT_MIC;
+  values.micDataPin = SETTINGS_DEFAULT_MIC_DATA_PIN;
+  values.micPttPin = SETTINGS_DEFAULT_MIC_PTT_PIN;
   strlcpy(
     values.pushButtonSoundDown,
     SETTINGS_DEFAULT_PUSH_BUTTON_SOUND,
@@ -74,6 +77,9 @@ void SettingsValues::apply(const SettingsPatch& patch) {
   serialLog = patch.serialLog.value_or(serialLog);
   pushButton = patch.pushButton.value_or(pushButton);
   pushButtonPin = patch.pushButtonPin.value_or(pushButtonPin);
+  mic = patch.mic.value_or(mic);
+  micDataPin = patch.micDataPin.value_or(micDataPin);
+  micPttPin = patch.micPttPin.value_or(micPttPin);
   lcd1602 = patch.lcd1602.value_or(lcd1602);
   lcd1602BacklightSleep = patch.lcd1602BacklightSleep.value_or(lcd1602BacklightSleep);
   lcd1602WelcomeHello = patch.lcd1602WelcomeHello.value_or(lcd1602WelcomeHello);
@@ -138,12 +144,13 @@ void SettingsValues::log(const char* prefix) const {
     );
   }
 
-  char line[560];
+  char line[640];
   snprintf(
     line,
     sizeof(line),
     "%s sleep_timeout=%umin hostname=%s volume=%u welcome=%s serial_log=on "
-    "push_button=%s push_button_pin=%u lcd1602=%s lcd1602_boot=%s actions=%u "
+    "push_button=%s push_button_pin=%u mic=%s mic_data_pin=%u mic_ptt_pin=%u "
+    "lcd1602=%s lcd1602_boot=%s actions=%u "
     "continuous_timeout=%umin loading=%s eyes_style=%s "
     "access_token=%s link_mode=%s wifi_networks=%u servos=%u-%u;%u-%u;%u-%u;%u-%u;%u-%u "
     "rgb_order=%s oled_rotate_180=%s face_pose=%s",
@@ -154,6 +161,9 @@ void SettingsValues::log(const char* prefix) const {
     welcome ? "on" : "off",
     pushButton ? "on" : "off",
     static_cast<unsigned>(pushButtonPin),
+    mic ? "on" : "off",
+    static_cast<unsigned>(micDataPin),
+    static_cast<unsigned>(micPttPin),
     lcd1602 ? "on" : "off",
     lcd1602Boot,
     static_cast<unsigned>(g_actions.count()),

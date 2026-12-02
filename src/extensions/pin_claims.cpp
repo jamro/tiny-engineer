@@ -15,6 +15,19 @@ bool pinClaimPushButton(bool enabled, uint8_t pin, ExtPinClaim& out) {
   return true;
 }
 
+bool pinClaimMic(bool enabled, uint8_t dataPin, uint8_t pttPin, ExtPinClaim& out) {
+  if (!enabled) {
+    out = {};
+    return false;
+  }
+
+  out.id = "mic";
+  out.pins[0] = dataPin;
+  out.pins[1] = pttPin;
+  out.pinCount = 2;
+  return true;
+}
+
 namespace {
 
 bool pinInClaim(const ExtPinClaim& claim, uint8_t pin) {

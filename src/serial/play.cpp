@@ -7,7 +7,9 @@
 #include "api/busy.h"
 #include "audio/audio.h"
 #include "audio/audio_motion.h"
+#include "audio/i2s_lease.h"
 #include "audio/wav_parser.h"
+#include "extensions/mic/mic.h"
 #include "pins.h"
 #include "robot_tick.h"
 #include "serial_log.h"
@@ -72,6 +74,14 @@ public:
     }
     credits_ = 0;
     parser_->feed(data, length);
+    if (playAbortRequested()) {
+      error = "preempted";
+      creditsOut = 0;
+      abort_();
+      micPoll();
+      playClearAbort();
+      return false;
+    }
     if (parser_->failed()) {
       error = parser_->error() != nullptr ? parser_->error() : "wav parse failed";
       creditsOut = 0;
@@ -114,6 +124,10 @@ public:
   bool active() const { return active_; }
 
   void onPcm(const int16_t* samples, size_t count) override {
+    micPoll();
+    if (playWriteDecision() == PlayWrite::Preempt) {
+      return;
+    }
     const uint32_t now = millis();
     if (!started_) {
       started_ = true;

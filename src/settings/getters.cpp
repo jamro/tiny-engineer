@@ -39,6 +39,18 @@ uint8_t settingsPushButtonPin() {
   return g_settings.pushButtonPin;
 }
 
+bool settingsMic() {
+  return g_settings.mic;
+}
+
+uint8_t settingsMicDataPin() {
+  return g_settings.micDataPin;
+}
+
+uint8_t settingsMicPttPin() {
+  return g_settings.micPttPin;
+}
+
 bool settingsLcd1602() {
   return g_settings.lcd1602;
 }

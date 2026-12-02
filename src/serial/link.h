@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 // USB CDC framed control plane. Call serialLinkWatchUsb() right after
 // Serial.begin(); serialLinkBegin() after settings init; poll from loop().
@@ -18,3 +19,7 @@ void serialLinkEmitLog(const char* text);
 // Best-effort device-initiated event. Drops the frame when CDC TX cannot take
 // the packed COBS frame; never blocks.
 void serialLinkEmitEvent(const char* json, size_t jsonLen);
+
+// Device-to-host microphone PCM. Payload is the binary chunk (seq + samples).
+// Drops the frame when CDC TX cannot take it; never blocks. Returns false on drop.
+bool serialLinkTryEmitMicPcm(const uint8_t* frame, size_t frameLen);

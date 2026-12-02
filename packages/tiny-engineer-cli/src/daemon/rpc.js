@@ -76,12 +76,13 @@ export async function daemonProbe(opts) {
 
 /**
  * @param {{
- *   channel: "serial.events" | "serial.logs",
+ *   channel: "serial.events" | "serial.logs" | "serial.audio",
  *   port?: string | null,
  *   configDir?: string,
  *   onLine: (line: string) => void,
- *   onLinkDown?: () => void,
+ *   onLinkDown?: (reason?: "drop" | "release") => void,
  *   onSubscribed?: () => void,
+ *   signal?: AbortSignal,
  * }} opts
  * @returns {Promise<"stop" | "replace" | "drop">}
  */
@@ -104,6 +105,17 @@ export async function subscribeOnce(opts) {
       settled = true;
       resolve(reason);
     };
+    if (opts.signal) {
+      if (opts.signal.aborted) {
+        conn.socket.destroy();
+        finish("stop");
+        return;
+      }
+      opts.signal.addEventListener("abort", () => {
+        conn.socket.destroy();
+        finish("stop");
+      }, { once: true });
+    }
     conn.socket.on("close", () => {
       setTimeout(() => finish("drop"), 30);
     });
@@ -115,7 +127,10 @@ export async function subscribeOnce(opts) {
         const data = /** @type {{ data?: string }} */ (msg.params).data;
         if (typeof data === "string") opts.onLine(data);
       }
-      if (msg.method === "link-down") opts.onLinkDown?.();
+      if (msg.method === "link-down") {
+        const reason = /** @type {{ reason?: "drop" | "release" }} */ (msg.params)?.reason;
+        opts.onLinkDown?.(reason);
+      }
       if (msg.method === "bye") {
         const reason = /** @type {{ reason?: string }} */ (msg.params)?.reason;
         finish(reason === "replace" ? "replace" : "stop");
@@ -126,19 +141,21 @@ export async function subscribeOnce(opts) {
 
 /**
  * @param {{
- *   channel: "serial.events" | "serial.logs",
+ *   channel: "serial.events" | "serial.logs" | "serial.audio",
  *   port?: string | null,
  *   configDir?: string,
  *   onLine: (line: string) => void,
- *   onLinkDown?: () => void,
+ *   onLinkDown?: (reason?: "drop" | "release") => void,
  *   onSubscribed?: () => void,
+ *   signal?: AbortSignal,
  *   subscribe?: (opts: {
- *     channel: "serial.events" | "serial.logs",
+ *     channel: "serial.events" | "serial.logs" | "serial.audio",
  *     port?: string | null,
  *     configDir?: string,
  *     onLine: (line: string) => void,
- *     onLinkDown?: () => void,
+ *     onLinkDown?: (reason?: "drop" | "release") => void,
  *     onSubscribed?: () => void,
+ *     signal?: AbortSignal,
  *   }) => Promise<"stop" | "replace" | "drop">,
  * }} opts
  */
@@ -146,6 +163,7 @@ export async function followDaemonChannel(opts) {
   const subscribe = opts.subscribe ?? ((inner) => subscribeOnce(inner));
   let drops = 0;
   for (;;) {
+    if (opts.signal?.aborted) return;
     const reason = await subscribe({
       ...opts,
       onSubscribed() {

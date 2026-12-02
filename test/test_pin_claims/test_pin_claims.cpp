@@ -62,6 +62,25 @@ void test_contested_pin_idle_helper() {
   TEST_ASSERT_FALSE(pinClaimsPinIsContested(claims, 2, 20));
 }
 
+void test_mic_claim_conflicts_with_push_button() {
+  ExtPinClaim claims[2] = {};
+  pinClaimPushButton(true, 6, claims[0]);
+  TEST_ASSERT_TRUE(pinClaimMic(true, 6, 7, claims[1]));
+  TEST_ASSERT_EQUAL_STRING("mic", claims[1].id);
+  TEST_ASSERT_EQUAL_UINT(2, claims[1].pinCount);
+
+  char message[96];
+  TEST_ASSERT_TRUE(pinClaimsConflict(claims, 2, message, sizeof(message)));
+  TEST_ASSERT_NOT_NULL(strstr(message, "GP6"));
+  TEST_ASSERT_NOT_NULL(strstr(message, "mic"));
+  TEST_ASSERT_NOT_NULL(strstr(message, "push-button"));
+}
+
+void test_mic_claim_off_when_disabled() {
+  ExtPinClaim claim{};
+  TEST_ASSERT_FALSE(pinClaimMic(false, 6, 7, claim));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_push_button_claim_when_enabled);
@@ -70,5 +89,7 @@ int main() {
   RUN_TEST(test_two_enabled_same_pin_conflicts);
   RUN_TEST(test_two_enabled_different_pins_ok);
   RUN_TEST(test_contested_pin_idle_helper);
+  RUN_TEST(test_mic_claim_conflicts_with_push_button);
+  RUN_TEST(test_mic_claim_off_when_disabled);
   return UNITY_END();
 }

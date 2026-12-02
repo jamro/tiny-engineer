@@ -224,7 +224,12 @@ export async function serveDaemon(opts) {
       }
       if (method === "subscribe") {
         assertPortAllowed();
-        const channel = params.channel === "serial.logs" ? "serial.logs" : "serial.events";
+        const channel =
+          params.channel === "serial.logs"
+            ? "serial.logs"
+            : params.channel === "serial.audio"
+              ? "serial.audio"
+              : "serial.events";
         const port = typeof params.port === "string" ? params.port : null;
         await link.ensure(port);
         reactions.onPortOpened();
@@ -232,11 +237,11 @@ export async function serveDaemon(opts) {
         const unsub = link.subscribe(channel, (line) => {
           send(socket, { method: "event", params: { channel, data: line } });
         });
-        const unsubDown = channel === "serial.events"
-          ? link.onLinkDown(() => {
-            send(socket, { method: "link-down" });
-          })
-          : () => {};
+        const unsubDown = channel === "serial.logs"
+          ? () => {}
+          : link.onLinkDown((reason) => {
+            send(socket, { method: "link-down", params: { reason } });
+          });
         socket.on("close", () => {
           unsub();
           unsubDown();

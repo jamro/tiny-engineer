@@ -6,6 +6,7 @@
 #include "display/oled.h"
 #include "events/hub.h"
 #include "extensions/lcd1602/lcd1602.h"
+#include "extensions/mic/mic.h"
 #include "extensions/push_button/push_button.h"
 #include "hardware/rgb.h"
 #include "http/handlers.h"
@@ -101,7 +102,7 @@ bool readField(JsonVariantConst list, std::optional<FacePose>& out) {
 // Fills the patch from the body. Returns the 400 message, or an empty string
 // when every field is known and has the right JSON type.
 String readPatch(JsonObjectConst body, SettingsPatch& patch) {
-  const char* known[25] = {};
+  const char* known[32] = {};
   size_t knownCount = 0;
   const char* wrong = nullptr;
 
@@ -125,6 +126,9 @@ String readPatch(JsonObjectConst body, SettingsPatch& patch) {
   read("serial_log", patch.serialLog);
   read("push_button", patch.pushButton);
   read("push_button_pin", patch.pushButtonPin);
+  read("mic", patch.mic);
+  read("mic_data_pin", patch.micDataPin);
+  read("mic_ptt_pin", patch.micPttPin);
   read("lcd1602", patch.lcd1602);
   read("lcd1602_backlight_sleep", patch.lcd1602BacklightSleep);
   read("lcd1602_welcome_hello", patch.lcd1602WelcomeHello);
@@ -191,6 +195,9 @@ JsonDocument settingsJson() {
   doc["serial_log"] = settingsSerialLogEnabled();
   doc["push_button"] = settingsPushButton();
   doc["push_button_pin"] = settingsPushButtonPin();
+  doc["mic"] = settingsMic();
+  doc["mic_data_pin"] = settingsMicDataPin();
+  doc["mic_ptt_pin"] = settingsMicPttPin();
   doc["lcd1602"] = settingsLcd1602();
   doc["lcd1602_backlight_sleep"] = settingsLcd1602BacklightSleep();
   doc["lcd1602_welcome_hello"] = settingsLcd1602WelcomeHello();
@@ -260,6 +267,17 @@ void handleSettingsPost(WebServer& server) {
     error = String("invalid ") + patch.invalidField();
   }
 
+  if (error.isEmpty()) {
+    if (const char* micPin = settingsMicPinPatchError(
+          patch,
+          settingsMicDataPin(),
+          settingsMicPttPin()
+        );
+        micPin != nullptr) {
+      error = String("invalid ") + micPin;
+    }
+  }
+
   if (!error.isEmpty()) {
     sendError(server, 400, error.c_str());
     return;
@@ -306,6 +324,9 @@ void handleSettingsPost(WebServer& server) {
 
   if (patch.pushButton.has_value() || patch.pushButtonPin.has_value()) {
     pushButtonApplyFromSettings();
+  }
+  if (patch.mic.has_value() || patch.micDataPin.has_value() || patch.micPttPin.has_value()) {
+    micApplyFromSettings();
   }
 
   if (lcdNeedsApply) {

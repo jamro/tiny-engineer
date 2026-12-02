@@ -6,7 +6,9 @@
 #include "api/busy.h"
 #include "audio/audio.h"
 #include "audio/audio_motion.h"
+#include "audio/i2s_lease.h"
 #include "audio/wav_parser.h"
+#include "extensions/mic/mic.h"
 #include "extensions/push_button/push_button.h"
 #include "http/access.h"
 #include "http/handlers.h"
@@ -29,6 +31,7 @@ public:
     parser_.reset();
     started_ = false;
     heldBusy_ = false;
+    preempted_ = false;
     refusal_ = Refusal::check(server, Access::Configured);
 
     if (refusal_) {
@@ -65,6 +68,21 @@ public:
   }
 
   void end() {
+    if (preempted_ || playAbortRequested()) {
+      if (started_) {
+        if (animation_ == AnimationId::Talking) {
+          audioMotionEnd(millis());
+        }
+        setAnimationImmediately(animationIsContinuous(previous_) ? previous_ : AnimationId::None);
+      }
+      parser_.reset();
+      refusal_ = Refusal{409, "preempted"};
+      releaseBusy_();
+      micPoll();
+      playClearAbort();
+      return;
+    }
+
     if (!parser_) {
       releaseBusy_();
       return;
@@ -101,6 +119,12 @@ public:
   }
 
   void onPcm(const int16_t* samples, size_t count) override {
+    micPoll();
+    if (playWriteDecision() == PlayWrite::Preempt) {
+      preempted_ = true;
+      return;
+    }
+
     const uint32_t now = millis();
 
     if (!started_) {
@@ -129,6 +153,7 @@ private:
   AnimationId previous_ = AnimationId::None;
   bool started_ = false;
   bool heldBusy_ = false;
+  bool preempted_ = false;
   std::optional<Refusal> refusal_;
 
   void releaseBusy_() {

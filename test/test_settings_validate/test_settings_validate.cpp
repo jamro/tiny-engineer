@@ -291,6 +291,40 @@ void test_link_mode_patch_denied_outside_setup() {
   );
 }
 
+void test_mic_pins() {
+  TEST_ASSERT_EQUAL(false, SETTINGS_DEFAULT_MIC);
+  TEST_ASSERT_EQUAL_UINT8(6, SETTINGS_DEFAULT_MIC_DATA_PIN);
+  TEST_ASSERT_EQUAL_UINT8(7, SETTINGS_DEFAULT_MIC_PTT_PIN);
+
+  TEST_ASSERT_TRUE(settingsValidateMicPin(6));
+  TEST_ASSERT_TRUE(settingsValidateMicPin(7));
+  TEST_ASSERT_TRUE(settingsValidateMicPin(20));
+  TEST_ASSERT_TRUE(settingsValidateMicPin(21));
+  TEST_ASSERT_FALSE(settingsValidateMicPin(8));
+
+  SettingsPatch patch;
+  patch.micDataPin = 8;
+  TEST_ASSERT_EQUAL_STRING("mic_data_pin", patch.invalidField());
+
+  patch = SettingsPatch{};
+  patch.micDataPin = 6;
+  patch.micPttPin = 6;
+  TEST_ASSERT_EQUAL_STRING("mic_ptt_pin", patch.invalidField());
+
+  patch = SettingsPatch{};
+  patch.micPttPin = 6;
+  TEST_ASSERT_EQUAL_STRING(
+    "mic_ptt_pin",
+    settingsMicPinPatchError(patch, SETTINGS_DEFAULT_MIC_DATA_PIN, SETTINGS_DEFAULT_MIC_PTT_PIN)
+  );
+
+  patch = SettingsPatch{};
+  patch.micDataPin = 21;
+  patch.micPttPin = 20;
+  TEST_ASSERT_NULL(patch.invalidField());
+  TEST_ASSERT_NULL(settingsMicPinPatchError(patch, 6, 7));
+}
+
 int main() {
   UNITY_BEGIN();
   RUN_TEST(test_hostname_rejects_invalid);
@@ -299,6 +333,7 @@ int main() {
   RUN_TEST(test_continuous_timeout);
   RUN_TEST(test_volume);
   RUN_TEST(test_push_button_pin);
+  RUN_TEST(test_mic_pins);
   RUN_TEST(test_push_button_sound_legacy_validate);
   RUN_TEST(test_lcd1602_boot_and_line);
   RUN_TEST(test_loading);

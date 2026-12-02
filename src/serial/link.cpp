@@ -233,6 +233,9 @@ void handleReq(uint16_t id, uint8_t ver, const uint8_t* payload, size_t payloadL
     body["volume"] = settingsVolume();
     body["welcome"] = settingsWelcomeEnabled();
     body["serial_log"] = settingsSerialLogEnabled();
+    body["mic"] = settingsMic();
+    body["mic_data_pin"] = settingsMicDataPin();
+    body["mic_ptt_pin"] = settingsMicPttPin();
     body["lcd1602"] = settingsLcd1602();
     body["lcd1602_backlight_sleep"] = settingsLcd1602BacklightSleep();
     body["lcd1602_welcome_hello"] = settingsLcd1602WelcomeHello();
@@ -286,6 +289,30 @@ void handleReq(uint16_t id, uint8_t ver, const uint8_t* payload, size_t payloadL
         return;
       }
       patch.welcome = req["welcome"].as<bool>();
+      any = true;
+    }
+    if (!req["mic"].isUnbound()) {
+      if (!req["mic"].is<bool>()) {
+        sendJsonRes(id, 400, "invalid mic", body);
+        return;
+      }
+      patch.mic = req["mic"].as<bool>();
+      any = true;
+    }
+    if (!req["mic_data_pin"].isUnbound()) {
+      if (!req["mic_data_pin"].is<uint8_t>()) {
+        sendJsonRes(id, 400, "invalid mic_data_pin", body);
+        return;
+      }
+      patch.micDataPin = req["mic_data_pin"].as<uint8_t>();
+      any = true;
+    }
+    if (!req["mic_ptt_pin"].isUnbound()) {
+      if (!req["mic_ptt_pin"].is<uint8_t>()) {
+        sendJsonRes(id, 400, "invalid mic_ptt_pin", body);
+        return;
+      }
+      patch.micPttPin = req["mic_ptt_pin"].as<uint8_t>();
       any = true;
     }
     if (!req["link_mode"].isUnbound()) {
@@ -658,4 +685,44 @@ void serialLinkEmitEvent(const char* json, size_t jsonLen) {
   }
 
   Serial.write(g_encodeBuf, encoded);
+}
+
+bool serialLinkTryEmitMicPcm(const uint8_t* frame, size_t frameLen) {
+  if (!g_ready || frame == nullptr || frameLen < 2 ||
+      frameLen + kSerialStreamHdrSize > kSerialMaxPayload) {
+    return false;
+  }
+
+  uint8_t payload[kSerialStreamHdrSize + 2 + 441 * 2];
+  if (frameLen > sizeof(payload) - kSerialStreamHdrSize) {
+    return false;
+  }
+  payload[0] = 0;
+  payload[1] = kSerialStreamKindMic;
+  payload[2] = frame[0];
+  payload[3] = frame[1];
+  std::memcpy(payload + kSerialStreamHdrSize, frame, frameLen);
+
+  SerialHeader header;
+  header.type = SerialMsgType::Stream;
+  header.ver = kSerialProtoVersion;
+  header.id = 0;
+
+  static uint8_t message[kSerialHeaderSize + kSerialMaxPayload];
+  const size_t n = serialPackMessage(
+    header,
+    payload,
+    kSerialStreamHdrSize + frameLen,
+    message,
+    sizeof(message)
+  );
+  if (n == 0) {
+    return false;
+  }
+  const size_t encoded = serialFrameEncode(message, n, g_encodeBuf, sizeof(g_encodeBuf));
+  if (encoded == 0 || static_cast<size_t>(Serial.availableForWrite()) < encoded) {
+    return false;
+  }
+  Serial.write(g_encodeBuf, encoded);
+  return true;
 }

@@ -1,0 +1,204 @@
+import { getBaseUrl, getHttpAuthToken, resolveTransport } from "../config/env.js";
+import { userConfigDir } from "../config/paths.js";
+import { followDaemonChannel } from "../daemon/client.js";
+import { createPcmSink } from "../audio/wav-sink.js";
+import {
+  deviceWebSocketOptions,
+  eventsWebSocketUrl,
+  micWebSocketUrl,
+  redactEventsUrl,
+} from "../robot/events-url.js";
+import { parseCommonArgs } from "../util/args.js";
+
+/**
+ * @param {string} line
+ * @param {{ down: () => void, onceUp?: () => void }} sink
+ */
+function noteMicEvent(line, sink) {
+  let msg;
+  try {
+    msg = JSON.parse(line);
+  } catch {
+    return;
+  }
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "mic.down") sink.down();
+  if (msg.type === "mic.up") sink.onceUp?.();
+}
+
+/**
+ * @param {import("../util/output.js").Output} out
+ * @param {string[]} argv
+ * @param {{ follow?: typeof followDaemonChannel }} [deps]
+ */
+export async function runRecord(out, argv, deps = {}) {
+  const follow = deps.follow ?? followDaemonChannel;
+  const once = argv.includes("--once");
+  const opts = parseCommonArgs(argv.filter((arg) => arg !== "--once"));
+  if (opts.error) {
+    out.error(opts.error);
+    process.exitCode = 1;
+    return;
+  }
+  if (opts.help) {
+    console.log(`Usage: tiny-engineer record <file|-> [options]
+
+Save microphone PCM until Ctrl+C. A path is a 22050 Hz mono WAV, created
+on the first sample. "-" writes raw s16le to stdout.
+  --once                    Exit after the first mic.up
+  --transport http|serial   Flag > TINY_ENGINEER_TRANSPORT > http
+  --url <base>              HTTP base when transport is http
+  --port <path>             Serial port when transport is serial
+
+HTTP opens ws://<host>:81/mic and /events. https: is rejected.
+Serial uses the host daemon and does not open the tty.
+`);
+    return;
+  }
+  const dest = opts.rest[0];
+  if (!dest) {
+    out.error("record requires a destination path (or - for raw PCM)");
+    process.exitCode = 1;
+    return;
+  }
+  if (opts.rest.length > 1) {
+    out.error("record takes one destination");
+    process.exitCode = 1;
+    return;
+  }
+
+  const resolved = resolveTransport(opts.transport);
+  if (resolved.error) {
+    out.error(resolved.error);
+    process.exitCode = 1;
+    return;
+  }
+
+  const sink = createPcmSink(dest);
+  const ac = new AbortController();
+  let stopped = false;
+
+  /**
+   * @param {number} code
+   */
+  const stop = (code) => {
+    if (stopped) return;
+    stopped = true;
+    process.exitCode = code;
+    sink.finish();
+    ac.abort();
+  };
+
+  const onSigint = () => stop(0);
+  process.once("SIGINT", onSigint);
+
+  try {
+    if (resolved.transport === "serial") {
+      out.info(once ? "record serial --once" : "record serial (Ctrl+C to stop)");
+      await Promise.all([
+        follow({
+          channel: "serial.audio",
+          port: opts.port ?? null,
+          configDir: userConfigDir(),
+          signal: ac.signal,
+          onLine: (line) => sink.chunk(Buffer.from(line, "base64")),
+          onLinkDown: (reason) => {
+            if (reason === "release") return;
+            stop(1);
+          },
+        }),
+        follow({
+          channel: "serial.events",
+          port: opts.port ?? null,
+          configDir: userConfigDir(),
+          signal: ac.signal,
+          onLine: (line) => {
+            noteMicEvent(line, {
+              down: () => sink.down(),
+              onceUp: once ? () => stop(0) : undefined,
+            });
+          },
+          onLinkDown: (reason) => {
+            if (reason === "release") return;
+            stop(1);
+          },
+        }),
+      ]);
+      if (!stopped) sink.finish();
+      return;
+    }
+
+    const baseUrl = opts.url ?? getBaseUrl();
+    const token = getHttpAuthToken({ urlOverride: opts.url !== undefined });
+    let micUrl;
+    let eventsUrl;
+    try {
+      micUrl = micWebSocketUrl(baseUrl, token);
+      eventsUrl = eventsWebSocketUrl(baseUrl, token);
+    } catch (err) {
+      out.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 1;
+      return;
+    }
+
+    let WebSocketImpl;
+    try {
+      ({ default: WebSocketImpl } = await import("ws"));
+    } catch {
+      out.error("record requires the ws package");
+      process.exitCode = 1;
+      return;
+    }
+
+    out.info(`record ${redactEventsUrl(micUrl)}${once ? " --once" : " (Ctrl+C to stop)"}`);
+    await new Promise((resolve) => {
+      const mic = new WebSocketImpl(micUrl, deviceWebSocketOptions);
+      const events = new WebSocketImpl(eventsUrl, deviceWebSocketOptions);
+      let settled = false;
+
+      const fail = (err, which) => {
+        if (settled) return;
+        settled = true;
+        const raw = err instanceof Error ? err.message : String(err);
+        const hidden = token ? raw.split(token).join("***") : raw;
+        out.error(which ? `${which}: ${hidden}` : hidden);
+        process.exitCode = 1;
+        sink.finish();
+        mic.close();
+        events.close();
+        resolve(undefined);
+      };
+
+      const done = (code) => {
+        if (settled) return;
+        settled = true;
+        process.exitCode = code;
+        sink.finish();
+        mic.close();
+        events.close();
+        resolve(undefined);
+      };
+
+      ac.signal.addEventListener("abort", () => done(process.exitCode ?? 0));
+      mic.on("message", (data) => {
+        const frame = Buffer.isBuffer(data) ? data : Buffer.from(data);
+        sink.chunk(frame);
+      });
+      events.on("message", (data) => {
+        const text = Buffer.isBuffer(data) ? data.toString("utf8") : String(data);
+        noteMicEvent(text, {
+          down: () => sink.down(),
+          onceUp: once ? () => done(0) : undefined,
+        });
+      });
+      mic.on("error", (err) => fail(err, "/mic"));
+      events.on("error", (err) => fail(err, "/events"));
+      mic.on("close", () => {
+        if (settled) return;
+        fail(new Error(sink.bytes > 0 ? "link dropped" : "microphone link closed"), "/mic");
+      });
+    });
+  } finally {
+    process.removeListener("SIGINT", onSigint);
+  }
+}

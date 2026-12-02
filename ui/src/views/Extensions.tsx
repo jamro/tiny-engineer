@@ -9,6 +9,11 @@ import { useResettableState } from "../useResettableState";
 
 const PUSH_BUTTON_PINS = [6, 7, 20, 21] as const;
 
+const MIC_EVENT_ROWS = [
+  { key: "down", api: "mic.down", when: "Press" },
+  { key: "up", api: "mic.up", when: "Release" },
+] as const;
+
 const BUTTON_EVENT_ROWS = [
   { key: "down", api: "button.down", when: "Press" },
   { key: "up", api: "button.up", when: "Release" },
@@ -27,6 +32,9 @@ function draftFrom(settings: Settings) {
   return {
     pushButton: settings.push_button,
     pushButtonPin: settings.push_button_pin,
+    mic: settings.mic,
+    micDataPin: settings.mic_data_pin,
+    micPttPin: settings.mic_ptt_pin,
     lcd1602: settings.lcd1602,
     lcd1602BacklightSleep: settings.lcd1602_backlight_sleep,
     lcd1602WelcomeHello: settings.lcd1602_welcome_hello,
@@ -49,6 +57,18 @@ function extensionsPatch(draft: ExtensionsDraft, settings: Settings): Record<str
 
   if (draft.pushButtonPin !== settings.push_button_pin) {
     patch.push_button_pin = draft.pushButtonPin;
+  }
+
+  if (draft.mic !== settings.mic) {
+    patch.mic = draft.mic;
+  }
+
+  if (draft.micDataPin !== settings.mic_data_pin) {
+    patch.mic_data_pin = draft.micDataPin;
+  }
+
+  if (draft.micPttPin !== settings.mic_ptt_pin) {
+    patch.mic_ptt_pin = draft.micPttPin;
   }
 
   if (draft.lcd1602 !== settings.lcd1602) {
@@ -198,6 +218,97 @@ function ExtensionsForm({
                 <p className="hint">
                   Out: <code>ws://&lt;host&gt;:81/events</code> and serial <code>Evt</code>. No
                   extra HTTP endpoints for the button itself.
+                </p>
+              </div>
+            ) : null}
+          </div>
+        </ConfigSection>
+
+        <ConfigSection title="Microphone" apply="now">
+          <div className="form-group">
+            <div className="toggle-row toggle-row-enable">
+              <input
+                type="checkbox"
+                id="ext-mic"
+                checked={draft.mic}
+                onChange={(event) => set({ mic: event.currentTarget.checked })}
+              />
+              <label htmlFor="ext-mic">Enable extension</label>
+            </div>
+            {draft.mic ? (
+              <div className="ext-details">
+                <div className="field-head">
+                  <span>Data pin</span>
+                </div>
+                <div className="choice-row" role="radiogroup" aria-label="Microphone data pin">
+                  {PUSH_BUTTON_PINS.map((pin) => {
+                    const id = `ext-mic-data-${pin}`;
+
+                    return (
+                      <label key={pin} className="choice-option" htmlFor={id}>
+                        <input
+                          type="radio"
+                          id={id}
+                          name="ext-mic-data"
+                          value={pin}
+                          checked={draft.micDataPin === pin}
+                          onChange={() => set({ micDataPin: pin })}
+                        />
+                        <span>GP{pin}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <div className="field-head">
+                  <span>Button pin</span>
+                </div>
+                <div className="choice-row" role="radiogroup" aria-label="Microphone button pin">
+                  {PUSH_BUTTON_PINS.map((pin) => {
+                    const id = `ext-mic-ptt-${pin}`;
+
+                    return (
+                      <label key={pin} className="choice-option" htmlFor={id}>
+                        <input
+                          type="radio"
+                          id={id}
+                          name="ext-mic-ptt"
+                          value={pin}
+                          checked={draft.micPttPin === pin}
+                          onChange={() => set({ micPttPin: pin })}
+                        />
+                        <span>GP{pin}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+                <p className="hint">
+                  Power the microphone from Extension port 3.3 V, not servo 5 V. Tie SEL to ground.
+                  BCLK and LRC come from the Extension port clocks. Data on GP{draft.micDataPin}.
+                  Button between GP{draft.micPttPin} and GND, active-low. The two pins must differ.
+                  PCM has no HTTP route and is not on the event hub. Speaker clips stay quiet while
+                  the button is held and a cut clip does not resume.
+                </p>
+                <div className="field-head">
+                  <span>Events</span>
+                </div>
+                <div className="ext-events" role="group" aria-label="Microphone events">
+                  <div className="ext-event-row ext-event-head" aria-hidden="true">
+                    <span>Emitted event</span>
+                    <span>When</span>
+                  </div>
+                  {MIC_EVENT_ROWS.map((row) => (
+                    <div key={row.key} className="ext-event-row">
+                      <div className="ext-event-meta">
+                        <code>{row.api}</code>
+                      </div>
+                      <span className="ext-event-when">{row.when}</span>
+                    </div>
+                  ))}
+                </div>
+                <p className="hint">
+                  Edges: <code>ws://&lt;host&gt;:81/events</code> and serial <code>Evt</code> (
+                  <code>source</code> <code>mic</code>). PCM: <code>ws://&lt;host&gt;:81/mic</code>{" "}
+                  and serial stream kind 5.
                 </p>
               </div>
             ) : null}

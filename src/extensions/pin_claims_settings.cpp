@@ -11,6 +11,10 @@ size_t pinClaimsCollect(const SettingsValues& values, ExtPinClaim* out, size_t m
     n++;
   }
 
+  if (n < maxOut && pinClaimMic(values.mic, values.micDataPin, values.micPttPin, out[n])) {
+    n++;
+  }
+
   return n;
 }
 

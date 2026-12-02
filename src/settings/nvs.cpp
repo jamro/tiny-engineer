@@ -72,6 +72,24 @@ void SettingsValues::load() {
     }
   }
 
+  if (g_settingsPrefs.isKey(kKeyMic)) {
+    mic = g_settingsPrefs.getBool(kKeyMic, mic);
+  }
+
+  if (g_settingsPrefs.isKey(kKeyMicDataPin)) {
+    const uint32_t storedPin = g_settingsPrefs.getUInt(kKeyMicDataPin, micDataPin);
+    if (storedPin <= UINT8_MAX && settingsValidateMicPin(static_cast<uint8_t>(storedPin))) {
+      micDataPin = static_cast<uint8_t>(storedPin);
+    }
+  }
+
+  if (g_settingsPrefs.isKey(kKeyMicPttPin)) {
+    const uint32_t storedPin = g_settingsPrefs.getUInt(kKeyMicPttPin, micPttPin);
+    if (storedPin <= UINT8_MAX && settingsValidateMicPin(static_cast<uint8_t>(storedPin))) {
+      micPttPin = static_cast<uint8_t>(storedPin);
+    }
+  }
+
   loadText(pushButtonSoundDown, kKeyBtnSndDn, settingsValidatePushButtonSound);
   loadText(pushButtonSoundUp, kKeyBtnSndUp, settingsValidatePushButtonSound);
   loadText(pushButtonSoundClick, kKeyBtnSndClk, settingsValidatePushButtonSound);
@@ -180,6 +198,9 @@ bool writeValues(const SettingsValues& values, const SettingsValues& before, boo
   putBool(kKeySerialLog, values.serialLog, before.serialLog);
   putBool(kKeyPushButton, values.pushButton, before.pushButton);
   putUInt(kKeyPushButtonPin, values.pushButtonPin, before.pushButtonPin);
+  putBool(kKeyMic, values.mic, before.mic);
+  putUInt(kKeyMicDataPin, values.micDataPin, before.micDataPin);
+  putUInt(kKeyMicPttPin, values.micPttPin, before.micPttPin);
   putBool(kKeyLcd1602, values.lcd1602, before.lcd1602);
   putBool(kKeyLcd1602Bl, values.lcd1602BacklightSleep, before.lcd1602BacklightSleep);
   putBool(kKeyLcd1602Hi, values.lcd1602WelcomeHello, before.lcd1602WelcomeHello);
@@ -260,6 +281,11 @@ bool saveSettings(const SettingsPatch& patch) {
 
   SettingsValues next = g_settings;
   next.apply(patch);
+
+  if (!settingsValidateMicPin(next.micDataPin) || !settingsValidateMicPin(next.micPttPin) ||
+      next.micDataPin == next.micPttPin) {
+    return false;
+  }
 
   if (settingsPinClaimConflict(next)) {
     return false;

@@ -18,6 +18,9 @@ struct SettingsValues {
   bool serialLog;
   bool pushButton;
   uint8_t pushButtonPin;
+  bool mic;
+  uint8_t micDataPin;
+  uint8_t micPttPin;
   char pushButtonSoundDown[SETTINGS_PUSH_BUTTON_SOUND_MAX_LEN + 1];
   char pushButtonSoundUp[SETTINGS_PUSH_BUTTON_SOUND_MAX_LEN + 1];
   char pushButtonSoundClick[SETTINGS_PUSH_BUTTON_SOUND_MAX_LEN + 1];
