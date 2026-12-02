@@ -32,12 +32,14 @@ function noteMicEvent(line, sink) {
  * @param {{
  *   follow?: typeof followDaemonChannel,
  *   loadWebSocket?: () => Promise<{ default: new (url: string, options: object) => unknown }>,
+ *   connectTimeoutMs?: number,
  * }} [deps]
  */
 export async function runRecord(out, argv, deps = {}) {
   const follow = deps.follow ?? followDaemonChannel;
   const loadWebSocket = deps.loadWebSocket ?? (() => import("ws"));
   const onceGraceMs = 100;
+  const connectTimeoutMs = deps.connectTimeoutMs ?? deviceWebSocketOptions.handshakeTimeout;
   const once = argv.includes("--once");
   const opts = parseCommonArgs(argv.filter((arg) => arg !== "--once"));
   if (opts.error) {
@@ -192,33 +194,70 @@ Serial uses the host daemon and does not open the tty.
       const mic = new WebSocketImpl(micUrl, deviceWebSocketOptions);
       const events = new WebSocketImpl(eventsUrl, deviceWebSocketOptions);
       let settled = false;
+      let micOpen = false;
+      let eventsOpen = false;
+
+      /**
+       * close() waits for a handshake that may never start. terminate()
+       * aborts the TCP socket, including one still in SYN.
+       * @param {{ terminate?: () => void, close?: () => void }} sock
+       */
+      const kill = (sock) => {
+        if (typeof sock.terminate === "function") sock.terminate();
+        else sock.close?.();
+      };
 
       const fail = (err, which) => {
         if (settled) return;
         clearUpTimer();
+        clearTimeout(openTimer);
         settled = true;
         const raw = err instanceof Error ? err.message : String(err);
         const hidden = token ? raw.split(token).join("***") : raw;
         out.error(which ? `${which}: ${hidden}` : hidden);
         process.exitCode = 1;
         sink.finish();
-        mic.close();
-        events.close();
+        kill(mic);
+        kill(events);
         resolve(undefined);
       };
 
       const done = (code) => {
         if (settled) return;
         clearUpTimer();
+        clearTimeout(openTimer);
         settled = true;
         process.exitCode = code;
         sink.finish();
-        mic.close();
-        events.close();
+        kill(mic);
+        kill(events);
         resolve(undefined);
       };
 
+      const openTimer = setTimeout(() => {
+        const which = micOpen ? "/events" : "/mic";
+        fail(new Error("timed out waiting for the robot"), which);
+      }, connectTimeoutMs);
+
+      const noteConnected = () => {
+        if (!micOpen || !eventsOpen) return;
+        clearTimeout(openTimer);
+        out.info(once ? "connected — hold the button" : "connected (Ctrl+C to stop)");
+      };
+
+      if (ac.signal.aborted) {
+        done(process.exitCode ?? 0);
+        return;
+      }
       ac.signal.addEventListener("abort", () => done(process.exitCode ?? 0));
+      mic.on("open", () => {
+        micOpen = true;
+        noteConnected();
+      });
+      events.on("open", () => {
+        eventsOpen = true;
+        noteConnected();
+      });
       mic.on("message", (data) => {
         const frame = Buffer.isBuffer(data) ? data : Buffer.from(data);
         sink.chunk(frame);

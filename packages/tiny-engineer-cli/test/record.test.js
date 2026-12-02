@@ -183,3 +183,80 @@ test("record does not open sockets when SIGINT arrives during the ws import", as
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("record gives up when the robot never accepts the sockets", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-record-"));
+  const dest = join(dir, "take.wav");
+  const prev = process.exitCode;
+  const lines = [];
+  const out = createOutput({
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  /** @type {{ terminated: boolean }[]} */
+  const sockets = [];
+  try {
+    await runRecord(out, ["--transport", "http", dest, "--url", "http://robot.local", "--once"], {
+      connectTimeoutMs: 30,
+      loadWebSocket: async () => ({
+        default: class FakeSocket {
+          constructor() {
+            this.terminated = false;
+            sockets.push(this);
+          }
+          on() {}
+          close() {}
+          terminate() {
+            this.terminated = true;
+          }
+        },
+      }),
+    });
+    assert.equal(process.exitCode, 1);
+    assert.equal(sockets.length, 2);
+    assert.equal(sockets.every((sock) => sock.terminated), true);
+    assert.match(lines.join("\n"), /timed out waiting for the robot/);
+    assert.equal(existsSync(dest), false);
+  } finally {
+    process.exitCode = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("SIGINT while the sockets are still connecting terminates them", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-record-"));
+  const dest = join(dir, "take.wav");
+  const prev = process.exitCode;
+  const lines = [];
+  const out = createOutput({
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  /** @type {{ terminated: boolean }[]} */
+  const sockets = [];
+  try {
+    await runRecord(out, ["--transport", "http", dest, "--url", "http://robot.local", "--once"], {
+      connectTimeoutMs: 5000,
+      loadWebSocket: async () => ({
+        default: class FakeSocket {
+          constructor() {
+            this.terminated = false;
+            sockets.push(this);
+            if (sockets.length === 2) process.emit("SIGINT");
+          }
+          on() {}
+          close() {}
+          terminate() {
+            this.terminated = true;
+          }
+        },
+      }),
+    });
+    assert.equal(process.exitCode, 0);
+    assert.equal(sockets.length, 2);
+    assert.equal(sockets.every((sock) => sock.terminated), true);
+  } finally {
+    process.exitCode = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
