@@ -891,6 +891,11 @@ Errors arrive before any audio plays:
 | `400` | `name must be talking, typing, reading, thinking, waiting or none` | `{name}` is unknown or has its own sound |
 | `415` | `expected 16-bit mono PCM at 22050 Hz` | WAV format or sample rate differs |
 | `415` | `not a WAV file`, `no audio data` | Body is not a RIFF/WAVE file, or has no `data` chunk |
+
+During playback:
+
+| Status | `error` | When |
+| --- | --- | --- |
 | `409` | `preempted` | Push-to-talk cut the clip. The speaker stopped; the clip does not resume |
 
 ## Errors

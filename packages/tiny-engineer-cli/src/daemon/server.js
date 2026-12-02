@@ -235,6 +235,8 @@ export async function serveDaemon(opts) {
         reactions.onPortOpened();
         writeState();
         const unsub = link.subscribe(channel, (line) => {
+          // A paused serial.audio reader must not grow the daemon queue for the whole hold.
+          if (channel === "serial.audio" && socket.writableLength > 65536) return;
           send(socket, { method: "event", params: { channel, data: line } });
         });
         const unsubDown = channel === "serial.logs"

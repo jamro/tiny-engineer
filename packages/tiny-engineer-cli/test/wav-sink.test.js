@@ -68,6 +68,39 @@ test("a new hold is not a gap and an empty finish leaves no file", () => {
   rmSync(dir, { recursive: true, force: true });
 });
 
+test("a late mic.down does not insert silence into the current hold", () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-wav-"));
+  const path = join(dir, "take.wav");
+  const sink = createPcmSink(path);
+  sink.chunk(frame(0, 4));
+  sink.down();
+  sink.chunk(frame(1, 5));
+  sink.finish();
+  const data = readFileSync(path).subarray(44);
+  assert.equal(data.length, MIC_CHUNK_SAMPLES * 2 * 2);
+  assert.equal(data.readInt16LE(0), 4);
+  assert.equal(data.readInt16LE(MIC_CHUNK_SAMPLES * 2), 5);
+  rmSync(dir, { recursive: true, force: true });
+});
+
+test("mic.down before a new hold still pads a dropped first chunk", () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-wav-"));
+  const path = join(dir, "take.wav");
+  const sink = createPcmSink(path);
+  sink.chunk(frame(0, 4));
+  sink.chunk(frame(1, 4));
+  sink.down();
+  sink.chunk(frame(1, 5));
+  sink.finish();
+  const data = readFileSync(path).subarray(44);
+  assert.equal(data.length, MIC_CHUNK_SAMPLES * 4 * 2);
+  assert.equal(data.readInt16LE(0), 4);
+  assert.equal(data.readInt16LE(MIC_CHUNK_SAMPLES * 2), 4);
+  assert.equal(data.readInt16LE(MIC_CHUNK_SAMPLES * 2 * 2), 0);
+  assert.equal(data.readInt16LE(MIC_CHUNK_SAMPLES * 3 * 2), 5);
+  rmSync(dir, { recursive: true, force: true });
+});
+
 test("stdout sink is raw pcm without a riff header", () => {
   const chunks = [];
   const original = process.stdout.write;

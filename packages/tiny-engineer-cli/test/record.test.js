@@ -112,3 +112,74 @@ test("serial record writes a wav from daemon channel payloads", async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("serial record patches the wav when one follow rejects", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-record-"));
+  const dest = join(dir, "take.wav");
+  const prev = process.exitCode;
+  const lines = [];
+  const out = createOutput({
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  const frame = Buffer.alloc(4);
+  frame.writeUInt16LE(0, 0);
+  frame.writeInt16LE(25, 2);
+  try {
+    await runRecord(out, ["--transport", "serial", dest], {
+      follow: async (opts) => {
+        if (opts.channel === "serial.audio") {
+          opts.onLine(frame.toString("base64"));
+          await new Promise((resolve) => {
+            opts.signal?.addEventListener("abort", () => resolve("stop"));
+          });
+          return "stop";
+        }
+        throw new Error("daemon connection lost");
+      },
+    });
+    assert.equal(process.exitCode, 1);
+    assert.match(lines.join("\n"), /daemon connection lost/);
+    const wav = readFileSync(dest);
+    assert.equal(wav.toString("ascii", 0, 4), "RIFF");
+    assert.equal(wav.readUInt32LE(40), 2);
+    assert.equal(wav.readInt16LE(44), 25);
+  } finally {
+    process.exitCode = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("record does not open sockets when SIGINT arrives during the ws import", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-record-"));
+  const dest = join(dir, "take.wav");
+  const prev = process.exitCode;
+  const lines = [];
+  const out = createOutput({
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  let opened = 0;
+  try {
+    await runRecord(out, ["--transport", "http", dest, "--url", "http://robot.local"], {
+      loadWebSocket: async () => {
+        process.emit("SIGINT");
+        return {
+          default: class FakeSocket {
+            constructor() {
+              opened += 1;
+            }
+            on() {}
+            close() {}
+          },
+        };
+      },
+    });
+    assert.equal(opened, 0);
+    assert.equal(process.exitCode, 0);
+    assert.equal(existsSync(dest), false);
+  } finally {
+    process.exitCode = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

@@ -100,9 +100,15 @@ export async function subscribeOnce(opts) {
   opts.onSubscribed?.();
   return new Promise((resolve) => {
     let settled = false;
+    /** @type {(() => void) | null} */
+    let onAbort = null;
     const finish = (reason) => {
       if (settled) return;
       settled = true;
+      if (onAbort && opts.signal) {
+        opts.signal.removeEventListener("abort", onAbort);
+        onAbort = null;
+      }
       resolve(reason);
     };
     if (opts.signal) {
@@ -111,10 +117,11 @@ export async function subscribeOnce(opts) {
         finish("stop");
         return;
       }
-      opts.signal.addEventListener("abort", () => {
+      onAbort = () => {
         conn.socket.destroy();
         finish("stop");
-      }, { once: true });
+      };
+      opts.signal.addEventListener("abort", onAbort);
     }
     conn.socket.on("close", () => {
       setTimeout(() => finish("drop"), 30);

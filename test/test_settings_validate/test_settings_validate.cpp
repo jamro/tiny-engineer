@@ -323,6 +323,18 @@ void test_mic_pins() {
   patch.micPttPin = 20;
   TEST_ASSERT_NULL(patch.invalidField());
   TEST_ASSERT_NULL(settingsMicPinPatchError(patch, 6, 7));
+
+  uint8_t data = 7;
+  uint8_t ptt = 7;
+  settingsRepairMicPins(data, ptt);
+  TEST_ASSERT_EQUAL_UINT8(SETTINGS_DEFAULT_MIC_DATA_PIN, data);
+  TEST_ASSERT_EQUAL_UINT8(SETTINGS_DEFAULT_MIC_PTT_PIN, ptt);
+
+  data = 21;
+  ptt = 20;
+  settingsRepairMicPins(data, ptt);
+  TEST_ASSERT_EQUAL_UINT8(21, data);
+  TEST_ASSERT_EQUAL_UINT8(20, ptt);
 }
 
 int main() {

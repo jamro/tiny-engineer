@@ -169,6 +169,8 @@ bool settingsValidateWifiPassword(const char* wifiPassword);
 bool settingsValidateRgbOrder(const char* rgbOrder);
 bool settingsValidatePushButtonPin(uint8_t pin);
 bool settingsValidateMicPin(uint8_t pin);
+// Equal pins are a torn NVS write. Restore the stock pair so later patches can save.
+void settingsRepairMicPins(uint8_t& dataPin, uint8_t& pttPin);
 // False when either pin is outside the allowlist or both pins are the same.
 // `currentData` / `currentPtt` fill pins the patch leaves unset.
 const char* settingsMicPinPatchError(

@@ -90,6 +90,8 @@ void SettingsValues::load() {
     }
   }
 
+  settingsRepairMicPins(micDataPin, micPttPin);
+
   loadText(pushButtonSoundDown, kKeyBtnSndDn, settingsValidatePushButtonSound);
   loadText(pushButtonSoundUp, kKeyBtnSndUp, settingsValidatePushButtonSound);
   loadText(pushButtonSoundClick, kKeyBtnSndClk, settingsValidatePushButtonSound);

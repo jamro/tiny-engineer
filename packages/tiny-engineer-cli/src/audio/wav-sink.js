@@ -37,6 +37,7 @@ export function createPcmSink(dest) {
   let bytes = 0;
   /** @type {number | null} */
   let lastSeq = null;
+  let pendingDown = false;
   let finished = false;
 
   function ensure() {
@@ -72,7 +73,7 @@ export function createPcmSink(dest) {
       return bytes;
     },
     down() {
-      lastSeq = null;
+      pendingDown = true;
     },
     /**
      * @param {Buffer} frame sequence uint16 LE, then s16le samples
@@ -81,6 +82,11 @@ export function createPcmSink(dest) {
       if (finished || frame.length < 2) return;
       const seq = frame.readUInt16LE(0);
       const pcm = frame.subarray(2);
+      if (pendingDown) {
+        pendingDown = false;
+        const contiguous = lastSeq !== null && seq === ((lastSeq + 1) & 0xffff);
+        if (!contiguous) lastSeq = null;
+      }
       if (lastSeq === null) {
         silence(seq);
       } else if (seq > lastSeq) {

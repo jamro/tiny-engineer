@@ -119,9 +119,14 @@ public:
   }
 
   void onPcm(const int16_t* samples, size_t count) override {
+    if (preempted_) {
+      return;
+    }
     micPoll();
     if (playWriteDecision() == PlayWrite::Preempt) {
       preempted_ = true;
+      releaseBusy_();
+      micPoll();
       return;
     }
 

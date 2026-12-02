@@ -29,10 +29,15 @@ function noteMicEvent(line, sink) {
 /**
  * @param {import("../util/output.js").Output} out
  * @param {string[]} argv
- * @param {{ follow?: typeof followDaemonChannel }} [deps]
+ * @param {{
+ *   follow?: typeof followDaemonChannel,
+ *   loadWebSocket?: () => Promise<{ default: new (url: string, options: object) => unknown }>,
+ * }} [deps]
  */
 export async function runRecord(out, argv, deps = {}) {
   const follow = deps.follow ?? followDaemonChannel;
+  const loadWebSocket = deps.loadWebSocket ?? (() => import("ws"));
+  const onceGraceMs = 100;
   const once = argv.includes("--once");
   const opts = parseCommonArgs(argv.filter((arg) => arg !== "--once"));
   if (opts.error) {
@@ -77,16 +82,37 @@ Serial uses the host daemon and does not open the tty.
   const sink = createPcmSink(dest);
   const ac = new AbortController();
   let stopped = false;
+  /** @type {ReturnType<typeof setTimeout> | null} */
+  let upTimer = null;
+
+  const clearUpTimer = () => {
+    if (upTimer === null) return;
+    clearTimeout(upTimer);
+    upTimer = null;
+  };
 
   /**
    * @param {number} code
    */
   const stop = (code) => {
     if (stopped) return;
+    clearUpTimer();
     stopped = true;
     process.exitCode = code;
     sink.finish();
     ac.abort();
+  };
+
+  /**
+   * mic.up can beat the last PCM frame across two sockets.
+   * @param {() => void} finish
+   */
+  const armOnce = (finish) => {
+    if (stopped || upTimer !== null) return;
+    upTimer = setTimeout(() => {
+      upTimer = null;
+      finish();
+    }, onceGraceMs);
   };
 
   const onSigint = () => stop(0);
@@ -95,35 +121,45 @@ Serial uses the host daemon and does not open the tty.
   try {
     if (resolved.transport === "serial") {
       out.info(once ? "record serial --once" : "record serial (Ctrl+C to stop)");
-      await Promise.all([
-        follow({
-          channel: "serial.audio",
-          port: opts.port ?? null,
-          configDir: userConfigDir(),
-          signal: ac.signal,
-          onLine: (line) => sink.chunk(Buffer.from(line, "base64")),
-          onLinkDown: (reason) => {
-            if (reason === "release") return;
-            stop(1);
-          },
-        }),
-        follow({
-          channel: "serial.events",
-          port: opts.port ?? null,
-          configDir: userConfigDir(),
-          signal: ac.signal,
-          onLine: (line) => {
-            noteMicEvent(line, {
-              down: () => sink.down(),
-              onceUp: once ? () => stop(0) : undefined,
-            });
-          },
-          onLinkDown: (reason) => {
-            if (reason === "release") return;
-            stop(1);
-          },
-        }),
-      ]);
+      try {
+        await Promise.all([
+          follow({
+            channel: "serial.audio",
+            port: opts.port ?? null,
+            configDir: userConfigDir(),
+            signal: ac.signal,
+            onLine: (line) => sink.chunk(Buffer.from(line, "base64")),
+            onLinkDown: (reason) => {
+              if (reason === "release") return;
+              stop(1);
+            },
+          }),
+          follow({
+            channel: "serial.events",
+            port: opts.port ?? null,
+            configDir: userConfigDir(),
+            signal: ac.signal,
+            onLine: (line) => {
+              noteMicEvent(line, {
+                down: () => sink.down(),
+                onceUp: once ? () => armOnce(() => stop(0)) : undefined,
+              });
+            },
+            onLinkDown: (reason) => {
+              if (reason === "release") return;
+              stop(1);
+            },
+          }),
+        ]);
+      } catch (err) {
+        if (!stopped) {
+          out.error(err instanceof Error ? err.message : String(err));
+          process.exitCode = 1;
+          sink.finish();
+          stopped = true;
+          ac.abort();
+        }
+      }
       if (!stopped) sink.finish();
       return;
     }
@@ -143,12 +179,13 @@ Serial uses the host daemon and does not open the tty.
 
     let WebSocketImpl;
     try {
-      ({ default: WebSocketImpl } = await import("ws"));
+      ({ default: WebSocketImpl } = await loadWebSocket());
     } catch {
       out.error("record requires the ws package");
       process.exitCode = 1;
       return;
     }
+    if (stopped || ac.signal.aborted) return;
 
     out.info(`record ${redactEventsUrl(micUrl)}${once ? " --once" : " (Ctrl+C to stop)"}`);
     await new Promise((resolve) => {
@@ -158,6 +195,7 @@ Serial uses the host daemon and does not open the tty.
 
       const fail = (err, which) => {
         if (settled) return;
+        clearUpTimer();
         settled = true;
         const raw = err instanceof Error ? err.message : String(err);
         const hidden = token ? raw.split(token).join("***") : raw;
@@ -171,6 +209,7 @@ Serial uses the host daemon and does not open the tty.
 
       const done = (code) => {
         if (settled) return;
+        clearUpTimer();
         settled = true;
         process.exitCode = code;
         sink.finish();
@@ -188,7 +227,7 @@ Serial uses the host daemon and does not open the tty.
         const text = Buffer.isBuffer(data) ? data.toString("utf8") : String(data);
         noteMicEvent(text, {
           down: () => sink.down(),
-          onceUp: once ? () => done(0) : undefined,
+          onceUp: once ? () => armOnce(() => done(0)) : undefined,
         });
       });
       mic.on("error", (err) => fail(err, "/mic"));
@@ -197,8 +236,13 @@ Serial uses the host daemon and does not open the tty.
         if (settled) return;
         fail(new Error(sink.bytes > 0 ? "link dropped" : "microphone link closed"), "/mic");
       });
+      events.on("close", () => {
+        if (settled) return;
+        fail(new Error("events link closed"), "/events");
+      });
     });
   } finally {
+    clearUpTimer();
     process.removeListener("SIGINT", onSigint);
   }
 }

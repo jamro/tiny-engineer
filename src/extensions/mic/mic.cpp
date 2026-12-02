@@ -144,18 +144,30 @@ void rxTask(void* /*arg*/) {
   }
 }
 
-void ensureTask() {
+constexpr size_t kMicDrainPerPoll = 2;
+
+bool ensureTask() {
   if (g_task != nullptr) {
-    return;
+    return true;
   }
-  xTaskCreate(rxTask, "mic-rx", 6144, nullptr, 4, &g_task);
+  if (xTaskCreate(rxTask, "mic-rx", 6144, nullptr, 4, &g_task) != pdPASS) {
+    g_task = nullptr;
+    return false;
+  }
+  return g_task != nullptr;
 }
+
+void drain(size_t limit);
 
 bool startCapture() {
   if (g_holding) {
     return true;
   }
   if (apiBusyHeld()) {
+    return false;
+  }
+  if (!ensureTask()) {
+    serialLogPrintln("mic: capture task failed");
     return false;
   }
 
@@ -182,10 +194,7 @@ bool startCapture() {
   g_holding = true;
   g_capture = true;
   g_rxIdle = false;
-  ensureTask();
-  if (g_task != nullptr) {
-    xTaskNotifyGive(g_task);
-  }
+  xTaskNotifyGive(g_task);
   publishEdge(MicEdge::Down);
   return true;
 }
@@ -200,6 +209,8 @@ void stopCapture() {
     delay(1);
   }
   uninstallRx();
+  // rx is stopped, so the ring cannot refill. Send the tail before mic.up.
+  drain(kMicRingDepth);
   speakerI2sBegin();
   i2sReturnToSpeaker();
   g_holding = false;
@@ -220,10 +231,12 @@ void sendChunk(const MicChunk& chunk) {
   serialLinkTryEmitMicPcm(frame, length);
 }
 
-void drain() {
+void drain(size_t limit) {
   MicChunk chunk;
-  while (ringPop(chunk)) {
+  size_t n = 0;
+  while (n < limit && ringPop(chunk)) {
     sendChunk(chunk);
+    n++;
   }
 }
 
@@ -279,7 +292,12 @@ void micApplyFromSettings() {
   pinMode(g_buttonPin, INPUT_PULLUP);
   const bool levelHigh = digitalRead(g_buttonPin) == HIGH;
   g_logic.apply(true, levelHigh, static_cast<uint64_t>(esp_timer_get_time()));
-  ensureTask();
+  if (!ensureTask()) {
+    serialLogPrintln("mic: capture task failed");
+    pinMode(g_buttonPin, INPUT);
+    g_buttonPin = -1;
+    g_logic.apply(false, true, static_cast<uint64_t>(esp_timer_get_time()));
+  }
 }
 
 void micPoll() {
@@ -300,5 +318,5 @@ void micPoll() {
     }
   }
 
-  drain();
+  drain(kMicDrainPerPoll);
 }

@@ -138,6 +138,13 @@ bool settingsValidateMicPin(uint8_t pin) {
   return settingsValidatePushButtonPin(pin);
 }
 
+void settingsRepairMicPins(uint8_t& dataPin, uint8_t& pttPin) {
+  if (dataPin == pttPin) {
+    dataPin = SETTINGS_DEFAULT_MIC_DATA_PIN;
+    pttPin = SETTINGS_DEFAULT_MIC_PTT_PIN;
+  }
+}
+
 const char* settingsMicPinPatchError(
   const SettingsPatch& patch,
   uint8_t currentData,
