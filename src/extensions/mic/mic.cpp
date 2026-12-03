@@ -59,6 +59,18 @@ void enqueue(const MicChunk& chunk) {
   ringPush(chunk);
 }
 
+// True only after the speaker driver is back. A failed begin leaves the lease
+// Failed so later playback does not pass the speaker-write guard.
+bool restoreSpeaker() {
+  if (!speakerI2sBegin()) {
+    i2sMarkFailed();
+    serialLogPrintln("mic: speaker restore failed");
+    return false;
+  }
+  i2sReturnToSpeaker();
+  return true;
+}
+
 void installRx(gpio_num_t dataPin) {
   i2s_chan_config_t channel = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
   channel.dma_desc_num = 6;
@@ -177,8 +189,7 @@ bool startCapture() {
   digitalWrite(I2S_DIN, LOW);
   installRx(static_cast<gpio_num_t>(settingsMicDataPin()));
   if (g_rx == nullptr) {
-    speakerI2sBegin();
-    i2sReturnToSpeaker();
+    restoreSpeaker();
     serialLogPrintln("mic: I2S RX failed");
     return false;
   }
@@ -211,8 +222,10 @@ void stopCapture() {
   uninstallRx();
   // rx is stopped, so the ring cannot refill. Send the tail before mic.up.
   drain(kMicRingDepth);
-  speakerI2sBegin();
-  i2sReturnToSpeaker();
+  if (!restoreSpeaker()) {
+    // Keep the hold and the busy lock. The next release retries begin.
+    return;
+  }
   g_holding = false;
   if (apiBusyHeld()) {
     apiBusyRelease();

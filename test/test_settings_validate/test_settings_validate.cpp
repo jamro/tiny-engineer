@@ -319,6 +319,18 @@ void test_mic_pins() {
   );
 
   patch = SettingsPatch{};
+  patch.micDataPin = SETTINGS_DEFAULT_MIC_PTT_PIN;
+  TEST_ASSERT_EQUAL_STRING(
+    "mic_data_pin",
+    settingsMicPinPatchError(patch, SETTINGS_DEFAULT_MIC_DATA_PIN, SETTINGS_DEFAULT_MIC_PTT_PIN)
+  );
+
+  patch = SettingsPatch{};
+  patch.micDataPin = 6;
+  patch.micPttPin = 6;
+  TEST_ASSERT_EQUAL_STRING("mic_ptt_pin", settingsMicPinPatchError(patch, 20, 21));
+
+  patch = SettingsPatch{};
   patch.micDataPin = 21;
   patch.micPttPin = 20;
   TEST_ASSERT_NULL(patch.invalidField());

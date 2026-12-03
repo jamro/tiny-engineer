@@ -29,6 +29,16 @@ void test_mic_lease_blocks_speaker_writes() {
   TEST_ASSERT_TRUE(i2sSpeakerWriteAllowed());
 }
 
+void test_failed_restore_blocks_speaker_writes() {
+  i2sMarkFailed();
+  TEST_ASSERT_EQUAL(I2sOwner::Failed, i2sOwner());
+  TEST_ASSERT_FALSE(i2sSpeakerWriteAllowed());
+
+  i2sReturnToSpeaker();
+  TEST_ASSERT_EQUAL(I2sOwner::Speaker, i2sOwner());
+  TEST_ASSERT_TRUE(i2sSpeakerWriteAllowed());
+}
+
 void test_play_abort_preempts_the_chunk() {
   playClearAbort();
   TEST_ASSERT_FALSE(playAbortRequested());
@@ -43,6 +53,7 @@ int main() {
   UNITY_BEGIN();
   RUN_TEST(test_speaker_begin_matches_boot);
   RUN_TEST(test_mic_lease_blocks_speaker_writes);
+  RUN_TEST(test_failed_restore_blocks_speaker_writes);
   RUN_TEST(test_play_abort_preempts_the_chunk);
   return UNITY_END();
 }

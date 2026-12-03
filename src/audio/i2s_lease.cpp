@@ -36,6 +36,10 @@ void i2sReturnToSpeaker() {
   g_owner = I2sOwner::Speaker;
 }
 
+void i2sMarkFailed() {
+  g_owner = I2sOwner::Failed;
+}
+
 void playRequestAbort() {
   g_playAbort = true;
 }

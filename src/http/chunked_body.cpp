@@ -24,6 +24,33 @@ char lowerAscii(char c) {
   return c;
 }
 
+// RFC 9110 token character. A trailer field name is one or more of these.
+bool isTchar(uint8_t c) {
+  if ((c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) {
+    return true;
+  }
+  switch (c) {
+    case '!':
+    case '#':
+    case '$':
+    case '%':
+    case '&':
+    case '\'':
+    case '*':
+    case '+':
+    case '-':
+    case '.':
+    case '^':
+    case '_':
+    case '`':
+    case '|':
+    case '~':
+      return true;
+    default:
+      return false;
+  }
+}
+
 }  // namespace
 
 PlayBodyKind classifyPlayBody(bool hasContentLength, const char* transferEncoding) {
@@ -169,6 +196,19 @@ bool ChunkedBodyReader::takeTrailer(uint8_t byte) {
       sawCr_ = true;
       return true;
     }
+    // A non-empty trailer line is a field name and then a colon. The value is ignored.
+    if (!trailerSawColon_) {
+      if (byte == ':') {
+        if (trailerLen_ == 0) {
+          fail();
+          return false;
+        }
+        trailerSawColon_ = true;
+      } else if (!isTchar(byte)) {
+        fail();
+        return false;
+      }
+    }
     trailerLen_++;
     return true;
   }
@@ -181,7 +221,12 @@ bool ChunkedBodyReader::takeTrailer(uint8_t byte) {
     finished_ = true;
     return true;
   }
+  if (!trailerSawColon_) {
+    fail();
+    return false;
+  }
   trailerLen_ = 0;
+  trailerSawColon_ = false;
   return true;
 }
 
@@ -202,7 +247,14 @@ bool ChunkedBodyReader::parseSize() {
     }
     value = (value << 4) + static_cast<size_t>(digit);
   }
-  if (i < sizeFill_ && sizeLine_[i] != ';') {
+  // RFC 9112 allows spaces or tabs before a chunk-extension semicolon.
+  // Whitespace with no semicolon is still a bad size line.
+  size_t mark = i;
+  while (mark < sizeFill_ && (sizeLine_[mark] == ' ' || sizeLine_[mark] == '\t')) {
+    mark++;
+  }
+  const bool extension = mark < sizeFill_ && sizeLine_[mark] == ';';
+  if (i < sizeFill_ && !extension) {
     return false;
   }
   remaining_ = value;

@@ -7,6 +7,8 @@
 enum class I2sOwner : uint8_t {
   Speaker = 0,
   Mic = 1,
+  // speakerI2sBegin failed while handing the controller back. Writes stay blocked.
+  Failed = 2,
 };
 
 // Arguments of the stock speaker I2S.begin. Tests lock these so a mic
@@ -26,6 +28,7 @@ I2sOwner i2sOwner();
 bool i2sSpeakerWriteAllowed();
 void i2sTakeForMic();
 void i2sReturnToSpeaker();
+void i2sMarkFailed();
 
 void playRequestAbort();
 bool playAbortRequested();

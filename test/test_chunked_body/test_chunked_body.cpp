@@ -56,10 +56,63 @@ void test_chunk_extension_is_ignored() {
   TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
 }
 
+void test_whitespace_before_chunk_extension_is_ignored() {
+  const std::string body = "5 ;name=a\r\nhello\r\n0\t;ext\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 2);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Ended, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_trailing_space_without_extension_is_a_bad_frame() {
+  const std::string body = "5 \r\nhello\r\n0\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 1);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Error, status);
+}
+
 void test_trailers_are_consumed() {
   const std::string body = "5\r\nhello\r\n0\r\nX-Foo: bar\r\n\r\n";
   Capture capture;
   const ChunkedStatus status = feedSlices(capture, body, 4);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Ended, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_trailer_without_colon_is_a_bad_frame() {
+  const std::string body = "5\r\nhello\r\n0\r\nNoColon\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 3);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Error, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_trailer_name_with_space_is_a_bad_frame() {
+  const std::string body = "5\r\nhello\r\n0\r\nBad Name: x\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 2);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Error, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_trailer_without_a_name_is_a_bad_frame() {
+  const std::string body = "5\r\nhello\r\n0\r\n:bar\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 1);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Error, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_empty_trailer_value_is_consumed() {
+  const std::string body = "5\r\nhello\r\n0\r\nName:\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 1);
 
   TEST_ASSERT_EQUAL(ChunkedStatus::Ended, status);
   TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
@@ -104,7 +157,13 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_two_chunks_split_on_odd_boundaries);
   RUN_TEST(test_chunk_extension_is_ignored);
+  RUN_TEST(test_whitespace_before_chunk_extension_is_ignored);
+  RUN_TEST(test_trailing_space_without_extension_is_a_bad_frame);
   RUN_TEST(test_trailers_are_consumed);
+  RUN_TEST(test_trailer_without_colon_is_a_bad_frame);
+  RUN_TEST(test_trailer_name_with_space_is_a_bad_frame);
+  RUN_TEST(test_trailer_without_a_name_is_a_bad_frame);
+  RUN_TEST(test_empty_trailer_value_is_consumed);
   RUN_TEST(test_non_hex_size_is_a_bad_frame);
   RUN_TEST(test_terminating_chunk_ends_with_no_payload);
   RUN_TEST(test_chunked_without_length_streams);

@@ -51,6 +51,7 @@ private:
   size_t sizeFill_ = 0;
   size_t remaining_ = 0;
   size_t trailerLen_ = 0;
+  bool trailerSawColon_ = false;
   bool sawCr_ = false;
   bool failed_ = false;
   bool finished_ = false;

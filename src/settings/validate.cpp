@@ -161,6 +161,9 @@ const char* settingsMicPinPatchError(
   const uint8_t data = patch.micDataPin.value_or(currentData);
   const uint8_t ptt = patch.micPttPin.value_or(currentPtt);
   if (data == ptt) {
+    if (patch.micDataPin && !patch.micPttPin) {
+      return "mic_data_pin";
+    }
     return "mic_ptt_pin";
   }
 

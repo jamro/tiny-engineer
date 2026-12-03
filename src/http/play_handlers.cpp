@@ -78,17 +78,7 @@ public:
 
   void end() {
     if (preempted_ || playAbortRequested()) {
-      if (started_) {
-        if (animation_ == AnimationId::Talking) {
-          audioMotionEnd(millis());
-        }
-        setAnimationImmediately(animationIsContinuous(previous_) ? previous_ : AnimationId::None);
-      }
-      parser_.reset();
-      refusal_ = Refusal{409, "preempted"};
-      releaseBusy_();
-      micPoll();
-      playClearAbort();
+      endPreempted_();
       return;
     }
 
@@ -97,9 +87,19 @@ public:
       return;
     }
 
-    parser_->finish();
-    serialLogPrint("[play] end ms=");
-    serialLogPrintln(playedMs());
+    // A stall or a bad body already set refusal_. finish() would flush a
+    // partial batch through onPcm and start the animation before the 400.
+    if (!refusal_) {
+      parser_->finish();
+      // The last batch is delivered inside finish(). A press there sets
+      // preempted_ after the check above, and must still answer 409.
+      if (preempted_ || playAbortRequested()) {
+        endPreempted_();
+        return;
+      }
+      serialLogPrint("[play] end ms=");
+      serialLogPrintln(playedMs());
+    }
 
     if (started_) {
       if (animation_ == AnimationId::Talking) {
@@ -161,6 +161,9 @@ public:
 
   void onPcm(const int16_t* samples, size_t count) override {
     if (preempted_) {
+      // The upload still feeds PCM until Content-Length ends. Drain capture
+      // here so a release is seen and the ring is not overwritten.
+      micPoll();
       return;
     }
     micPoll();
@@ -217,6 +220,20 @@ private:
     }
   }
 
+  void endPreempted_() {
+    if (started_) {
+      if (animation_ == AnimationId::Talking) {
+        audioMotionEnd(millis());
+      }
+      setAnimationImmediately(animationIsContinuous(previous_) ? previous_ : AnimationId::None);
+    }
+    parser_.reset();
+    refusal_ = Refusal{409, "preempted"};
+    releaseBusy_();
+    micPoll();
+    playClearAbort();
+  }
+
   uint32_t playedMs() const {
     return static_cast<uint32_t>(parser_->samplesDelivered() * 1000ULL / SAMPLE_RATE);
   }
@@ -257,10 +274,11 @@ void PlaySession::readChunked(NetworkClient& client) {
       continue;
     }
 
-    // Size lines and trailers never reach onPcm, and each read restarts the idle timer.
+    // Size lines and trailers never reach onPcm. Poll every read so a press
+    // during a skipped metadata chunk is not stuck until that chunk ends.
+    micPoll();
+    pushButtonPoll();
     if (room == 0) {
-      micPoll();
-      pushButtonPoll();
       tickRobot();
       if (preempted_ || playAbortRequested()) {
         break;
