@@ -81,6 +81,7 @@ test("reply audio is raw PCM on the play socket and never HTTP", async () => {
   const result = await finished;
   assert.equal(result.status, 200);
   assert.equal(result.preempted, false);
+  assert.equal(socket.readyState, 3);
 });
 
 test("a preempted text frame completes the turn", async () => {

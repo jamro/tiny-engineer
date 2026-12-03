@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { IDLE_MS, PLAY_GAIN, TAIL_SAMPLES, createTurn } from "../src/turn.js";
+import { DROP_GAP_MS, IDLE_MS, PLAY_GAIN, TAIL_SAMPLES, createTurn } from "../src/turn.js";
 
 function identity(samples) {
   return Int16Array.from(samples);
@@ -11,8 +11,8 @@ function harness() {
   const calls = [];
   const plays = [];
   const errors = [];
-  /** @type {null | (() => void)} */
-  let timer = null;
+  /** @type {Record<number, () => void>} */
+  const pending = {};
   const live = {
     start() {
       calls.push(["start"]);
@@ -47,18 +47,27 @@ function harness() {
     resampleUp: identity,
     resampleDown: identity,
     schedule(fn, ms) {
-      assert.equal(ms, IDLE_MS);
-      timer = fn;
-      return timer;
+      assert.ok(ms === IDLE_MS || ms === DROP_GAP_MS);
+      pending[ms] = fn;
+      return fn;
     },
-    clearTimer() {
-      timer = null;
+    clearTimer(fn) {
+      for (const key of Object.keys(pending)) {
+        if (pending[Number(key)] === fn) delete pending[Number(key)];
+      }
     },
     onPlayError(result) {
       errors.push(result);
     },
   });
-  return { turn, calls, plays, errors, fireTimer: () => timer?.() };
+  return {
+    turn,
+    calls,
+    plays,
+    errors,
+    fireTimer: () => pending[IDLE_MS]?.(),
+    fireDrop: () => pending[DROP_GAP_MS]?.(),
+  };
 }
 
 test("audio is forwarded before release, then a silence tail and mute", () => {
@@ -144,6 +153,23 @@ test("latency is button-down to first audio and button-up to playback", () => {
   assert.equal(lines.includes("latency speak 300ms after up"), true);
   timed.reply(Int16Array.from([2]));
   assert.equal(lines.filter((line) => line.startsWith("latency")).length, 2);
+});
+
+test("a press drops audio until release, then the next reply plays", () => {
+  const { turn, plays } = harness();
+  turn.down();
+  turn.up();
+  turn.reply(Int16Array.from([1]));
+  assert.equal(plays.length, 1);
+
+  turn.down();
+  turn.reply(Int16Array.from([9, 9]));
+  turn.up();
+  assert.equal(plays.length, 1);
+
+  turn.reply(Int16Array.from([4]));
+  assert.equal(plays.length, 2);
+  assert.equal(plays[1].writes[0][0], 4 * PLAY_GAIN);
 });
 
 test("reply playback is gained and clamped to int16", () => {

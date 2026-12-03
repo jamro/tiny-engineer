@@ -2,7 +2,7 @@
 
 Host program that listens to the Tiny Engineer microphone extension and plays a GPT-Live reply on the robot speaker. It is not part of `tiny-engineer`. It does not use the host daemon. It talks to the robot over the port 81 sockets.
 
-The board is half-duplex. Hold the microphone button to talk. Release it, and the reply plays. Press the button again to interrupt playback.
+The board is half-duplex. Hold the microphone button to talk. Release it, and the reply plays. Press the button again to interrupt playback. Audio still arriving while the button is held is discarded. Audio after release is the next reply.
 
 Enable the `mic` extension on the robot before starting. Reply audio uses `ws://<host>:81/play`, not `POST /play`. The robot firmware must serve that path. Port 81 accepts 6 WebSocket clients. A daemon reaction listener may already be using one.
 

@@ -1,5 +1,7 @@
 export const TAIL_SAMPLES = 9600;
 export const IDLE_MS = 1000;
+/** Reply frames are about 100 ms apart. A longer hole is a new utterance. */
+export const DROP_GAP_MS = 300;
 /** Live speech sits well below the test WAV. 3 is about +9.5 dB. */
 export const PLAY_GAIN = 3;
 
@@ -73,6 +75,29 @@ export function createTurn(deps) {
   let upAt = null;
   let heard = false;
   let spoke = false;
+  let dropping = false;
+  /** @type {unknown} */
+  let dropTimer = null;
+
+  function clearDrop() {
+    if (dropTimer === null) return;
+    clearTimer(dropTimer);
+    dropTimer = null;
+  }
+
+  function armDrop() {
+    clearDrop();
+    dropTimer = schedule(() => {
+      dropTimer = null;
+      dropping = false;
+      log("reply drop ended");
+    }, DROP_GAP_MS);
+  }
+
+  function stopDrop() {
+    dropping = false;
+    clearDrop();
+  }
 
   function noteReply() {
     if (heard || downAt === null) return;
@@ -136,6 +161,7 @@ export function createTurn(deps) {
     down() {
       buttonDown = true;
       ensureStarted();
+      const interrupted = play !== null;
       if (play) {
         clearIdle();
         const current = play;
@@ -148,7 +174,14 @@ export function createTurn(deps) {
       upAt = null;
       heard = false;
       spoke = false;
+      if (interrupted) {
+        dropping = true;
+        armDrop();
+      } else {
+        stopDrop();
+      }
       log("listen");
+      if (interrupted) log("reply drop");
       live.unmute();
     },
     /** @param {ArrayLike<number>} samples */
@@ -160,6 +193,8 @@ export function createTurn(deps) {
     up() {
       buttonDown = false;
       if (state !== "listen") return;
+      // The interrupted utterance ends here. Later PCM is the new reply.
+      stopDrop();
       upAt = now();
       live.append(new Int16Array(TAIL_SAMPLES));
       live.mute();
@@ -172,6 +207,10 @@ export function createTurn(deps) {
     /** @param {ArrayLike<number>} samples */
     reply(samples) {
       const pcm = Int16Array.from(samples);
+      if (dropping) {
+        armDrop();
+        return;
+      }
       noteReply();
       if (buttonDown || state === "listen") {
         queued.push(pcm);

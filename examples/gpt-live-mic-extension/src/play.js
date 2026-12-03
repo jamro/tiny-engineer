@@ -86,6 +86,8 @@ export function startPlay({
     settled = true;
     clearTimer();
     resolveResult(value);
+    // One clip, one socket. Leaving it open fills the robot's 6 client slots.
+    if (socket.readyState === 0 || socket.readyState === 1) socket.close();
   }
 
   /**
