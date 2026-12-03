@@ -1,4 +1,5 @@
 import { pcmBytes } from "./pcm.js";
+import { socketFault } from "./socket_fault.js";
 
 export const LIVE_URL = "wss://api.openai.com/v1/live/sessions";
 
@@ -101,8 +102,9 @@ export function createLiveSession({ apiKey, url = LIVE_URL, socket, onPcm, onClo
     }
     log(`live event ${type}`);
   });
-  ws.on("error", () => {
-    log("live error");
+  ws.on("error", (err) => {
+    const detail = socketFault(err);
+    log(`live error${detail ? ` ${detail}` : ""}`);
   });
   ws.on("close", (code) => {
     log(`live socket closed ${code ?? ""}`);

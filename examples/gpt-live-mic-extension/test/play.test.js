@@ -148,3 +148,25 @@ test("a long reply is split under the frame cap and end waits for the paced fram
   assert.equal(binsAfter[2].readInt16LE(0), 9);
   assert.equal(socket.sent.at(-1), '{"end":true}');
 });
+
+test("play open is logged on handshake and an error keeps its code", async () => {
+  const { FakeSocket, created } = fakeSockets();
+  /** @type {string[]} */
+  const lines = [];
+  const play = startPlay({
+    baseUrl: "http://robot.local",
+    token: "sekret",
+    WebSocketImpl: FakeSocket,
+    log: (line) => lines.push(line),
+  });
+  const socket = created[0];
+  assert.ok(socket);
+  socket.emit("open");
+  const fault = new Error("connect ECONNREFUSED 127.0.0.1:81?token=sekret");
+  fault.code = "ECONNREFUSED";
+  socket.emit("error", fault);
+  await play.done;
+  assert.equal(lines[0], "play open");
+  assert.match(lines[1], /^play error ECONNREFUSED connect ECONNREFUSED 127\.0\.0\.1:81/);
+  assert.equal(lines.join("\n").includes("sekret"), false);
+});

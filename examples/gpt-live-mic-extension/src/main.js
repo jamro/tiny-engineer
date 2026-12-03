@@ -7,6 +7,7 @@ import { loadEnvFile, mergeEnv } from "./env-file.js";
 import { createLiveSession } from "./live.js";
 import { createHoldAssembler, parseMicFrame } from "./mic.js";
 import { playSocketUrl, startPlay } from "./play.js";
+import { socketFault } from "./socket_fault.js";
 import { createDownsampler, createUpsampler } from "./resample.js";
 import { createTurn } from "./turn.js";
 
@@ -96,6 +97,7 @@ export function readConfig(env, io = {}) {
  *     emitEvent?: (event: object) => void,
  *   },
  *   bindSignal?: (name: string, fn: () => void) => void,
+ *   WebSocketImpl?: new (url: string) => WebSocket,
  * }} options
  * @returns {Promise<number>}
  */
@@ -200,8 +202,9 @@ export function runSession(options) {
   const connect =
     options.connect ??
     ((endpoints) => {
-      const mic = new WebSocket(endpoints.mic);
-      const events = new WebSocket(endpoints.events);
+      const WS = options.WebSocketImpl ?? WebSocket;
+      const mic = new WS(endpoints.mic);
+      const events = new WS(endpoints.events);
       watchSocket("mic", mic);
       watchSocket("events", events);
       mic.on("message", (data) => {
@@ -222,16 +225,24 @@ export function runSession(options) {
       };
     });
 
+  let robotDown = false;
+
   /**
    * @param {string} name
    * @param {WebSocket} socket
    */
   function watchSocket(name, socket) {
     socket.on("open", () => log(`${name} open`));
-    socket.on("error", () => error(`${name} error`));
+    socket.on("error", (err) => {
+      const detail = socketFault(err);
+      error(`${name} error${detail ? ` ${detail}` : ""}`);
+    });
     socket.on("close", (code, reason) => {
       const why = Buffer.isBuffer(reason) ? reason.toString("utf8") : String(reason || "");
       error(`${name} closed ${code ?? ""}${why ? ` ${why}` : ""}`);
+      if (stopping || robotDown) return;
+      robotDown = true;
+      error("robot down, no reconnect");
     });
   }
 

@@ -1,6 +1,7 @@
 import WebSocket from "ws";
 
 import { pcmBytes } from "./pcm.js";
+import { socketFault } from "./socket_fault.js";
 
 /** Links2004 drops the socket when one frame exceeds 15 KiB. 2048 samples is 4 KiB. */
 export const PLAY_FRAME_SAMPLES = 2048;
@@ -151,6 +152,7 @@ export function startPlay({
   }
 
   socket.on("open", () => {
+    log(`play open${sinceName()}`);
     flush();
     pump();
   });
@@ -183,8 +185,9 @@ export function startPlay({
       settle({ status: 400, body, error, preempted: false });
     }
   });
-  socket.on("error", () => {
-    log(`play error${sinceName()}`);
+  socket.on("error", (err) => {
+    const detail = socketFault(err);
+    log(`play error${detail ? ` ${detail}` : ""}${sinceName()}`);
     settle({ status: 0, body: "", error: "play socket error", preempted: false });
   });
   socket.on("close", (code) => {

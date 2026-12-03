@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { EventEmitter } from "node:events";
 import test from "node:test";
 
 import { createLogStamp, runSession } from "../src/main.js";
@@ -95,4 +96,82 @@ test("secrets stay off the output while the session runs", async () => {
   assert.equal(output.includes(KEY), false);
   assert.match(output, /listening mic=ws:\/\/robot\.local:81\/mic\/? /);
   assert.doesNotMatch(output, /token=/);
+});
+
+/**
+ * @returns {typeof FakeSocket}
+ */
+function robotSockets() {
+  /** @type {InstanceType<typeof FakeSocket>[]} */
+  const created = [];
+  class FakeSocket extends EventEmitter {
+    /**
+     * @param {string} url
+     */
+    constructor(url) {
+      super();
+      this.url = url;
+      created.push(this);
+    }
+
+    close() {}
+  }
+  return { FakeSocket, created };
+}
+
+test("a robot socket error is logged once as down and keeps the error code", async () => {
+  const { FakeSocket, created } = robotSockets();
+  const io = capture();
+  /** @type {Record<string, () => void>} */
+  const signals = {};
+  const code = runSession({
+    env: { TINY_ENGINEER_URL: "http://robot.local", OPENAI_API_KEY: KEY, TINY_ENGINEER_TOKEN: TOKEN },
+    log: io.log,
+    error: io.error,
+    openLive() {
+      return { start() {}, append() {}, mute() {}, unmute() {}, close() {} };
+    },
+    WebSocketImpl: FakeSocket,
+    bindSignal(name, fn) {
+      signals[name] = fn;
+    },
+  });
+  assert.equal(created.length, 2);
+  const fault = new Error("connect ETIMEDOUT 10.0.0.5:81");
+  fault.code = "ETIMEDOUT";
+  created[0]?.emit("error", fault);
+  created[0]?.emit("close", 1006, Buffer.from(""));
+  created[1]?.emit("error", fault);
+  created[1]?.emit("close", 1006, Buffer.from(""));
+  const output = io.lines.join("\n");
+  assert.match(output, /mic error ETIMEDOUT connect ETIMEDOUT 10\.0\.0\.5:81/);
+  assert.match(output, /events error ETIMEDOUT connect ETIMEDOUT 10\.0\.0\.5:81/);
+  assert.equal(output.match(/robot down, no reconnect/g)?.length, 1);
+  assert.equal(output.includes(TOKEN), false);
+  signals.SIGINT?.();
+  assert.equal(await code, 0);
+});
+
+test("an intentional stop does not log robot down", async () => {
+  const { FakeSocket, created } = robotSockets();
+  const io = capture();
+  /** @type {Record<string, () => void>} */
+  const signals = {};
+  const code = runSession({
+    env: { TINY_ENGINEER_URL: "http://robot.local", OPENAI_API_KEY: KEY },
+    log: io.log,
+    error: io.error,
+    openLive() {
+      return { start() {}, append() {}, mute() {}, unmute() {}, close() {} };
+    },
+    WebSocketImpl: FakeSocket,
+    bindSignal(name, fn) {
+      signals[name] = fn;
+    },
+  });
+  signals.SIGINT?.();
+  created[0]?.emit("close", 1000, Buffer.from(""));
+  created[1]?.emit("close", 1000, Buffer.from(""));
+  assert.equal(io.lines.some((line) => line.includes("robot down")), false);
+  assert.equal(await code, 0);
 });
