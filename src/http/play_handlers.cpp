@@ -11,6 +11,7 @@
 #include "extensions/mic/mic.h"
 #include "extensions/push_button/push_button.h"
 #include "http/access.h"
+#include "http/chunked_body.h"
 #include "http/handlers.h"
 #include "http/response.h"
 #include "pins.h"
@@ -22,6 +23,8 @@
 namespace {
 
 constexpr size_t kPlayPrefixLen = sizeof("/play/") - 1;
+constexpr uint32_t kChunkedIdleMs = 30000;
+constexpr size_t kChunkReadMax = 512;
 
 // One POST /play request. loop() is blocked while the body streams, so the
 // session runs tickRobot() between speaker writes.
@@ -32,6 +35,8 @@ public:
     started_ = false;
     heldBusy_ = false;
     preempted_ = false;
+    silent_ = false;
+    stopClient_ = false;
     refusal_ = Refusal::check(server, Access::Configured);
 
     if (refusal_) {
@@ -101,14 +106,46 @@ public:
     releaseBusy_();
   }
 
+  bool refused() const {
+    return refusal_.has_value();
+  }
+
+  bool stopClient() const {
+    return stopClient_;
+  }
+
+  void setStopClient(bool stop) {
+    stopClient_ = stop;
+  }
+
+  void failBody(int code, const char* message) {
+    if (!refusal_) {
+      refusal_ = Refusal{code, message};
+    }
+  }
+
+  void markDisconnected() {
+    if (!preempted_ && !playAbortRequested()) {
+      silent_ = true;
+    }
+  }
+
+  void readChunked(NetworkClient& client);
+
   void respond(WebServer& server) {
+    if (silent_) {
+      return;
+    }
+
     if (refusal_) {
       refusal_->send(server);
       return;
     }
 
-    if (parser_->failed()) {
-      sendError(server, 415, parser_->error());
+    if (!parser_ || parser_->failed()) {
+      if (parser_) {
+        sendError(server, 415, parser_->error());
+      }
       return;
     }
 
@@ -159,6 +196,8 @@ private:
   bool started_ = false;
   bool heldBusy_ = false;
   bool preempted_ = false;
+  bool silent_ = false;
+  bool stopClient_ = false;
   std::optional<Refusal> refusal_;
 
   void releaseBusy_() {
@@ -173,6 +212,86 @@ private:
   }
 };
 
+void onChunkPayload(const uint8_t* data, size_t length, void* user) {
+  static_cast<PlaySession*>(user)->feed(data, length);
+}
+
+void PlaySession::readChunked(NetworkClient& client) {
+  // recv on this core is non-blocking, so the idle gap is measured here.
+  // setTimeout keeps a later readBytes on this same client from using the 5 s default.
+  stopClient_ = true;
+  client.setTimeout(kChunkedIdleMs);
+  ChunkedBodyReader reader;
+  uint8_t buf[kChunkReadMax];
+  uint32_t idleStart = millis();
+
+  while (!preempted_ && !playAbortRequested() && !(parser_ && parser_->failed())) {
+    const size_t room = reader.payloadRemaining();
+    const int avail = client.available();
+    if (avail <= 0) {
+      micPoll();
+      pushButtonPoll();
+      tickRobot();
+      if (preempted_ || playAbortRequested()) {
+        break;
+      }
+      if (!client.connected()) {
+        markDisconnected();
+        break;
+      }
+      if (millis() - idleStart >= kChunkedIdleMs) {
+        failBody(400, "stream stalled");
+        break;
+      }
+      delay(1);
+      continue;
+    }
+
+    // Size lines and trailers never reach onPcm, and each read restarts the idle timer.
+    if (room == 0) {
+      micPoll();
+      pushButtonPoll();
+      tickRobot();
+      if (preempted_ || playAbortRequested()) {
+        break;
+      }
+    }
+
+    size_t want = static_cast<size_t>(avail);
+    if (room > 0) {
+      if (want > room) {
+        want = room;
+      }
+    } else {
+      want = 1;
+    }
+    if (want > kChunkReadMax) {
+      want = kChunkReadMax;
+    }
+
+    const int n = client.read(buf, want);
+    if (n <= 0) {
+      if (!client.connected()) {
+        markDisconnected();
+      } else {
+        failBody(400, "stream stalled");
+      }
+      break;
+    }
+    idleStart = millis();
+
+    const ChunkedFeedResult result = reader.feed(buf, static_cast<size_t>(n), onChunkPayload, this);
+    if (result.status == ChunkedStatus::Error) {
+      failBody(400, "bad chunked body");
+      break;
+    }
+    if (result.status == ChunkedStatus::Ended) {
+      stopClient_ = false;
+      break;
+    }
+  }
+}
+
 PlaySession g_session;
 
 }  // namespace
@@ -181,9 +300,34 @@ void handlePlayBody(WebServer& server) {
   HTTPRaw& raw = server.raw();
 
   switch (raw.status) {
-    case RAW_START:
+    case RAW_START: {
       g_session.begin(server);
+      // Keep the String alive: header() returns a temporary.
+      String encoding;
+      const char* encodingText = nullptr;
+      if (server.hasHeader("Transfer-Encoding")) {
+        encoding = server.header("Transfer-Encoding");
+        encodingText = encoding.c_str();
+      }
+      switch (classifyPlayBody(server.hasHeader("Content-Length"), encodingText)) {
+        case PlayBodyKind::Raw:
+          break;
+        case PlayBodyKind::BadEncoding:
+          g_session.failBody(400, "bad chunked body");
+          g_session.setStopClient(true);
+          break;
+        case PlayBodyKind::Chunked:
+          // The library reads only Content-Length bytes, which is 0 here.
+          // The body is still on the socket, so this handler drains it.
+          if (g_session.refused()) {
+            g_session.setStopClient(true);
+          } else {
+            g_session.readChunked(server.client());
+          }
+          break;
+      }
       break;
+    }
     case RAW_WRITE:
       g_session.feed(raw.buf, raw.currentSize);
       break;
@@ -198,4 +342,7 @@ void handlePlayBody(WebServer& server) {
 
 void handlePlayDone(WebServer& server) {
   g_session.respond(server);
+  if (g_session.stopClient()) {
+    server.client().stop();
+  }
 }

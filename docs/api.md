@@ -868,7 +868,7 @@ Streams a WAV to the speaker while one animation runs, then returns to the conti
 | Part | Value |
 | --- | --- |
 | Path | `/play` runs `talking`; `/play/{name}` runs `talking`, `typing`, `reading`, `thinking`, `waiting`, or `none`. Animations with their own sound are rejected so two clips never overlap |
-| Body | WAV, 16-bit mono PCM at 22050 Hz (the firmware `SAMPLE_RATE`). `Content-Length` is required. Chunks other than `fmt ` and `data` are skipped |
+| Body | WAV, 16-bit mono PCM at 22050 Hz (the firmware `SAMPLE_RATE`). A body with `Content-Length` is read exactly to that length. `Transfer-Encoding: chunked` with no `Content-Length` plays as HTTP chunks arrive; the WAV `data` chunk size is `0` or `0xFFFFFFFF`. If both headers are present, `Content-Length` wins. Chunks other than `fmt ` and `data` are skipped |
 | `Authorization` | `Bearer <token>` when `access_token` is set |
 
 The animation starts with the first audio sample, so a rejected request never moves the robot. While the clip plays the robot keeps its eyes, LED and sleep timer running, and the clip counts as activity. When the pose is `talking`, the firmware derives speech energy from the streamed PCM and drives reactive head/hand/eye motion; other poses ignore audio for motion.
@@ -892,11 +892,13 @@ Errors arrive before any audio plays:
 | `415` | `expected 16-bit mono PCM at 22050 Hz` | WAV format or sample rate differs |
 | `415` | `not a WAV file`, `no audio data` | Body is not a RIFF/WAVE file, or has no `data` chunk |
 
-During playback:
+While a chunked body is open, and after playback has started:
 
 | Status | `error` | When |
 | --- | --- | --- |
 | `409` | `preempted` | Push-to-talk cut the clip. The speaker stopped; the clip does not resume |
+| `400` | `stream stalled` | No further body byte for 30 seconds. The speaker stops and the play busy lock is released. Other routes keep their existing read timeout. A stall before any sample does not change the animation |
+| `400` | `bad chunked body` | `Transfer-Encoding` is not `chunked` and `Content-Length` is absent, or the chunked framing is invalid. Samples already accepted have played. A break before any sample does not change the animation |
 
 ## Errors
 

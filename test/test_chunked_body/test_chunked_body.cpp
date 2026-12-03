@@ -1,0 +1,115 @@
+#include <unity.h>
+
+#include <string>
+
+#include "http/chunked_body.h"
+
+namespace {
+
+struct Capture {
+  std::string payload;
+  ChunkedBodyReader reader;
+};
+
+void onPayload(const uint8_t* data, size_t length, void* user) {
+  static_cast<Capture*>(user)->payload.append(reinterpret_cast<const char*>(data), length);
+}
+
+// Feeds |body| in slices of |slice| bytes. Returns the status of the last feed.
+ChunkedStatus feedSlices(Capture& capture, const std::string& body, size_t slice) {
+  ChunkedStatus status = ChunkedStatus::NeedMore;
+  for (size_t offset = 0; offset < body.size();) {
+    const size_t n = body.size() - offset < slice ? body.size() - offset : slice;
+    const ChunkedFeedResult result = capture.reader.feed(
+      reinterpret_cast<const uint8_t*>(body.data() + offset),
+      n,
+      onPayload,
+      &capture
+    );
+    TEST_ASSERT_TRUE(result.consumed > 0 || result.status != ChunkedStatus::NeedMore);
+    offset += result.consumed;
+    status = result.status;
+    if (status != ChunkedStatus::NeedMore) {
+      break;
+    }
+  }
+  return status;
+}
+
+}  // namespace
+
+void test_two_chunks_split_on_odd_boundaries() {
+  const std::string body = "5\r\nhello\r\n5\r\nworld\r\n0\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 1);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Ended, status);
+  TEST_ASSERT_EQUAL_STRING("helloworld", capture.payload.c_str());
+}
+
+void test_chunk_extension_is_ignored() {
+  const std::string body = "5;name=a\r\nhello\r\n0\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 3);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Ended, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_trailers_are_consumed() {
+  const std::string body = "5\r\nhello\r\n0\r\nX-Foo: bar\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 4);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Ended, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_non_hex_size_is_a_bad_frame() {
+  const std::string body = "zz\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 1);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Error, status);
+  TEST_ASSERT_TRUE(capture.payload.empty());
+}
+
+void test_terminating_chunk_ends_with_no_payload() {
+  const std::string body = "0\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 1);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Ended, status);
+  TEST_ASSERT_TRUE(capture.payload.empty());
+}
+
+void test_chunked_without_length_streams() {
+  TEST_ASSERT_EQUAL(PlayBodyKind::Chunked, classifyPlayBody(false, "chunked"));
+  TEST_ASSERT_EQUAL(PlayBodyKind::Chunked, classifyPlayBody(false, "  ChUnKeD\t"));
+}
+
+void test_content_length_zero_does_not_stream() {
+  TEST_ASSERT_EQUAL(PlayBodyKind::Raw, classifyPlayBody(true, nullptr));
+}
+
+void test_both_headers_do_not_stream() {
+  TEST_ASSERT_EQUAL(PlayBodyKind::Raw, classifyPlayBody(true, "chunked"));
+}
+
+void test_gzip_without_length_does_not_stream() {
+  TEST_ASSERT_EQUAL(PlayBodyKind::BadEncoding, classifyPlayBody(false, "gzip"));
+}
+
+int main(int, char**) {
+  UNITY_BEGIN();
+  RUN_TEST(test_two_chunks_split_on_odd_boundaries);
+  RUN_TEST(test_chunk_extension_is_ignored);
+  RUN_TEST(test_trailers_are_consumed);
+  RUN_TEST(test_non_hex_size_is_a_bad_frame);
+  RUN_TEST(test_terminating_chunk_ends_with_no_payload);
+  RUN_TEST(test_chunked_without_length_streams);
+  RUN_TEST(test_content_length_zero_does_not_stream);
+  RUN_TEST(test_both_headers_do_not_stream);
+  RUN_TEST(test_gzip_without_length_does_not_stream);
+  return UNITY_END();
+}
