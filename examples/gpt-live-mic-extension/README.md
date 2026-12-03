@@ -1,0 +1,20 @@
+# GPT-Live microphone example
+
+Host program that listens to the Tiny Engineer microphone extension and plays a GPT-Live reply on the robot speaker. It is not part of `tiny-engineer`. It does not use the host daemon. It talks to the robot over the port 81 sockets.
+
+The board is half-duplex. Hold the microphone button to talk. Release it, and the reply plays. Press the button again to interrupt playback.
+
+Enable the `mic` extension on the robot before starting. Reply audio uses `ws://<host>:81/play`, not `POST /play`. The robot firmware must serve that path. Port 81 accepts 6 WebSocket clients. A daemon reaction listener may already be using one.
+
+Copy the example env file, fill it in, then start the program:
+
+```bash
+cp .env.example .env
+node src/main.js
+```
+
+`.env` lives in this directory (`examples/gpt-live-mic-extension/.env`), not in the shell's current directory. A missing file is fine. Variables already set in the process win over the file. `TINY_ENGINEER_URL` must be `http`. Leave `TINY_ENGINEER_TOKEN` empty when the robot has no access token. The process exits if the URL or `OPENAI_API_KEY` is missing. It logs socket open and close, microphone holds, live events, and play results. It does not print the token or the API key.
+
+```bash
+npm test
+```

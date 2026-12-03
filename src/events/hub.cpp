@@ -8,6 +8,12 @@
 #include <WebSocketsServer.h>
 #include <cstring>
 
+#include "animation.h"
+#include "api/busy.h"
+#include "audio/audio.h"
+#include "audio/audio_motion.h"
+#include "audio/i2s_lease.h"
+#include "audio/play_socket.h"
 #include "serial/link.h"
 #include "serial_log.h"
 #include "settings/settings.h"
@@ -15,13 +21,64 @@
 namespace {
 
 constexpr uint16_t kEventsPort = 81;
-constexpr size_t kMaxClients = 4;
+constexpr size_t kMaxClients = 6;
+constexpr size_t kPlaySliceSamples = 512;
+constexpr uint8_t kNoPlayOwner = 0xFF;
+constexpr const char* kPlayBusy = "{\"ok\":false,\"error\":\"busy\"}";
 
 enum class WsRole : uint8_t {
   None = 0,
   Events = 1,
   Mic = 2,
+  Play = 3,
 };
+
+class DevicePlaySink : public PlaySocketSink {
+public:
+  bool buttonHeld() override { return i2sOwner() == I2sOwner::Mic; }
+
+  bool tryAcquire() override { return apiBusyTryAcquire(); }
+
+  void release() override { apiBusyRelease(); }
+
+  void lockReleased() override { micPoll(); }
+
+  bool acceptName(const char* name, AnimationId& out) override {
+    if (!parseAnimationName(name, out)) {
+      return false;
+    }
+    return out == AnimationId::None || animationIsContinuous(out);
+  }
+
+  AnimationId currentPose() override { return getAnimation(); }
+
+  void startPose(AnimationId id) override { setAnimationImmediately(id); }
+
+  void restorePose(AnimationId previous) override {
+    setAnimationImmediately(animationIsContinuous(previous) ? previous : AnimationId::None);
+  }
+
+  bool preempted() override {
+    micPoll();
+    return playWriteDecision() == PlayWrite::Preempt;
+  }
+
+  void motionBegin(uint32_t nowMs) override { audioMotionBegin(nowMs); }
+
+  void motionFeed(const int16_t* samples, size_t count, uint32_t nowMs) override {
+    audioMotionFeed(samples, count, nowMs);
+  }
+
+  void motionEnd(uint32_t nowMs) override { audioMotionEnd(nowMs); }
+
+  void writeSamples(const int16_t* samples, size_t count) override {
+    writeMonoToSpeaker(samples, count);
+  }
+};
+
+DevicePlaySink g_playSink;
+PlaySocketSession g_play(g_playSink);
+uint8_t g_playOwner = kNoPlayOwner;
 
 WebSocketsServer g_ws(kEventsPort);
 bool g_started = false;
@@ -44,6 +101,10 @@ bool pathIsEvents(const char* url) {
 
 bool pathIsMic(const char* url) {
   return pathIs(url, "/mic");
+}
+
+bool pathIsPlay(const char* url) {
+  return pathIs(url, "/play");
 }
 
 int hexNibble(char c) {
@@ -134,9 +195,66 @@ bool tokenOk(const char* url) {
   return false;
 }
 
-void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
-  (void)length;
+void sendPlayStatus(uint8_t num, const char* status) {
+  if (status == nullptr || num >= kMaxClients) {
+    return;
+  }
+  g_ws.sendTXT(num, status, strlen(status));
+}
 
+void notePlayResult(PlaySocketResult result) {
+  if (g_playOwner != kNoPlayOwner) {
+    sendPlayStatus(g_playOwner, result.status);
+  }
+  if (!g_play.holding()) {
+    g_playOwner = kNoPlayOwner;
+  }
+}
+
+void onPlayText(uint8_t num, uint8_t* payload, size_t length) {
+  if (g_play.holding() && num != g_playOwner) {
+    sendPlayStatus(num, kPlayBusy);
+    return;
+  }
+  const bool wasHolding = g_play.holding();
+  if (!wasHolding) {
+    g_playOwner = num;
+  }
+  const PlaySocketResult result = g_play.text(
+      reinterpret_cast<const char*>(payload), length, millis());
+  if (!wasHolding && g_play.holding()) {
+    stopAllWavPlayback();
+  }
+  notePlayResult(result);
+}
+
+void onPlayBinary(uint8_t num, uint8_t* payload, size_t length) {
+  if (!g_play.active() || num != g_playOwner) {
+    return;
+  }
+  notePlayResult(g_play.binary(payload, length, millis()));
+}
+
+void closePlayOwner(uint8_t num) {
+  if (num != g_playOwner) {
+    return;
+  }
+  g_play.close(millis());
+  g_playOwner = kNoPlayOwner;
+}
+
+void drainPlay() {
+  if (!g_play.active()) {
+    return;
+  }
+  const uint32_t now = millis();
+  notePlayResult(g_play.drain(kPlaySliceSamples, now));
+  if (g_play.active()) {
+    notePlayResult(g_play.poll(now));
+  }
+}
+
+void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
   switch (type) {
     case WStype_CONNECTED: {
       const char* url = reinterpret_cast<const char*>(payload);
@@ -145,6 +263,8 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
         role = WsRole::Events;
       } else if (pathIsMic(url)) {
         role = WsRole::Mic;
+      } else if (pathIsPlay(url)) {
+        role = WsRole::Play;
       }
       if (role == WsRole::None || !tokenOk(url) || num >= kMaxClients) {
         g_ws.disconnect(num);
@@ -155,15 +275,32 @@ void onWsEvent(uint8_t num, WStype_t type, uint8_t* payload, size_t length) {
     }
     case WStype_DISCONNECTED:
       if (num < kMaxClients) {
+        closePlayOwner(num);
         g_role[num] = WsRole::None;
       }
       break;
     case WStype_TEXT:
+      if (num < kMaxClients && g_role[num] == WsRole::Play) {
+        onPlayText(num, payload, length);
+      }
+      break;
     case WStype_BIN:
+      if (num < kMaxClients && g_role[num] == WsRole::Play) {
+        onPlayBinary(num, payload, length);
+      }
       break;
     default:
       break;
   }
+}
+
+void playSocketStop() {
+  g_play.close(millis());
+  g_playOwner = kNoPlayOwner;
+}
+
+void playSocketDrain() {
+  drainPlay();
 }
 
 }  // namespace
@@ -184,6 +321,7 @@ void eventsHubEnd() {
     return;
   }
 
+  playSocketStop();
   g_ws.close();
   g_started = false;
   for (WsRole& role : g_role) {
@@ -198,6 +336,7 @@ void eventsHubPoll() {
   }
 
   g_ws.loop();
+  playSocketDrain();
 }
 
 void eventsHubDisconnectAll() {
@@ -205,6 +344,7 @@ void eventsHubDisconnectAll() {
     return;
   }
 
+  playSocketStop();
   g_ws.disconnect();
   for (WsRole& role : g_role) {
     role = WsRole::None;

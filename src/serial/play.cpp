@@ -17,6 +17,9 @@
 
 namespace {
 
+// Matches HTTP play: ~70 ms of PCM before an eye redraw, so I2S does not underrun.
+constexpr size_t kSamplesPerTick = 1536;
+
 class SerialPlaySession : public WavStreamParser::Sink {
 public:
   bool begin(const char* name, const char*& error) {
@@ -49,6 +52,7 @@ public:
     // One credit window: host waits for a credit grant before the next chunk.
     credits_ = static_cast<uint16_t>(kSerialPlayCreditChunk);
     started_ = false;
+    sinceTick_ = 0;
     active_ = true;
     failed_ = false;
     serialLogPrintln("[play] serial start");
@@ -142,6 +146,12 @@ public:
     }
     writeMonoToSpeaker(samples, count);
     noteActivity(now);
+    // Same cushion as HTTP play: an eye redraw between every parser batch underruns I2S.
+    sinceTick_ += count;
+    if (sinceTick_ < kSamplesPerTick) {
+      return;
+    }
+    sinceTick_ = 0;
     tickRobot();
   }
 
@@ -178,6 +188,7 @@ private:
   uint8_t streamId_ = 0;
   uint16_t credits_ = 0;
   bool started_ = false;
+  size_t sinceTick_ = 0;
   bool active_ = false;
   bool heldBusy_ = false;
   bool failed_ = false;

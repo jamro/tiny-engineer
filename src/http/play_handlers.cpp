@@ -25,6 +25,9 @@ namespace {
 constexpr size_t kPlayPrefixLen = sizeof("/play/") - 1;
 constexpr uint32_t kChunkedIdleMs = 30000;
 constexpr size_t kChunkReadMax = 512;
+// One eye redraw can take longer than a 256-sample batch (~12 ms). wavStreamUpdate
+// writes ~70 ms before yielding so the I2S DMA does not underrun into silence.
+constexpr size_t kSamplesPerTick = 1536;
 
 // One POST /play request. loop() is blocked while the body streams, so the
 // session runs tickRobot() between speaker writes.
@@ -33,6 +36,7 @@ public:
   void begin(WebServer& server) {
     parser_.reset();
     started_ = false;
+    sinceTick_ = 0;
     heldBusy_ = false;
     preempted_ = false;
     silent_ = false;
@@ -186,6 +190,11 @@ public:
     writeMonoToSpeaker(samples, count);
     noteActivity(now);
     pushButtonPoll();
+    sinceTick_ += count;
+    if (sinceTick_ < kSamplesPerTick) {
+      return;
+    }
+    sinceTick_ = 0;
     tickRobot();
   }
 
@@ -194,6 +203,7 @@ private:
   AnimationId animation_ = AnimationId::Talking;
   AnimationId previous_ = AnimationId::None;
   bool started_ = false;
+  size_t sinceTick_ = 0;
   bool heldBusy_ = false;
   bool preempted_ = false;
   bool silent_ = false;

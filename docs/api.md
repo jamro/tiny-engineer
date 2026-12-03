@@ -4,7 +4,7 @@ JSON HTTP server on the ESP32-C3. Source: [`src/http/`](../src/http/). Every rou
 
 Listens on **port 80** after STA Wi-Fi connects, or during setup AP mode at `http://192.168.4.1/`. Base URL is the board IP (OLED / serial) or `http://tiny-engineer.local` (mDNS, 2.4 GHz only).
 
-Outbound events (device → host) use a separate WebSocket on **port 81** at path `/events` while this HTTP server is running, and the same JSON on USB serial as `Evt` frames. Microphone PCM uses the same port at `/mic`. See [Outbound events](#outbound-events).
+Outbound events (device → host) use a separate WebSocket on **port 81** at path `/events` while this HTTP server is running, and the same JSON on USB serial as `Evt` frames. Microphone PCM uses the same port at `/mic`. A host streams speaker PCM on `/play`. See [Outbound events](#outbound-events).
 
 Optional auth: when an `access_token` is configured in settings, all JSON API routes require `Authorization: Bearer <token>`. Empty token (default) means no auth. `GET /auth` is always public and reports whether auth is required. Missing/wrong token → **401** `{"ok":false,"error":"unauthorized"}`. HTML panel routes stay public (the UI prompts for the token). Replies are `Content-Type: application/json`. Routes that take parameters (except `POST /anim` and `/play`) read a JSON object body sent with `Content-Type: application/json`; query parameters or form fields on those routes → **400** `send a JSON body with Content-Type: application/json`, and a body that is not a JSON object → **400** `body must be a JSON object`. CORS: requests with an `Origin` header get `Access-Control-Allow-Origin: *`, `Access-Control-Allow-Headers: Authorization, Content-Type` and `Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS`; a preflight `OPTIONS` gets **200**.
 
@@ -18,7 +18,7 @@ Firmware answers mDNS A and AAAA (IPv6 link-local) so macOS does not wait 2–3s
 
 The default build does not emit events. The WebSocket and serial paths stay up so an extension or a mod can publish. Built-in producers are the push-button extension (`push_button`) and the microphone extension (`mic`), each off until enabled. Mods such as the [bell button](../mods/bell_button/README.md) use the push-button extension.
 
-Producers publish a versioned JSON envelope to `/events` clients and as one serial `Evt` frame. REST stays inbound-only; WebSocket client payloads are ignored. There is no replay of past events. PCM is binary on `/mic` only, never on `/events`.
+Producers publish a versioned JSON envelope to `/events` clients and as one serial `Evt` frame. REST stays inbound-only. Client payloads on `/events` are ignored. There is no replay of past events. Microphone PCM is binary on `/mic` only, never on `/events`. Speaker PCM from the host is binary on `/play`.
 
 ```json
 {"v":1,"type":"button.down","source":"push-button","ms":123456}
@@ -50,7 +50,7 @@ PCM for that hold is a separate binary stream (below), not a JSON event.
 
 ### WebSocket `ws://<host>:81/events`
 
-Starts and stops with the HTTP server (Wi‑Fi or setup AP). USB-only mode does not listen. Cap is **4** clients. The device has **no TLS** on port 81 — use `ws://` from an `http:` robot base URL only. `tiny-engineer watch` rejects `https:` bases (no `wss://` and no plain `ws://` fallback).
+Starts and stops with the HTTP server (Wi‑Fi or setup AP). USB-only mode does not listen. Cap is **6** clients. The device has **no TLS** on port 81 — use `ws://` from an `http:` robot base URL only. `tiny-engineer watch` rejects `https:` bases (no `wss://` and no plain `ws://` fallback).
 
 When an access token is set, append `?token=<access_token>` (same secret as Bearer). When no token is configured, connect without a query. The device does not log the token. Setting or rotating a non-empty `access_token` disconnects current WebSocket subscribers; they must reconnect with the new `?token=…`. Clearing the token does not disconnect.
 
@@ -76,9 +76,31 @@ websocat -b "ws://tiny-engineer.local:81/mic"
 
 Serial carries the same chunk as stream kind **5** (no credit). A full transmit buffer drops that copy.
 
+### WebSocket `ws://<host>:81/play`
+
+Same port, token rule, lifetime, and client cap as `/events`. USB-only mode does not listen. The device does not log the token.
+
+A clip starts with one JSON text frame. `name` is `talking` (the default when it is omitted), `typing`, `reading`, `thinking`, `waiting`, or `none`. An unknown name, or a pose that has its own sound, answers `{"ok":false,"error":"name must be talking, typing, reading, thinking, waiting or none"}` and does not move the robot. Binary frames before that text frame are ignored.
+
+Later frames are raw PCM: 22050 Hz, mono, signed 16-bit little-endian. Not a WAV. The device plays them as they arrive. One binary frame must be at most 15 KiB; a larger frame drops the socket. The device holds 8192 samples (about 370 ms). Send only a little ahead of playback, or the clip stops with `{"ok":false,"error":"bad audio"}`. An odd number of bytes stops the clip with that same error.
+
+`{"end":true}` finishes samples already accepted, restores the pose, and answers `{"ok":true,"played_ms":N}`. The socket stays open, so a later name frame can start another clip. Closing the socket mid-clip stops the speaker and does not resume the clip.
+
+The clip uses the same busy lock as `POST /play` and serial play. A second clip, or a new clip while the microphone button is held, answers `{"ok":false,"error":"busy"}` and writes no samples. A press during the clip answers `{"ok":false,"error":"preempted"}`, releases the lock, and does not resume. No further frame for 30 seconds answers `{"ok":false,"error":"stream stalled"}` and releases the lock. Status frames are JSON text. The device sends no binary frames on `/play`.
+
+`talking` drives motion from the PCM energy, the same way `POST /play` does. The pose starts when the first PCM frame is played, not when the name is rejected.
+
+HTTP keeps answering during a socket clip. `GET /health` and the panel do not wait for that clip to end. `POST /play` of a whole file still holds its own HTTP connection until the file ends.
+
+```bash
+websocat "ws://tiny-engineer.local:81/play"
+# with auth:
+websocat "ws://tiny-engineer.local:81/play?token=YOUR_TOKEN"
+```
+
 ### Play cut off by push-to-talk
 
-A press during `POST /play` stops the speaker immediately. The play response is **409** `{"ok":false,"error":"preempted"}`. The cut clip does not resume. A new play while the button is held is **503** `busy`. `GET /health` still answers once the play handler has returned.
+A press during `POST /play` stops the speaker immediately. The play response is **409** `{"ok":false,"error":"preempted"}`. A press during a `/play` socket clip sends `{"ok":false,"error":"preempted"}` on that socket. The cut clip does not resume. A new play while the button is held is **503** `busy` on HTTP, or `{"ok":false,"error":"busy"}` on the socket. `GET /health` still answers once an HTTP play handler has returned, and it answers during a socket clip without waiting for the clip to end.
 
 ## Endpoints
 
@@ -920,9 +942,9 @@ Test handlers **block** until the test finishes. The client waits. After each te
 
 The onboard RGB LED follows the active animation (see [RGB LED](#rgb-led)).
 
-`/play` holds the connection until the clip ends.
+`POST /play` holds the connection until the clip ends. A long live stream uses [`ws://<host>:81/play`](#websocket-wshost81play) and does not hold HTTP.
 
-One request at a time — the Arduino `WebServer` is single-threaded. While `/play` streams, other requests wait.
+One request at a time — the Arduino `WebServer` is single-threaded. While `POST /play` streams, other HTTP requests wait. A `/play` WebSocket clip does not.
 
 ## RGB LED
 

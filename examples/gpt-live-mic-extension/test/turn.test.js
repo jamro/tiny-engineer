@@ -1,0 +1,111 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+
+import { IDLE_MS, TAIL_SAMPLES, createTurn } from "../src/turn.js";
+
+function identity(samples) {
+  return Int16Array.from(samples);
+}
+
+function harness() {
+  const calls = [];
+  const plays = [];
+  const errors = [];
+  /** @type {null | (() => void)} */
+  let timer = null;
+  const live = {
+    start() {
+      calls.push(["start"]);
+    },
+    append(samples) {
+      calls.push(["append", Int16Array.from(samples)]);
+    },
+    mute() {
+      calls.push(["mute"]);
+    },
+    unmute() {
+      calls.push(["unmute"]);
+    },
+  };
+  const turn = createTurn({
+    live,
+    openPlay() {
+      const play = {
+        writes: [],
+        finished: false,
+        write(samples) {
+          play.writes.push(Int16Array.from(samples));
+        },
+        finish() {
+          play.finished = true;
+          return Promise.resolve({ status: 409, error: "preempted", preempted: true });
+        },
+      };
+      plays.push(play);
+      return play;
+    },
+    resampleUp: identity,
+    resampleDown: identity,
+    schedule(fn, ms) {
+      assert.equal(ms, IDLE_MS);
+      timer = fn;
+      return timer;
+    },
+    clearTimer() {
+      timer = null;
+    },
+    onPlayError(result) {
+      errors.push(result);
+    },
+  });
+  return { turn, calls, plays, errors, fireTimer: () => timer?.() };
+}
+
+test("audio is forwarded before release, then a silence tail and mute", () => {
+  const { turn, calls, plays } = harness();
+  turn.down();
+  turn.audio(Int16Array.from([4, 5, 6]));
+  assert.equal(plays.length, 0);
+  assert.equal(calls.some((call) => call[0] === "append"), true);
+  const beforeUp = calls.length;
+  turn.up();
+  const tail = calls.slice(beforeUp).find((call) => call[0] === "append");
+  assert.ok(tail);
+  assert.equal(tail[1].length, TAIL_SAMPLES);
+  assert.ok(tail[1].every((sample) => sample === 0));
+  const muteAt = calls.findIndex((call, index) => index >= beforeUp && call[0] === "mute");
+  const tailAt = calls.findIndex((call, index) => index >= beforeUp && call[0] === "append");
+  assert.ok(muteAt > tailAt);
+  assert.equal(plays.length, 0);
+});
+
+test("speak opens play only when the button is up, then idles and can start again", async () => {
+  const { turn, calls, plays, errors, fireTimer } = harness();
+  turn.down();
+  turn.reply(Int16Array.from([1000, 1000, 1000]));
+  assert.equal(plays.length, 0);
+  turn.up();
+  assert.equal(plays.length, 1);
+  assert.equal(plays[0].writes[0][0], 1000);
+  assert.equal(calls.some((call) => call[0] === "append" && call[1].includes(1000)), false);
+
+  fireTimer();
+  assert.equal(plays[0].finished, true);
+  turn.reply(Int16Array.from([7, 8]));
+  assert.equal(plays.length, 2);
+
+  turn.down();
+  await Promise.resolve();
+  assert.equal(plays[1].finished, true);
+  assert.equal(errors.length, 0);
+  turn.audio(Int16Array.from([3, 4]));
+  const forwarded = calls.filter((call) => call[0] === "append").at(-1);
+  assert.deepEqual(Array.from(forwarded[1]), [3, 4]);
+  const written = plays[1].writes.flatMap((chunk) => Array.from(chunk));
+  assert.equal(written.includes(3), false);
+
+  const starts = calls.filter((call) => call[0] === "start").length;
+  turn.up();
+  turn.down();
+  assert.equal(calls.filter((call) => call[0] === "start").length, starts);
+});
