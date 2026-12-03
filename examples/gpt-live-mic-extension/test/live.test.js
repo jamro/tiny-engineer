@@ -39,15 +39,21 @@ test("session.start is the first event and a delta becomes PCM", () => {
   live.append(Int16Array.from([1, 2]));
   assert.equal(socket.sent.length, 0);
   socket.open();
+  assert.equal(socket.sent.length, 1);
   assert.equal(socket.sent[0].type, "session.start");
   assert.equal(socket.sent[0].session.model, "gpt-live-1.1");
   assert.equal(socket.sent[0].session.audio.format.rate, 24000);
   assert.equal(socket.sent[0].session.audio.output.voice, "cedar");
-  assert.equal(socket.sent[1].type, "session.input_audio.append");
   live.mute();
   live.unmute();
+  assert.equal(socket.sent.length, 1);
+
+  socket.emit("message", Buffer.from(JSON.stringify({ type: "session.started" })));
+  assert.equal(socket.sent[1].type, "session.input_audio.append");
   assert.equal(socket.sent[2].type, "session.input_audio.mute");
   assert.equal(socket.sent[3].type, "session.input_audio.unmute");
+  live.mute();
+  assert.equal(socket.sent[4].type, "session.input_audio.mute");
 
   const bytes = Buffer.alloc(4);
   bytes.writeInt16LE(1, 0);

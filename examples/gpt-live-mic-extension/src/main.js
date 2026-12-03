@@ -27,10 +27,9 @@ export function redactUrl(value) {
 export function robotSocketUrls(baseUrl, token) {
   const url = new URL(baseUrl);
   const query = token ? `?token=${encodeURIComponent(token)}` : "";
-  const host = url.port ? `${url.hostname}:${url.port}` : url.hostname;
   return {
-    mic: `ws://${host}:81/mic${query}`,
-    events: `ws://${host}:81/events${query}`,
+    mic: `ws://${url.hostname}:81/mic${query}`,
+    events: `ws://${url.hostname}:81/events${query}`,
   };
 }
 

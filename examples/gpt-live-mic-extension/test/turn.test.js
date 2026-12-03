@@ -7,7 +7,10 @@ function identity(samples) {
   return Int16Array.from(samples);
 }
 
-function harness() {
+/**
+ * @param {{ deferFinish?: boolean }} [options]
+ */
+function harness(options = {}) {
   const calls = [];
   const plays = [];
   const errors = [];
@@ -38,7 +41,12 @@ function harness() {
         },
         finish() {
           play.finished = true;
-          return Promise.resolve({ status: 409, error: "preempted", preempted: true });
+          if (options.deferFinish) {
+            return new Promise((resolve) => {
+              play.resolve = resolve;
+            });
+          }
+          return Promise.resolve({ status: 200, error: null, preempted: false });
         },
       };
       plays.push(play);
@@ -100,6 +108,7 @@ test("speak opens play only when the button is up, then idles and can start agai
 
   fireTimer();
   assert.equal(plays[0].finished, true);
+  await Promise.resolve();
   turn.reply(Int16Array.from([7, 8]));
   assert.equal(plays.length, 2);
 
@@ -170,6 +179,60 @@ test("a press drops audio until release, then the next reply plays", () => {
   turn.reply(Int16Array.from([4]));
   assert.equal(plays.length, 2);
   assert.equal(plays[1].writes[0][0], 4 * PLAY_GAIN);
+});
+
+test("a reply during drain waits, then plays on the next socket", async () => {
+  const { turn, plays, errors, fireTimer } = harness({ deferFinish: true });
+  turn.down();
+  turn.up();
+  turn.reply(Int16Array.from([1, 1]));
+  assert.equal(plays.length, 1);
+
+  fireTimer();
+  turn.reply(Int16Array.from([2, 2]));
+  turn.reply(Int16Array.from([3]));
+  assert.equal(plays.length, 1);
+
+  plays[0].resolve({ status: 200, error: null, preempted: false });
+  await Promise.resolve();
+  assert.equal(plays.length, 2);
+  assert.deepEqual(Array.from(plays[1].writes[0]), [2 * PLAY_GAIN, 2 * PLAY_GAIN, 3 * PLAY_GAIN]);
+  assert.equal(errors.length, 0);
+});
+
+test("a preempted drain drops audio that arrived while the clip finished", async () => {
+  const { turn, plays, errors, fireTimer } = harness({ deferFinish: true });
+  turn.down();
+  turn.up();
+  turn.reply(Int16Array.from([1]));
+  fireTimer();
+  turn.reply(Int16Array.from([5]));
+  plays[0].resolve({ status: 409, error: "preempted", preempted: true });
+  await Promise.resolve();
+  assert.equal(plays.length, 1);
+  assert.equal(errors.length, 0);
+
+  turn.reply(Int16Array.from([6]));
+  assert.equal(plays.length, 2);
+  assert.equal(plays[1].writes[0][0], 6 * PLAY_GAIN);
+});
+
+test("button down drops audio parked while a clip drains", async () => {
+  const { turn, plays, fireTimer } = harness({ deferFinish: true });
+  turn.down();
+  turn.up();
+  turn.reply(Int16Array.from([1]));
+  fireTimer();
+  turn.reply(Int16Array.from([5]));
+  turn.down();
+  plays[0].resolve({ status: 200, error: null, preempted: false });
+  await Promise.resolve();
+  assert.equal(plays.length, 1);
+
+  turn.up();
+  turn.reply(Int16Array.from([6]));
+  assert.equal(plays.length, 2);
+  assert.equal(plays[1].writes[0][0], 6 * PLAY_GAIN);
 });
 
 test("reply playback is gained and clamped to int16", () => {

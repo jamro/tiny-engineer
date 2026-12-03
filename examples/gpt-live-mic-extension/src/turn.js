@@ -78,6 +78,9 @@ export function createTurn(deps) {
   let dropping = false;
   /** @type {unknown} */
   let dropTimer = null;
+  let draining = false;
+  /** @type {Int16Array[]} */
+  let parked = [];
 
   function clearDrop() {
     if (dropTimer === null) return;
@@ -123,10 +126,35 @@ export function createTurn(deps) {
     timer = null;
   }
 
+  function clearParked() {
+    parked = [];
+  }
+
   function watch(resultPromise) {
     resultPromise.then((result) => {
       if (result.preempted || result.status === 200) return;
       onPlayError?.(result);
+    });
+  }
+
+  /**
+   * The speaker stays busy until finish resolves. PCM that arrives in that
+   * window waits here; a second socket would be rejected as busy.
+   * @param {Promise<{ status: number, preempted: boolean }>} resultPromise
+   */
+  function releaseDrain(resultPromise) {
+    draining = true;
+    resultPromise.then((result) => {
+      draining = false;
+      if (!result.preempted && result.status !== 200) onPlayError?.(result);
+      if (result.preempted || result.status !== 200 || buttonDown) {
+        clearParked();
+        return;
+      }
+      if (parked.length === 0) return;
+      const pending = concat(parked);
+      parked = [];
+      emitPlay(pending);
     });
   }
 
@@ -139,13 +167,12 @@ export function createTurn(deps) {
       play = null;
       state = "idle";
       log("play idle");
-      watch(current.finish());
+      releaseDrain(current.finish());
     }, IDLE_MS);
   }
 
-  /** @param {Int16Array} samples */
-  function playSamples(samples) {
-    const pcm = amplify(resampleDown(samples));
+  /** @param {Int16Array} pcm */
+  function emitPlay(pcm) {
     if (!pcm.length) return;
     if (!play) {
       log(`speak samples=${pcm.length}`);
@@ -155,6 +182,17 @@ export function createTurn(deps) {
     }
     play.write(pcm);
     armIdle();
+  }
+
+  /** @param {Int16Array} samples */
+  function playSamples(samples) {
+    const pcm = amplify(resampleDown(samples));
+    if (!pcm.length) return;
+    if (draining) {
+      parked.push(pcm);
+      return;
+    }
+    emitPlay(pcm);
   }
 
   return {
@@ -169,6 +207,7 @@ export function createTurn(deps) {
         watch(current.finish());
       }
       queued = [];
+      clearParked();
       state = "listen";
       downAt = now();
       upAt = null;

@@ -58,6 +58,7 @@ export function createLiveSession({ apiKey, url = LIVE_URL, socket, onPcm, onClo
   const queue = [];
   let opened = ws.readyState === 1;
   let startSent = false;
+  let started = false;
   let closing = false;
 
   /** @param {object} obj */
@@ -71,13 +72,14 @@ export function createLiveSession({ apiKey, url = LIVE_URL, socket, onPcm, onClo
       transmit(START_EVENT);
       startSent = true;
     }
+    if (!started) return;
     for (const obj of queue) transmit(obj);
     queue.length = 0;
   }
 
   /** @param {object} obj */
   function send(obj) {
-    if (opened && startSent) transmit(obj);
+    if (opened && startSent && started) transmit(obj);
     else queue.push(obj);
   }
 
@@ -96,6 +98,12 @@ export function createLiveSession({ apiKey, url = LIVE_URL, socket, onPcm, onClo
       return;
     }
     const type = typeof event.type === "string" ? event.type : "unknown";
+    if (type === "session.started") {
+      started = true;
+      log(`live event ${type}`);
+      flush();
+      return;
+    }
     if (type === "session.output_audio.delta" && typeof event.delta === "string") {
       onPcm?.(pcmFromDelta(event.delta));
       return;

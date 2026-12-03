@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import test from "node:test";
 
-import { createLogStamp, runSession } from "../src/main.js";
+import { createLogStamp, robotSocketUrls, runSession } from "../src/main.js";
 
 const TOKEN = "sekret-token";
 const KEY = "sk-test-key";
@@ -19,6 +19,17 @@ function capture() {
     },
   };
 }
+
+test("socket urls use port 81 and drop an http port", () => {
+  assert.deepEqual(robotSocketUrls("http://robot.local:8080", "sekret"), {
+    mic: "ws://robot.local:81/mic?token=sekret",
+    events: "ws://robot.local:81/events?token=sekret",
+  });
+  assert.deepEqual(robotSocketUrls("http://robot.local", ""), {
+    mic: "ws://robot.local:81/mic",
+    events: "ws://robot.local:81/events",
+  });
+});
 
 test("log lines carry a clock, elapsed time, and the gap since the previous line", () => {
   let t = 1000;

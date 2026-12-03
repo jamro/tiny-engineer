@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
 import test from "node:test";
 
-import { PLAY_FRAME_SAMPLES, playSocketUrl, startPlay } from "../src/play.js";
+import { PLAY_AHEAD_SAMPLES, PLAY_FRAME_SAMPLES, playSocketUrl, startPlay } from "../src/play.js";
 
 /**
  * @returns {typeof FakeSocket}
@@ -147,6 +147,43 @@ test("a long reply is split under the frame cap and end waits for the paced fram
   assert.equal(binsAfter.length, 3);
   assert.equal(binsAfter[2].readInt16LE(0), 9);
   assert.equal(socket.sent.at(-1), '{"end":true}');
+});
+
+test("silence after a drained buffer does not finance a later burst", () => {
+  const { FakeSocket, created } = fakeSockets();
+  let now = 0;
+  /** @type {Array<{ fn: () => void, ms: number }>} */
+  const timers = [];
+  const play = startPlay({
+    baseUrl: "http://robot.local",
+    token: null,
+    WebSocketImpl: FakeSocket,
+    now: () => now,
+    schedule(fn, ms) {
+      const timer = { fn, ms };
+      timers.push(timer);
+      return timer;
+    },
+    clearSchedule(timer) {
+      const index = timers.indexOf(/** @type {{ fn: () => void, ms: number }} */ (timer));
+      if (index >= 0) timers.splice(index, 1);
+    },
+  });
+  const socket = created[0];
+  assert.ok(socket);
+  socket.readyState = FakeSocket.OPEN;
+
+  play.write(new Int16Array(PLAY_AHEAD_SAMPLES));
+  const first = socket.sent.filter((frame) => Buffer.isBuffer(frame));
+  assert.equal(first.length, PLAY_AHEAD_SAMPLES / PLAY_FRAME_SAMPLES);
+
+  now = 900;
+  play.write(new Int16Array(PLAY_FRAME_SAMPLES * 9));
+  const bins = socket.sent.filter((frame) => Buffer.isBuffer(frame));
+  assert.equal(bins.length, first.length * 2);
+  const burstSamples = bins.slice(first.length).reduce((sum, frame) => sum + frame.length / 2, 0);
+  assert.equal(burstSamples, PLAY_AHEAD_SAMPLES);
+  assert.equal(timers.length, 1);
 });
 
 test("play open is logged on handshake and an error keeps its code", async () => {

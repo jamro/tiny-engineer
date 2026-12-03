@@ -6,10 +6,11 @@ The board is half-duplex. Hold the microphone button to talk. Release it, and th
 
 Enable the `mic` extension on the robot before starting. Reply audio uses `ws://<host>:81/play`, not `POST /play`. The robot firmware must serve that path. Port 81 accepts 6 WebSocket clients. A daemon reaction listener may already be using one.
 
-Copy the example env file, fill it in, then start the program:
+Copy the example env file, fill it in, install dependencies, then start the program:
 
 ```bash
 cp .env.example .env
+npm install
 node src/main.js
 ```
 

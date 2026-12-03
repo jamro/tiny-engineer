@@ -116,7 +116,12 @@ export function startPlay({
   function ahead(at) {
     if (samplesOnWire === 0) return 0;
     const consumed = Math.floor(((at - originMs) * PLAY_SAMPLE_RATE) / 1000);
-    return samplesOnWire - consumed;
+    const left = samplesOnWire - consumed;
+    if (left > 0) return left;
+    // The buffer is empty. Time spent silent is not credit for the next burst.
+    samplesOnWire = 0;
+    originMs = at;
+    return 0;
   }
 
   function sinceName() {
