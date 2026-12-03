@@ -1,5 +1,22 @@
 export const TAIL_SAMPLES = 9600;
 export const IDLE_MS = 1000;
+/** Live speech sits well below the test WAV. 3 is about +9.5 dB. */
+export const PLAY_GAIN = 3;
+
+/**
+ * @param {Int16Array} samples
+ * @returns {Int16Array}
+ */
+function amplify(samples) {
+  const out = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    let value = Math.round(samples[i] * PLAY_GAIN);
+    if (value > 32767) value = 32767;
+    if (value < -32768) value = -32768;
+    out[i] = value;
+  }
+  return out;
+}
 
 /**
  * @param {Int16Array[]} chunks
@@ -26,10 +43,21 @@ function concat(chunks) {
  *   clearTimer: (timer: unknown) => void,
  *   onPlayError?: (result: { status: number, error?: string | null, preempted: boolean }) => void,
  *   log?: (line: string) => void,
+ *   now?: () => number,
  * }} deps
  */
 export function createTurn(deps) {
-  const { live, openPlay, resampleUp, resampleDown, schedule, clearTimer, onPlayError, log = () => {} } = deps;
+  const {
+    live,
+    openPlay,
+    resampleUp,
+    resampleDown,
+    schedule,
+    clearTimer,
+    onPlayError,
+    log = () => {},
+    now = () => performance.now(),
+  } = deps;
   let state = "idle";
   let buttonDown = false;
   let started = false;
@@ -39,6 +67,24 @@ export function createTurn(deps) {
   let timer = null;
   /** @type {Int16Array[]} */
   let queued = [];
+  /** @type {number | null} */
+  let downAt = null;
+  /** @type {number | null} */
+  let upAt = null;
+  let heard = false;
+  let spoke = false;
+
+  function noteReply() {
+    if (heard || downAt === null) return;
+    heard = true;
+    log(`latency reply ${Math.max(0, Math.round(now() - downAt))}ms after down`);
+  }
+
+  function noteSpeak() {
+    if (spoke || upAt === null) return;
+    spoke = true;
+    log(`latency speak ${Math.max(0, Math.round(now() - upAt))}ms after up`);
+  }
 
   function ensureStarted() {
     if (started) return;
@@ -74,10 +120,11 @@ export function createTurn(deps) {
 
   /** @param {Int16Array} samples */
   function playSamples(samples) {
-    const pcm = resampleDown(samples);
+    const pcm = amplify(resampleDown(samples));
     if (!pcm.length) return;
     if (!play) {
       log(`speak samples=${pcm.length}`);
+      noteSpeak();
       play = openPlay();
       state = "speak";
     }
@@ -97,6 +144,10 @@ export function createTurn(deps) {
       }
       queued = [];
       state = "listen";
+      downAt = now();
+      upAt = null;
+      heard = false;
+      spoke = false;
       log("listen");
       live.unmute();
     },
@@ -109,6 +160,7 @@ export function createTurn(deps) {
     up() {
       buttonDown = false;
       if (state !== "listen") return;
+      upAt = now();
       live.append(new Int16Array(TAIL_SAMPLES));
       live.mute();
       state = "idle";
@@ -120,6 +172,7 @@ export function createTurn(deps) {
     /** @param {ArrayLike<number>} samples */
     reply(samples) {
       const pcm = Int16Array.from(samples);
+      noteReply();
       if (buttonDown || state === "listen") {
         queued.push(pcm);
         log(`reply queued samples=${pcm.length}`);

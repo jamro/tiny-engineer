@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { IDLE_MS, TAIL_SAMPLES, createTurn } from "../src/turn.js";
+import { IDLE_MS, PLAY_GAIN, TAIL_SAMPLES, createTurn } from "../src/turn.js";
 
 function identity(samples) {
   return Int16Array.from(samples);
@@ -86,7 +86,7 @@ test("speak opens play only when the button is up, then idles and can start agai
   assert.equal(plays.length, 0);
   turn.up();
   assert.equal(plays.length, 1);
-  assert.equal(plays[0].writes[0][0], 1000);
+  assert.equal(plays[0].writes[0][0], 1000 * PLAY_GAIN);
   assert.equal(calls.some((call) => call[0] === "append" && call[1].includes(1000)), false);
 
   fireTimer();
@@ -108,4 +108,49 @@ test("speak opens play only when the button is up, then idles and can start agai
   turn.up();
   turn.down();
   assert.equal(calls.filter((call) => call[0] === "start").length, starts);
+});
+
+test("latency is button-down to first audio and button-up to playback", () => {
+  let t = 0;
+  const lines = [];
+  const timed = createTurn({
+    live: { start() {}, append() {}, mute() {}, unmute() {} },
+    openPlay() {
+      return {
+        write() {},
+        finish() {
+          return Promise.resolve({ status: 200, preempted: false });
+        },
+      };
+    },
+    resampleUp: identity,
+    resampleDown: identity,
+    schedule() {
+      return null;
+    },
+    clearTimer() {},
+    log(line) {
+      lines.push(line);
+    },
+    now: () => t,
+  });
+  timed.down();
+  t = 500;
+  timed.up();
+  assert.equal(lines.some((line) => line.startsWith("latency speak")), false);
+  t = 800;
+  timed.reply(Int16Array.from([1]));
+  assert.equal(lines.includes("latency reply 800ms after down"), true);
+  assert.equal(lines.includes("latency speak 300ms after up"), true);
+  timed.reply(Int16Array.from([2]));
+  assert.equal(lines.filter((line) => line.startsWith("latency")).length, 2);
+});
+
+test("reply playback is gained and clamped to int16", () => {
+  const { turn, plays } = harness();
+  turn.down();
+  turn.up();
+  turn.reply(Int16Array.from([1000, 20000, -20000]));
+  assert.deepEqual(Array.from(plays[0].writes[0]), [3000, 32767, -32768]);
+  assert.equal(PLAY_GAIN, 3);
 });

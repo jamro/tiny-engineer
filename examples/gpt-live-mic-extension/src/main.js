@@ -34,6 +34,28 @@ export function robotSocketUrls(baseUrl, token) {
 }
 
 /**
+ * Clock, milliseconds since the first line, and the gap since the previous line.
+ * @param {() => number} [now]
+ * @param {() => Date} [clock]
+ */
+export function createLogStamp(now = () => performance.now(), clock = () => new Date()) {
+  const started = now();
+  let last = started;
+  return (line) => {
+    const at = now();
+    const elapsed = Math.max(0, Math.round(at - started));
+    const delta = Math.max(0, Math.round(at - last));
+    last = at;
+    const t = clock();
+    const hh = String(t.getHours()).padStart(2, "0");
+    const mm = String(t.getMinutes()).padStart(2, "0");
+    const ss = String(t.getSeconds()).padStart(2, "0");
+    const ms = String(t.getMilliseconds()).padStart(3, "0");
+    return `${hh}:${mm}:${ss}.${ms} +${elapsed}ms dt=${delta}ms ${line}`;
+  };
+}
+
+/**
  * @param {NodeJS.ProcessEnv} env
  * @param {{ log?: (line: string) => void, error?: (line: string) => void }} [io]
  * @returns {{ ok: true, url: string, token: string, key: string } | { ok: false, code: number }}
@@ -78,8 +100,11 @@ export function readConfig(env, io = {}) {
  * @returns {Promise<number>}
  */
 export function runSession(options) {
-  const log = options.log ?? (() => {});
-  const error = options.error ?? (() => {});
+  const stamp = createLogStamp();
+  const writeLog = options.log ?? (() => {});
+  const writeError = options.error ?? (() => {});
+  const log = (line) => writeLog(stamp(line));
+  const error = (line) => writeError(stamp(line));
   const config = readConfig(options.env, { error });
   if (!config.ok) return Promise.resolve(config.code);
 

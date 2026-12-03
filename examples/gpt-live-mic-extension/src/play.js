@@ -52,7 +52,7 @@ export function startPlay({
   token,
   WebSocketImpl = WebSocket,
   log = () => {},
-  now = () => Date.now(),
+  now = () => performance.now(),
   schedule = setTimeout,
   clearSchedule = clearTimeout,
 }) {
@@ -64,6 +64,8 @@ export function startPlay({
   });
   let settled = false;
   let named = false;
+  /** @type {number | null} */
+  let namedAt = null;
   let finishRequested = false;
   let endSent = false;
   let totalSamples = 0;
@@ -114,6 +116,11 @@ export function startPlay({
     return samplesOnWire - consumed;
   }
 
+  function sinceName() {
+    if (namedAt === null) return "";
+    return ` wall_ms=${Math.max(0, Math.round(now() - namedAt))}`;
+  }
+
   function sendEnd() {
     if (endSent || settled || !finishRequested || pending.length > 0) return;
     endSent = true;
@@ -160,26 +167,26 @@ export function startPlay({
     }
     if (ok) {
       const played = parsed && typeof parsed.played_ms === "number" ? parsed.played_ms : 0;
-      log(`play ok played_ms=${played}`);
+      log(`play ok played_ms=${played}${sinceName()}`);
       settle({ status: 200, body, error: null, preempted: false });
       return;
     }
     if (error === "preempted") {
-      log("play preempted");
+      log(`play preempted${sinceName()}`);
       settle({ status: 409, body, error, preempted: true });
       return;
     }
     if (error) {
-      log(`play status ${error}`);
+      log(`play status ${error}${sinceName()}`);
       settle({ status: 400, body, error, preempted: false });
     }
   });
   socket.on("error", () => {
-    log("play error");
+    log(`play error${sinceName()}`);
     settle({ status: 0, body: "", error: "play socket error", preempted: false });
   });
   socket.on("close", (code) => {
-    log(`play closed ${code ?? ""}`);
+    log(`play closed ${code ?? ""}${sinceName()}`);
     settle({ status: 0, body: "", error: "closed", preempted: false });
   });
   if (socket.readyState === WebSocketImpl.OPEN) flush();
@@ -194,6 +201,7 @@ export function startPlay({
       if (!named) {
         send('{"name":"talking"}');
         named = true;
+        namedAt = now();
         log("play name talking");
       }
       if (samples.length) {

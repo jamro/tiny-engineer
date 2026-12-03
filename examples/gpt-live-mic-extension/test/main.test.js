@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { runSession } from "../src/main.js";
+import { createLogStamp, runSession } from "../src/main.js";
 
 const TOKEN = "sekret-token";
 const KEY = "sk-test-key";
@@ -18,6 +18,17 @@ function capture() {
     },
   };
 }
+
+test("log lines carry a clock, elapsed time, and the gap since the previous line", () => {
+  let t = 1000;
+  const stamp = createLogStamp(
+    () => t,
+    () => new Date(2026, 11, 3, 13, 59, 1, 234),
+  );
+  assert.equal(stamp("listening"), "13:59:01.234 +0ms dt=0ms listening");
+  t = 1412;
+  assert.equal(stamp("mic open"), "13:59:01.234 +412ms dt=412ms mic open");
+});
 
 test("missing key exits before any socket", async () => {
   let opened = false;

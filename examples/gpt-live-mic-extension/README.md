@@ -13,7 +13,7 @@ cp .env.example .env
 node src/main.js
 ```
 
-`.env` lives in this directory (`examples/gpt-live-mic-extension/.env`), not in the shell's current directory. A missing file is fine. Variables already set in the process win over the file. `TINY_ENGINEER_URL` must be `http`. Leave `TINY_ENGINEER_TOKEN` empty when the robot has no access token. The process exits if the URL or `OPENAI_API_KEY` is missing. It logs socket open and close, microphone holds, live events, and play results. It does not print the token or the API key.
+`.env` lives in this directory (`examples/gpt-live-mic-extension/.env`), not in the shell's current directory. A missing file is fine. Variables already set in the process win over the file. `TINY_ENGINEER_URL` must be `http`. Leave `TINY_ENGINEER_TOKEN` empty when the robot has no access token. The process exits if the URL or `OPENAI_API_KEY` is missing. It logs socket open and close, microphone holds, live events, and play results. Each line starts with the local time, milliseconds since the process started, and `dt=` milliseconds since the previous line. A turn logs `latency reply` from the button press to the first model audio and `latency speak` from release until playback starts. `play ok` includes `wall_ms`, the host time from the pose name until the robot finishes the clip. It does not print the token or the API key.
 
 ```bash
 npm test

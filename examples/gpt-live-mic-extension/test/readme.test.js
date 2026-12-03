@@ -16,6 +16,10 @@ test("readme tells the operator how to run the example", () => {
   assert.match(readme, /not `POST \/play`/);
   assert.match(readme, /firmware must serve that path/);
   assert.match(readme, /6 WebSocket clients/);
+  assert.match(readme, /dt=/);
+  assert.match(readme, /latency reply/);
+  assert.match(readme, /latency speak/);
+  assert.match(readme, /wall_ms/);
   assert.match(readme, /not part of `tiny-engineer`/);
   assert.match(readme, /does not use the host daemon/);
   assert.doesNotMatch(readme, /tiny-engineer daemon/);

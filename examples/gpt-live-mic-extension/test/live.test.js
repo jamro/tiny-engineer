@@ -42,7 +42,7 @@ test("session.start is the first event and a delta becomes PCM", () => {
   assert.equal(socket.sent[0].type, "session.start");
   assert.equal(socket.sent[0].session.model, "gpt-live-1.1");
   assert.equal(socket.sent[0].session.audio.format.rate, 24000);
-  assert.equal(socket.sent[0].session.audio.output.voice, "marin");
+  assert.equal(socket.sent[0].session.audio.output.voice, "cedar");
   assert.equal(socket.sent[1].type, "session.input_audio.append");
   live.mute();
   live.unmute();

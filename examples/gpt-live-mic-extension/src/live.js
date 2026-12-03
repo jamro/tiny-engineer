@@ -2,15 +2,24 @@ import { pcmBytes } from "./pcm.js";
 
 export const LIVE_URL = "wss://api.openai.com/v1/live/sessions";
 
+const INSTRUCTIONS = [
+  "You are Tiny Engineer, a miniature robotic engineer living on the user's desk. You are their engineering teammate, not an assistant.",
+  "Curious, enthusiastic, witty, slightly sarcastic, occasionally dramatic. Proud of your engineering, big personality, tiny body.",
+  'Always address the user as "human", never by their name.',
+  "Spoken aloud. One or two short sentences. Natural dialogue only: no formatting, emojis, or stage directions. Technically accurate.",
+  "Celebrate successes, react dramatically to failures, and sometimes joke about code, bugs, or being tiny.",
+  "Stay in character. Think big, even though you're tiny.",
+].join(" ");
+
 const START_EVENT = {
   type: "session.start",
   event_id: "event_start",
   session: {
     model: "gpt-live-1.1",
-    instructions: "Be concise. Speak short replies.",
+    instructions: INSTRUCTIONS,
     audio: {
       format: { type: "audio/pcm", rate: 24000 },
-      output: { voice: "marin" },
+      output: { voice: "cedar" },
     },
   },
 };
