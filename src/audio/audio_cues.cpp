@@ -99,6 +99,7 @@ bool readCueFile(
   }
 
   buffer[bytes] = '\0';
+  const char* const cueEnd = buffer + bytes;
 
   bool seen[8] = {};
 
@@ -121,7 +122,7 @@ bool readCueFile(
       cursor++;
     }
 
-    size_t length = strlen(line);
+    size_t length = strnlen(line, static_cast<size_t>(cueEnd - line));
 
     if (length > 0 && line[length - 1] == '\r') {
       line[length - 1] = '\0';
@@ -156,14 +157,14 @@ bool readCueFile(
       value++;
     }
 
-    size_t valueLength = strlen(value);
+    size_t valueLength = strnlen(value, static_cast<size_t>(cueEnd - value));
 
     while (valueLength > 0 &&
            (value[valueLength - 1] == ' ' || value[valueLength - 1] == '\t')) {
       value[--valueLength] = '\0';
     }
 
-    size_t keyLength = strlen(key);
+    size_t keyLength = strnlen(key, static_cast<size_t>(cueEnd - key));
 
     while (keyLength > 0 &&
            (key[keyLength - 1] == ' ' || key[keyLength - 1] == '\t')) {

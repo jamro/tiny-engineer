@@ -27,7 +27,7 @@ inline void lcd1602FormatViewport(
   size_t scrollIndex,
   char out[kLcd1602Cols + 1]
 ) {
-  const size_t len = strlen(line.text);
+  const size_t len = strnlen(line.text, sizeof line.text);
   memset(out, ' ', kLcd1602Cols);
   out[kLcd1602Cols] = '\0';
 

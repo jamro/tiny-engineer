@@ -51,6 +51,10 @@ bool isTchar(uint8_t c) {
   }
 }
 
+// Accepted Transfer-Encoding values are short ("chunked" plus surrounding
+// spaces). Anything longer is not a recognized coding.
+constexpr size_t kTransferEncodingMax = 64;
+
 }  // namespace
 
 PlayBodyKind classifyPlayBody(bool hasContentLength, const char* transferEncoding) {
@@ -62,7 +66,7 @@ PlayBodyKind classifyPlayBody(bool hasContentLength, const char* transferEncodin
   while (*start == ' ' || *start == '\t') {
     start++;
   }
-  const char* end = start + strlen(start);
+  const char* end = start + strnlen(start, kTransferEncodingMax);
   while (end > start && (end[-1] == ' ' || end[-1] == '\t')) {
     end--;
   }

@@ -15,7 +15,7 @@ bool settingsValidateHostname(const char* hostname) {
     return false;
   }
 
-  const size_t len = strlen(hostname);
+  const size_t len = strnlen(hostname, SETTINGS_HOSTNAME_MAX_LEN + 1);
 
   if (len < 1 || len > SETTINGS_HOSTNAME_MAX_LEN) {
     return false;
@@ -78,7 +78,7 @@ bool settingsValidateAccessToken(const char* accessToken) {
     return false;
   }
 
-  const size_t len = strlen(accessToken);
+  const size_t len = strnlen(accessToken, SETTINGS_ACCESS_TOKEN_MAX_LEN + 1);
 
   if (len > SETTINGS_ACCESS_TOKEN_MAX_LEN) {
     return false;
@@ -107,7 +107,7 @@ bool settingsValidateWifiSsid(const char* wifiSsid) {
     return false;
   }
 
-  const size_t len = strlen(wifiSsid);
+  const size_t len = strnlen(wifiSsid, SETTINGS_WIFI_SSID_MAX_LEN + 1);
 
   return len >= 1 && len <= SETTINGS_WIFI_SSID_MAX_LEN;
 }
@@ -117,7 +117,8 @@ bool settingsValidateWifiPassword(const char* wifiPassword) {
     return false;
   }
 
-  return strlen(wifiPassword) <= SETTINGS_WIFI_PASSWORD_MAX_LEN;
+  return strnlen(wifiPassword, SETTINGS_WIFI_PASSWORD_MAX_LEN + 1) <=
+         SETTINGS_WIFI_PASSWORD_MAX_LEN;
 }
 
 bool ServoRanges::valid() const {
@@ -216,7 +217,8 @@ bool settingsValidateLcd1602Line(const char* line) {
     return false;
   }
 
-  return settingsValidateLcd1602Line(line, strlen(line));
+  return settingsValidateLcd1602Line(
+    line, strnlen(line, SETTINGS_LCD1602_LINE_MAX_LEN + 1));
 }
 
 bool settingsValidateRgbOrder(const char* rgbOrder) {

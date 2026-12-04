@@ -86,7 +86,9 @@ void showBootIp(const char* ip) {
 
   const char* text =
     (ip != nullptr && ip[0] != '\0') ? ip : "No IP";
-  const size_t len = strlen(text);
+  // wifiIpText() is char[16]; "No IP" is shorter.
+  constexpr size_t kBootIpTextMax = 16;
+  const size_t len = strnlen(text, kBootIpTextMax);
 
   // Default GFX glyph is 6×8 at size 1. Pick largest integer size that
   // keeps the whole IP on one line within OLED_WIDTH.

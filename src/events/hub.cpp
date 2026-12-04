@@ -26,7 +26,11 @@ constexpr size_t kMaxClients = 6;
 // serial /play write this much between ticks so the I2S DMA does not underrun.
 constexpr size_t kPlaySliceSamples = 1536;
 constexpr uint8_t kNoPlayOwner = 0xFF;
-constexpr const char* kPlayBusy = "{\"ok\":false,\"error\":\"busy\"}";
+constexpr char kPlayBusy[] = "{\"ok\":false,\"error\":\"busy\"}";
+// Longest /play status is the name-error JSON in play_socket.cpp. statusBuf_ is 48.
+constexpr size_t kWsStatusMax = 128;
+// "token=" plus a fully percent-encoded access token.
+constexpr size_t kTokenQueryMax = 6 + SETTINGS_ACCESS_TOKEN_MAX_LEN * 3;
 
 enum class WsRole : uint8_t {
   None = 0,
@@ -86,11 +90,12 @@ WebSocketsServer g_ws(kEventsPort);
 bool g_started = false;
 WsRole g_role[kMaxClients] = {};
 
-bool pathIs(const char* url, const char* path) {
-  if (url == nullptr || path == nullptr) {
+template <size_t N>
+bool pathIs(const char* url, const char (&path)[N]) {
+  if (url == nullptr) {
     return false;
   }
-  const size_t n = strlen(path);
+  constexpr size_t n = N - 1;
   if (strncmp(url, path, n) != 0) {
     return false;
   }
@@ -168,13 +173,20 @@ bool tokenOk(const char* url) {
   }
 
   const char* token = settingsAccessToken();
-  const size_t tokenLen = strlen(token);
+  const size_t tokenLen = strnlen(token, SETTINGS_ACCESS_TOKEN_MAX_LEN + 1);
 
   for (const char* p = query + 1; *p != '\0';) {
     const char* amp = strchr(p, '&');
-    const size_t partLen = amp != nullptr ? static_cast<size_t>(amp - p) : strlen(p);
+    const size_t partLen = amp != nullptr
+      ? static_cast<size_t>(amp - p)
+      : strnlen(p, kTokenQueryMax + 1);
 
     if (partLen > 6 && strncmp(p, "token=", 6) == 0) {
+      // Longer than any valid percent-encoded token. Decoding a prefix could
+      // match a shorter stored token, so reject the parameter.
+      if (partLen > kTokenQueryMax) {
+        return false;
+      }
       const char* value = p + 6;
       const size_t valueLen = partLen - 6;
       char decoded[SETTINGS_ACCESS_TOKEN_MAX_LEN];
@@ -201,7 +213,7 @@ void sendPlayStatus(uint8_t num, const char* status) {
   if (status == nullptr || num >= kMaxClients) {
     return;
   }
-  g_ws.sendTXT(num, status, strlen(status));
+  g_ws.sendTXT(num, status, strnlen(status, kWsStatusMax));
 }
 
 void notePlayResult(PlaySocketResult result) {
@@ -215,7 +227,9 @@ void notePlayResult(PlaySocketResult result) {
 
 void onPlayText(uint8_t num, uint8_t* payload, size_t length) {
   if (g_play.holding() && num != g_playOwner) {
-    sendPlayStatus(num, kPlayBusy);
+    if (num < kMaxClients) {
+      g_ws.sendTXT(num, kPlayBusy, sizeof kPlayBusy - 1);
+    }
     return;
   }
   const bool wasHolding = g_play.holding();

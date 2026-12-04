@@ -10,7 +10,7 @@ bool terminated(const char* text, size_t size) {
 
 bool nonEmptyTerminated(const char* text, size_t size, size_t maxLen) {
   return text != nullptr && terminated(text, size) && text[0] != '\0' &&
-         strlen(text) <= maxLen;
+         strnlen(text, size) <= maxLen;
 }
 
 }  // namespace

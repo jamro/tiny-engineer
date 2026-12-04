@@ -50,7 +50,7 @@ bool parseActionRow(JsonObjectConst obj, ActionEntry& out, const char*& error) {
     error = "each action needs string on and do";
     return false;
   }
-  if (strlen(on) > ACTIONS_ON_MAX_LEN) {
+  if (strnlen(on, ACTIONS_ON_MAX_LEN + 1) > ACTIONS_ON_MAX_LEN) {
     error = "invalid on pattern";
     return false;
   }
@@ -78,7 +78,8 @@ bool parseActionRow(JsonObjectConst obj, ActionEntry& out, const char*& error) {
         return false;
       }
       const char* anim = obj["anim"];
-      if (anim == nullptr || anim[0] == '\0' || strlen(anim) > ACTIONS_ANIM_MAX_LEN) {
+      if (anim == nullptr || anim[0] == '\0' ||
+          strnlen(anim, ACTIONS_ANIM_MAX_LEN + 1) > ACTIONS_ANIM_MAX_LEN) {
         error = "invalid anim name";
         return false;
       }

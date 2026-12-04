@@ -131,7 +131,7 @@ void resetScroll(uint8_t row) {
 }
 
 bool lineNeedsScroll(const Lcd1602LineState& line) {
-  return strlen(line.text) > kLcd1602Cols;
+  return strnlen(line.text, sizeof line.text) > kLcd1602Cols;
 }
 
 uint8_t scaleChannel(uint8_t channel, uint8_t brightness) {
@@ -458,7 +458,7 @@ void lcd1602Poll() {
       continue;
     }
 
-    const size_t len = strlen(line.text);
+    const size_t len = strnlen(line.text, sizeof line.text);
     const size_t cycle = lcd1602ScrollCycleLen(len);
     g_scrollIndex[row] = (g_scrollIndex[row] + 1) % cycle;
     if (g_scrollIndex[row] == 0) {

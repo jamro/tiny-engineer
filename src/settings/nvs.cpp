@@ -181,20 +181,20 @@ bool writeValues(const SettingsValues& values, const SettingsValues& before, boo
       ok &= g_settingsPrefs.putBool(key, value) == sizeof(uint8_t);
     }
   };
-  auto putText = [&](const char* key, const char* value, const char* old) {
+  auto putText = [&](const char* key, const char* value, const char* old, size_t cap) {
     if (all || strcmp(value, old) != 0) {
       // putString("") returns 0 on both success and failure; remove reports clearly.
       // Missing key loads as the in-memory default (empty for LCD lines / token).
       if (value[0] == '\0') {
         ok &= !g_settingsPrefs.isKey(key) || g_settingsPrefs.remove(key);
       } else {
-        ok &= g_settingsPrefs.putString(key, value) == strlen(value);
+        ok &= g_settingsPrefs.putString(key, value) == strnlen(value, cap);
       }
     }
   };
 
   putUInt(kKeySleep, values.sleepTimeoutMin, before.sleepTimeoutMin);
-  putText(kKeyHost, values.hostname, before.hostname);
+  putText(kKeyHost, values.hostname, before.hostname, sizeof values.hostname);
   putUInt(kKeyVolume, values.volume, before.volume);
   putBool(kKeyWelcome, values.welcome, before.welcome);
   putBool(kKeySerialLog, values.serialLog, before.serialLog);
@@ -206,15 +206,15 @@ bool writeValues(const SettingsValues& values, const SettingsValues& before, boo
   putBool(kKeyLcd1602, values.lcd1602, before.lcd1602);
   putBool(kKeyLcd1602Bl, values.lcd1602BacklightSleep, before.lcd1602BacklightSleep);
   putBool(kKeyLcd1602Hi, values.lcd1602WelcomeHello, before.lcd1602WelcomeHello);
-  putText(kKeyLcd1602Boot, values.lcd1602Boot, before.lcd1602Boot);
-  putText(kKeyLcd1602L1, values.lcd1602Line1, before.lcd1602Line1);
-  putText(kKeyLcd1602L2, values.lcd1602Line2, before.lcd1602Line2);
+  putText(kKeyLcd1602Boot, values.lcd1602Boot, before.lcd1602Boot, sizeof values.lcd1602Boot);
+  putText(kKeyLcd1602L1, values.lcd1602Line1, before.lcd1602Line1, sizeof values.lcd1602Line1);
+  putText(kKeyLcd1602L2, values.lcd1602Line2, before.lcd1602Line2, sizeof values.lcd1602Line2);
   putUInt(kKeyContTo, values.continuousTimeoutMin, before.continuousTimeoutMin);
-  putText(kKeyLoading, values.loading, before.loading);
-  putText(kKeyEyesStyle, values.eyesStyle, before.eyesStyle);
-  putText(kKeyAccessTok, values.accessToken, before.accessToken);
-  putText(kKeyLinkMode, values.linkMode, before.linkMode);
-  putText(kKeyRgbOrder, values.rgbOrder, before.rgbOrder);
+  putText(kKeyLoading, values.loading, before.loading, sizeof values.loading);
+  putText(kKeyEyesStyle, values.eyesStyle, before.eyesStyle, sizeof values.eyesStyle);
+  putText(kKeyAccessTok, values.accessToken, before.accessToken, sizeof values.accessToken);
+  putText(kKeyLinkMode, values.linkMode, before.linkMode, sizeof values.linkMode);
+  putText(kKeyRgbOrder, values.rgbOrder, before.rgbOrder, sizeof values.rgbOrder);
   putBool(kKeyOledRot, values.oledRotate180, before.oledRotate180);
 
   if (all || memcmp(&values.servoRanges, &before.servoRanges, sizeof(ServoRanges)) != 0) {
