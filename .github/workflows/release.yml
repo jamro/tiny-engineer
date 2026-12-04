@@ -33,7 +33,7 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-pio-
       - name: Install PlatformIO
-        run: pip install -U --only-binary :all: platformio
+        run: "pip install -U --only-binary :all: platformio"
       - name: Build firmware
         run: pio run
       - name: Build LittleFS image
