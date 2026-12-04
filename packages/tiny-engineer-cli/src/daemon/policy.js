@@ -114,7 +114,7 @@ export function sourceHash(packageRoot) {
   const files = [];
   walkJs(join(key, "src"), files);
   files.push(join(key, "bin", "tiny-engineer.js"));
-  files.sort();
+  files.sort((a, b) => a.localeCompare(b, "en"));
   const hash = createHash("sha256");
   for (const file of files) {
     hash.update(relative(key, file).replaceAll("\\", "/"));
