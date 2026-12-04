@@ -367,6 +367,10 @@ bool service(Device& device) {
   switch (device.tracker.due(now)) {
     case I2cFaultAction::Check:
       if (device.tracker.noteCheck(device.healthy(), now)) {
+        if (&device == &g_servoDriver) {
+          // Same as a failed write: no voice cue may hold a joint.
+          servoCancelCues();
+        }
         enterFault(device, now);
       }
       return true;
@@ -437,6 +441,9 @@ bool i2cServoDriverUp() {
 
 void i2cNoteServoDriverFault(const char* cause) {
   const uint32_t now = millis();
+
+  // Safety code owns the joints from here; no voice cue may hold one.
+  servoCancelCues();
 
   if (g_servoDriver.tracker.noteFault(now)) {
     enterFault(g_servoDriver, now, cause);

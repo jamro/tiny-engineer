@@ -18,6 +18,7 @@
 #include "display/eyes/styles/kawaii/face.h"
 #include "display/eyes/styles/kawaii/lines.h"
 #include "display/eyes/styles/kawaii/director.h"
+#include "display/eyes/cue.h"
 #include "display/eyes/styles/kawaii/speech.h"
 #include "display/eyes/styles/kawaii/tracker.h"
 #include "display/oled.h"
@@ -59,7 +60,8 @@ uint32_t g_ringStartedMs = 0;
 bool g_ringing = false;
 kawaii::Babbler g_babbler(kawaiiRand);
 kawaii::CodeReader g_reader(kawaiiRand);
-kawaii::Mood g_lastMood = kawaii::Mood::Count;
+// The mouth said the voice on the last frame (Talking, or a cued mood in Talking mode).
+bool g_wasVoicing = false;
 uint32_t g_lastFrameMs = 0;
 bool g_armed = false;
 
@@ -301,7 +303,7 @@ void applyTypingGaze(kawaii::Expression& target, uint32_t now) {
 
 // Talking: opens the mouth per syllable, from /play audio when it streams.
 kawaii::Voice currentVoice(uint32_t now) {
-  if (g_lastMood != kawaii::Mood::Talking) {
+  if (!g_wasVoicing) {
     g_babbler.reset(now);
   }
 
@@ -392,14 +394,23 @@ void drawKawaii(
     g_calmSinceMs = now;
   }
 
-  const kawaii::Mood mood = currentMood(mode, animation, modeStartedMs, now, sleepPhase);
+  kawaii::Mood mood = currentMood(mode, animation, modeStartedMs, now, sleepPhase);
+  uint8_t cuedMood = 0;
+  const bool cued = mood != kawaii::Mood::Asleep && mode != EyeMode::Ring &&
+    eyesCueMoodActive(now, cuedMood) && cuedMood < static_cast<uint8_t>(kawaii::Mood::Count);
+  if (cued) {
+    mood = static_cast<kawaii::Mood>(cuedMood);
+  }
   const bool ringing = mode == EyeMode::Ring && mood != kawaii::Mood::Asleep;
   kawaii::Expression target =
     ringing ? ringFace(modeStartedMs, now) : kawaii::expressionFor(mood);
   g_ringing = ringing;
-  if (mood == kawaii::Mood::Talking) {
+  // The mouth keeps saying a streamed clip whatever mood a voice cue sets.
+  const bool voicing = mood == kawaii::Mood::Talking || (cued && mode == EyeMode::Talking);
+  if (voicing) {
     kawaii::applyVoice(target, currentVoice(now));
   }
+  g_wasVoicing = voicing;
   const SpokenClip* clip = mood == kawaii::Mood::Asleep ? nullptr : spokenClipFor(mode);
   g_mouthing = clip != nullptr && applySpokenClip(target, *clip, now) ? clip : nullptr;
   const bool typing = mode == EyeMode::Typing && mood != kawaii::Mood::Asleep;
@@ -407,7 +418,6 @@ void drawKawaii(
     applyTypingGaze(target, now);
   }
   g_wasTyping = typing;
-  g_lastMood = mood;
 
   stepAnimator(target, now);
   drawFrame(mode, now);
