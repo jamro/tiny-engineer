@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-import { withCueChunk } from "../robot/cues.js";
+import { loadCueFile, withCueChunk } from "../robot/cues.js";
 import { hostCalloutPath } from "../robot/serial/client.js";
 
 /**
@@ -207,7 +207,11 @@ export function createSerialLink({ connect, preferredPort = null }) {
       playActive = true;
       try {
         let wav = readFileSync(wavPath);
-        if (cuesPath) wav = withCueChunk(wav, readFileSync(cuesPath));
+        if (cuesPath) {
+          // Checked again here: the file may have changed since the CLI read it.
+          const cues = loadCueFile(wavPath, { cuesPath });
+          if (cues) wav = withCueChunk(wav, cues.text);
+        }
         return await current.client.play(wav, name);
       } finally {
         playActive = false;

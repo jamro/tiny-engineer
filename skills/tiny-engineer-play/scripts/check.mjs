@@ -20,15 +20,21 @@ const cuesPath = args[0];
 const wavPath = optionValue("--wav");
 const embedPath = optionValue("--embed");
 
-if (!cuesPath || cuesPath.startsWith("--") || (embedPath && !wavPath)) {
+if (!cuesPath || cuesPath.startsWith("--") || wavPath === null || embedPath === null || (embedPath && !wavPath)) {
   console.error("usage: check <clip.cues> [--wav <clip.wav> [--embed <out.wav>]]");
   process.exit(1);
 }
 
-/** @param {string} name */
+/**
+ * The value after `name`; undefined when the option is absent, null when it
+ * has no value (end of the line or another option).
+ * @param {string} name
+ */
 function optionValue(name) {
   const at = args.indexOf(name);
-  return at >= 0 ? args[at + 1] : undefined;
+  if (at < 0) return undefined;
+  const value = args[at + 1];
+  return value === undefined || value.startsWith("--") ? null : value;
 }
 
 const text = readFileSync(cuesPath);

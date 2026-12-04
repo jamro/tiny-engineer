@@ -1,6 +1,7 @@
 ---
 name: tiny-engineer-play
-description: Make the Tiny Engineer desk robot say something out loud through its speaker while it gestures, via POST /play. Use whenever the user asks the robot to speak, announce or celebrate a result, greet them, or "tell me through the robot", when the user wants gestures timed to a clip (a `.cues` file), and when debugging /play errors such as 415 "expected 16-bit mono PCM", 400 "name must be ..." or "bad cue line N: ...".
+description: >-
+  Make the Tiny Engineer desk robot say something out loud through its speaker while it gestures, via POST /play. Use whenever the user asks the robot to speak, announce or celebrate a result, greet them, or "tell me through the robot", when the user wants gestures timed to a clip (a `.cues` file), and when debugging /play errors such as 415 "expected 16-bit mono PCM", 400 "name must be ..." or "bad cue line N: ...".
 ---
 
 # Tiny Engineer: speak through the robot
