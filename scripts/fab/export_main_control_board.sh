@@ -127,7 +127,8 @@ ensure_toolkit_root() {
     local tgz="$CACHE_DIR/Fabrication-Toolkit-${TOOLKIT_VERSION}.tar.gz"
     local url="https://github.com/bennymeg/Fabrication-Toolkit/archive/refs/tags/${TOOLKIT_VERSION}.tar.gz"
     echo "Downloading Fabrication Toolkit ${TOOLKIT_VERSION}…" >&2
-    curl -fL --retry 5 --retry-delay 5 -o "$tgz" "$url"
+    curl -fL --proto '=https' --proto-redir '=https' \
+      --retry 5 --retry-delay 5 -o "$tgz" "$url"
     rm -rf "$extract"
     tar -xzf "$tgz" -C "$CACHE_DIR"
     [[ -f "$extract/plugins/cli.py" ]] || die "Toolkit extract missing plugins/cli.py"
