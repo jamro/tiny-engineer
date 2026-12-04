@@ -1,5 +1,5 @@
 import { getBaseUrl, getToken, loadDotEnv } from "./env.js";
-import { animationForEvent } from "./map.js";
+import { animationForEvent, defaultResponseForHook } from "./map.js";
 import { postAnim } from "./post.js";
 
 function readStdin() {
@@ -14,21 +14,6 @@ function readStdin() {
     process.stdin.on("end", () => resolve(chunks.join("")));
     process.stdin.on("error", () => resolve(""));
   });
-}
-
-/**
- * Determine the JSON response required by Antigravity's hook contract.
- * @param {string} hookType
- * @returns {Record<string, any>}
- */
-function defaultResponseForHook(hookType) {
-  if (hookType === "PreToolUse") {
-    return { decision: "allow" };
-  }
-  if (hookType === "Stop") {
-    return { decision: "allow" };
-  }
-  return {};
 }
 
 /**

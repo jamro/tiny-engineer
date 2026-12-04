@@ -1,3 +1,4 @@
+// Synced from packages/tiny-engineer-cli/src/integrations/antigravity/map.js by scripts/integrations/sync-maps.js. Do not edit by hand.
 export const READING_TOOLS = new Set([
   "view_file",
   "grep_search",
@@ -67,4 +68,16 @@ export function animationForEvent(hookType, payload = {}) {
     default:
       return null;
   }
+}
+
+/**
+ * Decision JSON required by Antigravity's hook contract.
+ * @param {string} hookType
+ * @returns {Record<string, string>}
+ */
+export function defaultResponseForHook(hookType) {
+  if (hookType === "PreToolUse" || hookType === "Stop") {
+    return { decision: "allow" };
+  }
+  return {};
 }

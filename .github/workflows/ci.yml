@@ -83,6 +83,8 @@ jobs:
         run: |
           node scripts/expressions/generate.js --check
           node scripts/expressions/test-assets.js
+      - name: Check integration map copies
+        run: node scripts/integrations/sync-maps.js --check
       - name: Lint and test web UI
         run: |
           npm ci --prefix ui

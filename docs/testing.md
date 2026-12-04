@@ -49,11 +49,14 @@ npm run format --prefix ui   # apply Prettier
 Node 18+. No robot.
 
 ```bash
+node scripts/integrations/sync-maps.js --check
 npm test --prefix packages/tiny-engineer-cli
 npm test --prefix packages/tiny-engineer-cursor
 npm test --prefix packages/tiny-engineer-antigravity
 npm test --prefix packages/tiny-engineer-claude-code
 ```
+
+Hook maps are edited under `packages/tiny-engineer-cli/src/integrations/<id>/map.js`. `sync-maps.js` copies them into the deprecated standalone packages. `--check` fails when a copy was edited by hand or the source changed without a sync.
 
 ## 3D assembly model
 

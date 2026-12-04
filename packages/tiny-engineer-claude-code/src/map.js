@@ -1,3 +1,4 @@
+// Synced from packages/tiny-engineer-cli/src/integrations/claude-code/map.js by scripts/integrations/sync-maps.js. Do not edit by hand.
 export const READING_TOOLS = new Set([
   "Read",
   "Grep",

@@ -1,3 +1,4 @@
+// Synced from packages/tiny-engineer-cli/src/integrations/cursor/map.js by scripts/integrations/sync-maps.js. Do not edit by hand.
 /** Tools that map to the typing animation (from former hooks.json matcher). */
 export const TYPING_TOOLS = new Set([
   "Write",
