@@ -604,5 +604,5 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
     }
   };
 
-  boot();
+  void boot();
 })();

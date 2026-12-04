@@ -589,7 +589,7 @@ async function openGranted(port, host) {
   }
   render(host);
   showDisconnect();
-  readLoop(port, host);
+  void readLoop(port, host);
   armWatch(host);
 }
 
@@ -706,7 +706,7 @@ function boot() {
       }
     });
     portWrite = job.catch(() => {});
-    return job;
+    return portWrite;
   }
 
   document.getElementById("pcba-keys")?.addEventListener("pointerdown", (event) => {
@@ -721,7 +721,7 @@ function boot() {
     if (!encoded) {
       return;
     }
-    writeEncoded(encoded);
+    void writeEncoded(encoded);
   });
 
   document.addEventListener("keydown", (event) => {
@@ -733,7 +733,7 @@ function boot() {
       return;
     }
     event.preventDefault();
-    writeEncoded(encoded);
+    void writeEncoded(encoded);
   });
 }
 

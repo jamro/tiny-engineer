@@ -136,6 +136,12 @@ export function createTurn(deps) {
     resultPromise.then((result) => {
       if (result.preempted || result.status === 200) return;
       onPlayError?.(result);
+    }).catch((err) => {
+      onPlayError?.({
+        status: 0,
+        error: err instanceof Error ? err.message : String(err),
+        preempted: false,
+      });
     });
   }
 
@@ -149,7 +155,7 @@ export function createTurn(deps) {
   function releaseDrain(resultPromise) {
     draining = true;
     releasedDuringDrain = false;
-    resultPromise.then((result) => {
+    const settle = (result) => {
       draining = false;
       if (!result.preempted && result.status !== 200) onPlayError?.(result);
       const succeeded = result.status === 200 && !result.preempted;
@@ -161,6 +167,9 @@ export function createTurn(deps) {
       const pending = concat(parked);
       parked = [];
       emitPlay(pending);
+    };
+    resultPromise.then(settle).catch(() => {
+      settle({ status: 0, error: "play failed", preempted: false });
     });
   }
 

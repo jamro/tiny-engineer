@@ -128,7 +128,7 @@ export function runSession(options) {
     if (stopping) return;
     stopping = true;
     robot.close();
-    if (activePlay) activePlay.finish();
+    if (activePlay) void activePlay.finish();
     live.close();
     resolveCode(code);
   }
@@ -261,11 +261,17 @@ export function runSession(options) {
 const isDirect = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isDirect) {
   const envPath = join(dirname(fileURLToPath(import.meta.url)), "..", ".env");
-  runSession({
+  void runSession({
     env: mergeEnv(process.env, loadEnvFile(envPath)),
     log: (line) => console.log(line),
     error: (line) => console.error(line),
-  }).then((code) => {
-    process.exit(code);
-  });
+  }).then(
+    (code) => {
+      process.exit(code);
+    },
+    (err) => {
+      console.error(err);
+      process.exit(1);
+    },
+  );
 }

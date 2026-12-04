@@ -97,7 +97,7 @@ test("maybeShowCursorUsageOnLcd posts remaining percent when enabled", async () 
 });
 
 test("maybeShowCursorUsageOnLcd swallows postLcd errors", async () => {
-  await maybeShowCursorUsageOnLcd(
+  await assert.doesNotReject(() => maybeShowCursorUsageOnLcd(
     {},
     {
       env: { [AI_USAGE_LCD_KEY]: "1" },
@@ -108,7 +108,7 @@ test("maybeShowCursorUsageOnLcd swallows postLcd errors", async () => {
       },
       overallTimeoutMs: 500,
     },
-  );
+  ));
 });
 
 test("maybeShowCursorUsageOnLcd respects overall timeout", async () => {

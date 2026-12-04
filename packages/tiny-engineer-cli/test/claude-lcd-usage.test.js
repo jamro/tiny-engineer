@@ -99,7 +99,7 @@ test("maybeShowClaudeUsageOnLcd skips when no login", async () => {
 });
 
 test("maybeShowClaudeUsageOnLcd swallows post errors", async () => {
-  await maybeShowClaudeUsageOnLcd(
+  await assert.doesNotReject(() => maybeShowClaudeUsageOnLcd(
     {},
     {
       env: { [AI_USAGE_LCD_KEY]: "1" },
@@ -109,7 +109,7 @@ test("maybeShowClaudeUsageOnLcd swallows post errors", async () => {
         throw new Error("lcd down");
       },
     },
-  );
+  ));
 });
 
 test("maybeShowClaudeUsageOnLcd respects overall timeout", async () => {

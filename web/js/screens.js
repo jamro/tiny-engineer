@@ -600,4 +600,4 @@ async function init() {
   preset.dispatchEvent(new Event('change'));
 }
 
-init();
+void init();
