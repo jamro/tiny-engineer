@@ -40,6 +40,25 @@ void test_add_rejects_a_sixth_network() {
   TEST_ASSERT_EQUAL(SETTINGS_WIFI_NETWORK_MAX, networks.count());
 }
 
+void test_add_terminates_max_length_credentials() {
+  WifiNetworkList networks;
+  char ssid[SETTINGS_WIFI_SSID_MAX_LEN + 1];
+  char password[SETTINGS_WIFI_PASSWORD_MAX_LEN + 1];
+  memset(ssid, 's', SETTINGS_WIFI_SSID_MAX_LEN);
+  ssid[SETTINGS_WIFI_SSID_MAX_LEN] = '\0';
+  memset(password, 'p', SETTINGS_WIFI_PASSWORD_MAX_LEN);
+  password[SETTINGS_WIFI_PASSWORD_MAX_LEN] = '\0';
+
+  TEST_ASSERT_TRUE(networks.add(ssid, password));
+
+  const WifiNetwork& saved = networks.at(0);
+  TEST_ASSERT_EQUAL_STRING(ssid, saved.ssid);
+  TEST_ASSERT_EQUAL_STRING(password, saved.password);
+  TEST_ASSERT_EQUAL_UINT8('\0', saved.ssid[SETTINGS_WIFI_SSID_MAX_LEN]);
+  TEST_ASSERT_EQUAL_UINT8('\0', saved.password[SETTINGS_WIFI_PASSWORD_MAX_LEN]);
+  TEST_ASSERT_EQUAL(0, networks.find(ssid));
+}
+
 void test_add_rejects_invalid_credentials() {
   WifiNetworkList networks;
   char longPassword[SETTINGS_WIFI_PASSWORD_MAX_LEN + 2] = {};
@@ -88,6 +107,7 @@ int main() {
   UNITY_BEGIN();
   RUN_TEST(test_add_keeps_order);
   RUN_TEST(test_add_rejects_duplicates);
+  RUN_TEST(test_add_terminates_max_length_credentials);
   RUN_TEST(test_add_rejects_a_sixth_network);
   RUN_TEST(test_add_rejects_invalid_credentials);
   RUN_TEST(test_load_round_trips_saved_blob);

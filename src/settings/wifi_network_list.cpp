@@ -59,7 +59,9 @@ bool WifiNetworkList::add(const char* ssid, const char* password) {
 
   WifiNetwork& network = networks_[count_++];
   strncpy(network.ssid, ssid, SETTINGS_WIFI_SSID_MAX_LEN);
+  network.ssid[SETTINGS_WIFI_SSID_MAX_LEN] = '\0';
   strncpy(network.password, password, SETTINGS_WIFI_PASSWORD_MAX_LEN);
+  network.password[SETTINGS_WIFI_PASSWORD_MAX_LEN] = '\0';
   return true;
 }
 
