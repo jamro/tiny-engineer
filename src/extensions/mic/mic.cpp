@@ -335,11 +335,17 @@ void micApplyFromSettings() {
 }
 
 void micPoll() {
-  // stopCapture left the hold after a failed speaker restore. Retry here,
-  // including after micReleasePttPin drops the PTT pin and disables the logic.
-  if (g_holding && i2sOwner() == I2sOwner::Failed &&
+  // Retry whenever begin left the speaker Failed. startCapture can fail
+  // before g_holding is set and never takes the busy lock, so only the
+  // held path may release that lock.
+  if (i2sOwner() == I2sOwner::Failed &&
       millis() - g_restoreAttemptMs >= kSpeakerRestoreRetryMs) {
-    stopCapture();
+    if (g_holding) {
+      stopCapture();
+    } else {
+      g_restoreAttemptMs = millis();
+      restoreSpeaker();
+    }
   }
 
   if (g_logic.enabled && g_buttonPin >= 0) {
