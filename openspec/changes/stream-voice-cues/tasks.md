@@ -46,6 +46,7 @@
 - [x] 7.8 Fourth CodeRabbit run: reject a NUL byte in a cue line (`bad character`, both parsers, shared fixture case, `docs/api.md`), keep the step clock of a moving joint when a cue retargets it, fix stale `servoReleaseAllCues()` text for park and fault in design and tasks; verify `pio test -e native`, `npm test --prefix packages/tiny-engineer-cli`, `pio run`
 - [x] 7.9 Fifth CodeRabbit run: spec restore rule matches `docs/api.md` and the code (previous continuous animation, else `none`), new scenario; verify `openspec validate stream-voice-cues --strict`
 - [x] 7.5 On the real robot (user test): in `waiting`, `move body=0 hold=500` returns the body to its turned pose; in `thinking`, a `move head=...` returns without a jump; `move` with all five joints works
+- [x] 7.10 PR review (CodeRabbit): skip `pose` cues after park or a driver fault (`servoCuesBlocked()`); cancel cues on a periodic servo driver fault too; keep the kawaii vowel hold while a cued mood talks; daemon serial play checks the cue file before it embeds it; `check` rejects `--wav` / `--embed` without a value; quote the play skill description as a YAML block scalar; verify `pio run`, `pio test -e native`, `npm test --prefix packages/tiny-engineer-cli`
 
 ## Workflow follow-up
 

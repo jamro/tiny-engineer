@@ -624,6 +624,10 @@ void servoAllowCues() {
   g_cuesBlocked = false;
 }
 
+bool servoCuesBlocked() {
+  return g_cuesBlocked;
+}
+
 bool ServoWrapper::isMoving() const {
   return fabsf(target_ - angle_) >= SERVO_ANGLE_DEADBAND_DEG;
 }

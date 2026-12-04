@@ -31,6 +31,11 @@ void applyCue(const StreamCue& cue, uint32_t now) {
       eyesCueMood(cue.arg, cue.holdMs, now);
       break;
     case CueKind::Pose: {
+      // After park or a driver fault, safety code owns the joints until the
+      // clip ends: no cue may start an animation that drives them.
+      if (servoCuesBlocked()) {
+        break;
+      }
       AnimationId id = AnimationId::None;
       if (parseAnimationName(streamCuePoseName(cue.arg), id)) {
         setAnimationImmediately(id);

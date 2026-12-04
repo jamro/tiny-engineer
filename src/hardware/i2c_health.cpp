@@ -367,6 +367,10 @@ bool service(Device& device) {
   switch (device.tracker.due(now)) {
     case I2cFaultAction::Check:
       if (device.tracker.noteCheck(device.healthy(), now)) {
+        if (&device == &g_servoDriver) {
+          // Same as a failed write: no voice cue may hold a joint.
+          servoCancelCues();
+        }
         enterFault(device, now);
       }
       return true;

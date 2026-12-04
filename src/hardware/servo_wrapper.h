@@ -92,6 +92,8 @@ void servoReleaseAllCues();
 void servoCancelCues();
 // Called when a clip starts.
 void servoAllowCues();
+// True after servoCancelCues() until the next clip starts.
+bool servoCuesBlocked();
 void initServoOutputPin();
 void disableServoOutputs();
 void enableServoOutputs();
