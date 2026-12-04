@@ -40,8 +40,8 @@ function parseParityArgs(argv, options = {}) {
  */
 export async function runSettings(out, argv, quietGlobal) {
   const opts = parseParityArgs(argv, { passthroughUnknown: true });
-  const quiet = quietGlobal || opts.quiet;
-  const localOut = quiet === out.quiet ? out : out;
+  void quietGlobal;
+  const localOut = out;
 
   if (opts.error) {
     localOut.error(opts.error);
