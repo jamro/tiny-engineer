@@ -5,6 +5,9 @@
 
 // Extension-port I2S microphone. Off by default (settingsMic).
 
+// Stop a hold, then float the PTT pin this extension currently owns.
+void micReleasePttPin();
+
 void micApplyFromSettings();
 void micPoll();
 

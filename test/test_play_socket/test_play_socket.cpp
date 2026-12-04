@@ -249,6 +249,24 @@ void test_preempt_stops_before_the_next_slice() {
   TEST_ASSERT_EQUAL(1, sink.motionEnds);
 }
 
+void test_end_on_an_empty_queue_reports_preempt_when_abort_is_pending() {
+  FakeSink sink;
+  PlaySocketSession session(sink);
+  TEST_ASSERT_NULL(session.text("{}", 2, 0).status);
+  uint8_t frame[2] = {1, 0};
+  TEST_ASSERT_NULL(session.binary(frame, 2, 1).status);
+  TEST_ASSERT_NULL(session.drain(512, 1).status);
+  TEST_ASSERT_EQUAL_UINT(1, sink.samples.size());
+  sink.preempt = true;
+  const char* end = "{\"end\":true}";
+  PlaySocketResult result = session.text(end, std::strlen(end), 2);
+  TEST_ASSERT_EQUAL_STRING("{\"ok\":false,\"error\":\"preempted\"}", result.status);
+  TEST_ASSERT_FALSE(session.holding());
+  TEST_ASSERT_FALSE(session.active());
+  TEST_ASSERT_EQUAL(1, sink.restores);
+  TEST_ASSERT_EQUAL(1, sink.motionEnds);
+}
+
 void test_stall_without_sleeping() {
   FakeSink sink;
   PlaySocketSession session(sink);
@@ -289,6 +307,7 @@ int main() {
   RUN_TEST(test_busy_while_the_lock_is_held);
   RUN_TEST(test_busy_while_the_button_is_held);
   RUN_TEST(test_preempt_stops_before_the_next_slice);
+  RUN_TEST(test_end_on_an_empty_queue_reports_preempt_when_abort_is_pending);
   RUN_TEST(test_stall_without_sleeping);
   RUN_TEST(test_drop_releases_without_a_status);
   return UNITY_END();

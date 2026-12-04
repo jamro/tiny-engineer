@@ -22,7 +22,9 @@ namespace {
 
 constexpr uint16_t kEventsPort = 81;
 constexpr size_t kMaxClients = 6;
-constexpr size_t kPlaySliceSamples = 512;
+// One eye redraw takes longer than 512 samples (~23 ms at 22050 Hz). HTTP and
+// serial /play write this much between ticks so the I2S DMA does not underrun.
+constexpr size_t kPlaySliceSamples = 1536;
 constexpr uint8_t kNoPlayOwner = 0xFF;
 constexpr const char* kPlayBusy = "{\"ok\":false,\"error\":\"busy\"}";
 

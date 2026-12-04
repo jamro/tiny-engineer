@@ -16,6 +16,7 @@
 #include "hardware/servo_wrapper.h"
 #include "network/wifi_connect.h"
 #include "network/ota.h"
+#include "extensions/ext_pins.h"
 #include "extensions/lcd1602/lcd1602.h"
 #include "extensions/mic/mic.h"
 #include "extensions/push_button/push_button.h"
@@ -46,8 +47,7 @@ void setup() {
   delay(1000);
 
   initSettings();
-  pushButtonApplyFromSettings();
-  micApplyFromSettings();
+  extensionPinsApplyFromSettings();
 
   initChipTemp();
 

@@ -270,6 +270,14 @@ void onEdge(MicEdge edge) {
 
 }  // namespace
 
+void micReleasePttPin() {
+  stopCapture();
+  if (g_buttonPin >= 0) {
+    pinMode(g_buttonPin, INPUT);
+    g_buttonPin = -1;
+  }
+}
+
 void micApplyFromSettings() {
   ExtPinClaim claims[kExtPinClaimMaxProviders];
   const size_t n = pinClaimsCollect(g_settings, claims, kExtPinClaimMaxProviders);
@@ -279,14 +287,7 @@ void micApplyFromSettings() {
   const bool contested = enabled &&
     (pinClaimsPinIsContested(claims, n, dataPin) || pinClaimsPinIsContested(claims, n, pttPin));
 
-  if (g_holding) {
-    stopCapture();
-  }
-
-  if (g_buttonPin >= 0) {
-    pinMode(g_buttonPin, INPUT);
-    g_buttonPin = -1;
-  }
+  micReleasePttPin();
 
   if (!enabled || contested) {
     if (contested) {

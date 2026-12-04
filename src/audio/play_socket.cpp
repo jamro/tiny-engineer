@@ -229,6 +229,12 @@ PlaySocketResult PlaySocketSession::text(const char* data, size_t length, uint32
     ending_ = true;
     lastFrameMs_ = nowMs;
     if (qCount_ == 0) {
+      // drain() never sees this clip. An abort already requested must not
+      // become a successful end; finish() clears that flag.
+      if (sink_.preempted()) {
+        finish(nowMs);
+        return status(kPreempted);
+      }
       const PlaySocketResult result = playedStatus();
       finish(nowMs);
       return result;

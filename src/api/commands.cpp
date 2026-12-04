@@ -6,9 +6,8 @@
 #include "animation.h"
 #include "audio/audio.h"
 #include "display/oled.h"
+#include "extensions/ext_pins.h"
 #include "extensions/lcd1602/lcd1602.h"
-#include "extensions/mic/mic.h"
-#include "extensions/push_button/push_button.h"
 #include "hardware/i2c_health.h"
 
 #include "hardware/pca9685_servos.h"
@@ -41,8 +40,7 @@ ApiResult apiFactoryReset() {
   if (!factoryResetSettings()) {
     return {false, 500, "factory reset failed"};
   }
-  pushButtonApplyFromSettings();
-  micApplyFromSettings();
+  extensionPinsApplyFromSettings();
   return {true, 200, nullptr};
 }
 
@@ -76,11 +74,9 @@ ApiResult apiSaveSettings(const SettingsPatch& patch) {
   if (!saveSettings(patch)) {
     return {false, 500, "save failed"};
   }
-  if (patch.pushButton.has_value() || patch.pushButtonPin.has_value()) {
-    pushButtonApplyFromSettings();
-  }
-  if (patch.mic.has_value() || patch.micDataPin.has_value() || patch.micPttPin.has_value()) {
-    micApplyFromSettings();
+  if (patch.pushButton.has_value() || patch.pushButtonPin.has_value() ||
+      patch.mic.has_value() || patch.micDataPin.has_value() || patch.micPttPin.has_value()) {
+    extensionPinsApplyFromSettings();
   }
   if (lcdNeedsApply) {
     lcd1602ApplyFromSettings(&patch);

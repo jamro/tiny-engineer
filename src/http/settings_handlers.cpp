@@ -5,9 +5,8 @@
 #include "api/commands.h"
 #include "display/oled.h"
 #include "events/hub.h"
+#include "extensions/ext_pins.h"
 #include "extensions/lcd1602/lcd1602.h"
-#include "extensions/mic/mic.h"
-#include "extensions/push_button/push_button.h"
 #include "hardware/rgb.h"
 #include "http/handlers.h"
 #include "http/request.h"
@@ -322,11 +321,9 @@ void handleSettingsPost(WebServer& server) {
     eventsHubDisconnectAll();
   }
 
-  if (patch.pushButton.has_value() || patch.pushButtonPin.has_value()) {
-    pushButtonApplyFromSettings();
-  }
-  if (patch.mic.has_value() || patch.micDataPin.has_value() || patch.micPttPin.has_value()) {
-    micApplyFromSettings();
+  if (patch.pushButton.has_value() || patch.pushButtonPin.has_value() ||
+      patch.mic.has_value() || patch.micDataPin.has_value() || patch.micPttPin.has_value()) {
+    extensionPinsApplyFromSettings();
   }
 
   if (lcdNeedsApply) {

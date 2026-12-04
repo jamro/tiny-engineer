@@ -97,6 +97,10 @@ void publishButtonEvent(PushButtonEvent event) {
 
 }  // namespace
 
+void pushButtonReleasePin() {
+  detachActivePin();
+}
+
 void pushButtonApply(bool enabled, uint8_t pin) {
   const int nextPin = static_cast<int>(pin);
 
