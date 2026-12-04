@@ -27,6 +27,51 @@ test("record rejects two destinations and unknown options", async () => {
   process.exitCode = prev;
 });
 
+test("record --transport - serial rejects the dash transport", async () => {
+  const lines = [];
+  const out = createOutput({
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  const prev = process.exitCode;
+  let followed = false;
+  await runRecord(out, ["--transport", "-", "serial"], {
+    follow: async () => {
+      followed = true;
+      return "stop";
+    },
+  });
+  assert.equal(followed, false);
+  assert.equal(process.exitCode, 1);
+  assert.match(lines.join("\n"), /invalid --transport - \(use http or serial\)/);
+
+  lines.length = 0;
+  process.exitCode = 0;
+  /** @type {string | undefined} */
+  let dest;
+  /** @type {string | null | undefined} */
+  let port;
+  await runRecord(out, ["--port", "-", "take.wav", "--transport", "serial", "--once"], {
+    createSink: (path) => {
+      dest = path;
+      return {
+        bytes: 0,
+        chunk() {},
+        down() {},
+        finish() {},
+      };
+    },
+    follow: async (opts) => {
+      port = opts.port;
+      return "stop";
+    },
+  });
+  assert.equal(dest, "take.wav");
+  assert.equal(port, "-");
+  assert.equal(process.exitCode ?? 0, 0);
+  process.exitCode = prev;
+});
+
 test("record - writes raw pcm on serial and reaches http sockets", async () => {
   const prev = process.exitCode;
   const lines = [];

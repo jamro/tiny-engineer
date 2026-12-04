@@ -44,12 +44,21 @@ export async function runRecord(out, argv, deps = {}) {
   const connectTimeoutMs = deps.connectTimeoutMs ?? deviceWebSocketOptions.handshakeTimeout;
   const once = argv.includes("--once");
   // A lone "-" is the stdout destination. parseCommonArgs rejects every token
-  // that starts with "-", so keep it out of that parser and count it here.
+  // that starts with "-", so keep a positional "-" out of that parser.
+  // An operand of --url / --transport / --port stays attached: `--transport -`
+  // must reach transport validation, not become the destination.
   /** @type {string[]} */
   const commonArgv = [];
   let dashDests = 0;
-  for (const arg of argv) {
+  const takesValue = new Set(["--url", "--transport", "--port"]);
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
     if (arg === "--once") continue;
+    if (takesValue.has(arg)) {
+      commonArgv.push(arg);
+      if (i + 1 < argv.length) commonArgv.push(argv[++i]);
+      continue;
+    }
     if (arg === "-") {
       dashDests += 1;
       continue;

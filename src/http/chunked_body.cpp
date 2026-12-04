@@ -209,6 +209,10 @@ bool ChunkedBodyReader::takeTrailer(uint8_t byte) {
         return false;
       }
     }
+    if (trailerLen_ >= kTrailerCap) {
+      fail();
+      return false;
+    }
     trailerLen_++;
     return true;
   }

@@ -109,6 +109,40 @@ void test_trailer_without_a_name_is_a_bad_frame() {
   TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
 }
 
+void test_trailer_at_cap_is_consumed() {
+  // 255 token bytes plus the colon is kTrailerCap counted bytes.
+  std::string line(255, 'N');
+  line.push_back(':');
+  const std::string body = "5\r\nhello\r\n0\r\n" + line + "\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 64);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Ended, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_trailer_name_past_cap_is_a_bad_frame() {
+  const std::string body = "5\r\nhello\r\n0\r\n" + std::string(257, 'N');
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 64);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Error, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
+void test_trailer_value_past_cap_is_a_bad_frame() {
+  // Name and colon fit; the value byte that reaches kTrailerCap + 1 is rejected.
+  std::string line(255, 'N');
+  line.push_back(':');
+  line.push_back('x');
+  const std::string body = "5\r\nhello\r\n0\r\n" + line + "\r\n\r\n";
+  Capture capture;
+  const ChunkedStatus status = feedSlices(capture, body, 64);
+
+  TEST_ASSERT_EQUAL(ChunkedStatus::Error, status);
+  TEST_ASSERT_EQUAL_STRING("hello", capture.payload.c_str());
+}
+
 void test_empty_trailer_value_is_consumed() {
   const std::string body = "5\r\nhello\r\n0\r\nName:\r\n\r\n";
   Capture capture;
@@ -163,6 +197,9 @@ int main(int, char**) {
   RUN_TEST(test_trailer_without_colon_is_a_bad_frame);
   RUN_TEST(test_trailer_name_with_space_is_a_bad_frame);
   RUN_TEST(test_trailer_without_a_name_is_a_bad_frame);
+  RUN_TEST(test_trailer_at_cap_is_consumed);
+  RUN_TEST(test_trailer_name_past_cap_is_a_bad_frame);
+  RUN_TEST(test_trailer_value_past_cap_is_a_bad_frame);
   RUN_TEST(test_empty_trailer_value_is_consumed);
   RUN_TEST(test_non_hex_size_is_a_bad_frame);
   RUN_TEST(test_terminating_chunk_ends_with_no_payload);

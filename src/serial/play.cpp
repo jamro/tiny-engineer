@@ -27,6 +27,13 @@ public:
       error = "busy";
       return false;
     }
+    // Same refusal as POST /play: do not take the busy lock when the speaker
+    // driver failed to come back. Writes would be dropped and play_end would
+    // still report success.
+    if (i2sOwner() == I2sOwner::Failed) {
+      error = "speaker failed";
+      return false;
+    }
     if (!apiBusyTryAcquire()) {
       error = "busy";
       return false;

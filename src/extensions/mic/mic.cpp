@@ -31,7 +31,13 @@ TaskHandle_t g_task = nullptr;
 volatile bool g_capture = false;
 volatile bool g_rxIdle = true;
 int g_buttonPin = -1;
+int g_dataPin = -1;
 bool g_holding = false;
+// Last failed speaker restore. micPoll retries from here so a disabled mic
+// cannot leave the busy lock with no button edge left to call stopCapture.
+uint32_t g_restoreAttemptMs = 0;
+
+constexpr uint32_t kSpeakerRestoreRetryMs = 1000;
 
 void publishEdge(MicEdge edge) {
   if (edge == MicEdge::Down) {
@@ -223,7 +229,9 @@ void stopCapture() {
   // rx is stopped, so the ring cannot refill. Send the tail before mic.up.
   drain(kMicRingDepth);
   if (!restoreSpeaker()) {
-    // Keep the hold and the busy lock. The next release retries begin.
+    // Hold and busy stay until begin succeeds. micPoll retries; a later
+    // button edge is not required.
+    g_restoreAttemptMs = millis();
     return;
   }
   g_holding = false;
@@ -274,8 +282,17 @@ void micReleasePttPin() {
   stopCapture();
   if (g_buttonPin >= 0) {
     pinMode(g_buttonPin, INPUT);
-    g_buttonPin = -1;
   }
+  g_buttonPin = -1;
+  g_dataPin = -1;
+}
+
+int micOwnedDataPin() {
+  return g_dataPin;
+}
+
+int micOwnedPttPin() {
+  return g_buttonPin;
 }
 
 void micApplyFromSettings() {
@@ -310,11 +327,21 @@ void micApplyFromSettings() {
     serialLogPrintln("mic: capture task failed");
     pinMode(g_buttonPin, INPUT);
     g_buttonPin = -1;
+    g_dataPin = -1;
     g_logic.apply(false, true, static_cast<uint64_t>(esp_timer_get_time()));
+    return;
   }
+  g_dataPin = dataPin;
 }
 
 void micPoll() {
+  // stopCapture left the hold after a failed speaker restore. Retry here,
+  // including after micReleasePttPin drops the PTT pin and disables the logic.
+  if (g_holding && i2sOwner() == I2sOwner::Failed &&
+      millis() - g_restoreAttemptMs >= kSpeakerRestoreRetryMs) {
+    stopCapture();
+  }
+
   if (g_logic.enabled && g_buttonPin >= 0) {
     const bool levelHigh = digitalRead(g_buttonPin) == HIGH;
     const MicEdge edge = g_logic.poll(levelHigh, static_cast<uint64_t>(esp_timer_get_time()));

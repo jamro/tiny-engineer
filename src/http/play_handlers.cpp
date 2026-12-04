@@ -47,6 +47,13 @@ public:
       return;
     }
 
+    // Failed means speakerI2sBegin lost the controller. Taking the busy lock
+    // would still return 200: writes are dropped while the owner stays Failed.
+    if (i2sOwner() == I2sOwner::Failed) {
+      refusal_ = Refusal{503, "speaker failed"};
+      return;
+    }
+
     if (!apiBusyTryAcquire()) {
       refusal_ = Refusal{503, "busy"};
       return;

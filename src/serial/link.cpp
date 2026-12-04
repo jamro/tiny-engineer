@@ -460,7 +460,9 @@ void handleReq(uint16_t id, uint8_t ver, const uint8_t* payload, size_t payloadL
     uint16_t credits = 0;
     const char* error = nullptr;
     if (!serialPlayBegin(name, streamId, credits, error)) {
-      const int code = (error != nullptr && strcmp(error, "busy") == 0) ? 503 : 400;
+      const bool unavailable = error != nullptr &&
+        (strcmp(error, "busy") == 0 || strcmp(error, "speaker failed") == 0);
+      const int code = unavailable ? 503 : 400;
       sendJsonRes(id, code, error != nullptr ? error : "play failed", body);
       return;
     }

@@ -49,6 +49,7 @@ Before another program opens the USB serial device, run `tiny-engineer daemon re
 - **Stream kinds:** data / credit / end / error / mic. Kind **5** (`mic`) is device-to-host PCM: the 4-byte stream header, then the same chunk as WebSocket `/mic` (`uint16` LE sequence, then s16le samples). No credit. A full CDC TX buffer drops that frame. Kind 5 does not complete a play credit wait. Play still uses data / credit / end / error. A play cut off by push-to-talk returns stream **error** text `preempted`. Rejected play chunks send **error** (reason text) instead of leaving the host blocked on credit wait. Firmware raises USB CDC RX/TX buffers so ~1 KB stream frames fit.
 - **Provisioning:** while unprovisioned or in setup AP, only sync/ping and `servos_park`. Full API after a connection mode is chosen (Wi‑Fi or USB-only). Serial does **not** use Bearer auth.
 - **Busy:** long play holds a global busy lock; a second play (HTTP or serial) gets `busy`.
+- **Speaker:** if the speaker I2S driver failed to restart after the microphone, `play` returns `speaker failed` with status **503** and does not take the busy lock. HTTP `POST /play` uses the same error.
 
 Ops (JSON `op`): `ping`/`sync`, `servos_park`, `anim`, `settings.get`/`settings.set`, `ext`, `test`, `servo`, `health`, `factory_reset`, `play` / `play_end`, plus stream data/credit/error frames.
 

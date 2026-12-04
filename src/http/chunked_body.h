@@ -45,6 +45,9 @@ private:
   };
 
   static constexpr size_t kSizeCap = 64;
+  // Bounds a trailer field name and its ignored value. The size line already
+  // has a cap; an uncapped trailer keeps the single-threaded HTTP loop busy.
+  static constexpr size_t kTrailerCap = 256;
 
   State state_ = State::Size;
   char sizeLine_[kSizeCap] = {};

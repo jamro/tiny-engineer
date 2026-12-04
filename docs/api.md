@@ -911,6 +911,7 @@ Errors arrive before any audio plays:
 | Status | `error` | When |
 | --- | --- | --- |
 | `400` | `name must be talking, typing, reading, thinking, waiting or none` | `{name}` is unknown or has its own sound |
+| `503` | `speaker failed` | The speaker I2S driver failed to restart after a microphone handoff. The busy lock is not taken. A later successful speaker restore clears it |
 | `415` | `expected 16-bit mono PCM at 22050 Hz` | WAV format or sample rate differs |
 | `415` | `not a WAV file`, `no audio data` | Body is not a RIFF/WAVE file, or has no `data` chunk |
 
