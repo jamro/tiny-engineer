@@ -8,6 +8,99 @@ import { runRecord } from "../src/commands/record.js";
 import { createSerialLink } from "../src/daemon/link.js";
 import { createOutput } from "../src/util/output.js";
 
+test("record rejects two destinations and unknown options", async () => {
+  const lines = [];
+  const out = createOutput({
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  const prev = process.exitCode;
+  await runRecord(out, ["take.wav", "-"]);
+  assert.equal(process.exitCode, 1);
+  assert.match(lines.join("\n"), /one destination/);
+
+  lines.length = 0;
+  process.exitCode = 0;
+  await runRecord(out, ["-", "--nope"]);
+  assert.equal(process.exitCode, 1);
+  assert.match(lines.join("\n"), /Unknown argument: --nope/);
+  process.exitCode = prev;
+});
+
+test("record - writes raw pcm on serial and reaches http sockets", async () => {
+  const prev = process.exitCode;
+  const lines = [];
+  const out = createOutput({
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  const frame = Buffer.alloc(4);
+  frame.writeUInt16LE(0, 0);
+  frame.writeInt16LE(25, 2);
+  /** @type {Buffer[]} */
+  const chunks = [];
+  const original = process.stdout.write;
+  process.stdout.write = (chunk, encoding, cb) => {
+    if (Buffer.isBuffer(chunk)) chunks.push(chunk);
+    return original.call(process.stdout, chunk, encoding, cb);
+  };
+  try {
+    await runRecord(out, ["-", "--transport", "serial", "--once"], {
+      follow: async (opts) => {
+        if (opts.channel === "serial.audio") opts.onLine(frame.toString("base64"));
+        if (opts.channel === "serial.events") {
+          opts.onLine('{"v":1,"type":"mic.down"}');
+          opts.onLine('{"v":1,"type":"mic.up"}');
+        }
+        return "stop";
+      },
+    });
+    assert.equal(process.exitCode ?? 0, 0);
+    const sample = Buffer.from([25, 0]);
+    assert.equal(chunks.some((chunk) => chunk.equals(sample)), true);
+
+    chunks.length = 0;
+    lines.length = 0;
+    /** @type {{ handlers: Record<string, (data?: unknown) => void> }[]} */
+    const sockets = [];
+    await runRecord(out, ["--transport", "http", "-", "--url", "http://robot.local", "--once"], {
+      connectTimeoutMs: 5000,
+      loadWebSocket: async () => ({
+        default: class FakeSocket {
+          constructor() {
+            this.handlers = {};
+            sockets.push(this);
+            if (sockets.length !== 2) return;
+            queueMicrotask(() => {
+              sockets[0].handlers.open?.();
+              sockets[1].handlers.open?.();
+              sockets[0].handlers.message?.(frame);
+              sockets[1].handlers.message?.(Buffer.from('{"v":1,"type":"mic.down"}'));
+              sockets[1].handlers.message?.(Buffer.from('{"v":1,"type":"mic.up"}'));
+            });
+          }
+          /**
+           * @param {string} event
+           * @param {(data?: unknown) => void} fn
+           */
+          on(event, fn) {
+            this.handlers[event] = fn;
+          }
+          close() {}
+          terminate() {}
+        },
+      }),
+    });
+    assert.equal(sockets.length, 2);
+    assert.equal(process.exitCode ?? 0, 0);
+    assert.doesNotMatch(lines.join("\n"), /Unknown argument/);
+    assert.equal(chunks.some((chunk) => chunk.equals(sample)), true);
+  } finally {
+    process.stdout.write = original;
+    process.exitCode = prev;
+  }
+});
+
 test("record without a path exits and opens no link", async () => {
   const lines = [];
   const out = createOutput({
@@ -255,6 +348,137 @@ test("SIGINT while the sockets are still connecting terminates them", async () =
     assert.equal(process.exitCode, 0);
     assert.equal(sockets.length, 2);
     assert.equal(sockets.every((sock) => sock.terminated), true);
+  } finally {
+    process.exitCode = prev;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("a failed audio write finalizes the partial take and still closes", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-record-"));
+  const dest = join(dir, "take.wav");
+  const prev = process.exitCode;
+  const lines = [];
+  const out = createOutput({
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  const frame = Buffer.alloc(4);
+  frame.writeUInt16LE(0, 0);
+  frame.writeInt16LE(1, 2);
+  /**
+   * @param {{ finishThrows?: boolean }} [options]
+   */
+  function fakeSink(options = {}) {
+    let chunks = 0;
+    return {
+      chunks: () => chunks,
+      finishes: 0,
+      bytes: 2,
+      down() {},
+      chunk() {
+        chunks += 1;
+        if (chunks === 2) throw new Error("disk full");
+      },
+      finish() {
+        this.finishes += 1;
+        if (options.finishThrows) throw new Error("header failed");
+      },
+    };
+  }
+  /**
+   * @param {AbortSignal | undefined} signal
+   */
+  function waitAbort(signal) {
+    if (signal?.aborted) return Promise.resolve("stop");
+    return new Promise((resolve) => {
+      signal?.addEventListener("abort", () => resolve("stop"), { once: true });
+    });
+  }
+  try {
+    const sink = fakeSink();
+    /** @type {AbortSignal | undefined} */
+    let signal;
+    await runRecord(out, ["--transport", "serial", dest], {
+      createSink: () => sink,
+      follow: async (opts) => {
+        signal = opts.signal;
+        if (opts.channel === "serial.audio") {
+          opts.onLine(frame.toString("base64"));
+          frame.writeUInt16LE(1, 0);
+          opts.onLine(frame.toString("base64"));
+        }
+        return waitAbort(opts.signal);
+      },
+    });
+    assert.equal(sink.chunks(), 2);
+    assert.equal(sink.finishes, 1);
+    assert.equal(signal?.aborted, true);
+    assert.equal(process.exitCode, 1);
+    assert.match(lines.join("\n"), /disk full/);
+
+    lines.length = 0;
+    const serialFail = fakeSink({ finishThrows: true });
+    /** @type {AbortSignal | undefined} */
+    let serialSignal;
+    await runRecord(out, ["--transport", "serial", dest], {
+      createSink: () => serialFail,
+      follow: async (opts) => {
+        serialSignal = opts.signal;
+        if (opts.channel === "serial.audio") {
+          opts.onLine(frame.toString("base64"));
+          frame.writeUInt16LE(2, 0);
+          opts.onLine(frame.toString("base64"));
+        }
+        return waitAbort(opts.signal);
+      },
+    });
+    assert.equal(serialFail.finishes, 1);
+    assert.equal(serialSignal?.aborted, true);
+    assert.equal(process.exitCode, 1);
+    assert.match(lines.join("\n"), /header failed/);
+
+    lines.length = 0;
+    const failing = fakeSink({ finishThrows: true });
+    /** @type {{ terminated: boolean }[]} */
+    const sockets = [];
+    await runRecord(out, ["--transport", "http", dest, "--url", "http://robot.local"], {
+      createSink: () => failing,
+      connectTimeoutMs: 5000,
+      loadWebSocket: async () => ({
+        default: class FakeSocket {
+          constructor() {
+            this.handlers = {};
+            this.terminated = false;
+            sockets.push(this);
+            if (sockets.length !== 2) return;
+            queueMicrotask(() => {
+              sockets[0].handlers.message?.(Buffer.from(frame));
+              frame.writeUInt16LE(2, 0);
+              sockets[0].handlers.message?.(Buffer.from(frame));
+            });
+          }
+          /**
+           * @param {string} event
+           * @param {(data?: unknown) => void} fn
+           */
+          on(event, fn) {
+            this.handlers[event] = fn;
+          }
+          close() {}
+          terminate() {
+            this.terminated = true;
+          }
+        },
+      }),
+    });
+    assert.equal(failing.chunks(), 2);
+    assert.equal(failing.finishes, 1);
+    assert.equal(sockets.length, 2);
+    assert.equal(sockets.every((sock) => sock.terminated), true);
+    assert.equal(process.exitCode, 1);
+    assert.match(lines.join("\n"), /disk full/);
+    assert.match(lines.join("\n"), /header failed/);
   } finally {
     process.exitCode = prev;
     rmSync(dir, { recursive: true, force: true });

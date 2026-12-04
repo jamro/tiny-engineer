@@ -79,6 +79,8 @@ export function createTurn(deps) {
   /** @type {unknown} */
   let dropTimer = null;
   let draining = false;
+  /** A release happened while this drain was still in flight. */
+  let releasedDuringDrain = false;
   /** @type {Int16Array[]} */
   let parked = [];
 
@@ -140,14 +142,18 @@ export function createTurn(deps) {
   /**
    * The speaker stays busy until finish resolves. PCM that arrives in that
    * window waits here; a second socket would be rejected as busy.
+   * A release during this drain keeps the parked reply, even if the clip
+   * was preempted or failed. With no release, that result drops the tail.
    * @param {Promise<{ status: number, preempted: boolean }>} resultPromise
    */
   function releaseDrain(resultPromise) {
     draining = true;
+    releasedDuringDrain = false;
     resultPromise.then((result) => {
       draining = false;
       if (!result.preempted && result.status !== 200) onPlayError?.(result);
-      if (result.preempted || result.status !== 200 || buttonDown) {
+      const succeeded = result.status === 200 && !result.preempted;
+      if (buttonDown || (!succeeded && !releasedDuringDrain)) {
         clearParked();
         return;
       }
@@ -199,7 +205,7 @@ export function createTurn(deps) {
     down() {
       buttonDown = true;
       ensureStarted();
-      const interrupted = play !== null;
+      const interrupted = play !== null || draining;
       if (play) {
         clearIdle();
         const current = play;
@@ -232,6 +238,7 @@ export function createTurn(deps) {
     up() {
       buttonDown = false;
       if (state !== "listen") return;
+      if (draining) releasedDuringDrain = true;
       // The interrupted utterance ends here. Later PCM is the new reply.
       stopDrop();
       upAt = now();

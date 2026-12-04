@@ -33,15 +33,30 @@ function noteMicEvent(line, sink) {
  *   follow?: typeof followDaemonChannel,
  *   loadWebSocket?: () => Promise<{ default: new (url: string, options: object) => unknown }>,
  *   connectTimeoutMs?: number,
+ *   createSink?: typeof createPcmSink,
  * }} [deps]
  */
 export async function runRecord(out, argv, deps = {}) {
   const follow = deps.follow ?? followDaemonChannel;
   const loadWebSocket = deps.loadWebSocket ?? (() => import("ws"));
+  const createSink = deps.createSink ?? createPcmSink;
   const onceGraceMs = 100;
   const connectTimeoutMs = deps.connectTimeoutMs ?? deviceWebSocketOptions.handshakeTimeout;
   const once = argv.includes("--once");
-  const opts = parseCommonArgs(argv.filter((arg) => arg !== "--once"));
+  // A lone "-" is the stdout destination. parseCommonArgs rejects every token
+  // that starts with "-", so keep it out of that parser and count it here.
+  /** @type {string[]} */
+  const commonArgv = [];
+  let dashDests = 0;
+  for (const arg of argv) {
+    if (arg === "--once") continue;
+    if (arg === "-") {
+      dashDests += 1;
+      continue;
+    }
+    commonArgv.push(arg);
+  }
+  const opts = parseCommonArgs(commonArgv);
   if (opts.error) {
     out.error(opts.error);
     process.exitCode = 1;
@@ -62,17 +77,18 @@ Serial uses the host daemon and does not open the tty.
 `);
     return;
   }
-  const dest = opts.rest[0];
-  if (!dest) {
+  const destCount = opts.rest.length + dashDests;
+  if (destCount === 0) {
     out.error("record requires a destination path (or - for raw PCM)");
     process.exitCode = 1;
     return;
   }
-  if (opts.rest.length > 1) {
+  if (destCount > 1) {
     out.error("record takes one destination");
     process.exitCode = 1;
     return;
   }
+  const dest = dashDests === 1 ? "-" : opts.rest[0];
 
   const resolved = resolveTransport(opts.transport);
   if (resolved.error) {
@@ -81,7 +97,7 @@ Serial uses the host daemon and does not open the tty.
     return;
   }
 
-  const sink = createPcmSink(dest);
+  const sink = createSink(dest);
   const ac = new AbortController();
   let stopped = false;
   /** @type {ReturnType<typeof setTimeout> | null} */
@@ -93,6 +109,17 @@ Serial uses the host daemon and does not open the tty.
     upTimer = null;
   };
 
+  // chunk() runs in a socket callback, outside this function's try/finally.
+  // Patch the WAV header, then close, even when the patch itself throws.
+  const finishSink = () => {
+    try {
+      sink.finish();
+    } catch (err) {
+      out.error(err instanceof Error ? err.message : String(err));
+      process.exitCode = 1;
+    }
+  };
+
   /**
    * @param {number} code
    */
@@ -101,7 +128,7 @@ Serial uses the host daemon and does not open the tty.
     clearUpTimer();
     stopped = true;
     process.exitCode = code;
-    sink.finish();
+    finishSink();
     ac.abort();
   };
 
@@ -130,7 +157,15 @@ Serial uses the host daemon and does not open the tty.
             port: opts.port ?? null,
             configDir: userConfigDir(),
             signal: ac.signal,
-            onLine: (line) => sink.chunk(Buffer.from(line, "base64")),
+            onLine: (line) => {
+              if (stopped) return;
+              try {
+                sink.chunk(Buffer.from(line, "base64"));
+              } catch (err) {
+                out.error(err instanceof Error ? err.message : String(err));
+                stop(1);
+              }
+            },
             onLinkDown: (reason) => {
               if (reason === "release") return;
               stop(1);
@@ -157,12 +192,12 @@ Serial uses the host daemon and does not open the tty.
         if (!stopped) {
           out.error(err instanceof Error ? err.message : String(err));
           process.exitCode = 1;
-          sink.finish();
+          finishSink();
           stopped = true;
           ac.abort();
         }
       }
-      if (!stopped) sink.finish();
+      if (!stopped) finishSink();
       return;
     }
 
@@ -216,7 +251,7 @@ Serial uses the host daemon and does not open the tty.
         const hidden = token ? raw.split(token).join("***") : raw;
         out.error(which ? `${which}: ${hidden}` : hidden);
         process.exitCode = 1;
-        sink.finish();
+        finishSink();
         kill(mic);
         kill(events);
         resolve(undefined);
@@ -228,7 +263,7 @@ Serial uses the host daemon and does not open the tty.
         clearTimeout(openTimer);
         settled = true;
         process.exitCode = code;
-        sink.finish();
+        finishSink();
         kill(mic);
         kill(events);
         resolve(undefined);
@@ -259,8 +294,13 @@ Serial uses the host daemon and does not open the tty.
         noteConnected();
       });
       mic.on("message", (data) => {
-        const frame = Buffer.isBuffer(data) ? data : Buffer.from(data);
-        sink.chunk(frame);
+        if (settled) return;
+        try {
+          const frame = Buffer.isBuffer(data) ? data : Buffer.from(data);
+          sink.chunk(frame);
+        } catch (err) {
+          fail(err, "/mic");
+        }
       });
       events.on("message", (data) => {
         const text = Buffer.isBuffer(data) ? data.toString("utf8") : String(data);

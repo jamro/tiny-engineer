@@ -1083,6 +1083,111 @@ test("follow exits on stop, resubscribes on replace, retries one drop", async ()
   assert.equal(recovered, 3);
 });
 
+test("subscribeOnce stops before subscribe when already aborted", async () => {
+  const dir = tempConfig();
+  let connects = 0;
+  /** @type {Promise<void> | undefined} */
+  let serving;
+  try {
+    serving = startServer(dir, async ({ port }) => {
+      connects += 1;
+      return fakeSession(port || "/dev/a");
+    });
+    const sock = daemonPaths(dir).sock;
+    for (let i = 0; i < 50 && !existsSync(sock); i += 1) await delay(20);
+    const ac = new AbortController();
+    ac.abort();
+    const started = Date.now();
+    const reason = await subscribeOnce({
+      channel: "serial.events",
+      configDir: dir,
+      signal: ac.signal,
+      onLine() {},
+    });
+    assert.equal(reason, "stop");
+    assert.ok(Date.now() - started < 1000);
+    assert.equal(connects, 0);
+  } finally {
+    await disableDaemon({ configDir: dir }).catch(() => {});
+    await serving;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("subscribeOnce abort during subscribe cancels the request", async () => {
+  const dir = tempConfig();
+  let connectStarted = false;
+  /** @type {() => void} */
+  let releaseConnect = () => {};
+  /** @type {Promise<void> | undefined} */
+  let serving;
+  try {
+    serving = startServer(dir, () => {
+      connectStarted = true;
+      return new Promise((resolve) => {
+        releaseConnect = () => resolve(fakeSession("/dev/a"));
+      });
+    });
+    const sock = daemonPaths(dir).sock;
+    for (let i = 0; i < 50 && !existsSync(sock); i += 1) await delay(20);
+    const ac = new AbortController();
+    const pending = subscribeOnce({
+      channel: "serial.events",
+      configDir: dir,
+      signal: ac.signal,
+      onLine() {},
+    });
+    for (let i = 0; i < 50 && !connectStarted; i += 1) await delay(20);
+    assert.equal(connectStarted, true);
+    const started = Date.now();
+    ac.abort();
+    const reason = await Promise.race([
+      pending,
+      delay(800).then(() => "late"),
+    ]);
+    assert.equal(reason, "stop");
+    assert.ok(Date.now() - started < 1000);
+  } finally {
+    releaseConnect();
+    await disableDaemon({ configDir: dir }).catch(() => {});
+    await serving;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("abort after subscribe stops the live subscription", async () => {
+  const dir = tempConfig();
+  /** @type {Promise<void> | undefined} */
+  let serving;
+  /** @type {Promise<unknown> | undefined} */
+  let following;
+  try {
+    serving = startServer(dir, async ({ port }) => fakeSession(port || "/dev/a"));
+    const sock = daemonPaths(dir).sock;
+    for (let i = 0; i < 50 && !existsSync(sock); i += 1) await delay(20);
+    const ac = new AbortController();
+    let subscribed = 0;
+    following = subscribeOnce({
+      channel: "serial.events",
+      configDir: dir,
+      signal: ac.signal,
+      onLine() {},
+      onSubscribed() { subscribed += 1; },
+    });
+    for (let i = 0; i < 50 && subscribed === 0; i += 1) await delay(20);
+    assert.equal(subscribed, 1);
+    ac.abort();
+    const started = Date.now();
+    assert.equal(await following, "stop");
+    assert.ok(Date.now() - started < 1000);
+  } finally {
+    await disableDaemon({ configDir: dir }).catch(() => {});
+    await following;
+    await serving;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("subscribeOnce reports a live subscription before the socket ends", async () => {
   const dir = tempConfig();
   /** @type {Promise<void> | undefined} */

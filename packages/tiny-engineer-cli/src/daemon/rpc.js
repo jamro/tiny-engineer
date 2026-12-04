@@ -88,11 +88,34 @@ export async function daemonProbe(opts) {
  */
 export async function subscribeOnce(opts) {
   const conn = await ensureDaemon({ configDir: opts.configDir, port: opts.port ?? null });
-  const res = await conn.peer.request(
-    "subscribe",
-    { channel: opts.channel, port: opts.port ?? null },
-    5000,
-  );
+  if (opts.signal?.aborted) {
+    conn.socket.destroy();
+    return "stop";
+  }
+
+  // Ctrl+C during the subscribe RPC must not wait out the 5000 ms timeout.
+  const cancelRequest = () => {
+    conn.socket.destroy();
+  };
+  opts.signal?.addEventListener("abort", cancelRequest);
+  /** @type {Record<string, unknown>} */
+  let res;
+  try {
+    res = await conn.peer.request(
+      "subscribe",
+      { channel: opts.channel, port: opts.port ?? null },
+      5000,
+    );
+  } catch (err) {
+    if (opts.signal?.aborted) return "stop";
+    throw err;
+  } finally {
+    opts.signal?.removeEventListener("abort", cancelRequest);
+  }
+  if (opts.signal?.aborted) {
+    conn.socket.destroy();
+    return "stop";
+  }
   if (typeof res.error === "string") {
     conn.socket.destroy();
     throw new Error(res.error);
