@@ -92,6 +92,7 @@ Breaking rules, SemVer mapping, and examples: [CONTRIBUTING.md](CONTRIBUTING.md)
 - **Motion** — poses −1..1 mapped to saved min/max; see [docs/robot-movement.md](docs/robot-movement.md). Do not widen NVS servo clamps without testing on a real robot.
 - **OLED eye styles** — add/register under [`src/display/eyes/styles/`](src/display/eyes/styles/README.md). Keep `draw` cheap so I2S audio does not underrun (slow/gappy speech, clipped welcome); see **Keep audio fed** in that README.
 - **Secrets** — no `.env`, tokens, or Wi-Fi passwords in logs or screenshots.
+- **Code quality** — maintainability over speed; do not weaken quality gates. Rules: [docs/code-quality.md](docs/code-quality.md).
 
 ## KiCad / PCB review
 
@@ -125,6 +126,7 @@ Contribute/review process: [docs/pcb.md](docs/pcb.md). `expected-nets.yml`: [doc
 | Servo axes / ranges | [docs/robot-movement.md](docs/robot-movement.md) |
 | OLED eye styles / audio underrun | [src/display/eyes/styles/README.md](src/display/eyes/styles/README.md#keep-audio-fed-i2s-underrun) |
 | Tests | [docs/testing.md](docs/testing.md) |
+| Code quality / technical debt | [docs/code-quality.md](docs/code-quality.md) |
 | PCB / KiCad | [docs/pcb.md](docs/pcb.md) |
 | Humans contributing | [CONTRIBUTING.md](CONTRIBUTING.md) |
 | Docs index | [docs/README.md](docs/README.md) |
