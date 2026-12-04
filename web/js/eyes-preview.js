@@ -38,8 +38,8 @@ function clear(buf) {
 }
 
 function put(buf, x, y, value = 1) {
-  x |= 0;
-  y |= 0;
+  x = Math.trunc(x);
+  y = Math.trunc(y);
   if (x < 0 || y < 0 || x >= W || y >= H) return;
   buf[y * W + x] = value ? 1 : 0;
 }
@@ -71,7 +71,7 @@ function fillCircle(buf, cx, cy, r, value = 1) {
 
 function fillRoundedRect(buf, x, y, w, h, radius) {
   if (w <= 0 || h <= 0) return;
-  const r = Math.max(0, Math.min(radius, (w / 2) | 0, (h / 2) | 0));
+  const r = Math.max(0, Math.min(radius, Math.trunc(w / 2), Math.trunc(h / 2)));
   if (r <= 0) {
     fillRect(buf, x, y, w, h);
     return;
@@ -114,7 +114,7 @@ function poseAt(nowMs, reduceMotion, phaseMs = 0) {
 
   function eye(base) {
     const h = Math.max(1, Math.round(base.h * open));
-    const y = base.y + ((base.h - h) / 2) | 0;
+    const y = Math.trunc(base.y + (base.h - h) / 2);
     return { x: base.x + glance, y, w: base.w, h };
   }
 
@@ -136,14 +136,14 @@ function drawDot(buf, eye) {
   if (eye.h <= 0 || eye.w <= 0) return;
   const d = Math.min(H, Math.round((DOT_SIZE * eye.h) / DEFAULT_LEFT.h));
   if (d <= 0) return;
-  const cx = eye.x + (eye.w / 2) | 0;
-  const cy = eye.y + (eye.h / 2) | 0;
-  const x0 = cx - (d / 2) | 0;
-  const y0 = cy - (d / 2) | 0;
+  const cx = Math.trunc(eye.x + eye.w / 2);
+  const cy = Math.trunc(eye.y + eye.h / 2);
+  const x0 = Math.trunc(cx - d / 2);
+  const y0 = Math.trunc(cy - d / 2);
   for (let y = 0; y < d; y++) {
-    const sy = ((y * DOT_SIZE + (DOT_SIZE / 2) | 0) / d) | 0;
+    const sy = Math.trunc(Math.trunc(y * DOT_SIZE + DOT_SIZE / 2) / d);
     for (let x = 0; x < d; x++) {
-      const sx = ((x * DOT_SIZE + (DOT_SIZE / 2) | 0) / d) | 0;
+      const sx = Math.trunc(Math.trunc(x * DOT_SIZE + DOT_SIZE / 2) / d);
       if (dotMaskAt(sx, sy)) put(buf, x0 + x, y0 + y);
     }
   }
@@ -190,10 +190,10 @@ function drawEvilEye(buf, eye, mirrorRight) {
   let w = Math.round((EVIL_W * eye.w) / DEFAULT_LEFT.w);
   if (w < 4) return;
   w = Math.min(W, w);
-  const cx = eye.x + ((eye.w / 2) | 0);
-  const cy = eye.y + ((eye.h / 2) | 0);
-  const x0 = cx - ((w / 2) | 0);
-  const y0 = cy - ((h / 2) | 0);
+  const cx = eye.x + Math.trunc(eye.w / 2);
+  const cy = eye.y + Math.trunc(eye.h / 2);
+  const x0 = cx - Math.trunc(w / 2);
+  const y0 = cy - Math.trunc(h / 2);
   for (let y = 0; y < h; y++) {
     const ny = h <= 1 ? 0.5 : y / (h - 1);
     for (let x = 0; x < w; x++) {
