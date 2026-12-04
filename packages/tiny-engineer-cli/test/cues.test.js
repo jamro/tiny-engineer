@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -18,6 +20,7 @@ const apiDocPath = join(repoRoot, "docs", "api.md");
 const integrationDocPath = join(repoRoot, "docs", "integration.md");
 const cueSkillPath = join(repoRoot, "skills", "tiny-engineer-play", "cues.md");
 const skillParserPath = join(repoRoot, "skills", "tiny-engineer-play", "scripts", "cues.mjs");
+const skillCheckPath = join(repoRoot, "skills", "tiny-engineer-play", "scripts", "check.mjs");
 const cliParserPath = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "robot", "cues.js");
 
 /**
@@ -205,4 +208,22 @@ test("withCueChunk keeps a streaming data size and the bytes after data", () => 
 test("withCueChunk rejects a body that is not a WAV or has no data", () => {
   assert.throws(() => withCueChunk(Buffer.from("hello world!"), "0=blink"), /not a WAV file/);
   assert.throws(() => withCueChunk(riff([{ id: "fmt ", body: fmt }]), "0=blink"), /no data chunk/);
+});
+
+test("play skill check rejects --wav and --embed without a value", { skip: !existsSync(skillCheckPath) }, () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-check-"));
+  try {
+    const cues = join(dir, "clip.cues");
+    writeFileSync(cues, "0=blink\n");
+    const check = (/** @type {string[]} */ ...args) =>
+      spawnSync(process.execPath, [skillCheckPath, cues, ...args], { encoding: "utf8" });
+    assert.equal(check().status, 0);
+    for (const args of [["--wav"], ["--wav", "--embed", "out.wav"], ["--wav", join(dir, "clip.wav"), "--embed"]]) {
+      const result = check(...args);
+      assert.equal(result.status, 1, args.join(" "));
+      assert.match(result.stderr, /^usage:/);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

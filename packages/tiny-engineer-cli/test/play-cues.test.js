@@ -200,3 +200,36 @@ test("daemon serial link embeds the cue file in the streamed WAV", async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("daemon serial link checks the cue file before it streams", async () => {
+  const dir = tempDir();
+  let streams = 0;
+  try {
+    writeFileSync(join(dir, "hello.wav"), tinyWav());
+    // Written after the CLI check: the daemon must not embed it unchecked.
+    writeFileSync(join(dir, "hello.cues"), "5=dance\n");
+    const link = createSerialLink({
+      connect: async ({ port }) => ({
+        port: port || "/dev/a",
+        client: /** @type {any} */ ({
+          request: async () => ({ ok: true }),
+          play: async () => {
+            streams++;
+            return { ok: true, played_ms: 1 };
+          },
+          setEventHandler() {},
+          setLogHandler() {},
+          setCloseHandler() {},
+          close: async () => {},
+        }),
+      }),
+    });
+    await assert.rejects(
+      link.play(join(dir, "hello.wav"), "talking", null, join(dir, "hello.cues")),
+      /hello\.cues:1: unknown action/,
+    );
+    assert.equal(streams, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
