@@ -10,7 +10,7 @@ import { uninstallSupervisor } from "../src/daemon/install.js";
 import { daemonPaths } from "../src/daemon/paths.js";
 import { delay } from "../src/daemon/proc.js";
 import { serveDaemon } from "../src/daemon/server.js";
-import { eventsWebSocketUrl, redactEventsUrl } from "../src/robot/events-url.js";
+import { deviceWebSocketOptions, eventsWebSocketUrl, redactEventsUrl } from "../src/robot/events-url.js";
 import { packMessage, SerialMsgType } from "../src/robot/serial/protocol.js";
 import { createOutput } from "../src/util/output.js";
 
@@ -42,6 +42,11 @@ test("eventsWebSocketUrl rejects https bases", () => {
     () => eventsWebSocketUrl("https://robot.example", "secret"),
     /no TLS on port 81/,
   );
+});
+
+test("device WebSocket uses IPv4 and a handshake longer than mDNS pause", () => {
+  assert.equal(deviceWebSocketOptions.family, 4);
+  assert.ok(deviceWebSocketOptions.handshakeTimeout >= 10_000);
 });
 
 test("redactEventsUrl hides token", () => {

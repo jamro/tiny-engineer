@@ -16,7 +16,9 @@
 #include "hardware/servo_wrapper.h"
 #include "network/wifi_connect.h"
 #include "network/ota.h"
+#include "extensions/ext_pins.h"
 #include "extensions/lcd1602/lcd1602.h"
+#include "extensions/mic/mic.h"
 #include "extensions/push_button/push_button.h"
 #include "http/server.h"
 #include "settings/settings.h"
@@ -45,7 +47,7 @@ void setup() {
   delay(1000);
 
   initSettings();
-  pushButtonApplyFromSettings();
+  extensionPinsApplyFromSettings();
 
   initChipTemp();
 
@@ -101,18 +103,7 @@ void setup() {
     "Starting MAX98357A"
   );
 
-  I2S.setPins(
-    I2S_BCLK,
-    I2S_LRC,
-    I2S_DIN
-  );
-
-  if (!I2S.begin(
-        I2S_MODE_STD,
-        SAMPLE_RATE,
-        I2S_DATA_BIT_WIDTH_16BIT,
-        I2S_SLOT_MODE_STEREO
-      )) {
+  if (!speakerI2sBegin()) {
     serialLogPrintln(
       "ERROR: I2S initialization failed"
     );
@@ -180,6 +171,7 @@ void setup() {
 void loop() {
   serialLinkPoll();
   pushButtonPoll();
+  micPoll();
   pollHttpServer();
   pollOta();
   tickRobot();

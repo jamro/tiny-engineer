@@ -11,7 +11,7 @@ import {
   normalizeTransport,
   parseDotEnvLine,
 } from "../config/env.js";
-import { eventsWebSocketUrl, redactEventsUrl } from "../robot/events-url.js";
+import { deviceWebSocketOptions, eventsWebSocketUrl, redactEventsUrl } from "../robot/events-url.js";
 import { createActionRunner } from "./actions.js";
 import { appendLog } from "./log.js";
 import { daemonPaths } from "./paths.js";
@@ -399,5 +399,5 @@ async function defaultOpenWebSocket(url) {
   } catch {
     throw new Error("reactions require the ws package");
   }
-  return new WebSocket(url, { handshakeTimeout: 2000 });
+  return new WebSocket(url, deviceWebSocketOptions);
 }

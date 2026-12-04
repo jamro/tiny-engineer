@@ -139,6 +139,29 @@ export function ApiReference() {
           </tr>
           <tr>
             <td>
+              <code>mic</code>
+            </td>
+            <td>boolean</td>
+            <td>Extension-port I2S microphone (default false; immediate)</td>
+          </tr>
+          <tr>
+            <td>
+              <code>mic_data_pin</code>
+            </td>
+            <td>integer</td>
+            <td>
+              Microphone data GPIO 6, 7, 20, or 21 (default 6; must differ from the button pin)
+            </td>
+          </tr>
+          <tr>
+            <td>
+              <code>mic_ptt_pin</code>
+            </td>
+            <td>integer</td>
+            <td>Push-to-talk GPIO 6, 7, 20, or 21 (default 7; must differ from the data pin)</td>
+          </tr>
+          <tr>
+            <td>
               <code>lcd1602</code>
             </td>
             <td>boolean</td>
@@ -391,7 +414,19 @@ export function ApiReference() {
       </table>
       <p>
         POST <code>/play</code> or <code>{"/play/{name}"}</code> &mdash; body: 16-bit mono PCM WAV
-        at 22050 Hz. <code>name</code> runs while the clip plays:
+        at 22050 Hz. A body with <code>Content-Length</code> is read exactly to that length.{" "}
+        <code>Transfer-Encoding: chunked</code> with no <code>Content-Length</code> plays as HTTP
+        chunks arrive; the WAV <code>data</code> chunk size is <code>0</code> or{" "}
+        <code>0xFFFFFFFF</code>. If both headers are present, <code>Content-Length</code> wins. No
+        body byte for 30 seconds answers <code>400</code> <code>stream stalled</code>. Invalid
+        chunked framing answers <code>400</code> <code>bad chunked body</code>. <code>name</code>{" "}
+        runs while the clip plays. A push-to-talk press cuts the clip: the response is{" "}
+        <code>409</code> <code>{`{"ok":false,"error":"preempted"}`}</code> and the clip does not
+        resume. PCM from the microphone is not this route; it uses{" "}
+        <code>ws://&lt;host&gt;:81/mic</code> (same token rule as <code>/events</code>). A long clip
+        can stream on <code>ws://&lt;host&gt;:81/play</code>: a text frame names the pose, then raw
+        22050 Hz mono s16le PCM, then <code>{`{"end":true}`}</code>. That socket does not hold HTTP.
+        Whole-file <code>POST /play</code> still does.
       </p>
       <table>
         <thead>

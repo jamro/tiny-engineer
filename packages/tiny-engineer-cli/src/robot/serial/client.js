@@ -14,6 +14,7 @@ import {
   packMessage,
   packStreamPayload,
   parseMessage,
+  SERIAL_STREAM_HDR_SIZE,
   SerialMsgType,
   SerialStreamKind,
 } from "./protocol.js";
@@ -222,6 +223,8 @@ export class SerialRobotClient {
     this._onLog = null;
     /** @type {((payload: Buffer) => void) | null} */
     this._onEvent = null;
+    /** @type {((frame: Buffer) => void) | null} */
+    this._onMic = null;
     /** @type {{ streamId: number, seq: number, resolve: (c: number) => void, reject: (e: Error) => void, timer: NodeJS.Timeout }[]} */
     this._creditWaiters = [];
     this._decoder.setHandler((payload) => this._onPayload(payload));
@@ -239,6 +242,14 @@ export class SerialRobotClient {
    */
   setEventHandler(handler) {
     this._onEvent = handler;
+  }
+
+  /**
+   * @param {(frame: Buffer) => void} handler
+   * Binary microphone chunk (sequence + samples). Not a play credit.
+   */
+  setMicHandler(handler) {
+    this._onMic = handler;
   }
 
   /**
@@ -334,6 +345,10 @@ export class SerialRobotClient {
       const streamId = msg.payload[0];
       const kind = msg.payload[1];
       const seq = msg.payload.readUInt16LE(2);
+      if (kind === SerialStreamKind.Mic) {
+        this._onMic?.(msg.payload.subarray(SERIAL_STREAM_HDR_SIZE));
+        return;
+      }
       if (kind === SerialStreamKind.Credit && msg.payload.length >= 6) {
         const credits = msg.payload.readUInt16LE(4);
         const idx = this._creditWaiters.findIndex((w) => w.streamId === streamId && w.seq === seq);

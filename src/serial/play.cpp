@@ -7,7 +7,9 @@
 #include "api/busy.h"
 #include "audio/audio.h"
 #include "audio/audio_motion.h"
+#include "audio/i2s_lease.h"
 #include "audio/wav_parser.h"
+#include "extensions/mic/mic.h"
 #include "pins.h"
 #include "robot_tick.h"
 #include "serial_log.h"
@@ -15,11 +17,21 @@
 
 namespace {
 
+// Matches HTTP play: ~70 ms of PCM before an eye redraw, so I2S does not underrun.
+constexpr size_t kSamplesPerTick = 1536;
+
 class SerialPlaySession : public WavStreamParser::Sink {
 public:
   bool begin(const char* name, const char*& error) {
     if (active_) {
       error = "busy";
+      return false;
+    }
+    // Same refusal as POST /play: do not take the busy lock when the speaker
+    // driver failed to come back. Writes would be dropped and play_end would
+    // still report success.
+    if (i2sOwner() == I2sOwner::Failed) {
+      error = "speaker failed";
       return false;
     }
     if (!apiBusyTryAcquire()) {
@@ -47,6 +59,7 @@ public:
     // One credit window: host waits for a credit grant before the next chunk.
     credits_ = static_cast<uint16_t>(kSerialPlayCreditChunk);
     started_ = false;
+    sinceTick_ = 0;
     active_ = true;
     failed_ = false;
     serialLogPrintln("[play] serial start");
@@ -72,6 +85,14 @@ public:
     }
     credits_ = 0;
     parser_->feed(data, length);
+    if (playAbortRequested()) {
+      error = "preempted";
+      creditsOut = 0;
+      abort_();
+      micPoll();
+      playClearAbort();
+      return false;
+    }
     if (parser_->failed()) {
       error = parser_->error() != nullptr ? parser_->error() : "wav parse failed";
       creditsOut = 0;
@@ -114,6 +135,10 @@ public:
   bool active() const { return active_; }
 
   void onPcm(const int16_t* samples, size_t count) override {
+    micPoll();
+    if (playWriteDecision() == PlayWrite::Preempt) {
+      return;
+    }
     const uint32_t now = millis();
     if (!started_) {
       started_ = true;
@@ -128,6 +153,12 @@ public:
     }
     writeMonoToSpeaker(samples, count);
     noteActivity(now);
+    // Same cushion as HTTP play: an eye redraw between every parser batch underruns I2S.
+    sinceTick_ += count;
+    if (sinceTick_ < kSamplesPerTick) {
+      return;
+    }
+    sinceTick_ = 0;
     tickRobot();
   }
 
@@ -164,6 +195,7 @@ private:
   uint8_t streamId_ = 0;
   uint16_t credits_ = 0;
   bool started_ = false;
+  size_t sinceTick_ = 0;
   bool active_ = false;
   bool heldBusy_ = false;
   bool failed_ = false;

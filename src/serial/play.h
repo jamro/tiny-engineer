@@ -8,6 +8,7 @@ constexpr uint8_t kSerialStreamKindData = 1;
 constexpr uint8_t kSerialStreamKindCredit = 2;
 constexpr uint8_t kSerialStreamKindEnd = 3;
 constexpr uint8_t kSerialStreamKindError = 4;
+constexpr uint8_t kSerialStreamKindMic = 5;
 constexpr size_t kSerialStreamHdrSize = 4;
 
 constexpr size_t kSerialPlayCreditChunk = 1024;

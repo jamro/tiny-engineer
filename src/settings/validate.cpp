@@ -134,6 +134,42 @@ bool settingsValidatePushButtonPin(uint8_t pin) {
   return pin == 6 || pin == 7 || pin == 20 || pin == 21;
 }
 
+bool settingsValidateMicPin(uint8_t pin) {
+  return settingsValidatePushButtonPin(pin);
+}
+
+void settingsRepairMicPins(uint8_t& dataPin, uint8_t& pttPin) {
+  if (dataPin == pttPin) {
+    dataPin = SETTINGS_DEFAULT_MIC_DATA_PIN;
+    pttPin = SETTINGS_DEFAULT_MIC_PTT_PIN;
+  }
+}
+
+const char* settingsMicPinPatchError(
+  const SettingsPatch& patch,
+  uint8_t currentData,
+  uint8_t currentPtt
+) {
+  if (patch.micDataPin && !settingsValidateMicPin(*patch.micDataPin)) {
+    return "mic_data_pin";
+  }
+
+  if (patch.micPttPin && !settingsValidateMicPin(*patch.micPttPin)) {
+    return "mic_ptt_pin";
+  }
+
+  const uint8_t data = patch.micDataPin.value_or(currentData);
+  const uint8_t ptt = patch.micPttPin.value_or(currentPtt);
+  if (data == ptt) {
+    if (patch.micDataPin && !patch.micPttPin) {
+      return "mic_data_pin";
+    }
+    return "mic_ptt_pin";
+  }
+
+  return nullptr;
+}
+
 bool settingsValidatePushButtonSound(const char* sound) {
   if (sound == nullptr) {
     return false;
@@ -211,6 +247,18 @@ const char* SettingsPatch::invalidField() const {
 
   if (pushButtonPin && !settingsValidatePushButtonPin(*pushButtonPin)) {
     return "push_button_pin";
+  }
+
+  if (micDataPin && !settingsValidateMicPin(*micDataPin)) {
+    return "mic_data_pin";
+  }
+
+  if (micPttPin && !settingsValidateMicPin(*micPttPin)) {
+    return "mic_ptt_pin";
+  }
+
+  if (micDataPin && micPttPin && *micDataPin == *micPttPin) {
+    return "mic_ptt_pin";
   }
 
   if (lcd1602Boot != nullptr && !settingsValidateLcd1602Boot(lcd1602Boot)) {

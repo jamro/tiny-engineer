@@ -22,10 +22,10 @@ The device MUST accept outbound WebSocket connections on port 81 at path `/event
 - **THEN** a client on that AP can open a WebSocket to port 81 path `/events`
 
 ### Requirement: WebSocket is outbound only
-The hub MUST ignore client text and binary payloads. It MUST NOT change robot state because a client sent data. Closing the socket and WebSocket ping/pong MUST still work.
+Clients connected to `/events` MUST have their text and binary payloads ignored. A payload on `/events` MUST NOT change robot state. Closing the socket and WebSocket ping/pong MUST still work.
 
 #### Scenario: Client text is not a command
-- **WHEN** a connected client sends a text frame
+- **WHEN** a client connected to `/events` sends a text frame
 - **THEN** the device does not change animation, settings, or playback, and the socket stays open
 
 ### Requirement: Broadcast without replay

@@ -16,6 +16,7 @@ export const SerialStreamKind = {
   Credit: 2,
   End: 3,
   Error: 4,
+  Mic: 5,
 };
 
 export const SERIAL_STREAM_HDR_SIZE = 4;

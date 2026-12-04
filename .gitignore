@@ -4,6 +4,8 @@ data/*.*
 data/*/
 artifacts/
 
+tmp
+
 .venv
 .cache
 

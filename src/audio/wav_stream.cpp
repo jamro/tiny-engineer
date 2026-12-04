@@ -6,6 +6,7 @@
 #include <LittleFS.h>
 
 #include "audio/audio.h"
+#include "audio/i2s_lease.h"
 #include "audio/wav_header.h"
 #include "pins.h"
 #include "settings/settings.h"
@@ -102,6 +103,10 @@ const char* wavClipOledTitle(WavClip clip) {
 }
 
 bool wavStreamStart(WavClip clip) {
+  if (!i2sSpeakerWriteAllowed()) {
+    return false;
+  }
+
   wavStreamStop();
 
   const WavClipDef& def = clipDef(clip);

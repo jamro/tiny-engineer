@@ -32,8 +32,9 @@ void startHttpServer() {
   }
 
   // Origin drives CorsMiddleware; Authorization is the bearer token.
-  static const char* kCollectHeaders[] = {"Authorization", "Origin"};
-  server.collectHeaders(kCollectHeaders, 2);
+  static const char* kCollectHeaders[] = {
+    "Authorization", "Origin", "Content-Length", "Transfer-Encoding"};
+  server.collectHeaders(kCollectHeaders, 4);
 
   cors.setOrigin("*")
     .setMethods("GET, POST, PUT, DELETE, OPTIONS")
