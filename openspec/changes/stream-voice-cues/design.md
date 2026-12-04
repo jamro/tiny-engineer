@@ -56,7 +56,7 @@ Add to `ServoWrapper`: `cueMove(normTarget, easeMs, holdMs)`, `cueRelease()`, `c
 - `cuePlayerAdvance()` steps every held or returning joint once per audio batch, because some animations do not call `update()` on every joint in every phase. `update()` is time-based, so a second call in a tick is a no-op.
 - Speed from ease: `speed = |Δdeg| / (easeMs/1000)`, `ease=0` → `SERVO_MAX_SPEED_DEG_S`; capped at that max, so a very short ease is a fast move, not a jump. A cue on a still joint starts on a fresh step clock.
 - `isMoving()` during a hold reports the cue motion, so animations that wait for a stopped joint wait, as they would for their own move.
-- Park and a servo driver fault call `servoCancelCues()`: all holds end and later cues in the same clip do not take joints (also when turning the output on faults inside `cueMove`). The next clip calls `servoAllowCues()`.
+- Park and a servo driver fault (a failed write or the periodic health check) call `servoCancelCues()`: all holds end and later cues in the same clip do not take joints (also when turning the output on faults inside `cueMove`). Later `pose` cues in the clip are skipped too, so no cue starts an animation that drives the joints. The next clip calls `servoAllowCues()`.
 - `moveTo`, `moveToElectrical` and `servoMoveAllSmoothTo` bypass the hold; only test and setup routes use them, and the `/play` busy lock keeps those out.
 - Alternatives: a layer above `servoAt()` that every animation must call (touches all 15 animation files and is easy to bypass); pausing the whole animation (breaks "other joints keep moving").
 
@@ -79,7 +79,7 @@ New `src/robot/cues.js`: `parseCues(text)` (same rules and messages as the firmw
 - [Shadow target restore can jump if the animation moved on to a far target] → restore uses the animation's own last speed, so it looks like the animation's own move.
 - [A joint held with `hold=0` across a pose switch] → allowed; the new pose's commands go to the shadow target and apply on release or clip end.
 - [~2.3 KB static RAM on the C3] → one table; checked with the `pio run` RAM report before and after.
-- [Gestures fight with servo safety (park, sleep, i2c fault)] → `servoCancelCues()` in park and the I2C fault path (ends every hold and blocks later cues in the clip), and `servoReleaseAllCues()` at clip end, so safety code always wins. Not in `stopAnimServos()`: a `pose` cue starts an animation that calls it, which would cancel a `move` cue at the same time.
+- [Gestures fight with servo safety (park, sleep, i2c fault)] → `servoCancelCues()` in park and both I2C fault paths (ends every hold and blocks later `move` and `pose` cues in the clip), and `servoReleaseAllCues()` at clip end, so safety code always wins. Not in `stopAnimServos()`: a `pose` cue starts an animation that calls it, which would cancel a `move` cue at the same time.
 
 ## Migration Plan
 
