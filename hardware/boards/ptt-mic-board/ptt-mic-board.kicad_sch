@@ -1425,7 +1425,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8773172992446603264-C541850.pdf?response-content-disposition=attachment%3B%20filename%3DC541850.pdf%3B%20filename%2A%3DUTF-8%27%27C541850.pdf&x-oss-date=20261206T095718Z&x-oss-expires=1800&x-oss-security-token=CAISgAN1q6Ft5B2yfSjIr6HzG%2BuCoIdmjoS5MFfat286dstJnbHKpDz2IHhMdHJsAOodtv0%2FmmhT6PkclqRLcbhpcmfjV%2BZHzLB8qeQ00joN557b16cNrbH4M4H6aXeirtuwDsz9SNTCALjPD3nPii50x5bjaDymRCbLGJaViJlhHLN1Ow6jdmhpCctxLAlvo9NgFxm3D%2Fu2NQPwiWf9FVdhvhEG6Vly8qOi2MaRmFy8yFTx0b0SvJ%2BjYMrmPctoN9JnSdC5mfdzau3a1TJ84gRD0a5wkaVA1zbDs5bfISEIuUzebreLqY03dV4mOvdqIcMe8qigz88fk%2FfIioH6xyxKOexoSCnFTOiiupCcQLPyao9jLu6iayqViY7QaIOTqQohZmkAMwVOasAsI3Ngh4zF97Qt0cVNkXO9gWfLI8DtuMleWhoiG9Vqh6HD0eS19jklBdzSlusJRAJJUVBflCeKEaRNSAd3WGhEfM2%2BBt4QT30w5N2u00S8OSMIHCZOO6KWD5sagAFbWB8Y21sD6dk%2BXMKwx13u%2BsaDfawfnTyzKo027sgvG14NBNAzgSn%2FYViOjOF452AUWcmak%2FeZQW6ZwhJcWAFcwIn6n%2Bmv7llqN2%2BjxYAV1S7fXWsQbZXZMKg4pRU5Kk2eofbU2sNgocyY7EbbJe3C1mywQKGuKO%2F%2FKSBXqNXkvSAA&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=STS.NbFPQ6MXG9FR2qkSoozDertaF%2F20261206%2Feu-central-1%2Foss%2Faliyun_v4_request&x-oss-signature=f30362141b6d5683c7a7b4f595eabf27d0a2a3ac567c996fed250b1904ec4cf0"
+		(property "Datasheet" "~"
 			(at 142.24 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -1458,7 +1458,7 @@
 				)
 			)
 		)
-		(property "MPN" " PM254V-11-03-H85"
+		(property "MPN" "PM254V-11-03-H85"
 			(at 142.24 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -1903,7 +1903,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8773172992446603264-C541850.pdf?response-content-disposition=attachment%3B%20filename%3DC541850.pdf%3B%20filename%2A%3DUTF-8%27%27C541850.pdf&x-oss-date=20261206T095718Z&x-oss-expires=1800&x-oss-security-token=CAISgAN1q6Ft5B2yfSjIr6HzG%2BuCoIdmjoS5MFfat286dstJnbHKpDz2IHhMdHJsAOodtv0%2FmmhT6PkclqRLcbhpcmfjV%2BZHzLB8qeQ00joN557b16cNrbH4M4H6aXeirtuwDsz9SNTCALjPD3nPii50x5bjaDymRCbLGJaViJlhHLN1Ow6jdmhpCctxLAlvo9NgFxm3D%2Fu2NQPwiWf9FVdhvhEG6Vly8qOi2MaRmFy8yFTx0b0SvJ%2BjYMrmPctoN9JnSdC5mfdzau3a1TJ84gRD0a5wkaVA1zbDs5bfISEIuUzebreLqY03dV4mOvdqIcMe8qigz88fk%2FfIioH6xyxKOexoSCnFTOiiupCcQLPyao9jLu6iayqViY7QaIOTqQohZmkAMwVOasAsI3Ngh4zF97Qt0cVNkXO9gWfLI8DtuMleWhoiG9Vqh6HD0eS19jklBdzSlusJRAJJUVBflCeKEaRNSAd3WGhEfM2%2BBt4QT30w5N2u00S8OSMIHCZOO6KWD5sagAFbWB8Y21sD6dk%2BXMKwx13u%2BsaDfawfnTyzKo027sgvG14NBNAzgSn%2FYViOjOF452AUWcmak%2FeZQW6ZwhJcWAFcwIn6n%2Bmv7llqN2%2BjxYAV1S7fXWsQbZXZMKg4pRU5Kk2eofbU2sNgocyY7EbbJe3C1mywQKGuKO%2F%2FKSBXqNXkvSAA&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=STS.NbFPQ6MXG9FR2qkSoozDertaF%2F20261206%2Feu-central-1%2Foss%2Faliyun_v4_request&x-oss-signature=f30362141b6d5683c7a7b4f595eabf27d0a2a3ac567c996fed250b1904ec4cf0"
+		(property "Datasheet" "~"
 			(at 109.22 95.25 0)
 			(hide yes)
 			(show_name no)
@@ -2010,7 +2010,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://jlc-prod-smt.oss-eu-central-1.aliyuncs.com/smtDataManualFile/8618862470065254400-C393938.pdf?response-content-disposition=attachment%3B%20filename%3DC393938.pdf%3B%20filename%2A%3DUTF-8%27%27C393938.pdf&x-oss-date=20261206T094109Z&x-oss-expires=1800&x-oss-security-token=CAISgAN1q6Ft5B2yfSjIr6HzG%2BuCoIdmjoS5MFfat286dstJnbHKpDz2IHhMdHJsAOodtv0%2FmmhT6PkclqRLcbhpcmfjV%2BZHzLB8qeQ00joN557b16cNrbH4M4H6aXeirtuwDsz9SNTCALjPD3nPii50x5bjaDymRCbLGJaViJlhHLN1Ow6jdmhpCctxLAlvo9NgFxm3D%2Fu2NQPwiWf9FVdhvhEG6Vly8qOi2MaRmFy8yFTx0b0SvJ%2BjYMrmPctoN9JnSdC5mfdzau3a1TJ84gRD0a5wkaVA1zbDs5bfISEIuUzebreLqY03dV4mOvdqIcMe8qigz88fk%2FfIioH6xyxKOexoSCnFTOiiupCcQLPyao9jLu6iayqViY7QaIOTqQohZmkAMwVOasAsI3Ngh4zF97Qt0cVNkXO9gWfLI8DtuMleWhoiG9Vqh6HD0eS19jklBdzSlusJRAJJUVBflCeKEaRNSAd3WGhEfM2%2BBt4QT30w5N2u00S8OSMIHCZOO6KWD5sagAFbWB8Y21sD6dk%2BXMKwx13u%2BsaDfawfnTyzKo027sgvG14NBNAzgSn%2FYViOjOF452AUWcmak%2FeZQW6ZwhJcWAFcwIn6n%2Bmv7llqN2%2BjxYAV1S7fXWsQbZXZMKg4pRU5Kk2eofbU2sNgocyY7EbbJe3C1mywQKGuKO%2F%2FKSBXqNXkvSAA&x-oss-signature-version=OSS4-HMAC-SHA256&x-oss-credential=STS.NbFPQ6MXG9FR2qkSoozDertaF%2F20261206%2Feu-central-1%2Foss%2Faliyun_v4_request&x-oss-signature=fe9e22abd8fbe1888135b45154d572c00c062e1c96eb784260bf8586fad62bd0"
+		(property "Datasheet" "~"
 			(at 182.88 71.12 0)
 			(hide yes)
 			(show_name no)
