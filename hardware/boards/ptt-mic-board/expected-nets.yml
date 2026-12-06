@@ -1,0 +1,46 @@
+# Critical net → pin memberships and net classes for review.
+# Pin tokens = KiCad netlist RefDes.PinNum:PinName (pin number + symbol pin name).
+# Net classes = KiCad netlist `class` list, effective class first.
+# Compare with: kicad-cli sch export netlist
+# See docs/pcb.md#expected-nets-yml
+#
+# J1/J2 = 1x03 sockets. J3 = 1x06 socket. SWe1 = PTT pushbutton.
+# Local labels export as /PTT, /LRC, /BCLK, /SD.
+
+netclasses:
+  "+3.3V":
+    - Power3V3
+    - Default
+  GND:
+    - GND
+    - Default
+  "/PTT":
+    - Default
+  "/LRC":
+    - Default
+  "/BCLK":
+    - Default
+  "/SD":
+    - Default
+
+nets:
+  "+3.3V":
+    - J2.2:Pin_2
+    - J3.1:Pin_1
+  GND:
+    - J1.1:Pin_1
+    - J2.1:Pin_1
+    - J3.2:Pin_2
+    - SWe1.1:1
+  "/PTT":
+    - J3.3:Pin_3
+    - SWe1.2:2
+  "/LRC":
+    - J1.2:Pin_2
+    - J3.6:Pin_6
+  "/BCLK":
+    - J1.3:Pin_3
+    - J3.5:Pin_5
+  "/SD":
+    - J2.3:Pin_3
+    - J3.4:Pin_4
