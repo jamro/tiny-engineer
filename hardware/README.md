@@ -7,6 +7,7 @@ Boards live under `boards/<board-name>/`. Prefer the same name for the directory
 | Board | Role |
 | --- | --- |
 | [`main-control-board`](boards/main-control-board/) | Main board: PCA9685, MAX98357A, and USB-C on the board; ESP32-C3-Zero plugs into two sockets |
+| [`ptt-mic-board`](boards/ptt-mic-board/) | PTT button and I2S mic breakout (draft) |
 
 Contribution rules, KiCad version, what to commit, ERC/DRC, and PR expectations: [docs/pcb.md](../docs/pcb.md). Pre-PR checklist: [docs/pcb.md#checklist](../docs/pcb.md#checklist). Critical net checklist: [docs/pcb.md#expected-netsyml](../docs/pcb.md#expected-netsyml). Local/CI checks: `python3 scripts/check_pcb.py` (KiCad 10) — [docs/testing.md](../docs/testing.md).
 

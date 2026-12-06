@@ -1,0 +1,11 @@
+(version 1)
+
+(rule "3V3 min width"
+  (condition "A.NetClass == 'Power3V3'")
+  (constraint track_width (min 0.4mm))
+)
+
+(rule "Silkscreen to soldermask clearance"
+  (condition "B.Layer == 'F.Mask' || B.Layer == 'B.Mask'")
+  (constraint silk_clearance (min 0.15mm))
+)
