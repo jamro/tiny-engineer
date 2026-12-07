@@ -41,6 +41,9 @@ public:
   void reset();
   // Size from the chunk header; fails at once when it is over kMaxBytes.
   void begin(uint32_t declaredBytes);
+  // Next `tecu` chunk of the same clip: it replaces the list, but a list that
+  // failed stays failed with its first error until reset().
+  void restart(uint32_t declaredBytes);
   void feed(const uint8_t* bytes, size_t length);
   void finish();
 

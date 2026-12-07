@@ -569,7 +569,8 @@ void ServoWrapper::cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, u
   }
 
   target_ = target;
-  speedDegS_ = constrain(speed, 1.0f, SERVO_MAX_SPEED_DEG_S);
+  // No lower bound: a long `ease` over a short way is a slow speed on purpose.
+  speedDegS_ = speed > 0.0f && speed < SERVO_MAX_SPEED_DEG_S ? speed : SERVO_MAX_SPEED_DEG_S;
   cueHeld_ = true;
   cueReturning_ = false;
   cueArrived_ = false;
@@ -626,6 +627,15 @@ void servoAllowCues() {
 
 bool servoCuesBlocked() {
   return g_cuesBlocked;
+}
+
+void servoUpdateCueJoints() {
+  // update() is time-based: a second call in the same tick is a no-op.
+  for (int i = 0; i < SERVO_COUNT; i++) {
+    if (g_servos[i].cueBusy()) {
+      g_servos[i].update();
+    }
+  }
 }
 
 bool ServoWrapper::isMoving() const {
@@ -696,6 +706,13 @@ void releaseAllServoOutputs() {
 
   if (servoOutputsHoldActive()) {
     return;
+  }
+
+  // A cue holds its joint with PWM on, also when the joint is still.
+  for (int i = 0; i < SERVO_COUNT; i++) {
+    if (g_servos[i].cueHeld()) {
+      return;
+    }
   }
 
   flushServoPoseToNvs();

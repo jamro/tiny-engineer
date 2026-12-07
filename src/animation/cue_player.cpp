@@ -73,14 +73,9 @@ void cuePlayerAdvance(uint32_t audioMs, uint32_t nowMs) {
   }
 
   // Some animations update only the joints they drive in their current phase
-  // (thinking moves the head by direct writes), so a held or returning joint
-  // is stepped here. update() is time-based: a second call in the same tick
-  // is a no-op.
-  for (int i = 0; i < SERVO_COUNT; i++) {
-    if (servoAt(i).cueBusy()) {
-      servoAt(i).update();
-    }
-  }
+  // (thinking moves the head by direct writes). updateAnimation() does this
+  // too, between PCM batches.
+  servoUpdateCueJoints();
 }
 
 void cuePlayerEnd() {

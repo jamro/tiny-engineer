@@ -207,6 +207,14 @@ void StreamCueParser::begin(uint32_t declaredBytes) {
   }
 }
 
+void StreamCueParser::restart(uint32_t declaredBytes) {
+  if (failed_) {
+    return;
+  }
+  reset();
+  begin(declaredBytes);
+}
+
 void StreamCueParser::feed(const uint8_t* bytes, size_t length) {
   for (size_t i = 0; i < length && !failed_; i++) {
     totalBytes_++;

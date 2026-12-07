@@ -4,6 +4,7 @@
 #include <string>
 #include <vector>
 
+#include "audio/stream_cues.h"
 #include "audio/wav_parser.h"
 
 namespace {
@@ -36,6 +37,17 @@ struct CollectingSink : WavStreamParser::Sink {
     cueEnds++;
     samplesAtCueEnd = static_cast<long>(samples.size());
   }
+};
+
+// Feeds cue chunks to a real cue parser, the way PlayCues does.
+struct CueParsingSink : WavStreamParser::Sink {
+  StreamCueParser cues;
+  size_t samples = 0;
+
+  void onPcm(const int16_t*, size_t count) override { samples += count; }
+  void onChunkBegin(uint32_t size) override { cues.restart(size); }
+  void onChunkData(const uint8_t* bytes, size_t length) override { cues.feed(bytes, length); }
+  void onChunkEnd() override { cues.finish(); }
 };
 
 void appendLe16(std::vector<uint8_t>& out, uint16_t value) {
@@ -265,6 +277,67 @@ void test_no_cue_chunk_calls_no_cue_hooks() {
   TEST_ASSERT_EQUAL(0, sink.cueEnds);
 }
 
+void test_cue_chunk_ends_with_its_last_byte() {
+  // No data chunk: the body ends on the cue chunk's last byte (even size).
+  const std::string text = "0=nope";
+  const std::vector<uint8_t> cue(text.begin(), text.end());
+  std::vector<uint8_t> bytes = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E'};
+  appendChunk(bytes, "fmt ", fmtBody(1, kRate), 16);
+  appendChunk(bytes, "tecu", cue, cue.size());
+
+  for (size_t slice : {size_t{1}, size_t{4}, bytes.size()}) {
+    CueParsingSink sink;
+    WavStreamParser parser(kRate, sink);
+    for (size_t offset = 0; offset < bytes.size(); offset += slice) {
+      const size_t length = bytes.size() - offset < slice ? bytes.size() - offset : slice;
+      parser.feed(bytes.data() + offset, length);
+    }
+
+    TEST_ASSERT_TRUE(sink.cues.failed());
+    TEST_ASSERT_EQUAL_STRING("bad cue line 1: unknown action", sink.cues.error());
+  }
+}
+
+void test_later_cue_chunk_keeps_first_error() {
+  const std::string bad = "0=dance\n";
+  const std::string good = "0=blink\n";
+  std::vector<uint8_t> bytes = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E'};
+  appendChunk(bytes, "fmt ", fmtBody(1, kRate), 16);
+  appendChunk(bytes, "tecu", std::vector<uint8_t>(bad.begin(), bad.end()), bad.size());
+  appendChunk(bytes, "tecu", std::vector<uint8_t>(good.begin(), good.end()), good.size());
+  const std::vector<uint8_t> pcm = pcmBytes(ramp(8));
+  appendChunk(bytes, "data", pcm, pcm.size());
+
+  // Both chunks in one feed, and in separate feeds.
+  for (size_t slice : {bytes.size(), size_t{3}}) {
+    CueParsingSink sink;
+    WavStreamParser parser(kRate, sink);
+    feedInSlices(parser, bytes, slice);
+
+    TEST_ASSERT_TRUE(sink.cues.failed());
+    TEST_ASSERT_EQUAL_STRING("bad cue line 1: unknown action", sink.cues.error());
+  }
+}
+
+void test_later_cue_chunk_replaces_good_list() {
+  const std::string first = "0=blink\n";
+  const std::string second = "100=look left\n200=blink\n";
+  std::vector<uint8_t> bytes = {'R', 'I', 'F', 'F', 0, 0, 0, 0, 'W', 'A', 'V', 'E'};
+  appendChunk(bytes, "fmt ", fmtBody(1, kRate), 16);
+  appendChunk(bytes, "tecu", std::vector<uint8_t>(first.begin(), first.end()), first.size());
+  appendChunk(bytes, "tecu", std::vector<uint8_t>(second.begin(), second.end()), second.size());
+  const std::vector<uint8_t> pcm = pcmBytes(ramp(8));
+  appendChunk(bytes, "data", pcm, pcm.size());
+
+  CueParsingSink sink;
+  WavStreamParser parser(kRate, sink);
+  feedInSlices(parser, bytes, bytes.size());
+
+  TEST_ASSERT_FALSE(sink.cues.failed());
+  TEST_ASSERT_EQUAL_size_t(2, sink.cues.count());
+  TEST_ASSERT_EQUAL_UINT32(100, sink.cues.at(0).ms);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_delivers_samples_regardless_of_slicing);
@@ -279,5 +352,8 @@ int main(int, char**) {
   RUN_TEST(test_forwards_cue_chunk_before_data);
   RUN_TEST(test_cue_chunk_after_data_is_not_forwarded);
   RUN_TEST(test_no_cue_chunk_calls_no_cue_hooks);
+  RUN_TEST(test_cue_chunk_ends_with_its_last_byte);
+  RUN_TEST(test_later_cue_chunk_keeps_first_error);
+  RUN_TEST(test_later_cue_chunk_replaces_good_list);
   return UNITY_END();
 }

@@ -66,14 +66,14 @@ void WavStreamParser::feed(const uint8_t* bytes, size_t length) {
         break;
 
       case State::Forward:
-        if (chunkRemaining_ == 0) {
-          sink_.onChunkEnd();
-          endChunk();
-          break;
-        }
         used = length < chunkRemaining_ ? length : chunkRemaining_;
         sink_.onChunkData(bytes, used);
         chunkRemaining_ -= used;
+        // End the chunk with its last byte: the body may end here too.
+        if (chunkRemaining_ == 0) {
+          sink_.onChunkEnd();
+          endChunk();
+        }
         break;
 
       case State::Pcm:
@@ -155,6 +155,11 @@ void WavStreamParser::beginChunk() {
 
   if (memcmp(header_, kCueChunkId, 4) == 0) {
     sink_.onChunkBegin(size);
+    if (size == 0) {
+      sink_.onChunkEnd();
+      endChunk();
+      return;
+    }
     state_ = State::Forward;
     return;
   }

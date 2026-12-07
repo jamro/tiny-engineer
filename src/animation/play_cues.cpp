@@ -10,9 +10,8 @@ void PlayCues::reset() {
 }
 
 void PlayCues::onChunkBegin(uint32_t size) {
-  // A second `tecu` chunk replaces the first.
-  cuePlayerParser().reset();
-  cuePlayerParser().begin(size);
+  // A second `tecu` chunk replaces the first, unless the first failed.
+  cuePlayerParser().restart(size);
 }
 
 void PlayCues::onChunkData(const uint8_t* bytes, size_t length) {

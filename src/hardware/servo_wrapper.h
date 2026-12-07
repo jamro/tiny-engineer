@@ -94,6 +94,10 @@ void servoCancelCues();
 void servoAllowCues();
 // True after servoCancelCues() until the next clip starts.
 bool servoCuesBlocked();
+// Steps held and returning joints and ends holds whose time is up. Some
+// animations update only the joints they drive, so the robot tick calls this
+// too (a network gap stops the audio clock, not the holds).
+void servoUpdateCueJoints();
 void initServoOutputPin();
 void disableServoOutputs();
 void enableServoOutputs();

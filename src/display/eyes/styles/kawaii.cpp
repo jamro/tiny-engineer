@@ -332,13 +332,15 @@ float centerOf(int16_t pos, int16_t size) {
 }
 
 // An eye where the choreography put it, with its glance scaled by `follow`
-// (moods can calm a jittery glance down). Heights follow unless `ownHeight`.
-kawaii::EyePose eyePose(const Eye& eye, const Eye& rest, float follow, bool ownHeight) {
+// (moods can calm a jittery glance down). A voice cue look (cueX, cueY) is
+// already in `eye` and is kept whole: the cue asked for it. Heights follow
+// unless `ownHeight`.
+kawaii::EyePose eyePose(const Eye& eye, const Eye& rest, float follow, bool ownHeight, float cueX, float cueY) {
   const float restX = rest.x + rest.width * 0.5f;
   const float restY = rest.y + rest.height * 0.5f;
   return {
-    restX + follow * (eye.x + eye.width * 0.5f - restX),
-    restY + follow * (eye.y + eye.height * 0.5f - restY),
+    restX + cueX + follow * (eye.x + eye.width * 0.5f - cueX - restX),
+    restY + cueY + follow * (eye.y + eye.height * 0.5f - cueY - restY),
     ownHeight ? 1.0f : (float)eye.height / (float)rest.height
   };
 }
@@ -352,18 +354,25 @@ bool ownsEyeHeight(EyeMode mode) {
 void drawFrame(EyeMode mode, uint32_t now) {
   const Eye& left = leftEye();
   const float follow = g_animator.current().followGlance;
-  const float glanceX = (centerOf(left.x, left.width) -
+  // drawCurrentEyes() shifted the eyes by the cue look; typing and calm moods
+  // scale the choreography's glance down, never the cue's.
+  int16_t cueDx = 0;
+  int16_t cueDy = 0;
+  eyesCueLookOffset(now, cueDx, cueDy);
+  const float cueX = cueDx;
+  const float cueY = cueDy;
+  const float glanceX = (centerOf(left.x, left.width) - cueX -
     centerOf(eyes::DEFAULT_LEFT.x, eyes::DEFAULT_LEFT.width)) / kGlanceRangeXPx;
-  const float glanceY = (centerOf(left.y, left.height) -
+  const float glanceY = (centerOf(left.y, left.height) - cueY -
     centerOf(eyes::DEFAULT_LEFT.y, eyes::DEFAULT_LEFT.height)) / kGlanceRangeYPx;
 
-  // The pupils look where the shared choreography moved the eyes.
+  // The pupils look where the shared choreography and the cue moved the eyes.
   const kawaii::Pose pose = {
-    eyePose(left, eyes::DEFAULT_LEFT, follow, ownsEyeHeight(mode)),
-    eyePose(rightEye(), eyes::DEFAULT_RIGHT, follow, ownsEyeHeight(mode)),
+    eyePose(left, eyes::DEFAULT_LEFT, follow, ownsEyeHeight(mode), cueX, cueY),
+    eyePose(rightEye(), eyes::DEFAULT_RIGHT, follow, ownsEyeHeight(mode), cueX, cueY),
     blinkOpenAmount(),
-    follow * glanceX,
-    follow * glanceY,
+    follow * glanceX + cueX / kGlanceRangeXPx,
+    follow * glanceY + cueY / kGlanceRangeYPx,
   };
   kawaii::Face face = {};
   kawaii::composeFace(pose, g_animator, now, face);

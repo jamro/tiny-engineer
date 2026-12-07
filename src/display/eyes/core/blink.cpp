@@ -21,6 +21,7 @@ uint32_t g_phaseDurationMs = 0;
 uint32_t g_nextBlinkMs = 0;
 uint8_t g_blinksInSequence = 1;
 uint8_t g_blinksDone = 0;
+bool g_nextIsSingle = false;
 
 void scheduleNextBlink(uint32_t now) {
   switch (eyes::currentEyeMode()) {
@@ -56,7 +57,8 @@ void beginOpening(uint32_t now) {
 
 void startBlinkSequence(uint32_t now) {
   g_blinksInSequence =
-    anim::randChance(eyes::DOUBLE_BLINK_CHANCE_PERCENT) ? 2 : 1;
+    !g_nextIsSingle && anim::randChance(eyes::DOUBLE_BLINK_CHANCE_PERCENT) ? 2 : 1;
+  g_nextIsSingle = false;
   g_blinksDone = 0;
   beginClosing(now);
 }
@@ -150,6 +152,13 @@ bool blinkIsIdle() {
 void blinkScheduleSoon(uint32_t now, uint32_t loMs, uint32_t hiMs) {
   if (blinkIsIdle()) {
     g_nextBlinkMs = now + anim::randRangeMs(loMs, hiMs);
+  }
+}
+
+void blinkOnceNow(uint32_t now) {
+  if (blinkIsIdle()) {
+    g_nextIsSingle = true;
+    g_nextBlinkMs = now;
   }
 }
 

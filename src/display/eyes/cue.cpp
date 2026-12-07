@@ -56,7 +56,7 @@ void lookOffset(CueLook look, int16_t& dx, int16_t& dy) {
 }  // namespace
 
 void eyesCueBlink(uint32_t now) {
-  blinkScheduleSoon(now, 0, 0);
+  blinkOnceNow(now);
 }
 
 void eyesCueLook(CueLook look, uint32_t holdMs, uint32_t now) {
