@@ -5,7 +5,8 @@ PTT button and I2S mic breakout for the Tiny Engineer desk robot.
 - **Status:** in review
 - **KiCad:** 10
 - **Interfaces:** J1 and J2, 1x03 sockets (external I2S mic). J3, 1x06 socket (cable to main-control-board **J4**). SWe1 pushbutton. Signal nets `/PTT`, `/LRC`, `/BCLK`, `/SD`. Power `+3.3V` and `GND`.
-- **Assumptions:** 3.3 V logic only. Net classes match main-control-board values for this board: `Default` (signals), `GND`, `Power3V3` (`+3.3V`). No 5 V or USB on this board. No MEMS mic on the PCB — plug a 3.3 V I2S mic module into J1+J2.
+- **Assumptions:** 3.3 V logic only. Net classes match main-control-board values for this board: `Default` (signals), `GND`, `Power3V3` (`+3.3V`). No 5 V or USB on this board. No MEMS mic on the PCB — this board alone does not capture audio.
+- **Required module:** [DFRobot I2S Microphone Module](https://www.dfrobot.com/product-1954.html) (SEN0327) plugged into J1+J2. Without that module there is no microphone.
 - **Built:** not manufactured
 - **Tested:** not tested (KiCad ERC/DRC/`expected-nets` only; no physical board yet)
 
@@ -24,17 +25,17 @@ J3 is a 1×06 header. Main board **J4** is 12-pin; wire only the nets below (not
 
 Do not wire J4 pins 1 (`SERVO_5V`), 2, 4, 6, or 8 for this board. PTT is active-low to `GND` via SWe1; firmware uses internal pull-up.
 
-## Pin map — external I2S mic on J1 / J2
+## Pin map — DFRobot I2S mic on J1 / J2
 
-Mic module needs both sockets (clocks on J1, power + data on J2).
+Audio needs the [DFRobot I2S Microphone Module](https://www.dfrobot.com/product-1954.html) (SEN0327) on **both** sockets (clocks on J1, power + data on J2). VCC on the module is 1.8–3.3 V — use board `+3.3V`.
 
-| Connector | Pin | Net | Typical mic pad |
+| Connector | Pin | Net | DFRobot pad |
 | --- | --- | --- | --- |
 | J1 | 1 | `GND` | GND |
-| J1 | 2 | `/LRC` | WS / LRCLK / L/R |
-| J1 | 3 | `/BCLK` | SCK / BCLK |
+| J1 | 2 | `/LRC` | WS |
+| J1 | 3 | `/BCLK` | SCK |
 | J2 | 1 | `GND` | GND |
-| J2 | 2 | `+3.3V` | VDD / 3V3 |
-| J2 | 3 | `/SD` | SD / DOUT / DATA |
+| J2 | 2 | `+3.3V` | VCC |
+| J2 | 3 | `/SD` | SD |
 
-Select a 3.3 V I2S MEMS mic (e.g. INMP441-class). Leave SEL/L-R as the module datasheet requires for mono.
+Set **L/R** on the module per the DFRobot datasheet for the desired mono channel (low = left, high = right). Other 3.3 V I2S MEMS breakouts with the same pad names may fit, but SEN0327 is the supported module.
