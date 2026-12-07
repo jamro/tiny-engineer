@@ -227,3 +227,51 @@ test("play skill check rejects --wav and --embed without a value", { skip: !exis
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("play skill check reads the WAV like the firmware", { skip: !existsSync(skillCheckPath) }, () => {
+  /** @param {number} channels */
+  const pcmFmt = (channels) => {
+    const body = Buffer.alloc(16);
+    body.writeUInt16LE(1, 0);
+    body.writeUInt16LE(channels, 2);
+    body.writeUInt32LE(22050, 4);
+    body.writeUInt32LE(22050 * 2 * channels, 8);
+    body.writeUInt16LE(2 * channels, 12);
+    body.writeUInt16LE(16, 14);
+    return body;
+  };
+  const pcm = Buffer.alloc(441 * 2);
+  const dir = mkdtempSync(join(tmpdir(), "te-check-wav-"));
+  try {
+    const cues = join(dir, "clip.cues");
+    writeFileSync(cues, "0=blink\n");
+    /** @param {Buffer} wav */
+    const check = (wav) => {
+      const wavPath = join(dir, "clip.wav");
+      writeFileSync(wavPath, wav);
+      return spawnSync(process.execPath, [skillCheckPath, cues, "--wav", wavPath], { encoding: "utf8" });
+    };
+
+    const good = check(riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm }]));
+    assert.equal(good.status, 0, good.stderr);
+    assert.match(good.stdout, /OK .*: 20 ms/);
+    const streamed = check(riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm, declared: 0xffffffff }]));
+    assert.equal(streamed.status, 0, streamed.stderr);
+
+    const cases = [
+      // A later good fmt chunk does not hide a stereo one.
+      [riff([{ id: "fmt ", body: pcmFmt(2) }, { id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm }]), /channel/],
+      [riff([{ id: "fmt ", body: Buffer.alloc(14) }, { id: "data", body: pcm }]), /malformed fmt chunk/],
+      [riff([{ id: "fmt ", body: Buffer.alloc(0), declared: 16 }]), /file ends inside the fmt chunk/],
+      [riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm.subarray(0, 2), declared: 44100 }]), /data chunk says 44100 bytes/],
+    ];
+    for (const [wav, message] of cases) {
+      const result = check(/** @type {Buffer} */ (wav));
+      assert.equal(result.status, 1, result.stdout);
+      assert.match(result.stderr, /** @type {RegExp} */ (message));
+      assert.doesNotMatch(result.stderr, /at .*check\.mjs/);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

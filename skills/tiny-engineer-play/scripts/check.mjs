@@ -77,11 +77,11 @@ for (const joint of CUE_JOINTS) {
 if (wavPath) {
   const wav = readFileSync(wavPath);
   const info = wavInfo(wav);
-  if (!info) {
-    console.error(`INVALID ${wavPath}: not a WAV file with fmt and data chunks`);
+  if (typeof info === "string") {
+    console.error(`INVALID ${wavPath}: ${info}`);
     process.exit(1);
   }
-  if (info.format !== 1 || info.channels !== 1 || info.bits !== 16 || info.rate !== 22050) {
+  if (!isRobotFormat(info)) {
     console.error(
       `INVALID ${wavPath}: ${info.bits}-bit, ${info.channels} channel(s), ${info.rate} Hz; the robot needs 16-bit mono PCM at 22050 Hz.\n` +
         `  Fix: ffmpeg -y -i ${wavPath} -ac 1 -ar 22050 -c:a pcm_s16le -map_metadata -1 -fflags +bitexact -flags:a +bitexact <out.wav>`,
@@ -106,34 +106,54 @@ if (wavPath) {
 for (const warning of warnings) console.log(`WARN ${warning}`);
 
 /**
+ * Reads the chunks like the firmware does: the first unsupported `fmt ` chunk
+ * fails, and a later one cannot hide it.
  * @param {Buffer} wav
- * @returns {{ format: number, channels: number, rate: number, bits: number, dataBytes: number } | null}
+ * @returns {{ format: number, channels: number, rate: number, bits: number, dataBytes: number } | string}
+ *   the format and PCM byte count, or why the file is not a WAV the robot reads
  */
 function wavInfo(wav) {
-  if (wav.length < 12 || wav.toString("latin1", 0, 4) !== "RIFF" || wav.toString("latin1", 8, 12) !== "WAVE") return null;
+  if (wav.length < 12 || wav.toString("latin1", 0, 4) !== "RIFF" || wav.toString("latin1", 8, 12) !== "WAVE") {
+    return "not a WAV file";
+  }
   let offset = 12;
   /** @type {{ format: number, channels: number, rate: number, bits: number } | null} */
   let fmt = null;
   while (offset + 8 <= wav.length) {
     const id = wav.toString("latin1", offset, offset + 4);
     const size = wav.readUInt32LE(offset + 4);
-    if (id === "fmt " && size >= 16) {
-      let format = wav.readUInt16LE(offset + 8);
-      if (format === 0xfffe && size >= 26) format = wav.readUInt16LE(offset + 32);
+    const body = offset + 8;
+    const available = wav.length - body;
+    if (id === "fmt ") {
+      if (size < 16) return "malformed fmt chunk";
+      if (available < 16) return "file ends inside the fmt chunk";
+      const extensible = wav.readUInt16LE(body) === 0xfffe && size >= 26;
+      if (extensible && available < 26) return "file ends inside the fmt chunk";
       fmt = {
-        format,
-        channels: wav.readUInt16LE(offset + 10),
-        rate: wav.readUInt32LE(offset + 12),
-        bits: wav.readUInt16LE(offset + 22),
+        format: extensible ? wav.readUInt16LE(body + 24) : wav.readUInt16LE(body),
+        channels: wav.readUInt16LE(body + 2),
+        rate: wav.readUInt32LE(body + 4),
+        bits: wav.readUInt16LE(body + 14),
       };
+      // An unsupported format fails at once (the caller prints the fix).
+      if (!isRobotFormat(fmt)) return { ...fmt, dataBytes: 0 };
     }
     if (id === "data") {
-      if (!fmt) return null;
-      const available = wav.length - offset - 8;
-      const dataBytes = size === 0 || size === 0xffffffff ? available : Math.min(size, available);
-      return { ...fmt, dataBytes };
+      if (!fmt) return "data chunk before fmt chunk";
+      // Streaming encoders write 0 or 0xffffffff when the length is not known.
+      if (size === 0 || size === 0xffffffff) return { ...fmt, dataBytes: available };
+      if (size > available) return `data chunk says ${size} bytes, the file has ${available}`;
+      return { ...fmt, dataBytes: size };
     }
-    offset += 8 + size + (size % 2);
+    offset = body + size + (size % 2);
   }
-  return null;
+  return fmt ? "no data chunk" : "no fmt chunk";
+}
+
+/**
+ * @param {{ format: number, channels: number, rate: number, bits: number }} fmt
+ * @returns {boolean} true for 16-bit mono PCM at 22050 Hz
+ */
+function isRobotFormat(fmt) {
+  return fmt.format === 1 && fmt.channels === 1 && fmt.bits === 16 && fmt.rate === 22050;
 }
