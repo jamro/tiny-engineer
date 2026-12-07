@@ -273,7 +273,7 @@ export function withCueChunk(wav, cueText) {
       header.writeUInt32LE(cue.length, 4);
       parts.push(header, cue);
       if (cue.length % 2 === 1) parts.push(Buffer.alloc(1));
-      parts.push(...withoutTrailingCues(input, offset));
+      for (const part of withoutTrailingCues(input, offset)) parts.push(part);
       const out = Buffer.concat(parts);
       out.writeUInt32LE(out.length - 8, 4);
       return out;
