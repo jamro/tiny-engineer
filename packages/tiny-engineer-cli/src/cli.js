@@ -79,13 +79,13 @@ Options (most commands):
                           Host transport (flag > TINY_ENGINEER_TRANSPORT > http)
   --port <path>           Serial port when transport is serial
   -q, --quiet, --silent   Suppress success/info lines; errors still print
+  -h, --help              Show this help
+  -v, --version           Print version and exit
 
 Play options:
   --name <pose>           talking (default), typing, reading, thinking, waiting, none
   --cues <file>           Voice cue file (default: <clip>.cues next to the WAV, if present)
   --no-cues               Do not add a cue file (send the WAV as it is)
-  -h, --help              Show this help
-  -v, --version           Print version and exit
 
 Config / auth:
   Connection prefs: user config env (~/.config/tiny-engineer/env; Windows %APPDATA%).

@@ -255,6 +255,15 @@ test("play skill check reads the WAV like the firmware", { skip: !existsSync(ski
     const good = check(riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm }]));
     assert.equal(good.status, 0, good.stderr);
     assert.match(good.stdout, /OK .*: 20 ms/);
+    // The firmware starts a cue at the clip's last ms; one after it never starts.
+    writeFileSync(cues, "20=blink\n21=blink\n");
+    const edge = check(riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm }]));
+    assert.doesNotMatch(edge.stdout, /WARN 20 ms/);
+    assert.match(edge.stdout, /WARN 21 ms: after the clip ends/);
+    writeFileSync(cues, "0=blink\n");
+    const missing = spawnSync(process.execPath, [skillCheckPath, join(dir, "none.cues")], { encoding: "utf8" });
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /^INVALID .*none\.cues: cannot read \(ENOENT\)/);
     const streamed = check(riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm, declared: 0xffffffff }]));
     assert.equal(streamed.status, 0, streamed.stderr);
 

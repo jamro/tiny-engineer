@@ -37,7 +37,7 @@ function optionValue(name) {
   return value === undefined || value.startsWith("--") ? null : value;
 }
 
-const text = readFileSync(cuesPath);
+const text = readOrExit(cuesPath);
 let cues;
 try {
   cues = parseCues(text);
@@ -75,7 +75,7 @@ for (const joint of CUE_JOINTS) {
 }
 
 if (wavPath) {
-  const wav = readFileSync(wavPath);
+  const wav = readOrExit(wavPath);
   const info = wavInfo(wav);
   if (typeof info === "string") {
     console.error(`INVALID ${wavPath}: ${info}`);
@@ -88,10 +88,12 @@ if (wavPath) {
     );
     process.exit(1);
   }
-  const durationMs = Math.floor((info.dataBytes / 2 / info.rate) * 1000);
+  // Same clock as the firmware: whole samples, ms rounded down.
+  const durationMs = Math.floor((Math.floor(info.dataBytes / 2) * 1000) / info.rate);
   console.log(`OK ${wavPath}: ${durationMs} ms`);
   for (const cue of cues) {
-    if (cue.ms >= durationMs) warnings.push(`${cue.ms} ms: after the clip ends (${durationMs} ms); this cue never starts`);
+    // The firmware starts a cue on the last batch when cue.ms <= the clip's ms.
+    if (cue.ms > durationMs) warnings.push(`${cue.ms} ms: after the clip ends (${durationMs} ms); this cue never starts`);
     else if (cue.kind === "move" && cue.hold !== 0 && cue.ms + (cue.ease ?? 0) + (cue.hold ?? 0) > durationMs) {
       warnings.push(`${cue.ms} ms: move is cut by the clip end (${durationMs} ms); the joint goes back when the clip ends`);
     }
@@ -156,4 +158,17 @@ function wavInfo(wav) {
  */
 function isRobotFormat(fmt) {
   return fmt.format === 1 && fmt.channels === 1 && fmt.bits === 16 && fmt.rate === 22050;
+}
+
+/**
+ * @param {string} path
+ * @returns {Buffer} the file, or exit 1 with a short reason
+ */
+function readOrExit(path) {
+  try {
+    return readFileSync(path);
+  } catch (err) {
+    console.error(`INVALID ${path}: cannot read (${/** @type {NodeJS.ErrnoException} */ (err).code ?? err})`);
+    process.exit(1);
+  }
 }
