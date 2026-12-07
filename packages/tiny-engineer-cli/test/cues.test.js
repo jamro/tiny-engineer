@@ -24,10 +24,19 @@ const skillCheckPath = join(repoRoot, "skills", "tiny-engineer-play", "scripts",
 const cliParserPath = join(dirname(fileURLToPath(import.meta.url)), "..", "src", "robot", "cues.js");
 
 /**
+ * A text file with LF line ends, also in a checkout that writes CRLF.
+ * @param {string} path
+ * @returns {string}
+ */
+function readText(path) {
+  return readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+}
+
+/**
  * @returns {{ name: string, text: string, ok: boolean, count: number, expected: string[], error: string }[]}
  */
 function loadFixture() {
-  const lines = readFileSync(fixturePath, "utf8").split("\n");
+  const lines = readText(fixturePath).split("\n");
   /** @type {any[]} */
   const cases = [];
   /** @type {any} */
@@ -96,7 +105,7 @@ test("chunk over 8192 bytes is rejected", () => {
 });
 
 test("mood list matches the firmware kawaii mood names", { skip: !existsSync(kawaiiPath) }, () => {
-  const source = readFileSync(kawaiiPath, "utf8");
+  const source = readText(kawaiiPath);
   const block = /kMoodNames\[\] = \{([\s\S]*?)\};/.exec(source);
   assert.ok(block);
   const names = [...block[1].matchAll(/"([a-z_]+)"/g)].map((m) => m[1]);
@@ -104,14 +113,14 @@ test("mood list matches the firmware kawaii mood names", { skip: !existsSync(kaw
 });
 
 test("example cue file in docs/api.md is valid", { skip: !existsSync(apiDocPath) }, () => {
-  const doc = readFileSync(apiDocPath, "utf8");
+  const doc = readText(apiDocPath);
   const block = /```text\n(# hello\.cues[\s\S]*?)```/.exec(doc);
   assert.ok(block, "docs/api.md has the hello.cues example");
   assert.equal(parseCues(block[1]).length, 5);
 });
 
 test("example cue file in docs/integration.md is valid", { skip: !existsSync(integrationDocPath) }, () => {
-  const doc = readFileSync(integrationDocPath, "utf8");
+  const doc = readText(integrationDocPath);
   const block = /```text\n(# clip\.cues[\s\S]*?)```/.exec(doc);
   assert.ok(block, "docs/integration.md has the clip.cues example");
   assert.equal(parseCues(block[1]).length, 4);
@@ -125,14 +134,14 @@ test("play skill parser copy is identical to src/robot/cues.js", { skip: !exists
 });
 
 test("example cue file in the play skill cues.md is valid", { skip: !existsSync(cueSkillPath) }, () => {
-  const doc = readFileSync(cueSkillPath, "utf8");
+  const doc = readText(cueSkillPath);
   const block = /```text\n(# morning\.cues[\s\S]*?)```/.exec(doc);
   assert.ok(block, "cues.md has the morning.cues example");
   assert.equal(parseCues(block[1]).length, 9);
 });
 
 test("play skill cues.md lists every kawaii mood a cue accepts", { skip: !existsSync(cueSkillPath) }, () => {
-  const doc = readFileSync(cueSkillPath, "utf8");
+  const doc = readText(cueSkillPath);
   for (const mood of KAWAII_MOODS.filter((name) => name !== "asleep")) {
     assert.ok(doc.includes(`\`${mood}\``), `cues.md lists mood ${mood}`);
   }
@@ -231,10 +240,16 @@ test("play skill check rejects unknown, extra and empty arguments", { skip: !exi
       spawnSync(process.execPath, [skillCheckPath, cues, ...args], { encoding: "utf8" });
     assert.equal(check().status, 0);
     const wav = join(dir, "clip.wav");
-    const cuesLink = join(dir, "out-link.wav");
     const cuesHardLink = join(dir, "out-hard.wav");
-    symlinkSync(cues, cuesLink);
     linkSync(cues, cuesHardLink);
+    // Windows without Developer Mode cannot make a symbolic link: skip only that case.
+    const cuesLink = join(dir, "out-link.wav");
+    let canSymlink = true;
+    try {
+      symlinkSync(cues, cuesLink);
+    } catch {
+      canSymlink = false;
+    }
     for (const args of [
       ["--wav"],
       ["--wav", "--embed", "out.wav"],
@@ -248,7 +263,7 @@ test("play skill check rejects unknown, extra and empty arguments", { skip: !exi
       // --embed must not overwrite the inputs.
       ["--wav", wav, "--embed", cues],
       ["--wav", wav, "--embed", wav],
-      ["--wav", wav, "--embed", cuesLink],
+      ...(canSymlink ? [["--wav", wav, "--embed", cuesLink]] : []),
       ["--wav", wav, "--embed", cuesHardLink],
     ]) {
       const result = check(...args);

@@ -94,7 +94,7 @@ Normal talking already nods, drifts and lifts the right hand. Small cues look th
 - A later `move` on a joint replaces an earlier one that still holds. Plan one move per joint at a time.
 - After a `pose` switch, the new animation needs ~0.5–1 s to settle. Do not put a `move` on the same moment unless you mean it.
 - Cues after the clip end never start. A hold that runs past the clip end is cut at the end.
-- `hold=0` on a hand at the end of a clip is a good "finale" (the hand stays up until the sound stops).
+- `hold=0` on a hand at the end of a clip is a good "finale" (the hand stays up until the sound stops; a network stall during an HTTP upload can keep it up a little longer).
 - When the clip ends, the robot goes back to its animation from before the clip (if that was `talking`, `typing`, `reading`, `thinking` or `waiting`), else to `none`.
 
 ### Example
