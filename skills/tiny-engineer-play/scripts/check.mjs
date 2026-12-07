@@ -15,26 +15,38 @@ import { readFileSync, writeFileSync } from "node:fs";
 // (a CLI test fails when they differ), so this skill works without the repo.
 import { CUE_JOINTS, CueError, formatCue, parseCues, withCueChunk } from "./cues.mjs";
 
-const args = process.argv.slice(2);
-const cuesPath = args[0];
-const wavPath = optionValue("--wav");
-const embedPath = optionValue("--embed");
-
-if (!cuesPath || cuesPath.startsWith("--") || wavPath === null || embedPath === null || (embedPath && !wavPath)) {
-  console.error("usage: check <clip.cues> [--wav <clip.wav> [--embed <out.wav>]]");
-  process.exit(1);
-}
+const { cuesPath, wavPath, embedPath } = parseArgs(process.argv.slice(2));
 
 /**
- * The value after `name`; undefined when the option is absent, null when it
- * has no value (end of the line or another option).
- * @param {string} name
+ * Reads `<clip.cues> [--wav <clip.wav> [--embed <out.wav>]]`, or exits 1 with
+ * the usage line: an unknown option, an extra operand, or an option without a
+ * value (missing, empty, or another option) must not skip a check.
+ * @param {string[]} args
+ * @returns {{ cuesPath: string, wavPath: string | undefined, embedPath: string | undefined }}
  */
-function optionValue(name) {
-  const at = args.indexOf(name);
-  if (at < 0) return undefined;
-  const value = args[at + 1];
-  return value === undefined || value.startsWith("--") ? null : value;
+function parseArgs(args) {
+  /** @type {Record<string, string>} */
+  const options = {};
+  /** @type {string[]} */
+  const operands = [];
+  let ok = true;
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--wav" || arg === "--embed") {
+      const value = args[++i];
+      if (!value || value.startsWith("-") || arg in options) ok = false;
+      else options[arg] = value;
+    } else if (arg.startsWith("-") || arg === "") {
+      ok = false;
+    } else {
+      operands.push(arg);
+    }
+  }
+  if (!ok || operands.length !== 1 || (options["--embed"] && !options["--wav"])) {
+    console.error("usage: check <clip.cues> [--wav <clip.wav> [--embed <out.wav>]]");
+    process.exit(1);
+  }
+  return { cuesPath: operands[0], wavPath: options["--wav"], embedPath: options["--embed"] };
 }
 
 const text = readOrExit(cuesPath);

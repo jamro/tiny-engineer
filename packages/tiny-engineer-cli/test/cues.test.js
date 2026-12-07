@@ -210,7 +210,7 @@ test("withCueChunk rejects a body that is not a WAV or has no data", () => {
   assert.throws(() => withCueChunk(riff([{ id: "fmt ", body: fmt }]), "0=blink"), /no data chunk/);
 });
 
-test("play skill check rejects --wav and --embed without a value", { skip: !existsSync(skillCheckPath) }, () => {
+test("play skill check rejects unknown, extra and empty arguments", { skip: !existsSync(skillCheckPath) }, () => {
   const dir = mkdtempSync(join(tmpdir(), "te-check-"));
   try {
     const cues = join(dir, "clip.cues");
@@ -218,7 +218,18 @@ test("play skill check rejects --wav and --embed without a value", { skip: !exis
     const check = (/** @type {string[]} */ ...args) =>
       spawnSync(process.execPath, [skillCheckPath, cues, ...args], { encoding: "utf8" });
     assert.equal(check().status, 0);
-    for (const args of [["--wav"], ["--wav", "--embed", "out.wav"], ["--wav", join(dir, "clip.wav"), "--embed"]]) {
+    const wav = join(dir, "clip.wav");
+    for (const args of [
+      ["--wav"],
+      ["--wav", "--embed", "out.wav"],
+      ["--wav", wav, "--embed"],
+      // A typo or an empty value must not skip the WAV check or the output.
+      ["--wva", wav],
+      ["--wav", ""],
+      ["--wav", wav, "--embed", ""],
+      ["--wav", wav, "extra.cues"],
+      ["--wav", wav, "--wav", wav],
+    ]) {
       const result = check(...args);
       assert.equal(result.status, 1, args.join(" "));
       assert.match(result.stderr, /^usage:/);
