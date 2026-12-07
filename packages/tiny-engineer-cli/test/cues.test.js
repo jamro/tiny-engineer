@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -219,6 +219,10 @@ test("play skill check rejects unknown, extra and empty arguments", { skip: !exi
       spawnSync(process.execPath, [skillCheckPath, cues, ...args], { encoding: "utf8" });
     assert.equal(check().status, 0);
     const wav = join(dir, "clip.wav");
+    const cuesLink = join(dir, "out-link.wav");
+    const cuesHardLink = join(dir, "out-hard.wav");
+    symlinkSync(cues, cuesLink);
+    linkSync(cues, cuesHardLink);
     for (const args of [
       ["--wav"],
       ["--wav", "--embed", "out.wav"],
@@ -232,6 +236,8 @@ test("play skill check rejects unknown, extra and empty arguments", { skip: !exi
       // --embed must not overwrite the inputs.
       ["--wav", wav, "--embed", cues],
       ["--wav", wav, "--embed", wav],
+      ["--wav", wav, "--embed", cuesLink],
+      ["--wav", wav, "--embed", cuesHardLink],
     ]) {
       const result = check(...args);
       assert.equal(result.status, 1, args.join(" "));

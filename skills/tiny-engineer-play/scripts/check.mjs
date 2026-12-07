@@ -9,7 +9,7 @@
 //
 // Exit 0 = valid (warnings may print), 1 = invalid or usage error.
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, statSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 // cues.mjs is a byte-for-byte copy of packages/tiny-engineer-cli/src/robot/cues.js
@@ -44,8 +44,8 @@ function parseArgs(args) {
     }
   }
   const embed = options["--embed"];
-  // --embed must not overwrite the inputs.
-  const overwrites = embed !== undefined && [operands[0], options["--wav"]].some((p) => p && resolve(p) === resolve(embed));
+  // --embed must not overwrite the inputs, also through a link.
+  const overwrites = embed !== undefined && [operands[0], options["--wav"]].some((p) => p && sameFile(p, embed));
   if (!ok || operands.length !== 1 || (embed && !options["--wav"]) || overwrites) {
     console.error("usage: check <clip.cues> [--wav <clip.wav> [--embed <out.wav>]]");
     process.exit(1);
@@ -186,5 +186,22 @@ function readOrExit(path) {
   } catch (err) {
     console.error(`INVALID ${path}: cannot read (${/** @type {NodeJS.ErrnoException} */ (err).code ?? err})`);
     process.exit(1);
+  }
+}
+
+/**
+ * @param {string} a
+ * @param {string} b
+ * @returns {boolean} true when both paths name one file (same path, or a
+ *   symbolic or hard link to it)
+ */
+function sameFile(a, b) {
+  if (resolve(a) === resolve(b)) return true;
+  try {
+    const sa = statSync(a);
+    const sb = statSync(b);
+    return sa.dev === sb.dev && sa.ino === sb.ino;
+  } catch {
+    return false; // one of them does not exist yet
   }
 }

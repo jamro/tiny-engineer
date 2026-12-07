@@ -1,6 +1,6 @@
 # Voice cue files: time gestures to a clip
 
-A cue file is a plain text list of timed actions for one WAV clip. The clip starts in the `talking` pose (or the pose given with `tiny-engineer play --name <pose>`: `typing`, `reading`, `thinking`, `waiting`, `none`). `tiny-engineer play clip.wav` sends `clip.cues` (same folder, same base name) with the audio. The robot runs each action when the audio reaches its time. Without a cue file, the robot only nods and sways with the loudness of the speech.
+A cue file is a plain text list of timed actions for one WAV clip. The clip starts in the `talking` pose (or the pose given with `tiny-engineer play --name <pose>`: `typing`, `reading`, `thinking`, `waiting`, `none`). `tiny-engineer play clip.wav` sends `clip.cues` (same folder, same base name) with the audio. The robot runs each action when the audio reaches its time. Without a cue file (and with no `tecu` chunk already in the WAV), the robot only nods and sways with the loudness of the speech.
 
 Follow the steps in order. Do not skip step 4.
 
@@ -131,7 +131,7 @@ Normal talking already nods, drifts and lifts the right hand. Small cues look th
 ```bash
 tiny-engineer play clip.wav                 # sends clip.cues automatically
 tiny-engineer play clip.wav --cues other.cues
-tiny-engineer play clip.wav --no-cues       # to compare with normal talking
+tiny-engineer play clip.wav --no-cues       # skips clip.cues; to compare with normal talking, use a WAV without a tecu chunk (not one from check --embed)
 ```
 
 Use a CLI that knows cues (from the repo: `node packages/tiny-engineer-cli/bin/tiny-engineer.js`). The output says `played clip.wav (talking, N cues)`. If it shows no cue count, the cue file was not found: check the name and folder.
