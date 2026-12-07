@@ -229,6 +229,9 @@ test("play skill check rejects unknown, extra and empty arguments", { skip: !exi
       ["--wav", wav, "--embed", ""],
       ["--wav", wav, "extra.cues"],
       ["--wav", wav, "--wav", wav],
+      // --embed must not overwrite the inputs.
+      ["--wav", wav, "--embed", cues],
+      ["--wav", wav, "--embed", wav],
     ]) {
       const result = check(...args);
       assert.equal(result.status, 1, args.join(" "));

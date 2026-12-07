@@ -10,6 +10,7 @@
 // Exit 0 = valid (warnings may print), 1 = invalid or usage error.
 
 import { readFileSync, writeFileSync } from "node:fs";
+import { resolve } from "node:path";
 
 // cues.mjs is a byte-for-byte copy of packages/tiny-engineer-cli/src/robot/cues.js
 // (a CLI test fails when they differ), so this skill works without the repo.
@@ -42,7 +43,10 @@ function parseArgs(args) {
       operands.push(arg);
     }
   }
-  if (!ok || operands.length !== 1 || (options["--embed"] && !options["--wav"])) {
+  const embed = options["--embed"];
+  // --embed must not overwrite the inputs.
+  const overwrites = embed !== undefined && [operands[0], options["--wav"]].some((p) => p && resolve(p) === resolve(embed));
+  if (!ok || operands.length !== 1 || (embed && !options["--wav"]) || overwrites) {
     console.error("usage: check <clip.cues> [--wav <clip.wav> [--embed <out.wav>]]");
     process.exit(1);
   }
