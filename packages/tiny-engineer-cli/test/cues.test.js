@@ -198,6 +198,18 @@ test("withCueChunk replaces an existing tecu chunk", () => {
   assert.ok(!out.includes("pose none"));
 });
 
+test("withCueChunk drops an old tecu chunk after a finite data chunk", () => {
+  const pcm = Buffer.alloc(6, 7);
+  const list = Buffer.from("0=pose none");
+  const wav = riff([{ id: "fmt ", body: fmt }, { id: "data", body: pcm }, { id: "tecu", body: list }, { id: "LIST", body: Buffer.from("ab") }]);
+  const out = withCueChunk(wav, "100=blink");
+  assert.equal(out.toString("latin1").split("tecu").length - 1, 1, "one tecu chunk");
+  assert.ok(out.includes(Buffer.from("100=blink")));
+  assert.ok(!out.includes(list), "old cue list gone");
+  assert.ok(out.includes(Buffer.from("LIST")), "other chunks kept");
+  assert.equal(out.readUInt32LE(4), out.length - 8);
+});
+
 test("withCueChunk keeps a streaming data size and the bytes after data", () => {
   const wav = riff([{ id: "fmt ", body: fmt }, { id: "data", body: pcm, declared: 0 }]);
   const out = withCueChunk(wav, "0=blink\n");

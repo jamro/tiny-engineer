@@ -229,7 +229,7 @@ export function formatCue(cue) {
   switch (cue.kind) {
     case "move": {
       const joints = /** @type {Record<string, number>} */ (cue.joints);
-      const parts = CUE_JOINTS.filter((name) => name in joints).map((name) => `${name}=${joints[name].toFixed(3)}`);
+      const parts = CUE_JOINTS.filter((name) => name in joints).map((name) => `${name}=${fixed3(joints[name])}`);
       return `${cue.ms} move ${parts.join(" ")} ease=${cue.ease} hold=${cue.hold}`;
     }
     case "blink":
@@ -273,7 +273,7 @@ export function withCueChunk(wav, cueText) {
       header.writeUInt32LE(cue.length, 4);
       parts.push(header, cue);
       if (cue.length % 2 === 1) parts.push(Buffer.alloc(1));
-      parts.push(input.subarray(offset));
+      parts.push(...withoutTrailingCues(input, offset));
       const out = Buffer.concat(parts);
       out.writeUInt32LE(out.length - 8, 4);
       return out;
@@ -286,6 +286,47 @@ export function withCueChunk(wav, cueText) {
   }
 
   throw new Error("WAV has no data chunk");
+}
+
+/**
+ * The `data` chunk at `offset` and what follows it, without `tecu` chunks:
+ * the firmware ignores a cue chunk after `data`, but an old one must not stay
+ * next to the new one. A `data` chunk with an open size (0 or 0xffffffff) or
+ * one that runs past the end keeps the rest as it is: its bytes are PCM.
+ * @param {Buffer} input
+ * @param {number} offset
+ * @returns {Buffer[]}
+ */
+function withoutTrailingCues(input, offset) {
+  const size = input.readUInt32LE(offset + 4);
+  let next = offset + 8 + size + (size % 2);
+  if (size === 0 || size === 0xffffffff || next >= input.length) return [input.subarray(offset)];
+  const parts = [input.subarray(offset, next)];
+  while (next + 8 <= input.length) {
+    const id = input.toString("latin1", next, next + 4);
+    const chunkSize = input.readUInt32LE(next + 4);
+    const end = Math.min(next + 8 + chunkSize + (chunkSize % 2), input.length);
+    if (id !== CUE_CHUNK_ID) parts.push(input.subarray(next, end));
+    next = end;
+  }
+  if (next < input.length) parts.push(input.subarray(next));
+  return parts;
+}
+
+/**
+ * `value` with 3 decimals, as the firmware prints it: the firmware keeps a
+ * float (binary32) and printf rounds an exact tie to even, where toFixed()
+ * rounds it up (0.0625 -> "0.062", not "0.063").
+ * @param {number} value
+ * @returns {string}
+ */
+function fixed3(value) {
+  const scaled = Math.fround(value) * 1000; // exact: 24 + 10 bits < 53
+  const floor = Math.floor(scaled);
+  const diff = scaled - floor;
+  const n = diff > 0.5 || (diff === 0.5 && floor % 2 !== 0) ? floor + 1 : floor;
+  const text = (n / 1000).toFixed(3);
+  return text === "-0.000" ? "0.000" : text;
 }
 
 /**
