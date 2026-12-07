@@ -585,7 +585,7 @@
       "netlist": "",
       "plot": "",
       "specctra_dsn": "",
-      "step": "",
+      "step": "../../../../../Downloads/ptt-mic-board.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""
