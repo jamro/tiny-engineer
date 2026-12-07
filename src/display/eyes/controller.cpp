@@ -69,12 +69,18 @@ void updateModePose(uint32_t now) {
 void drawCurrentEyes(uint32_t now) {
   const EyeStyleRenderer* style = currentEyeStyle();
 
-  // A voice cue look shifts the drawn eyes only; the mode keeps its own pose.
+  // A voice cue look moves the drawn eyes to that gaze from the default pose
+  // (`center` = straight ahead), whatever glance the mode has; the mode keeps
+  // its own pose, so the eyes go back to it when the look ends.
   int16_t dx = 0;
   int16_t dy = 0;
   const bool looking = eyesCueLookOffset(now, dx, dy);
 
   if (looking) {
+    dx = static_cast<int16_t>(eyes::DEFAULT_LEFT.x + eyes::DEFAULT_LEFT.width / 2 + dx -
+                              (g_leftEye.x + g_leftEye.width / 2));
+    dy = static_cast<int16_t>(eyes::DEFAULT_LEFT.y + eyes::DEFAULT_LEFT.height / 2 + dy -
+                              (g_leftEye.y + g_leftEye.height / 2));
     g_leftEye.x += dx;
     g_rightEye.x += dx;
     g_leftEye.y += dy;

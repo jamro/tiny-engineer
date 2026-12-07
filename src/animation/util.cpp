@@ -166,11 +166,17 @@ void parkForTransition() {
   parkHands(TRANSITION_HAND_SPEED_DEG_S);
 }
 
+// A joint that a voice cue holds is not parking for the animation, so its
+// (maybe slow) cue move does not hold the next phase back.
+static bool parkSettled(int index) {
+  return !servoAt(index).isMoving() || servoAt(index).cueHeld();
+}
+
 bool isTransitionParkComplete() {
-  return !servoAt(SERVO_BODY).isMoving()
-    && !servoAt(SERVO_NECK).isMoving()
-    && !servoAt(SERVO_HAND_LEFT).isMoving()
-    && !servoAt(SERVO_HAND_RIGHT).isMoving();
+  return parkSettled(SERVO_BODY)
+    && parkSettled(SERVO_NECK)
+    && parkSettled(SERVO_HAND_LEFT)
+    && parkSettled(SERVO_HAND_RIGHT);
 }
 
 void parkHandsAndBody() {

@@ -354,8 +354,9 @@ bool ownsEyeHeight(EyeMode mode) {
 void drawFrame(EyeMode mode, uint32_t now) {
   const Eye& left = leftEye();
   const float follow = g_animator.current().followGlance;
-  // drawCurrentEyes() shifted the eyes by the cue look; typing and calm moods
-  // scale the choreography's glance down, never the cue's.
+  // drawCurrentEyes() moved the eyes to the cue gaze (default pose + cue
+  // offset); typing and calm moods scale the choreography's glance down,
+  // never the cue's.
   int16_t cueDx = 0;
   int16_t cueDy = 0;
   eyesCueLookOffset(now, cueDx, cueDy);

@@ -108,7 +108,9 @@ void blinkAdvance(uint32_t now) {
       if (g_cueBlinkPending && now - g_cueBlinkAtMs > kCueBlinkMaxWaitMs) {
         g_cueBlinkPending = false;
       }
-      if (g_cueBlinkPending) {
+      // Between the two blinks of a random double blink, the sequence goes on
+      // first; the cue blink follows it.
+      if (g_cueBlinkPending && g_blinksDone == 0) {
         if (now - g_phaseStartedMs >= kCueBlinkMinOpenMs) {
           // A cue blink is one blink, never the random double blink.
           g_cueBlinkPending = false;
