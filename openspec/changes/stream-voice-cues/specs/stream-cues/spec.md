@@ -53,7 +53,7 @@ A `move` cue SHALL control only the joints it names, until each joint has arrive
 - **THEN** the head stays at 0.3 until the clip ends
 
 ### Requirement: Eye and face actions
-`blink` SHALL start one blink. `look <left|right|up|down|center>` SHALL turn the eyes that way from the default pose (`center` = straight ahead); optional `hold=<ms>` (0..60000, default 800) SHALL set how long. `mood <name>` SHALL set the kawaii face mood to a kawaii mood name other than `asleep`; `mood asleep` SHALL be rejected. `mood auto` SHALL give the mood back to the animation; optional `hold=<ms>` (default 0, meaning until a later `mood` cue or clip end). Eye styles that cannot show an action SHALL ignore it.
+`blink` SHALL start one blink. The blink MAY wait until the current blink ends and the eyes have been open 150 ms; cues that wait together SHALL give one blink, and a blink that cannot start within 1 s SHALL be dropped. `look <left|right|up|down|center>` SHALL turn the eyes that way from the default pose (`center` = straight ahead); optional `hold=<ms>` (0..60000, default 800) SHALL set how long. `mood <name>` SHALL set the kawaii face mood to a kawaii mood name other than `asleep`; `mood asleep` SHALL be rejected. `mood auto` SHALL give the mood back to the animation; optional `hold=<ms>` (default 0, meaning until a later `mood` cue or clip end). Eye styles that cannot show an action SHALL ignore it.
 
 #### Scenario: Look left for a while
 - **WHEN** the eye style is `classic` and `3000=look left hold=700` plays
@@ -106,7 +106,7 @@ The firmware SHALL read cues from an optional RIFF chunk with ID `tecu` that hol
 - **THEN** the request is rejected
 
 ### Requirement: Cues follow the audio clock
-Each cue SHALL start when the number of audio samples handed to the speaker reaches its `<ms>`, not by wall-clock time from the request. Cues whose time is after the last sample SHALL NOT start. When the clip ends, all cue holds (joints, look, mood) SHALL end.
+Each cue SHALL start with the audio batch (256 samples, about 12 ms) in which the number of samples reaches its `<ms>`, not by wall-clock time from the request; so a cue MAY start up to one batch before its sound. Cues whose time is after the last sample SHALL NOT start. When the clip ends, all cue holds (joints, look, mood) SHALL end.
 
 #### Scenario: Slow network
 - **WHEN** the body arrives slowly and the speaker waits for data at 1000 ms of audio
