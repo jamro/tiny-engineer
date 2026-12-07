@@ -21,7 +21,8 @@ uint32_t g_phaseDurationMs = 0;
 uint32_t g_nextBlinkMs = 0;
 uint8_t g_blinksInSequence = 1;
 uint8_t g_blinksDone = 0;
-bool g_nextIsSingle = false;
+// A voice cue asked for one blink; it starts when the eyes are next idle.
+bool g_cueBlinkPending = false;
 
 void scheduleNextBlink(uint32_t now) {
   switch (eyes::currentEyeMode()) {
@@ -57,8 +58,7 @@ void beginOpening(uint32_t now) {
 
 void startBlinkSequence(uint32_t now) {
   g_blinksInSequence =
-    !g_nextIsSingle && anim::randChance(eyes::DOUBLE_BLINK_CHANCE_PERCENT) ? 2 : 1;
-  g_nextIsSingle = false;
+    anim::randChance(eyes::DOUBLE_BLINK_CHANCE_PERCENT) ? 2 : 1;
   g_blinksDone = 0;
   beginClosing(now);
 }
@@ -98,7 +98,13 @@ void blinkResetCounters() {
 void blinkAdvance(uint32_t now) {
   switch (g_blinkPhase) {
     case BlinkPhase::Idle:
-      if (now >= g_nextBlinkMs) {
+      if (g_cueBlinkPending) {
+        // A cue blink is one blink, never the random double blink.
+        g_cueBlinkPending = false;
+        g_blinksInSequence = 1;
+        g_blinksDone = 0;
+        beginClosing(now);
+      } else if (now >= g_nextBlinkMs) {
         startBlinkSequence(now);
       }
       break;
@@ -155,11 +161,12 @@ void blinkScheduleSoon(uint32_t now, uint32_t loMs, uint32_t hiMs) {
   }
 }
 
-void blinkOnceNow(uint32_t now) {
-  if (blinkIsIdle()) {
-    g_nextIsSingle = true;
-    g_nextBlinkMs = now;
-  }
+void blinkCueOnce() {
+  g_cueBlinkPending = true;
+}
+
+void blinkCueCancel() {
+  g_cueBlinkPending = false;
 }
 
 void blinkOnSleepOpenComplete(uint32_t now) {

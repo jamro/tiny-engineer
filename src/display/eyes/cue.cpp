@@ -56,7 +56,8 @@ void lookOffset(CueLook look, int16_t& dx, int16_t& dy) {
 }  // namespace
 
 void eyesCueBlink(uint32_t now) {
-  blinkOnceNow(now);
+  (void)now;
+  blinkCueOnce();
 }
 
 void eyesCueLook(CueLook look, uint32_t holdMs, uint32_t now) {
@@ -76,6 +77,7 @@ void eyesCueMood(uint8_t mood, uint32_t holdMs, uint32_t now) {
 }
 
 void eyesCueClear() {
+  blinkCueCancel();
   g_look.active = false;
   g_mood.active = false;
   eyes::requestForceRedraw();
