@@ -18,7 +18,7 @@
 ## 4. Cue player, eyes and play sessions
 
 - [x] 4.1 Add `src/animation/cue_player.{h,cpp}` (begin/advance on audio ms/end; `move`, `pose` dispatch; release on end); verify `pio run`
-- [x] 4.2 Add eye hooks: `blink` via `blinkScheduleSoon`, `look` offset override with hold in the eyes controller, kawaii mood override with hold and `auto`; kaomoji and non-kawaii styles ignore `mood`; verify `pio run` and `pio test -e native` (`test_kawaii`)
+- [x] 4.2 Add eye hooks: `blink` via `blinkCueOnce`, `look` offset override with hold in the eyes controller, kawaii mood override with hold and `auto`; kaomoji and non-kawaii styles ignore `mood`; verify `pio run` and `pio test -e native` (`test_kawaii`)
 - [x] 4.3 Wire the parser and player into `PlaySession` (`src/http/play_handlers.cpp`) and `SerialPlaySession` (`src/serial/play.cpp`): parse `tecu`, reject a bad list with HTTP 400 / serial play error before any audio, advance cues in `onPcm` before `tickRobot()`, end cues before the previous animation is restored, feed `audio_motion` while the current animation is `talking` (design D8); shared session code in `src/animation/play_cues.*`; verify `pio run` and `pio run -e expression-demo`
 - [x] 4.4 Update `docs/api.md` `POST /play` (body: optional `tecu` chunk, grammar summary, link to the cue section, new 400 rows in its error table and the global Errors table) and `docs/robot-movement.md` (cue moves use pose units; hold and hand-back); verify `ui/src/views/ApiReference.tsx` needs no change (path, method and query unchanged) and both docs use the exact grammar from the spec
 

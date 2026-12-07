@@ -22,7 +22,7 @@ A cue list SHALL be UTF-8 text, one cue per line. Text after `#` SHALL be a comm
 - **THEN** the list is rejected with that line number
 
 ### Requirement: Move action
-`move` SHALL take one or more `<joint>=<value>` pairs, where joint is `head`, `neck`, `body`, `hand_left` or `hand_right` and value is a number −1..1 in pose units (mapped to the saved servo min/max). Optional `ease=<ms>` (0..10000, default 300) SHALL set the travel time; optional `hold=<ms>` (0..60000, default 500) SHALL set how long the joint stays at the target after it arrives.
+`move` SHALL take one or more `<joint>=<value>` pairs, where joint is `head`, `neck`, `body`, `hand_left` or `hand_right` and value is a number −1..1 in pose units (mapped to the saved servo min/max). Optional `ease=<ms>` (0..10000, default 300) SHALL set the travel time, unless the servo speed limit makes the move take longer; `ease=0` SHALL move at the servo speed limit. Optional `hold=<ms>` (0..60000, default 500) SHALL set how long the joint stays at the target after it arrives.
 
 #### Scenario: Two joints move together
 - **WHEN** the cue `1000=move head=0.4 neck=-0.2 ease=300` plays
@@ -53,7 +53,7 @@ A `move` cue SHALL control only the joints it names, until each joint has arrive
 - **THEN** the head stays at 0.3 until the clip ends
 
 ### Requirement: Eye and face actions
-`blink` SHALL start one blink. `look <left|right|up|down|center>` SHALL turn the eyes that way; optional `hold=<ms>` (0..60000, default 800) SHALL set how long. `mood <name>` SHALL set the kawaii face mood to a kawaii mood name; `mood auto` SHALL give the mood back to the animation; optional `hold=<ms>` (default 0, meaning until a later `mood` cue or clip end). Eye styles that cannot show an action SHALL ignore it.
+`blink` SHALL start one blink. `look <left|right|up|down|center>` SHALL turn the eyes that way from the default pose (`center` = straight ahead); optional `hold=<ms>` (0..60000, default 800) SHALL set how long. `mood <name>` SHALL set the kawaii face mood to a kawaii mood name other than `asleep`; `mood asleep` SHALL be rejected. `mood auto` SHALL give the mood back to the animation; optional `hold=<ms>` (default 0, meaning until a later `mood` cue or clip end). Eye styles that cannot show an action SHALL ignore it.
 
 #### Scenario: Look left for a while
 - **WHEN** the eye style is `classic` and `3000=look left hold=700` plays
