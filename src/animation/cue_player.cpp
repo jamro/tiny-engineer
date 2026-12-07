@@ -2,6 +2,7 @@
 
 #include "animation.h"
 #include "display/eyes/cue.h"
+#include "hardware/i2c_health.h"
 #include "hardware/servo_wrapper.h"
 #include "serial_log.h"
 #include "servos.h"
@@ -37,7 +38,8 @@ void applyCue(const StreamCue& cue, uint32_t now) {
         break;
       }
       AnimationId id = AnimationId::None;
-      if (parseAnimationName(streamCuePoseName(cue.arg), id)) {
+      // The pose that runs already would restart and twitch the joints.
+      if (parseAnimationName(streamCuePoseName(cue.arg), id) && id != getAnimation()) {
         setAnimationImmediately(id);
       }
       break;
@@ -52,7 +54,10 @@ StreamCueParser& cuePlayerParser() {
 }
 
 void cuePlayerBegin() {
-  servoAllowCues();
+  // A driver fault keeps cues off the joints until the driver is back.
+  if (i2cServoDriverUp()) {
+    servoAllowCues();
+  }
   g_next = 0;
   g_active = !g_parser.failed() && g_parser.count() > 0;
 
