@@ -39,7 +39,7 @@ public:
   // arrives (0 = until cueRelease()). While held, animation calls to
   // setTarget / setNormTarget / setPosition / setNormPosition / snapTo do not
   // move the joint: the last target is kept and the joint goes back to it on
-  // release (stop() keeps the target from before). Until the joint is back,
+  // release (stop() makes that target the shadow angle, as for a free joint). Until the joint is back,
   // position writes are stepped at kCueReturnSpeedDegS instead of jumping.
   // moveTo / moveToElectrical / servoMoveAllSmoothTo / servoMoveAllToElectrical
   // end the hold (and the return) on the joints they move first: a manual move

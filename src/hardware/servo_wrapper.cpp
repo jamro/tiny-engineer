@@ -526,7 +526,10 @@ void ServoWrapper::setNormPosition(float n) {
 
 void ServoWrapper::stop() {
   if (cueHeld_) {
-    // The joint goes back to the animation's last target after the hold.
+    // The animation's joint stops where the animation sees it; the real joint
+    // goes there after the hold.
+    shadowTarget_ = shadowAngle_;
+    shadowUpdateMs_ = 0;
     return;
   }
 
@@ -555,7 +558,9 @@ void ServoWrapper::cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, u
     // where the joint goes back to, unless the animation asks for another.
     shadowTarget_ = target_;
     shadowSpeedDegS_ = speedDegS_;
-    shadowAngle_ = angle_;
+    // A joint still going back from an earlier hold is where the cue left it,
+    // not where the animation sees it: the animation's joint is at its target.
+    shadowAngle_ = cueReturning_ ? target_ : angle_;
     shadowUpdateMs_ = 0;
   }
 

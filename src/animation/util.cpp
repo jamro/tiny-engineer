@@ -166,10 +166,11 @@ void parkForTransition() {
   parkHands(TRANSITION_HAND_SPEED_DEG_S);
 }
 
-// A joint that a voice cue holds is not parking for the animation, so its
-// (maybe slow) cue move does not hold the next phase back.
+// isMoving() of a cue-held joint is the animation's own (shadow) motion, so a
+// slow cue move does not hold the next phase back, and the park still takes
+// its normal time.
 static bool parkSettled(int index) {
-  return !servoAt(index).isMoving() || servoAt(index).cueHeld();
+  return !servoAt(index).isMoving();
 }
 
 bool isTransitionParkComplete() {
