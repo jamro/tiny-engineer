@@ -338,8 +338,9 @@ function fixed3(value) {
   const floor = Math.floor(scaled);
   const diff = scaled - floor;
   const n = diff > 0.5 || (diff === 0.5 && floor % 2 !== 0) ? floor + 1 : floor;
-  const text = (n / 1000).toFixed(3);
-  return text === "-0.000" ? "0.000" : text;
+  // printf keeps the sign of a negative value that rounds to zero (-0.000).
+  if (n === 0) return value < 0 ? "-0.000" : "0.000";
+  return (n / 1000).toFixed(3);
 }
 
 /**
