@@ -811,6 +811,7 @@ void ServoWrapper::snapTo(float angle) {
 
 bool ServoWrapper::moveTo(float target) {
   target = clampServoAngle(index_, target);
+  cueDrop_();
   stop();
 
   const float fromAngle = angle_;
@@ -866,6 +867,7 @@ bool ServoWrapper::moveTo(float target) {
 bool ServoWrapper::moveToElectrical(float target, float speedDegS) {
   target = clampElectricalAngle(target);
   speedDegS = constrain(speedDegS, 1.0f, SERVO_MAX_SPEED_DEG_S);
+  cueDrop_();
   stop();
 
   const float fromAngle = angle_;
@@ -933,6 +935,7 @@ void servoMoveAllSmoothTo(
   );
 
   for (int i = 0; i < SERVO_COUNT; i++) {
+    g_servos[i].cueDrop_();
     fromAngles[i] = g_servos[i].angle_;
     clampedTargets[i] = clampServoAngle(i, targets[i]);
     maxDelta = max(
@@ -1003,6 +1006,7 @@ void servoMoveAllToElectrical(
   );
 
   for (int i = 0; i < SERVO_COUNT; i++) {
+    g_servos[i].cueDrop_();
     fromAngles[i] = g_servos[i].angle_;
     clampedTargets[i] = clampElectricalAngle(targets[i]);
     maxDelta = max(

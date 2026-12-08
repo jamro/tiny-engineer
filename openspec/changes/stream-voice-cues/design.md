@@ -57,7 +57,7 @@ Add to `ServoWrapper`: `cueMove(normTarget, easeMs, holdMs)`, `cueRelease()`, `c
 - Speed from ease: `speed = |Δdeg| / (easeMs/1000)`, `ease=0` → `SERVO_MAX_SPEED_DEG_S`; capped at that max, so a very short ease is a fast move, not a jump. A cue on a still joint starts on a fresh step clock.
 - `isMoving()` during a hold reports the cue motion, so animations that wait for a stopped joint wait, as they would for their own move.
 - Park and a servo driver fault (a failed write or the periodic health check) call `servoCancelCues()`: all holds end and later cues in the same clip do not take joints (also when turning the output on faults inside `cueMove`). Later `pose` cues in the clip are skipped too, so no cue starts an animation that drives the joints. The next clip calls `servoAllowCues()`.
-- `moveTo`, `moveToElectrical` and `servoMoveAllSmoothTo` bypass the hold; only test and setup routes use them, and the `/play` busy lock keeps those out.
+- `moveTo`, `moveToElectrical`, `servoMoveAllSmoothTo` and `servoMoveAllToElectrical` end the hold and the return on the joints they move, so a manual move wins. Only test and setup routes use them, but `POST /test/servo` does not take the busy lock and can arrive during serial play.
 - Alternatives: a layer above `servoAt()` that every animation must call (touches all 15 animation files and is easy to bypass); pausing the whole animation (breaks "other joints keep moving").
 
 ### D7. Eyes and face

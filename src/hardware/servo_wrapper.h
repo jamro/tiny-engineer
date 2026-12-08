@@ -39,8 +39,10 @@ public:
   // move the joint: the last target is kept and the joint goes back to it on
   // release (stop() keeps the target from before). Until the joint is back,
   // position writes are stepped at kCueReturnSpeedDegS instead of jumping.
-  // moveTo / moveToElectrical / servoMoveAllSmoothTo bypass the hold; they run
-  // only from test and setup routes, which the /play busy lock keeps out.
+  // moveTo / moveToElectrical / servoMoveAllSmoothTo / servoMoveAllToElectrical
+  // end the hold (and the return) on the joints they move first: a manual move
+  // wins. They run from test and setup routes, and POST /test/servo can arrive
+  // during serial play. A later cue in the clip can move the joint again.
   void cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, uint32_t nowMs);
   void cueRelease();
   bool cueHeld() const { return cueHeld_; }
@@ -72,6 +74,11 @@ private:
   bool cueArrived_ = false;
   bool cueUntilRelease_ = false;
   bool cueReturning_ = false;
+  // A direct move takes the joint: no hold, no return, no shadow target.
+  void cueDrop_() {
+    cueHeld_ = false;
+    cueReturning_ = false;
+  }
   uint32_t cueHoldMs_ = 0;
   uint32_t cueUntilMs_ = 0;
   // The animation's target to go back to after the hold.
