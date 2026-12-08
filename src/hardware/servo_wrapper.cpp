@@ -488,6 +488,9 @@ void ServoWrapper::setPosition(float angle) {
   if (cueHeld_) {
     shadowTarget_ = angle;
     shadowSpeedDegS_ = kCueReturnSpeedDegS;
+    // A position write puts the animation's joint there at once.
+    shadowAngle_ = angle;
+    shadowUpdateMs_ = 0;
     return;
   }
 
@@ -552,6 +555,8 @@ void ServoWrapper::cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, u
     // where the joint goes back to, unless the animation asks for another.
     shadowTarget_ = target_;
     shadowSpeedDegS_ = speedDegS_;
+    shadowAngle_ = angle_;
+    shadowUpdateMs_ = 0;
   }
 
   const float target = clampServoAngle(index_, servoNormToDeg(index_, normTarget));
@@ -562,7 +567,7 @@ void ServoWrapper::cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, u
     speed = distance / (static_cast<float>(easeMs) / 1000.0f);
   }
 
-  if (!isMoving()) {
+  if (!jointMoving_()) {
     // A still joint may hold an old step time; start this move on a fresh
     // clock. A moving joint keeps its clock, so quick cues do not stall it.
     lastUpdateMs_ = 0;
@@ -588,7 +593,7 @@ void ServoWrapper::cueRelease() {
   speedDegS_ = shadowSpeedDegS_;
   // The step clock may be as old as the hold; the return must not count it.
   lastUpdateMs_ = 0;
-  cueReturning_ = isMoving();
+  cueReturning_ = jointMoving_();
 }
 
 void ServoWrapper::cueCheckRelease(uint32_t nowMs) {
@@ -598,7 +603,7 @@ void ServoWrapper::cueCheckRelease(uint32_t nowMs) {
 
   // `hold` counts from arrival: a speed-capped move keeps its full hold.
   if (!cueArrived_) {
-    if (isMoving()) {
+    if (jointMoving_()) {
       return;
     }
     cueArrived_ = true;
@@ -638,16 +643,49 @@ void servoUpdateCueJoints() {
   }
 }
 
-bool ServoWrapper::isMoving() const {
+bool ServoWrapper::jointMoving_() const {
   return fabsf(target_ - angle_) >= SERVO_ANGLE_DEADBAND_DEG;
+}
+
+bool ServoWrapper::isMoving() const {
+  if (cueHeld_) {
+    return fabsf(shadowTarget_ - shadowAngle_) >= SERVO_ANGLE_DEADBAND_DEG;
+  }
+  return jointMoving_();
+}
+
+void ServoWrapper::updateShadow_(uint32_t nowMs) {
+  if (fabsf(shadowTarget_ - shadowAngle_) < SERVO_ANGLE_DEADBAND_DEG) {
+    shadowUpdateMs_ = 0;
+    return;
+  }
+
+  if (shadowUpdateMs_ == 0) {
+    shadowUpdateMs_ = nowMs;
+    return;
+  }
+
+  const uint32_t elapsed = nowMs - shadowUpdateMs_;
+
+  if (elapsed < (uint32_t)SERVO_STEP_MS) {
+    return;
+  }
+
+  shadowUpdateMs_ = nowMs;
+  const float next = servoSlewNext(shadowAngle_, shadowTarget_, shadowSpeedDegS_, elapsed);
+  shadowAngle_ = fabsf(shadowTarget_ - next) < SERVO_ANGLE_DEADBAND_DEG ? shadowTarget_ : next;
 }
 
 void ServoWrapper::update() {
   const uint32_t now = millis();
 
+  if (cueHeld_) {
+    updateShadow_(now);
+  }
+
   cueCheckRelease(now);
 
-  if (!isMoving()) {
+  if (!jointMoving_()) {
     cueReturning_ = false;
     return;
   }

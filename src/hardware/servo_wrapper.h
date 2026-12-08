@@ -29,6 +29,8 @@ public:
   void setNormPosition(float n);
   void stop();
   void update();
+  // For animations: while a cue holds the joint, this is the motion the
+  // animation asked for (the shadow), so its steps keep their own timing.
   bool isMoving() const;
   void ensureServoOutput();
   void releaseServoOutput();
@@ -84,7 +86,14 @@ private:
   // The animation's target to go back to after the hold.
   float shadowTarget_ = 0.0f;
   float shadowSpeedDegS_ = 0.0f;
+  // Where the joint would be without the hold. It moves to shadowTarget_ at
+  // shadowSpeedDegS_, so isMoving() gives the animation its normal timing.
+  float shadowAngle_ = 0.0f;
+  uint32_t shadowUpdateMs_ = 0;
 
+  // The physical joint, not the shadow: the slew and the cue use this.
+  bool jointMoving_() const;
+  void updateShadow_(uint32_t nowMs);
   void cueCheckRelease(uint32_t nowMs);
   void writeAngle(float angle, bool log, bool electrical);
 };
