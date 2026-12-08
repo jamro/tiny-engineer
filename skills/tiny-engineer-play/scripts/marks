@@ -27,12 +27,13 @@ if ! log=$(ffmpeg -hide_banner -nostats -i "$clip" -af "silencedetect=noise=${no
   exit 1
 fi
 
-# Only the detector's own lines count: "[silencedetect @ 0x...] silence_start: 1.2".
-# Other lines (the input file name, for example) can contain the same words.
+# Only the detector's own lines count: "[silencedetect @ 0x...] silence_start: 1.2"
+# (some builds label it "[Parsed_silencedetect_0 @ 0x...]"). Other lines (the
+# input file name, for example) can contain the same words.
 printf '%s\n' "$log" |
   awk -v dur="$duration" '
-    $1 == "[silencedetect" && $4 == "silence_start:" { s[++ns] = $5 }
-    $1 == "[silencedetect" && $4 == "silence_end:"   { e[++ne] = $5 }
+    $1 ~ /^\[(Parsed_)?silencedetect(_[0-9]+)?$/ && $2 == "@" && $4 == "silence_start:" { s[++ns] = $5 }
+    $1 ~ /^\[(Parsed_)?silencedetect(_[0-9]+)?$/ && $2 == "@" && $4 == "silence_end:"   { e[++ne] = $5 }
     END {
       printf "duration_ms=%d\n", dur * 1000
       # Speech runs from the end of one silence to the start of the next.
