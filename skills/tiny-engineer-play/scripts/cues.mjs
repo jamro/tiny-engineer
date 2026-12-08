@@ -74,8 +74,21 @@ function parseNorm(/** @type {string} */ text) {
   // fraction digits count for the value.
   const wholeValue = Number(whole || "0");
   if (wholeValue > 1 || (wholeValue === 1 && /[1-9]/.test(fraction))) return null;
-  let value = Number(`${whole || "0"}.${fraction.slice(0, 6) || "0"}`);
-  if (sign) value = -value;
+  // Same float (binary32) steps as the firmware, one digit at a time, so the
+  // value rounds the same way when it is printed (0.00250 -> 0.003).
+  const f32 = Math.fround;
+  let wholeSum = 0;
+  for (const digit of whole) {
+    if (wholeSum < 2) wholeSum = f32(f32(wholeSum * 10) + Number(digit));
+  }
+  let fractionSum = 0;
+  let scale = 1;
+  for (const digit of fraction.slice(0, 6)) {
+    scale = f32(scale * f32(0.1));
+    fractionSum = f32(fractionSum + f32(scale * Number(digit)));
+  }
+  let value = f32(wholeSum + fractionSum);
+  if (sign && value !== 0) value = -value;
   if (value < -1 || value > 1) return null;
   return value;
 }
