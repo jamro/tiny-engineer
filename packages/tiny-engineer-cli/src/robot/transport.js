@@ -61,9 +61,9 @@ export async function robotSetAnim(name, opts = {}) {
 
 /**
  * @param {{ wav: Uint8Array, wavPath?: string, cuesPath?: string, name?: string } & TransportOpts} opts
- * @returns {Promise<import("./client.js").RobotResult & { target?: string, cuesIgnored?: boolean }>}
- *   `cuesIgnored`: the clip played over serial, but the running daemon is
- *   older than voice cues and did not send them
+ * @returns {Promise<import("./client.js").RobotResult & { target?: string, cuesSent?: number, cuesIgnored?: boolean }>}
+ *   over serial: `cuesSent` is how many cues the daemon sent; `cuesIgnored`
+ *   means the running daemon is older than voice cues and did not send them
  */
 export async function robotPlay(opts) {
   const result = await withTransport(opts, {
@@ -85,8 +85,9 @@ export async function robotPlay(opts) {
             target: "serial",
           };
         }
+        const sent = typeof body.cues === "number" ? { cuesSent: body.cues } : {};
         const cuesIgnored = Boolean(opts.cuesPath) && typeof body.cues !== "number";
-        return { ok: true, target: "serial", body: JSON.stringify(body), ...(cuesIgnored ? { cuesIgnored } : {}) };
+        return { ok: true, target: "serial", body: JSON.stringify(body), ...sent, ...(cuesIgnored ? { cuesIgnored } : {}) };
       } catch (err) {
         return {
           ok: false,
@@ -106,7 +107,7 @@ export async function robotPlay(opts) {
       return { ...httpResult, target: baseUrl };
     },
   });
-  return /** @type {import("./client.js").RobotResult & { target?: string, cuesIgnored?: boolean }} */ (result);
+  return /** @type {import("./client.js").RobotResult & { target?: string, cuesSent?: number, cuesIgnored?: boolean }} */ (result);
 }
 
 /**

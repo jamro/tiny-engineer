@@ -306,14 +306,17 @@ async function runPlay(out, argv, quietGlobal) {
     process.exitCode = 1;
     return;
   }
-  const cueNote = cues && !result.cuesIgnored ? `, ${cues.count} cue${cues.count === 1 ? "" : "s"}` : "";
+  // Over serial the daemon reads the cue file again: show what it sent.
+  const cueCount = result.cuesIgnored ? 0 : (result.cuesSent ?? cues?.count ?? 0);
+  const cueNote = cueCount > 0 ? `, ${cueCount} cue${cueCount === 1 ? "" : "s"}` : "";
   localOut.ok(
     `played ${basename(/** @type {string} */ (opts.wavPath))} (${pose}${cueNote}) → ${localOut.style.dim(result.target ?? "robot")}`,
   );
+  // The clip played, so exit 0: a caller that retries on failure must not play it twice.
   if (result.cuesIgnored) {
-    localOut.error("the running daemon is older than voice cues and did not send them: run `tiny-engineer daemon restart`, then play again");
-    process.exitCode = 1;
-    return;
+    localOut.warn("the clip played without its cues: the running daemon is older than voice cues. Run `tiny-engineer daemon restart` before the next play");
+  } else if (cues && cueCount !== cues.count) {
+    localOut.warn(`the cue file changed before the daemon read it: ${cueCount} of ${cues.count} cues sent`);
   }
   process.exitCode = 0;
 }
