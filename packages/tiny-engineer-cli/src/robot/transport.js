@@ -61,7 +61,9 @@ export async function robotSetAnim(name, opts = {}) {
 
 /**
  * @param {{ wav: Uint8Array, wavPath?: string, cuesPath?: string, name?: string } & TransportOpts} opts
- * @returns {Promise<import("./client.js").RobotResult & { target?: string }>}
+ * @returns {Promise<import("./client.js").RobotResult & { target?: string, cuesIgnored?: boolean }>}
+ *   `cuesIgnored`: the clip played over serial, but the running daemon is
+ *   older than voice cues and did not send them
  */
 export async function robotPlay(opts) {
   const result = await withTransport(opts, {
@@ -83,7 +85,8 @@ export async function robotPlay(opts) {
             target: "serial",
           };
         }
-        return { ok: true, target: "serial", body: JSON.stringify(body) };
+        const cuesIgnored = Boolean(opts.cuesPath) && typeof body.cues !== "number";
+        return { ok: true, target: "serial", body: JSON.stringify(body), ...(cuesIgnored ? { cuesIgnored } : {}) };
       } catch (err) {
         return {
           ok: false,
@@ -103,7 +106,7 @@ export async function robotPlay(opts) {
       return { ...httpResult, target: baseUrl };
     },
   });
-  return /** @type {import("./client.js").RobotResult & { target?: string }} */ (result);
+  return /** @type {import("./client.js").RobotResult & { target?: string, cuesIgnored?: boolean }} */ (result);
 }
 
 /**

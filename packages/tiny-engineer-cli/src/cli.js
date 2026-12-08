@@ -306,10 +306,15 @@ async function runPlay(out, argv, quietGlobal) {
     process.exitCode = 1;
     return;
   }
-  const cueNote = cues ? `, ${cues.count} cue${cues.count === 1 ? "" : "s"}` : "";
+  const cueNote = cues && !result.cuesIgnored ? `, ${cues.count} cue${cues.count === 1 ? "" : "s"}` : "";
   localOut.ok(
     `played ${basename(/** @type {string} */ (opts.wavPath))} (${pose}${cueNote}) → ${localOut.style.dim(result.target ?? "robot")}`,
   );
+  if (result.cuesIgnored) {
+    localOut.error("the running daemon is older than voice cues and did not send them: run `tiny-engineer daemon restart`, then play again");
+    process.exitCode = 1;
+    return;
+  }
   process.exitCode = 0;
 }
 

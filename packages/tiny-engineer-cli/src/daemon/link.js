@@ -207,12 +207,19 @@ export function createSerialLink({ connect, preferredPort = null }) {
       playActive = true;
       try {
         let wav = readFileSync(wavPath);
+        let cueCount = 0;
         if (cuesPath) {
           // Checked again here: the file may have changed since the CLI read it.
           const cues = loadCueFile(wavPath, { cuesPath });
-          if (cues) wav = withCueChunk(wav, cues.text);
+          if (cues) {
+            wav = withCueChunk(wav, cues.text);
+            cueCount = cues.count;
+          }
         }
-        return await current.client.play(wav, name);
+        const body = await current.client.play(wav, name);
+        // The CLI checks this field: a daemon from before voice cues drops the
+        // `cues` param and does not send it.
+        return { ...body, cues: cueCount };
       } finally {
         playActive = false;
       }

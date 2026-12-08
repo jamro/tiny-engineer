@@ -923,6 +923,56 @@ test("failed play sends play_end and keeps the port", async () => {
   }
 });
 
+test("serial play through the daemon reports how many cues it sent", async () => {
+  const dir = tempConfig();
+  const wav = join(dir, "clip.wav");
+  const cues = join(dir, "clip.cues");
+  try {
+    mkdirSync(dir, { recursive: true });
+    const fmt = Buffer.alloc(16);
+    fmt.writeUInt16LE(1, 0);
+    fmt.writeUInt16LE(1, 2);
+    fmt.writeUInt32LE(22050, 4);
+    fmt.writeUInt32LE(44100, 8);
+    fmt.writeUInt16LE(2, 12);
+    fmt.writeUInt16LE(16, 14);
+    const pcm = Buffer.alloc(4);
+    const header = Buffer.alloc(12);
+    header.write("RIFF", 0, "latin1");
+    header.writeUInt32LE(4 + 8 + 16 + 8 + pcm.length, 4);
+    header.write("WAVE", 8, "latin1");
+    const chunk = (/** @type {string} */ id, /** @type {Buffer} */ body) => {
+      const head = Buffer.alloc(8);
+      head.write(id, 0, "latin1");
+      head.writeUInt32LE(body.length, 4);
+      return Buffer.concat([head, body]);
+    };
+    writeFileSync(wav, Buffer.concat([header, chunk("fmt ", fmt), chunk("data", pcm)]));
+    writeFileSync(cues, "0=blink\n10=look left\n");
+    /** @type {Buffer | null} */
+    let sent = null;
+    const client = new SerialRobotClient("/dev/fake");
+    client._port = { isOpen: true, write(_frame, cb) { cb(null); } };
+    client.play = async (/** @type {Buffer} */ bytes) => {
+      sent = bytes;
+      return { ok: true, played_ms: 0 };
+    };
+    const serving = startServer(dir, async () => ({ port: "/dev/fake", client }));
+    try {
+      const withCues = await daemonPlay({ path: wav, cues, configDir: dir });
+      assert.equal(withCues.cues, 2);
+      assert.ok(sent && sent.includes(Buffer.from("tecu", "latin1")));
+      const without = await daemonPlay({ path: wav, configDir: dir });
+      assert.equal(without.cues, 0);
+    } finally {
+      await disableDaemon({ configDir: dir });
+      await serving;
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("replace during play aborts play and stops the daemon", async () => {
   const dir = tempConfig();
   const wav = join(dir, "clip.wav");
