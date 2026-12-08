@@ -62,7 +62,7 @@ Add to `ServoWrapper`: `cueMove(normTarget, easeMs, holdMs)`, `cueRelease()`, `c
 
 ### D7. Eyes and face
 - `blink`: `blinkCueOnce(now)` in `src/display/eyes/core/blink`: one blink (never a double) when the eyes are idle and have been open for 150 ms, so a cue during a blink follows it; dropped if it cannot start within 1 s.
-- `look`: a small override in the eyes controller: target offset (±5 px x / 3 px up / 2 px down, the same sizes `waiting` uses) applied after the mode update until the hold ends. Classic, cover, dots and kawaii pupils follow the classic pose, so one hook covers them; kaomoji ignores it.
+- `look`: a small override in the eyes controller: target offset (±5 px x / 3 px up / 2 px down, the same sizes `waiting` uses) applied after the mode update until the hold ends. Classic, cover, dots and kawaii pupils follow the classic pose, so one hook covers them; cover draws each half at a fixed x, so it shows only `up` and `down`; kaomoji ignores it.
 - `mood`: kawaii-only override in the kawaii director (`update()` returns the cued mood while set). Names come from `kawaii::moodName()`; the parser checks names against the same table (moved to a pure header so native tests and the parser share it). `asleep` is rejected (it blanks the face mid-speech).
 - The kawaii speech mouth keeps following the audio while the pose is `talking`, whatever the mood.
 
