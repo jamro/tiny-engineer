@@ -20,10 +20,19 @@ gap="${3:-0.25}"
 
 duration=$(ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$clip")
 
-ffmpeg -hide_banner -nostats -i "$clip" -af "silencedetect=noise=${noise}dB:d=${gap}" -f null - 2>&1 |
+# Print no marks when ffmpeg fails: show its message instead.
+if ! log=$(ffmpeg -hide_banner -nostats -i "$clip" -af "silencedetect=noise=${noise}dB:d=${gap}" -f null - 2>&1); then
+  printf '%s\n' "$log" >&2
+  echo "marks: ffmpeg failed, no marks" >&2
+  exit 1
+fi
+
+# Only the detector's own lines count: "[silencedetect @ 0x...] silence_start: 1.2".
+# Other lines (the input file name, for example) can contain the same words.
+printf '%s\n' "$log" |
   awk -v dur="$duration" '
-    /silence_start:/ { for (i = 1; i <= NF; i++) if ($i == "silence_start:") s[++ns] = $(i + 1) }
-    /silence_end:/   { for (i = 1; i <= NF; i++) if ($i == "silence_end:")   e[++ne] = $(i + 1) }
+    $1 == "[silencedetect" && $4 == "silence_start:" { s[++ns] = $5 }
+    $1 == "[silencedetect" && $4 == "silence_end:"   { e[++ne] = $5 }
     END {
       printf "duration_ms=%d\n", dur * 1000
       # Speech runs from the end of one silence to the start of the next.

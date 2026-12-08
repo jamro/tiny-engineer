@@ -9,8 +9,8 @@
 //
 // Exit 0 = valid (warnings may print), 1 = invalid or usage error.
 
-import { readFileSync, statSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 
 // cues.mjs is a byte-for-byte copy of packages/tiny-engineer-cli/src/robot/cues.js
 // (a CLI test fails when they differ), so this skill works without the repo.
@@ -71,25 +71,8 @@ for (const cue of cues) console.log(`  ${formatCue(cue)}`);
 /** @type {string[]} */
 const warnings = [];
 
-// A later move on the same joint replaces the earlier one while it still holds.
-/** @type {Record<string, { ms: number, end: number }>} */
-const busy = {};
-for (const cue of cues) {
-  if (cue.kind !== "move") continue;
-  for (const joint of Object.keys(cue.joints ?? {})) {
-    const prev = busy[joint];
-    if (prev && prev.end !== Infinity && cue.ms < prev.end) {
-      warnings.push(`${cue.ms} ms: move on ${joint} cuts the move from ${prev.ms} ms short (it still holds until ~${prev.end} ms)`);
-    }
-    busy[joint] = { ms: cue.ms, end: cue.hold === 0 ? Infinity : cue.ms + (cue.ease ?? 0) + (cue.hold ?? 0) };
-  }
-}
-for (const joint of CUE_JOINTS) {
-  if (busy[joint]?.end === Infinity) {
-    warnings.push(`${joint} has hold=0 at ${busy[joint].ms} ms: it stays there until the clip ends`);
-  }
-}
-
+// The clip length in ms; with no WAV every cue counts as started.
+let durationMs = Infinity;
 if (wavPath) {
   const wav = readOrExit(wavPath);
   const info = wavInfo(wav);
@@ -104,20 +87,53 @@ if (wavPath) {
     );
     process.exit(1);
   }
-  // Same clock as the firmware: whole samples, ms rounded down.
-  const durationMs = Math.floor((Math.floor(info.dataBytes / 2) * 1000) / info.rate);
-  console.log(`OK ${wavPath}: ${durationMs} ms`);
-  for (const cue of cues) {
-    // The firmware starts a cue on the last batch when cue.ms <= the clip's ms.
-    if (cue.ms > durationMs) warnings.push(`${cue.ms} ms: after the clip ends (${durationMs} ms); this cue never starts`);
-    else if (cue.kind === "move" && cue.hold !== 0 && cue.ms + (cue.ease ?? 0) + (cue.hold ?? 0) > durationMs) {
-      warnings.push(`${cue.ms} ms: move is cut by the clip end (${durationMs} ms); the joint goes back when the clip ends`);
-    }
+  // No whole sample: the robot plays nothing and starts no cue.
+  if (info.dataBytes < 2) {
+    console.error(`INVALID ${wavPath}: no audio data`);
+    process.exit(1);
   }
+  // Same clock as the firmware: whole samples, ms rounded down.
+  durationMs = Math.floor((Math.floor(info.dataBytes / 2) * 1000) / info.rate);
+  console.log(`OK ${wavPath}: ${durationMs} ms`);
 
   if (embedPath) {
-    writeFileSync(embedPath, withCueChunk(wav, text));
+    try {
+      writeFileSync(embedPath, withCueChunk(wav, text));
+    } catch (err) {
+      console.error(`INVALID ${embedPath}: cannot write (${/** @type {NodeJS.ErrnoException} */ (err).code ?? err})`);
+      process.exit(1);
+    }
     console.log(`WROTE ${embedPath} (WAV with the cues inside; play it with POST /play or the tiny-engineer-play skill)`);
+  }
+}
+
+// The firmware starts a cue on the last batch when cue.ms <= the clip's ms.
+for (const cue of cues) {
+  if (cue.ms > durationMs) warnings.push(`${cue.ms} ms: after the clip ends (${durationMs} ms); this cue never starts`);
+}
+
+// A later move on the same joint replaces the earlier one while it still holds.
+// Only cues that start take part: one after the clip end replaces nothing.
+/** @type {Record<string, { ms: number, end: number }>} */
+const busy = {};
+for (const cue of cues) {
+  if (cue.kind !== "move" || cue.ms > durationMs) continue;
+  for (const joint of Object.keys(cue.joints ?? {})) {
+    const prev = busy[joint];
+    if (prev && prev.end !== Infinity && cue.ms < prev.end) {
+      warnings.push(`${cue.ms} ms: move on ${joint} cuts the move from ${prev.ms} ms short (it still holds until ~${prev.end} ms)`);
+    }
+    busy[joint] = { ms: cue.ms, end: cue.hold === 0 ? Infinity : cue.ms + (cue.ease ?? 0) + (cue.hold ?? 0) };
+  }
+}
+// The last move on each joint is the only one the clip end can cut.
+for (const joint of CUE_JOINTS) {
+  const last = busy[joint];
+  if (!last) continue;
+  if (last.end === Infinity) {
+    warnings.push(`${joint} has hold=0 at ${last.ms} ms: it stays there until the clip ends`);
+  } else if (last.end > durationMs) {
+    warnings.push(`${last.ms} ms: move on ${joint} is cut by the clip end (${durationMs} ms); the joint goes back when the clip ends`);
   }
 }
 
@@ -192,16 +208,31 @@ function readOrExit(path) {
 /**
  * @param {string} a
  * @param {string} b
- * @returns {boolean} true when both paths name one file (same path, or a
- *   symbolic or hard link to it)
+ * @returns {boolean} true when both paths name one existing file (the same
+ *   path, or a symbolic or hard link to it). The file system decides, not the
+ *   path text: `link/../x` need not be `x`.
  */
 function sameFile(a, b) {
-  if (resolve(a) === resolve(b)) return true;
+  if (onDisk(a) === onDisk(b)) return true;
   try {
     const sa = statSync(a);
     const sb = statSync(b);
     return sa.dev === sb.dev && sa.ino === sb.ino;
   } catch {
     return false; // one of them does not exist yet
+  }
+}
+
+/**
+ * @param {string} path
+ * @returns {string} the path with its folder resolved by the OS (links and
+ *   `..` as the file system sees them); the path as written when the folder
+ *   does not exist
+ */
+function onDisk(path) {
+  try {
+    return resolve(realpathSync.native(dirname(path)), basename(path));
+  } catch {
+    return resolve(path);
   }
 }

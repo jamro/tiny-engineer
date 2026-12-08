@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { existsSync, linkSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -270,6 +270,16 @@ test("play skill check rejects unknown, extra and empty arguments", { skip: !exi
       assert.equal(result.status, 1, args.join(" "));
       assert.match(result.stderr, /^usage:/);
     }
+    // `dirLink/../clip.cues` is `sub/../clip.cues` on disk, not the input: the
+    // file system decides, not the path text.
+    if (canSymlink && process.platform !== "win32") {
+      mkdirSync(join(dir, "sub", "deep"), { recursive: true });
+      symlinkSync(join(dir, "sub", "deep"), join(dir, "dirLink"));
+      // Not join(): it would drop `dirLink/..` from the text before the check sees it.
+      const other = `${join(dir, "dirLink")}/../clip.cues`;
+      const result = check("--wav", wav, "--embed", other);
+      assert.doesNotMatch(result.stderr, /^usage:/, "a distinct output path through a link is not an input");
+    }
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -314,12 +324,40 @@ test("play skill check reads the WAV like the firmware", { skip: !existsSync(ski
     const streamed = check(riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm, declared: 0xffffffff }]));
     assert.equal(streamed.status, 0, streamed.stderr);
 
+    // A cue after the clip end replaces no hold: the hold=0 at 0 ms still lasts to the end.
+    writeFileSync(cues, "0=move head=0.5 hold=0\n30=move head=0\n");
+    const late = check(riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm }]));
+    assert.match(late.stdout, /WARN 30 ms: after the clip ends/);
+    assert.match(late.stdout, /WARN head has hold=0 at 0 ms/);
+    // A move replaced by a later one that starts is not cut by the clip end;
+    // the joints the later move does not name still are.
+    writeFileSync(cues, "0=move head=0.5 neck=0.5 hold=5000\n10=move head=0 ease=0 hold=1\n");
+    const replaced = check(riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm }]));
+    assert.doesNotMatch(replaced.stdout, /move on head is cut by the clip end/);
+    assert.match(replaced.stdout, /WARN 0 ms: move on neck is cut by the clip end/);
+    assert.match(replaced.stdout, /WARN 10 ms: move on head cuts the move from 0 ms short/);
+    writeFileSync(cues, "0=blink\n");
+
+    // An output that cannot be written: a short reason, no stack trace, no WROTE.
+    const goodWav = join(dir, "good.wav");
+    writeFileSync(goodWav, riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm }]));
+    const noDir = spawnSync(process.execPath, [skillCheckPath, cues, "--wav", goodWav, "--embed", join(dir, "missing", "out.wav")], {
+      encoding: "utf8",
+    });
+    assert.equal(noDir.status, 1);
+    assert.match(noDir.stderr, /^INVALID .*out\.wav: cannot write \(ENOENT\)/);
+    assert.doesNotMatch(noDir.stderr, /at .*check\.mjs/);
+    assert.doesNotMatch(noDir.stdout, /WROTE/);
+
     const cases = [
       // A later good fmt chunk does not hide a stereo one.
       [riff([{ id: "fmt ", body: pcmFmt(2) }, { id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm }]), /channel/],
       [riff([{ id: "fmt ", body: Buffer.alloc(14) }, { id: "data", body: pcm }]), /malformed fmt chunk/],
       [riff([{ id: "fmt ", body: Buffer.alloc(0), declared: 16 }]), /file ends inside the fmt chunk/],
       [riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: pcm.subarray(0, 2), declared: 44100 }]), /data chunk says 44100 bytes/],
+      // No whole sample, with a finite or a streaming size.
+      [riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: Buffer.alloc(0) }]), /no audio data/],
+      [riff([{ id: "fmt ", body: pcmFmt(1) }, { id: "data", body: Buffer.alloc(0), declared: 0xffffffff }]), /no audio data/],
     ];
     for (const [wav, message] of cases) {
       const result = check(/** @type {Buffer} */ (wav));
