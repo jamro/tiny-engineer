@@ -212,6 +212,7 @@ void updateAnimation() {
   } else {
     updateAllServos();
   }
+  servoUpdateCueJoints();
 
   if (!wifiProvisioningMode()) {
     updateEyes(now);

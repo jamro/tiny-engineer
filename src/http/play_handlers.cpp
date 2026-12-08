@@ -3,9 +3,9 @@
 #include <optional>
 
 #include "animation.h"
+#include "animation/play_cues.h"
 #include "api/busy.h"
 #include "audio/audio.h"
-#include "audio/audio_motion.h"
 #include "audio/i2s_lease.h"
 #include "audio/wav_parser.h"
 #include "extensions/mic/mic.h"
@@ -73,6 +73,8 @@ public:
     }
 
     stopAllWavPlayback();
+    // Shared with serial play: reset only once this session holds the busy lock.
+    cues_.reset();
     parser_.emplace(SAMPLE_RATE, *this);
     serialLogPrintln("[play] start");
   }
@@ -109,9 +111,7 @@ public:
     }
 
     if (started_) {
-      if (animation_ == AnimationId::Talking) {
-        audioMotionEnd(millis());
-      }
+      cues_.end(millis());
       setAnimationImmediately(animationIsContinuous(previous_) ? previous_ : AnimationId::None);
     }
     releaseBusy_();
@@ -153,6 +153,11 @@ public:
       return;
     }
 
+    if (cues_.failed()) {
+      sendError(server, 400, cues_.error());
+      return;
+    }
+
     if (!parser_ || parser_->failed()) {
       if (parser_) {
         sendError(server, 415, parser_->error());
@@ -165,6 +170,10 @@ public:
     body["played_ms"] = playedMs();
     sendJson(server, 200, body);
   }
+
+  void onChunkBegin(uint32_t size) override { cues_.onChunkBegin(size); }
+  void onChunkData(const uint8_t* bytes, size_t length) override { cues_.onChunkData(bytes, length); }
+  void onChunkEnd() override { cues_.onChunkEnd(); }
 
   void onPcm(const int16_t* samples, size_t count) override {
     if (preempted_) {
@@ -181,21 +190,23 @@ public:
       return;
     }
 
+    // A bad cue list rejects the clip: no sound, no motion.
+    if (cues_.failed()) {
+      return;
+    }
+
     const uint32_t now = millis();
 
     if (!started_) {
       // The format is known good by now, so the robot only moves for clips it can play.
       started_ = true;
       previous_ = getAnimation();
-      if (animation_ == AnimationId::Talking) {
-        audioMotionBegin(now);
-      }
       setAnimationImmediately(animation_);
+      cues_.start(now);
     }
 
-    if (animation_ == AnimationId::Talking) {
-      audioMotionFeed(samples, count, now);
-    }
+    // samplesDelivered() already counts this batch.
+    cues_.beforeBatch(samples, count, parser_->samplesDelivered(), SAMPLE_RATE, now);
 
     writeMonoToSpeaker(samples, count);
     noteActivity(now);
@@ -210,6 +221,7 @@ public:
 
 private:
   std::optional<WavStreamParser> parser_;
+  PlayCues cues_;
   AnimationId animation_ = AnimationId::Talking;
   AnimationId previous_ = AnimationId::None;
   bool started_ = false;
@@ -229,9 +241,7 @@ private:
 
   void endPreempted_() {
     if (started_) {
-      if (animation_ == AnimationId::Talking) {
-        audioMotionEnd(millis());
-      }
+      cues_.end(millis());
       setAnimationImmediately(animationIsContinuous(previous_) ? previous_ : AnimationId::None);
     }
     parser_.reset();
@@ -259,7 +269,7 @@ void PlaySession::readChunked(NetworkClient& client) {
   uint8_t buf[kChunkReadMax];
   uint32_t idleStart = millis();
 
-  while (!preempted_ && !playAbortRequested() && !(parser_ && parser_->failed())) {
+  while (!preempted_ && !playAbortRequested() && !(parser_ && parser_->failed()) && !cues_.failed()) {
     const size_t room = reader.payloadRemaining();
     const int avail = client.available();
     if (avail <= 0) {

@@ -29,9 +29,27 @@ public:
   void setNormPosition(float n);
   void stop();
   void update();
+  // For animations: while a cue holds the joint, this is the motion the
+  // animation asked for (the shadow), so its steps keep their own timing.
   bool isMoving() const;
   void ensureServoOutput();
   void releaseServoOutput();
+  // Voice cue hold (src/animation/cue_player.cpp). The cue moves this joint to
+  // `normTarget` in about `easeMs`, then keeps it there for `holdMs` after it
+  // arrives (0 = until cueRelease()). While held, animation calls to
+  // setTarget / setNormTarget / setPosition / setNormPosition / snapTo do not
+  // move the joint: the last target is kept and the joint goes back to it on
+  // release (stop() makes that target the shadow angle, as for a free joint). Until the joint is back,
+  // position writes are stepped at kCueReturnSpeedDegS instead of jumping.
+  // moveTo / moveToElectrical / servoMoveAllSmoothTo / servoMoveAllToElectrical
+  // end the hold (and the return) on the joints they move first: a manual move
+  // wins. They run from test and setup routes, and POST /test/servo can arrive
+  // during serial play. A later cue in the clip can move the joint again.
+  void cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, uint32_t nowMs);
+  void cueRelease();
+  bool cueHeld() const { return cueHeld_; }
+  // Held, or still going back to the animation's target after a hold.
+  bool cueBusy() const { return cueHeld_ || cueReturning_; }
   // Rewrites this channel from the firmware's state after a driver restart.
   // False when the write failed or did not read back.
   bool resyncOutput();
@@ -54,10 +72,48 @@ private:
   uint16_t lastPulse_;
   bool released_;
 
+  bool cueHeld_ = false;
+  bool cueArrived_ = false;
+  bool cueUntilRelease_ = false;
+  bool cueReturning_ = false;
+  // A direct move takes the joint: no hold, no return, no shadow target.
+  void cueDrop_() {
+    cueHeld_ = false;
+    cueReturning_ = false;
+  }
+  uint32_t cueHoldMs_ = 0;
+  uint32_t cueUntilMs_ = 0;
+  // The animation's target to go back to after the hold.
+  float shadowTarget_ = 0.0f;
+  float shadowSpeedDegS_ = 0.0f;
+  // Where the joint would be without the hold. It moves to shadowTarget_ at
+  // shadowSpeedDegS_, so isMoving() gives the animation its normal timing.
+  float shadowAngle_ = 0.0f;
+  uint32_t shadowUpdateMs_ = 0;
+
+  // The physical joint, not the shadow: the slew and the cue use this.
+  bool jointMoving_() const;
+  void updateShadow_(uint32_t nowMs);
+  void cueCheckRelease(uint32_t nowMs);
   void writeAngle(float angle, bool log, bool electrical);
 };
 
 ServoWrapper& servoAt(int index);
+// Joint speed after a hold while the animation writes positions directly.
+constexpr float kCueReturnSpeedDegS = 60.0f;
+
+// Ends every joint's cue hold (clip end).
+void servoReleaseAllCues();
+// Ends every hold and refuses new ones until servoAllowCues() (park, driver fault).
+void servoCancelCues();
+// Called when a clip starts.
+void servoAllowCues();
+// True after servoCancelCues() until the next clip starts.
+bool servoCuesBlocked();
+// Steps held and returning joints and ends holds whose time is up. Some
+// animations update only the joints they drive, so the robot tick calls this
+// too (a network gap stops the audio clock, not the holds).
+void servoUpdateCueJoints();
 void initServoOutputPin();
 void disableServoOutputs();
 void enableServoOutputs();

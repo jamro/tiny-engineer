@@ -18,6 +18,7 @@
 #include "display/eyes/styles/kawaii/face.h"
 #include "display/eyes/styles/kawaii/lines.h"
 #include "display/eyes/styles/kawaii/director.h"
+#include "display/eyes/cue.h"
 #include "display/eyes/styles/kawaii/speech.h"
 #include "display/eyes/styles/kawaii/tracker.h"
 #include "display/oled.h"
@@ -59,7 +60,8 @@ uint32_t g_ringStartedMs = 0;
 bool g_ringing = false;
 kawaii::Babbler g_babbler(kawaiiRand);
 kawaii::CodeReader g_reader(kawaiiRand);
-kawaii::Mood g_lastMood = kawaii::Mood::Count;
+// The mouth said the voice on the last frame (Talking, or a cued mood in Talking mode).
+bool g_wasVoicing = false;
 uint32_t g_lastFrameMs = 0;
 bool g_armed = false;
 
@@ -301,7 +303,7 @@ void applyTypingGaze(kawaii::Expression& target, uint32_t now) {
 
 // Talking: opens the mouth per syllable, from /play audio when it streams.
 kawaii::Voice currentVoice(uint32_t now) {
-  if (g_lastMood != kawaii::Mood::Talking) {
+  if (!g_wasVoicing) {
     g_babbler.reset(now);
   }
 
@@ -330,13 +332,15 @@ float centerOf(int16_t pos, int16_t size) {
 }
 
 // An eye where the choreography put it, with its glance scaled by `follow`
-// (moods can calm a jittery glance down). Heights follow unless `ownHeight`.
-kawaii::EyePose eyePose(const Eye& eye, const Eye& rest, float follow, bool ownHeight) {
+// (moods can calm a jittery glance down). A voice cue look (cueX, cueY) is
+// already in `eye` and is kept whole: the cue asked for it. Heights follow
+// unless `ownHeight`.
+kawaii::EyePose eyePose(const Eye& eye, const Eye& rest, float follow, bool ownHeight, float cueX, float cueY) {
   const float restX = rest.x + rest.width * 0.5f;
   const float restY = rest.y + rest.height * 0.5f;
   return {
-    restX + follow * (eye.x + eye.width * 0.5f - restX),
-    restY + follow * (eye.y + eye.height * 0.5f - restY),
+    restX + cueX + follow * (eye.x + eye.width * 0.5f - cueX - restX),
+    restY + cueY + follow * (eye.y + eye.height * 0.5f - cueY - restY),
     ownHeight ? 1.0f : (float)eye.height / (float)rest.height
   };
 }
@@ -350,18 +354,26 @@ bool ownsEyeHeight(EyeMode mode) {
 void drawFrame(EyeMode mode, uint32_t now) {
   const Eye& left = leftEye();
   const float follow = g_animator.current().followGlance;
-  const float glanceX = (centerOf(left.x, left.width) -
+  // drawCurrentEyes() moved the eyes to the cue gaze (default pose + cue
+  // offset); typing and calm moods scale the choreography's glance down,
+  // never the cue's.
+  int16_t cueDx = 0;
+  int16_t cueDy = 0;
+  eyesCueLookOffset(now, cueDx, cueDy);
+  const float cueX = cueDx;
+  const float cueY = cueDy;
+  const float glanceX = (centerOf(left.x, left.width) - cueX -
     centerOf(eyes::DEFAULT_LEFT.x, eyes::DEFAULT_LEFT.width)) / kGlanceRangeXPx;
-  const float glanceY = (centerOf(left.y, left.height) -
+  const float glanceY = (centerOf(left.y, left.height) - cueY -
     centerOf(eyes::DEFAULT_LEFT.y, eyes::DEFAULT_LEFT.height)) / kGlanceRangeYPx;
 
-  // The pupils look where the shared choreography moved the eyes.
+  // The pupils look where the shared choreography and the cue moved the eyes.
   const kawaii::Pose pose = {
-    eyePose(left, eyes::DEFAULT_LEFT, follow, ownsEyeHeight(mode)),
-    eyePose(rightEye(), eyes::DEFAULT_RIGHT, follow, ownsEyeHeight(mode)),
+    eyePose(left, eyes::DEFAULT_LEFT, follow, ownsEyeHeight(mode), cueX, cueY),
+    eyePose(rightEye(), eyes::DEFAULT_RIGHT, follow, ownsEyeHeight(mode), cueX, cueY),
     blinkOpenAmount(),
-    follow * glanceX,
-    follow * glanceY,
+    follow * glanceX + cueX / kGlanceRangeXPx,
+    follow * glanceY + cueY / kGlanceRangeYPx,
   };
   kawaii::Face face = {};
   kawaii::composeFace(pose, g_animator, now, face);
@@ -392,14 +404,23 @@ void drawKawaii(
     g_calmSinceMs = now;
   }
 
-  const kawaii::Mood mood = currentMood(mode, animation, modeStartedMs, now, sleepPhase);
+  kawaii::Mood mood = currentMood(mode, animation, modeStartedMs, now, sleepPhase);
+  uint8_t cuedMood = 0;
+  const bool cued = mood != kawaii::Mood::Asleep && mode != EyeMode::Ring &&
+    eyesCueMoodActive(now, cuedMood) && cuedMood < static_cast<uint8_t>(kawaii::Mood::Count);
+  if (cued) {
+    mood = static_cast<kawaii::Mood>(cuedMood);
+  }
   const bool ringing = mode == EyeMode::Ring && mood != kawaii::Mood::Asleep;
   kawaii::Expression target =
     ringing ? ringFace(modeStartedMs, now) : kawaii::expressionFor(mood);
   g_ringing = ringing;
-  if (mood == kawaii::Mood::Talking) {
+  // The mouth keeps saying a streamed clip whatever mood a voice cue sets.
+  const bool voicing = mood == kawaii::Mood::Talking || (cued && mode == EyeMode::Talking);
+  if (voicing) {
     kawaii::applyVoice(target, currentVoice(now));
   }
+  g_wasVoicing = voicing;
   const SpokenClip* clip = mood == kawaii::Mood::Asleep ? nullptr : spokenClipFor(mode);
   g_mouthing = clip != nullptr && applySpokenClip(target, *clip, now) ? clip : nullptr;
   const bool typing = mode == EyeMode::Typing && mood != kawaii::Mood::Asleep;
@@ -407,7 +428,6 @@ void drawKawaii(
     applyTypingGaze(target, now);
   }
   g_wasTyping = typing;
-  g_lastMood = mood;
 
   stepAnimator(target, now);
   drawFrame(mode, now);

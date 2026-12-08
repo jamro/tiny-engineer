@@ -14,6 +14,7 @@
 #include "display/eyes/core/impact.h"
 #include "display/eyes/core/internal.h"
 #include "display/eyes/core/util.h"
+#include "display/eyes/cue.h"
 #include "display/eyes/styles/eye_style.h"
 #include "display/eyes/styles/kaomoji.h"
 #include "settings/settings.h"
@@ -67,6 +68,25 @@ void updateModePose(uint32_t now) {
 
 void drawCurrentEyes(uint32_t now) {
   const EyeStyleRenderer* style = currentEyeStyle();
+
+  // A voice cue look moves the drawn eyes to that gaze from the default pose
+  // (`center` = straight ahead), whatever glance the mode has; the mode keeps
+  // its own pose, so the eyes go back to it when the look ends.
+  int16_t dx = 0;
+  int16_t dy = 0;
+  const bool looking = eyesCueLookOffset(now, dx, dy);
+
+  if (looking) {
+    dx = static_cast<int16_t>(eyes::DEFAULT_LEFT.x + eyes::DEFAULT_LEFT.width / 2 + dx -
+                              (g_leftEye.x + g_leftEye.width / 2));
+    dy = static_cast<int16_t>(eyes::DEFAULT_LEFT.y + eyes::DEFAULT_LEFT.height / 2 + dy -
+                              (g_leftEye.y + g_leftEye.height / 2));
+    g_leftEye.x += dx;
+    g_rightEye.x += dx;
+    g_leftEye.y += dy;
+    g_rightEye.y += dy;
+  }
+
   style->draw(
     g_eyeMode,
     getAnimation(),
@@ -74,6 +94,13 @@ void drawCurrentEyes(uint32_t now) {
     now,
     currentSleepPhase()
   );
+
+  if (looking) {
+    g_leftEye.x -= dx;
+    g_rightEye.x -= dx;
+    g_leftEye.y -= dy;
+    g_rightEye.y -= dy;
+  }
 }
 
 bool advanceSleepEyeAnim(uint32_t now) {

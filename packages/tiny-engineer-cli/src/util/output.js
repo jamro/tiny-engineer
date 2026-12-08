@@ -6,6 +6,7 @@ import { createStyle, detectColor } from "./style.js";
  * @typedef {{
  *   ok: (message: string) => void,
  *   info: (message: string) => void,
+ *   warn: (message: string) => void,
  *   error: (message: string) => void,
  *   style: Style,
  *   quiet: boolean,
@@ -35,6 +36,10 @@ export function createOutput({
     },
     info(message) {
       if (!quiet) error(message);
+    },
+    // Shown also with --quiet: the command worked, but not all of it.
+    warn(message) {
+      error(`!  warning: ${message}`);
     },
     error(message) {
       error(`${style.red("✗")}  error: ${message}`);

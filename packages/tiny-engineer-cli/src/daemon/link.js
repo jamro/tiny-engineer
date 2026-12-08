@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 
+import { loadCueFile, withCueChunk } from "../robot/cues.js";
 import { hostCalloutPath } from "../robot/serial/client.js";
 
 /**
@@ -199,13 +200,26 @@ export function createSerialLink({ connect, preferredPort = null }) {
      * @param {string} wavPath
      * @param {string} name
      * @param {string | null | undefined} port
+     * @param {string | null} [cuesPath] voice cue file, embedded as the `tecu` chunk
      */
-    async play(wavPath, name, port) {
+    async play(wavPath, name, port, cuesPath = null) {
       const current = await ensure(port);
       playActive = true;
       try {
-        const wav = readFileSync(wavPath);
-        return await current.client.play(wav, name);
+        let wav = readFileSync(wavPath);
+        let cueCount = 0;
+        if (cuesPath) {
+          // Checked again here: the file may have changed since the CLI read it.
+          const cues = loadCueFile(wavPath, { cuesPath });
+          if (cues) {
+            wav = withCueChunk(wav, cues.text);
+            cueCount = cues.count;
+          }
+        }
+        const body = await current.client.play(wav, name);
+        // The CLI checks this field: a daemon from before voice cues drops the
+        // `cues` param and does not send it.
+        return { ...body, cues: cueCount };
       } finally {
         playActive = false;
       }

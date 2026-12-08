@@ -47,6 +47,10 @@ static uint32_t g_poseDirtySinceMs = 0;
 static uint8_t g_lastSavedPose[SERVO_COUNT] = {};
 static bool g_lastSavedPoseValid = false;
 
+// Set by park and a servo driver fault: no voice cue may hold a joint until
+// the next clip starts (servoAllowCues()).
+bool g_cuesBlocked = false;
+
 ServoWrapper g_servos[SERVO_COUNT] = {
   ServoWrapper(SERVO_HEAD),
   ServoWrapper(SERVO_NECK),
@@ -463,16 +467,42 @@ float ServoWrapper::angle() const {
 
 void ServoWrapper::setTarget(float target, float speedDegS) {
   ensureServoOutput();
-  target_ = clampServoAngle(index_, target);
-  speedDegS_ = constrain(
-    speedDegS,
-    0.0f,
-    SERVO_MAX_SPEED_DEG_S
-  );
+  target = clampServoAngle(index_, target);
+  speedDegS = constrain(speedDegS, 0.0f, SERVO_MAX_SPEED_DEG_S);
+
+  if (cueHeld_) {
+    shadowTarget_ = target;
+    shadowSpeedDegS_ = speedDegS;
+    return;
+  }
+
+  // The animation steps its own targets, so a return in progress ends here.
+  cueReturning_ = false;
+  target_ = target;
+  speedDegS_ = speedDegS;
 }
 
 void ServoWrapper::setPosition(float angle) {
   angle = clampServoAngle(index_, angle);
+
+  if (cueHeld_) {
+    shadowTarget_ = angle;
+    shadowSpeedDegS_ = kCueReturnSpeedDegS;
+    // A position write puts the animation's joint there at once.
+    shadowAngle_ = angle;
+    shadowUpdateMs_ = 0;
+    return;
+  }
+
+  if (cueReturning_) {
+    // The animation writes positions (thinking, waiting look): chase them at a
+    // servo-safe speed instead of jumping from where the cue left the joint.
+    target_ = angle;
+    speedDegS_ = kCueReturnSpeedDegS;
+    update();
+    return;
+  }
+
   writeAngle(angle, false, false);
   target_ = angle_;
   lastUpdateMs_ = 0;
@@ -495,21 +525,175 @@ void ServoWrapper::setNormPosition(float n) {
 }
 
 void ServoWrapper::stop() {
+  if (cueHeld_) {
+    // The animation's joint stops where the animation sees it; the real joint
+    // goes there after the hold.
+    shadowTarget_ = shadowAngle_;
+    shadowUpdateMs_ = 0;
+    return;
+  }
+
+  cueReturning_ = false;
   target_ = angle_;
   // A later setTarget starts a fresh slew, not one timed from this stop.
   lastUpdateMs_ = 0;
 }
 
-bool ServoWrapper::isMoving() const {
-  return fabsf(target_ - angle_) >= SERVO_ANGLE_DEADBAND_DEG;
-}
+void ServoWrapper::cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, uint32_t nowMs) {
+  (void)nowMs;
 
-void ServoWrapper::update() {
-  if (!isMoving()) {
+  if (g_cuesBlocked) {
     return;
   }
 
+  ensureServoOutput();
+
+  // Turning the output on can fail and fault the driver, which blocks cues.
+  if (g_cuesBlocked) {
+    return;
+  }
+
+  if (!cueHeld_) {
+    // The animation's last target (its rest pose when the joint is still) is
+    // where the joint goes back to, unless the animation asks for another.
+    shadowTarget_ = target_;
+    shadowSpeedDegS_ = speedDegS_;
+    // A joint still going back from an earlier hold is where the cue left it,
+    // not where the animation sees it: the animation's joint is at its target.
+    shadowAngle_ = cueReturning_ ? target_ : angle_;
+    shadowUpdateMs_ = 0;
+  }
+
+  const float target = clampServoAngle(index_, servoNormToDeg(index_, normTarget));
+  const float distance = fabsf(target - angle_);
+  float speed = SERVO_MAX_SPEED_DEG_S;
+
+  if (easeMs > 0) {
+    speed = distance / (static_cast<float>(easeMs) / 1000.0f);
+  }
+
+  if (!jointMoving_()) {
+    // A still joint may hold an old step time; start this move on a fresh
+    // clock. A moving joint keeps its clock, so quick cues do not stall it.
+    lastUpdateMs_ = 0;
+  }
+
+  target_ = target;
+  // No lower bound: a long `ease` over a short way is a slow speed on purpose.
+  speedDegS_ = speed > 0.0f && speed < SERVO_MAX_SPEED_DEG_S ? speed : SERVO_MAX_SPEED_DEG_S;
+  cueHeld_ = true;
+  cueReturning_ = false;
+  cueArrived_ = false;
+  cueUntilRelease_ = holdMs == 0;
+  cueHoldMs_ = holdMs;
+}
+
+void ServoWrapper::cueRelease() {
+  if (!cueHeld_) {
+    return;
+  }
+
+  cueHeld_ = false;
+  target_ = shadowTarget_;
+  speedDegS_ = shadowSpeedDegS_;
+  // The step clock may be as old as the hold; the return must not count it.
+  lastUpdateMs_ = 0;
+  cueReturning_ = jointMoving_();
+}
+
+void ServoWrapper::cueCheckRelease(uint32_t nowMs) {
+  if (!cueHeld_ || cueUntilRelease_) {
+    return;
+  }
+
+  // `hold` counts from arrival: a speed-capped move keeps its full hold.
+  if (!cueArrived_) {
+    if (jointMoving_()) {
+      return;
+    }
+    cueArrived_ = true;
+    cueUntilMs_ = nowMs + cueHoldMs_;
+  }
+
+  if (static_cast<int32_t>(nowMs - cueUntilMs_) >= 0) {
+    cueRelease();
+  }
+}
+
+void servoReleaseAllCues() {
+  for (int i = 0; i < SERVO_COUNT; i++) {
+    g_servos[i].cueRelease();
+  }
+}
+
+void servoCancelCues() {
+  g_cuesBlocked = true;
+  servoReleaseAllCues();
+}
+
+void servoAllowCues() {
+  g_cuesBlocked = false;
+}
+
+bool servoCuesBlocked() {
+  return g_cuesBlocked;
+}
+
+void servoUpdateCueJoints() {
+  // update() is time-based: a second call in the same tick is a no-op.
+  for (int i = 0; i < SERVO_COUNT; i++) {
+    if (g_servos[i].cueBusy()) {
+      g_servos[i].update();
+    }
+  }
+}
+
+bool ServoWrapper::jointMoving_() const {
+  return fabsf(target_ - angle_) >= SERVO_ANGLE_DEADBAND_DEG;
+}
+
+bool ServoWrapper::isMoving() const {
+  if (cueHeld_) {
+    return fabsf(shadowTarget_ - shadowAngle_) >= SERVO_ANGLE_DEADBAND_DEG;
+  }
+  return jointMoving_();
+}
+
+void ServoWrapper::updateShadow_(uint32_t nowMs) {
+  if (fabsf(shadowTarget_ - shadowAngle_) < SERVO_ANGLE_DEADBAND_DEG) {
+    shadowUpdateMs_ = 0;
+    return;
+  }
+
+  if (shadowUpdateMs_ == 0) {
+    shadowUpdateMs_ = nowMs;
+    return;
+  }
+
+  const uint32_t elapsed = nowMs - shadowUpdateMs_;
+
+  if (elapsed < (uint32_t)SERVO_STEP_MS) {
+    return;
+  }
+
+  shadowUpdateMs_ = nowMs;
+  const float next = servoSlewNext(shadowAngle_, shadowTarget_, shadowSpeedDegS_, elapsed);
+  shadowAngle_ = fabsf(shadowTarget_ - next) < SERVO_ANGLE_DEADBAND_DEG ? shadowTarget_ : next;
+}
+
+void ServoWrapper::update() {
   const uint32_t now = millis();
+
+  if (cueHeld_) {
+    updateShadow_(now);
+  }
+
+  cueCheckRelease(now);
+
+  if (!jointMoving_()) {
+    cueReturning_ = false;
+    return;
+  }
 
   if (lastUpdateMs_ == 0) {
     lastUpdateMs_ = now;
@@ -565,6 +749,13 @@ void releaseAllServoOutputs() {
 
   if (servoOutputsHoldActive()) {
     return;
+  }
+
+  // A cue holds its joint with PWM on, also when the joint is still.
+  for (int i = 0; i < SERVO_COUNT; i++) {
+    if (g_servos[i].cueHeld()) {
+      return;
+    }
   }
 
   flushServoPoseToNvs();
@@ -651,6 +842,11 @@ void ServoWrapper::writeAngle(float angle, bool log, bool electrical) {
 }
 
 void ServoWrapper::snapTo(float angle) {
+  if (cueHeld_ || cueReturning_) {
+    setPosition(angle);
+    return;
+  }
+
   writeAngle(angle, true, false);
   target_ = angle_;
   lastUpdateMs_ = 0;
@@ -658,6 +854,7 @@ void ServoWrapper::snapTo(float angle) {
 
 bool ServoWrapper::moveTo(float target) {
   target = clampServoAngle(index_, target);
+  cueDrop_();
   stop();
 
   const float fromAngle = angle_;
@@ -713,6 +910,7 @@ bool ServoWrapper::moveTo(float target) {
 bool ServoWrapper::moveToElectrical(float target, float speedDegS) {
   target = clampElectricalAngle(target);
   speedDegS = constrain(speedDegS, 1.0f, SERVO_MAX_SPEED_DEG_S);
+  cueDrop_();
   stop();
 
   const float fromAngle = angle_;
@@ -780,6 +978,7 @@ void servoMoveAllSmoothTo(
   );
 
   for (int i = 0; i < SERVO_COUNT; i++) {
+    g_servos[i].cueDrop_();
     fromAngles[i] = g_servos[i].angle_;
     clampedTargets[i] = clampServoAngle(i, targets[i]);
     maxDelta = max(
@@ -850,6 +1049,7 @@ void servoMoveAllToElectrical(
   );
 
   for (int i = 0; i < SERVO_COUNT; i++) {
+    g_servos[i].cueDrop_();
     fromAngles[i] = g_servos[i].angle_;
     clampedTargets[i] = clampElectricalAngle(targets[i]);
     maxDelta = max(
