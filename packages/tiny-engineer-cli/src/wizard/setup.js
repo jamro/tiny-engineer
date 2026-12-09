@@ -457,24 +457,6 @@ export async function runSetup(
     aiUsageLcd = await confirmFn(aiUsageLcdPrompt(budgetIdes), false);
   }
 
-  if (!args.yes) {
-    const hookWhere = [
-      ...new Set(
-        selected.map((id) =>
-          args.global
-            ? join(home, ".cursor", "hooks.json")
-            : (getIntegration(id)?.configRelativePath?.() ?? id),
-        ),
-      ),
-    ].join(", ");
-    const ok = await confirmFn(`\nWrite hooks to ${hookWhere}?`, true);
-    if (!ok) {
-      out.info("setup cancelled");
-      process.exitCode = 0;
-      return;
-    }
-  }
-
   /** @type {import("../integrations/types.js").InstallPlan[]} */
   const plans = [];
 
@@ -499,6 +481,16 @@ export async function runSetup(
       home,
     };
     plans.push(integration.planInstall(ctx));
+  }
+
+  if (!args.yes) {
+    const hookWhere = [...new Set(plans.map((plan) => plan.relativePath))].join(", ");
+    const ok = await confirmFn(`\nWrite hooks to ${hookWhere}?`, true);
+    if (!ok) {
+      out.info("setup cancelled");
+      process.exitCode = 0;
+      return;
+    }
   }
 
   /** @type {boolean | undefined} */

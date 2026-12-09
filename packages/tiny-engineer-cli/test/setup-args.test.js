@@ -851,6 +851,8 @@ test("interactive setup asks hook scope when the IDE is already chosen", async (
   process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
   /** @type {string[]} */
   const questions = [];
+  /** @type {string[]} */
+  const confirms = [];
   const out = createOutput({
     quiet: true,
     style: createStyle({ color: false }),
@@ -870,10 +872,15 @@ test("interactive setup asks hook scope when the IDE is already chosen", async (
         if (String(q).includes("Access token")) return "";
         return def || "http";
       },
-      confirm: async () => true,
+      confirm: async (q) => {
+        confirms.push(String(q));
+        return true;
+      },
     });
     assert.equal(process.exitCode, 0);
     assert.match(questions[0], /Hook scope/);
+    const write = confirms.find((q) => q.includes("Write hooks to"));
+    assert.ok(write?.includes(join(home, ".cursor", "hooks.json")));
     const hooks = JSON.parse(readFileSync(join(home, ".cursor", "hooks.json"), "utf8"));
     assert.equal(hooks.hooks.stop[0].command, "npx -y tiny-engineer hook cursor");
     assert.equal(existsSync(join(dir, ".cursor", "hooks.json")), false);
@@ -931,6 +938,8 @@ test("interactive setup global answer writes claude user settings", async () => 
   process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
   /** @type {string[]} */
   const questions = [];
+  /** @type {string[]} */
+  const confirms = [];
   const out = createOutput({
     quiet: true,
     style: createStyle({ color: false }),
@@ -947,10 +956,16 @@ test("interactive setup global answer writes claude user settings", async () => 
         if (String(q).includes("Access token")) return "";
         return def || "http";
       },
-      confirm: async () => true,
+      confirm: async (q) => {
+        confirms.push(String(q));
+        return true;
+      },
     });
     assert.equal(process.exitCode, 0);
     assert.match(questions[0], /Hook scope/);
+    const write = confirms.find((q) => q.includes("Write hooks to"));
+    assert.ok(write?.includes(join(home, ".claude", "settings.json")));
+    assert.equal(write?.includes(".cursor/hooks.json"), false);
     const settings = JSON.parse(readFileSync(join(home, ".claude", "settings.json"), "utf8"));
     assert.equal(settings.hooks.Stop[0].hooks[0].command, "npx -y tiny-engineer hook claude-code");
     assert.equal(existsSync(join(dir, ".claude", "settings.json")), false);
