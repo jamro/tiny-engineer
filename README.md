@@ -29,6 +29,14 @@ The whole build is a short guided path: buy the assembled board and the plug-in 
 
 [Shop](https://tinyengineer.dev/build/shop/) · [Print](https://tinyengineer.dev/build/print/) · [Flash](https://tinyengineer.dev/build/flash/) · [Assembly](https://tinyengineer.dev/build/assembly/) · [Setup](https://tinyengineer.dev/build/setup/)
 
+### No 3D printer?
+
+A sold kit of the 3D-printed parts is only an idea so far. If enough people want one, the next step is finding a partner who can print and sell the set. Electronics stay a separate purchase.
+
+Leave a 👍 on the discussion if you would get a whole set of parts printed and shipped to you.
+
+**[Interested? Leave a 👍 here →](https://github.com/jamro/tiny-engineer/discussions/133)**
+
 ## Mods and accessories
 
 [![Push button and LCD cabinet beside Tiny Engineer](docs/mods_preview.jpg)](https://tinyengineer.dev/customise)
