@@ -3,17 +3,20 @@
  * Mount: <header class="site-header" data-page="…" data-root="…"></header>
  * then <script src="…/js/site-header.js"></script> immediately after.
  *
- * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes
+ * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes | community
  * data-root: relative prefix to web/ root
  *   ("./" on home, "../" one level down, "../../" under /build/ and /customise/)
  *
  * Top-nav: Build · Customise · GitHub.
+ * Community is inserted after Customise only when COMMUNITY_PUBLISHED is true.
+ * Flip it in the same change as web/community/builds.json "published".
  * Build-stage pages (shop…setup) are not top-nav links — use the stage timeline.
  * Top-nav Build → /build/, which redirects to /build/shop/.
  * Customise → /customise/ (tile hub). Screens + eyes gallery also highlight Customise.
  */
 (function () {
   const REPO = "https://github.com/jamro/tiny-engineer";
+  const COMMUNITY_PUBLISHED = true;
   const BUILD_PAGES = new Set([
     "build", "shop", "print", "flash", "assembly", "setup",
   ]);
@@ -24,6 +27,10 @@
     { id: "customise", label: "Customise", path: "customise/" },
     { id: "github", label: "GitHub", href: REPO },
   ];
+
+  if (COMMUNITY_PUBLISHED) {
+    LINKS.splice(2, 0, { id: "community", label: "Community", path: "community/" });
+  }
 
   const el = document.currentScript?.previousElementSibling;
   if (!el || !el.classList.contains("site-header")) return;

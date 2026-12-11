@@ -46,7 +46,8 @@ Match [`web/STYLE.md` homepage structure](../web/STYLE.md#homepage-structure-whe
 5. Hardware  
 6. Build your own  
 7. Customise and extend  
-8. Footer  
+8. Built by the community  
+9. Footer  
 
 **Keep / cut / defer** (scored for SWE clarity, demand, funnel, STYLE fit, minimal other-page change):
 
@@ -54,7 +55,7 @@ Match [`web/STYLE.md` homepage structure](../web/STYLE.md#homepage-structure-whe
 | --- | --- |
 | **Keep** | Sections 1–8 above; agent↔pose table; `npx` setup; compact hardware list; Show and tell + Star; customise section (bell, LCD, eyes/screens, open port) |
 | **Cut** | Full roadmap as features; kit price; API tables; KiCad CTA; SWE primer dump; multi-page IA |
-| **Defer** | Live animated hero robot; community gallery grid; vs-other-toys comparison; newsletter; storefront |
+| **Defer** | Live animated hero robot; vs-other-toys comparison; newsletter; storefront |
 
 ---
 
@@ -92,6 +93,8 @@ Links (same set every page; `aria-current` from `data-page`):
   - LCD cabinet tile → `mods/lcd_cabinet/README.md` on GitHub
 - GitHub → repo root
 
+**Community** (`/community/`) is added after Customise and before GitHub only when `web/community/builds.json` has `"published": true` and `COMMUNITY_PUBLISHED` in `web/js/site-header.js` is `true`. While that flag is false, the header omits the link. `scripts/web/check-community-builds.js` fails if the flag, the hero href, and the gallery `noindex` tag disagree.
+
 Page-specific docs links stay in page body, not top nav. `/pcba_test/` stays brand-only (line tool).
 
 ---
@@ -121,6 +124,7 @@ URL conventions below use GitHub `blob/main/docs/…` for markdown and same-orig
 - Primary: `Build one` → getting-started  
 - Secondary: `Watch demo` → YouTube  
 - Secondary: `GitHub` → repo  
+- Secondary: `Community builds` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell) while the gallery is unpublished. When `published` is true, that control goes to `/community/`. **Share your build** on the community section is the Show and tell control.
 - Optional tertiary text link: `Flash firmware` → `/build/flash/`
 
 **Media:** Prefer robot photo or GIF over PCB-only panel when implementing.
@@ -340,7 +344,27 @@ One label, one title, short sentences in body color. Bell: you also get a bell b
 
 ---
 
-### 8. Footer
+### 8. Built by the community
+
+**Intent:** Social proof after the visitor has seen the build path and the ways to change the robot. Hidden until real builds replace the samples.
+
+**Section heading:** `Built by the community`
+
+**Supporting line:**
+
+> Finished robots and desk setups from people who built one.
+
+**When `published` is false:** do not render the section. Hero **Community builds** stays on Show and tell.
+
+**When `published` is true:** up to twelve featured builds from `web/community/builds.json`, in file order, skipping placeholders. On the homepage they sit in one scrolling row. Previous and next move one card. Cards show the photo, title, description, **Built by**, and one **Original post** link.
+
+**CTAs:** the homepage row is build cards only. Under it, a short social-proof paragraph about finished robots in the row (a first build, a leaving gift, a class desk that plays Snake), then `Build yours.` → `/build/`. After that, `Explore community builds` → `/community/`. On the gallery, the first tile matches a build card and holds `Share your build` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell) and `Build one` → `/build/`. The gallery page keeps the wrapping grid.
+
+**Gallery page:** `/community/`. Same cards, with that tile first. While unpublished, the page is `noindex` and says builds are not listed yet.
+
+**Preview:** `?preview=1` shows unpublished builds. Placeholder cards, when present, include a notice that they are sample content, not real community builds.
+
+### 9. Footer
 
 **Intent:** Minimal, playful, on-brand.
 
