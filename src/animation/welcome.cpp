@@ -151,18 +151,21 @@ uint32_t welcomeAudioElapsed(uint32_t now) {
   return now - g_welcomeAudioStartMs;
 }
 
-void startWelcome() {
+void startWelcome(uint32_t now) {
   stopAllWavPlayback();
   stopAnimServos();
   parkWelcomeIdlePose();
 
-  g_welcomeStartMs = millis();
+  // The tick that applies a pending welcome already captured `now` before
+  // this call. A fresh millis() would sit ahead of that tick and the unsigned
+  // subtract below would look like the raise had already finished.
+  g_welcomeStartMs = now;
   g_welcomeAudioStartMs = 0;
   g_welcomeAudioStarted = false;
 }
 
 void updateWelcome(uint32_t now) {
-  const uint32_t elapsed = now - g_welcomeStartMs;
+  const uint32_t elapsed = now < g_welcomeStartMs ? 0 : now - g_welcomeStartMs;
 
   if (!g_welcomeAudioStarted) {
     applyRaisePose(now);

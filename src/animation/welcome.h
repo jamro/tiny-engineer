@@ -11,7 +11,7 @@ extern uint32_t WELCOME_AUDIO_BLINK_END_MS;
 extern uint32_t WELCOME_AUDIO_QUESTION_END_MS;
 extern uint32_t WELCOME_AUDIO_END_MS;
 
-void startWelcome();
+void startWelcome(uint32_t now);
 void updateWelcome(uint32_t now);
 bool welcomeAudioStarted();
 uint32_t welcomeAudioElapsed(uint32_t now);
