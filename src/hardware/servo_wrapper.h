@@ -2,6 +2,7 @@
 
 #include <stdint.h>
 
+#include "hardware/cue_return.h"
 #include "pins.h"
 #include "servos.h"
 
@@ -39,8 +40,12 @@ public:
   // arrives (0 = until cueRelease()). While held, animation calls to
   // setTarget / setNormTarget / setPosition / setNormPosition / snapTo do not
   // move the joint: the last target is kept and the joint goes back to it on
-  // release (stop() makes that target the shadow angle, as for a free joint). Until the joint is back,
-  // position writes are stepped at kCueReturnSpeedDegS instead of jumping.
+  // release (stop() makes that target the shadow angle, as for a free joint).
+  // Until a slew lands on a commanded angle, position writes chase at
+  // kCueReturnSpeedDegS instead of jumping. setTarget() replaces the return
+  // target and speed, and stop() freezes the horn, but neither lets the next
+  // position write jump. A slew that arrives ends that chase. A setTarget
+  // already at the horn does not: the joint is still where the cue left it.
   // moveTo / moveToElectrical / servoMoveAllSmoothTo / servoMoveAllToElectrical
   // end the hold (and the return) on the joints they move first: a manual move
   // wins. They run from test and setup routes, and POST /test/servo can arrive
@@ -48,8 +53,8 @@ public:
   void cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, uint32_t nowMs);
   void cueRelease();
   bool cueHeld() const { return cueHeld_; }
-  // Held, or still going back to the animation's target after a hold.
-  bool cueBusy() const { return cueHeld_ || cueReturning_; }
+  // Held, or a position write must still chase after the hold.
+  bool cueBusy() const { return cueHeld_ || cueReturn_.smoothPosition(); }
   // Rewrites this channel from the firmware's state after a driver restart.
   // False when the write failed or did not read back.
   bool resyncOutput();
@@ -75,11 +80,11 @@ private:
   bool cueHeld_ = false;
   bool cueArrived_ = false;
   bool cueUntilRelease_ = false;
-  bool cueReturning_ = false;
+  CueReturn cueReturn_;
   // A direct move takes the joint: no hold, no return, no shadow target.
   void cueDrop_() {
     cueHeld_ = false;
-    cueReturning_ = false;
+    cueReturn_.end();
   }
   uint32_t cueHoldMs_ = 0;
   uint32_t cueUntilMs_ = 0;

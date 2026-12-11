@@ -476,10 +476,11 @@ void ServoWrapper::setTarget(float target, float speedDegS) {
     return;
   }
 
-  // The animation steps its own targets, so a return in progress ends here.
-  cueReturning_ = false;
+  // Replaces the return target and speed. Position writes still chase until a
+  // slew lands; a target already at the horn is not that landing.
   target_ = target;
   speedDegS_ = speedDegS;
+  cueReturn_.onSetTarget(jointMoving_());
 }
 
 void ServoWrapper::setPosition(float angle) {
@@ -494,9 +495,10 @@ void ServoWrapper::setPosition(float angle) {
     return;
   }
 
-  if (cueReturning_) {
-    // The animation writes positions (thinking, waiting look): chase them at a
-    // servo-safe speed instead of jumping from where the cue left the joint.
+  if (cueReturn_.smoothPosition()) {
+    // Chase, including after setTarget() or stop() cut a return short.
+    // onPositionWrite before update so a write that is already here can land.
+    cueReturn_.onPositionWrite();
     target_ = angle;
     speedDegS_ = kCueReturnSpeedDegS;
     update();
@@ -533,7 +535,9 @@ void ServoWrapper::stop() {
     return;
   }
 
-  cueReturning_ = false;
+  // Freeze. An interrupted return keeps position writes chasing across later
+  // idle updates; the horn is still where the cue left it.
+  cueReturn_.onStop();
   target_ = angle_;
   // A later setTarget starts a fresh slew, not one timed from this stop.
   lastUpdateMs_ = 0;
@@ -560,7 +564,7 @@ void ServoWrapper::cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, u
     shadowSpeedDegS_ = speedDegS_;
     // A joint still going back from an earlier hold is where the cue left it,
     // not where the animation sees it: the animation's joint is at its target.
-    shadowAngle_ = cueReturning_ ? target_ : angle_;
+    shadowAngle_ = cueReturn_.smoothPosition() ? target_ : angle_;
     shadowUpdateMs_ = 0;
   }
 
@@ -582,7 +586,7 @@ void ServoWrapper::cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, u
   // No lower bound: a long `ease` over a short way is a slow speed on purpose.
   speedDegS_ = speed > 0.0f && speed < SERVO_MAX_SPEED_DEG_S ? speed : SERVO_MAX_SPEED_DEG_S;
   cueHeld_ = true;
-  cueReturning_ = false;
+  cueReturn_.end();
   cueArrived_ = false;
   cueUntilRelease_ = holdMs == 0;
   cueHoldMs_ = holdMs;
@@ -598,7 +602,7 @@ void ServoWrapper::cueRelease() {
   speedDegS_ = shadowSpeedDegS_;
   // The step clock may be as old as the hold; the return must not count it.
   lastUpdateMs_ = 0;
-  cueReturning_ = jointMoving_();
+  cueReturn_.beginReturn(jointMoving_());
 }
 
 void ServoWrapper::cueCheckRelease(uint32_t nowMs) {
@@ -691,7 +695,7 @@ void ServoWrapper::update() {
   cueCheckRelease(now);
 
   if (!jointMoving_()) {
-    cueReturning_ = false;
+    cueReturn_.onIdle();
     return;
   }
 
@@ -842,7 +846,7 @@ void ServoWrapper::writeAngle(float angle, bool log, bool electrical) {
 }
 
 void ServoWrapper::snapTo(float angle) {
-  if (cueHeld_ || cueReturning_) {
+  if (cueHeld_ || cueReturn_.smoothPosition()) {
     setPosition(angle);
     return;
   }
