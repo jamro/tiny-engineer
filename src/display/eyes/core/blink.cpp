@@ -119,7 +119,13 @@ void blinkAdvance(uint32_t now) {
           beginClosing(now);
         }
       } else if (static_cast<int32_t>(now - g_nextBlinkMs) >= 0) {
-        startBlinkSequence(now);
+        // Second blink of a double continues this sequence. A new roll
+        // would reset the count and could chain another double.
+        if (g_blinksDone > 0 && g_blinksDone < g_blinksInSequence) {
+          beginClosing(now);
+        } else {
+          startBlinkSequence(now);
+        }
       }
       break;
 
