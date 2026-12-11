@@ -147,7 +147,7 @@ bool wavStreamStart(WavClip clip) {
   return true;
 }
 
-bool wavStreamUpdate() {
+bool wavStreamUpdate(void (*afterChunk)()) {
   if (!g_playing) {
     return false;
   }
@@ -168,6 +168,9 @@ bool wavStreamUpdate() {
       serialLogPrint(def.label);
       serialLogPrintln(" OK");
       return false;
+    }
+    if (afterChunk != nullptr) {
+      afterChunk();
     }
   }
 

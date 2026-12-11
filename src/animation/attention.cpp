@@ -217,6 +217,13 @@ void applyAttentionAudioPose(uint32_t audioElapsed, uint32_t now) {
   servoAt(SERVO_HAND_RIGHT).setNormPosition(handAngle);
 }
 
+// Between I2S chunks. Same direct position writes as welcome: one sample per
+// ~70 ms pump is a jump.
+void refreshAttentionAudioPose() {
+  const uint32_t now = millis();
+  applyAttentionAudioPose(attentionAudioElapsed(now), now);
+}
+
 void enterAwaitInput(uint32_t now) {
   g_attentionPhase = AttentionPhase::AwaitInput;
   g_awaitInputStartedMs = now;
@@ -280,13 +287,16 @@ void updateAttention(uint32_t now) {
       }
       break;
 
-    case AttentionPhase::PlayAudio:
-      applyAttentionAudioPose(attentionAudioElapsed(now), now);
+    case AttentionPhase::PlayAudio: {
+      const bool playing = updateAttentionPlayback(refreshAttentionAudioPose);
+      const uint32_t playedNow = millis();
+      applyAttentionAudioPose(attentionAudioElapsed(playedNow), playedNow);
       updateAllServos();
-      if (!updateAttentionPlayback()) {
-        enterAwaitInput(now);
+      if (!playing) {
+        enterAwaitInput(playedNow);
       }
       break;
+    }
 
     case AttentionPhase::AwaitInput:
       if ((now - g_awaitInputStartedMs) >= anim::NON_CONTINUOUS_HOLD_MS) {
