@@ -57,6 +57,7 @@
     "blurb": "Plug in the modules from the list below. ESP32, servos, screen, and speaker are not included.",
     "buyUrl": "https://www.elecrow.com/tiny-engineer-main-board-open-source-ai-coding-companion.html",
     "buyLabel": "Buy on Elecrow",
+    "stockNote": "First production batch is almost sold out. Next batch around January.",
     "image": "../../media/shop/main-control-board.jpg?v=r1"
   },
   "lanes": [

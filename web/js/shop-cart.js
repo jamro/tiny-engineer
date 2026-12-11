@@ -338,6 +338,9 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
       body.append(disc);
     }
 
+    const foot = document.createElement("div");
+    foot.className = "shop-jlcpcb-foot";
+
     if (board.buyUrl) {
       const actions = document.createElement("div");
       actions.className = "shop-jlcpcb-actions";
@@ -349,8 +352,23 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
       buy.append(board.buyLabel || "Buy on Elecrow");
       appendExternalIcon(buy);
       actions.append(buy);
-      body.append(actions);
+      foot.append(actions);
     }
+
+    if (board.stockNote) {
+      const stock = document.createElement("p");
+      stock.className = "shop-board-stock";
+      board.stockNote.split(/(?<=\.)\s+/).forEach((part, index) => {
+        const line = document.createElement("span");
+        line.className =
+          index === 0 ? "shop-board-stock-lead" : "shop-board-stock-next";
+        line.textContent = part;
+        stock.append(line);
+      });
+      foot.append(stock);
+    }
+
+    if (foot.childElementCount) body.append(foot);
 
     root.append(media, body);
   };

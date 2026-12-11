@@ -3339,8 +3339,9 @@ esp-web-install-button .button,
 
 @media (min-width: 720px) {
   .shop-jlcpcb {
-    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.15fr);
-    gap: 1rem;
+    grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr);
+    align-items: center;
+    gap: 1.25rem;
   }
 }
 
@@ -3353,6 +3354,7 @@ esp-web-install-button .button,
 
 .shop-jlcpcb-media {
   position: relative;
+  aspect-ratio: 5 / 4;
   margin: 0;
   overflow: hidden;
   border-radius: calc(var(--radius) + 2px);
@@ -3370,13 +3372,16 @@ esp-web-install-button .button,
 }
 
 .shop-jlcpcb-media img {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 12rem;
+  min-height: 0;
   object-fit: contain;
   object-position: center;
-  padding: 0.75rem;
+  padding: 0.65rem;
   box-sizing: border-box;
   transition: opacity var(--dur) ease;
 }
@@ -3441,11 +3446,45 @@ esp-web-install-button .button,
   color: var(--muted);
 }
 
+.shop-jlcpcb-foot {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.55rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 0.35rem;
+}
+
 .shop-jlcpcb-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 0.55rem;
+  margin-top: 0;
+}
+
+.shop-board-stock {
+  display: flex;
+  flex-direction: column;
+  gap: 0.12rem;
+  width: auto;
+  max-width: min(18rem, 100%);
+  margin: 0;
+  padding: 0.45rem 0.65rem 0.5rem;
+  border: 1px solid rgba(255, 200, 87, 0.42);
+  border-radius: var(--radius);
+  background: rgba(255, 200, 87, 0.08);
+  font-size: 0.75rem;
+  line-height: 1.35;
+}
+
+.shop-board-stock-lead {
+  color: var(--amber);
+  font-weight: 500;
+}
+
+.shop-board-stock-next {
+  color: var(--muted);
 }
 
 .shop-board-self {
