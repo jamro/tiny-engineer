@@ -121,6 +121,41 @@ void test_stop_then_far_set_target_lands_on_idle() {
   TEST_ASSERT_FALSE(cue.shadowFromTarget());
 }
 
+void test_interrupted_write_away_from_target_keeps_return_until_idle() {
+  CueReturn cue;
+  // cueRelease ran before angle_ updated, so it still saw the animation target.
+  cue.beginReturn(false);
+  TEST_ASSERT_TRUE(CueReturn::releasedInsideWrite(true, false));
+  cue.beginReturn(true);
+
+  TEST_ASSERT_TRUE(cue.smoothPosition());
+  TEST_ASSERT_TRUE(cue.shadowFromTarget());
+  cue.onIdle();
+  TEST_ASSERT_FALSE(cue.smoothPosition());
+  TEST_ASSERT_FALSE(cue.shadowFromTarget());
+}
+
+void test_interrupted_write_still_on_target_stays_off() {
+  CueReturn cue;
+  cue.beginReturn(false);
+  TEST_ASSERT_TRUE(CueReturn::releasedInsideWrite(true, false));
+  cue.beginReturn(false);
+
+  TEST_ASSERT_FALSE(cue.smoothPosition());
+  TEST_ASSERT_FALSE(cue.shadowFromTarget());
+  cue.onIdle();
+  TEST_ASSERT_FALSE(cue.smoothPosition());
+  TEST_ASSERT_FALSE(cue.shadowFromTarget());
+}
+
+void test_write_that_keeps_the_hold_does_not_recompute() {
+  TEST_ASSERT_FALSE(CueReturn::releasedInsideWrite(true, true));
+}
+
+void test_release_before_the_write_does_not_recompute() {
+  TEST_ASSERT_FALSE(CueReturn::releasedInsideWrite(false, false));
+}
+
 void test_far_set_target_drops_shadow_until_position_write() {
   CueReturn cue;
   cue.beginReturn(true);
@@ -146,5 +181,9 @@ int main() {
   RUN_TEST(test_without_return_set_target_and_stop_stay_direct);
   RUN_TEST(test_stop_then_far_set_target_lands_on_idle);
   RUN_TEST(test_far_set_target_drops_shadow_until_position_write);
+  RUN_TEST(test_interrupted_write_away_from_target_keeps_return_until_idle);
+  RUN_TEST(test_interrupted_write_still_on_target_stays_off);
+  RUN_TEST(test_write_that_keeps_the_hold_does_not_recompute);
+  RUN_TEST(test_release_before_the_write_does_not_recompute);
   return UNITY_END();
 }

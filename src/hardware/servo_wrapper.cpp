@@ -823,6 +823,8 @@ bool ServoWrapper::resyncOutput() {
 }
 
 void ServoWrapper::writeAngle(float angle, bool log, bool electrical) {
+  // A fault in either write below releases the cue while angle_ is still old.
+  const bool heldBefore = cueHeld_;
   ensureServoOutput();
   angle = clampAngle(index_, angle, electrical);
 
@@ -844,6 +846,10 @@ void ServoWrapper::writeAngle(float angle, bool log, bool electrical) {
 
   angle_ = angle;
   markPoseDirty();
+
+  if (CueReturn::releasedInsideWrite(heldBefore, cueHeld_)) {
+    cueReturn_.beginReturn(jointMoving_());
+  }
 }
 
 void ServoWrapper::snapTo(float angle) {
