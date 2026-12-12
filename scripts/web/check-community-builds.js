@@ -15,6 +15,11 @@ function fail(message) {
   errors.push(message);
 }
 
+function existsExact(file) {
+  if (!fs.existsSync(file)) return false;
+  return fs.readdirSync(path.dirname(file)).includes(path.basename(file));
+}
+
 function read(rel) {
   return fs.readFileSync(path.join(root, rel), "utf8");
 }
@@ -124,7 +129,7 @@ if (data) {
           fail(`${build.id}: image path escapes web/: ${src}`);
           continue;
         }
-        if (!fs.existsSync(file)) fail(`${build.id}: missing ${src}`);
+        if (!existsExact(file)) fail(`${build.id}: missing ${src}`);
         if (build.placeholder && !src.endsWith(".svg")) {
           fail(`${build.id}: placeholder image must be an SVG, not a photograph (${src})`);
         }
