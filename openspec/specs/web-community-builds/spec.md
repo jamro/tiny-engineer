@@ -7,11 +7,11 @@ Curates community Tiny Engineer builds on the public site so visitors see finish
 ## Requirements
 
 ### Requirement: Homepage community section
-When the gallery is published and at least one non-placeholder build is featured, the homepage MUST show a section titled "Built by the community" after Customise and extend and before the footer. The section MUST include a short introduction. When that condition is false, the homepage MUST omit the section.
+When the gallery is published and at least one non-placeholder build is featured, the homepage MUST show a section titled "Join the community" after Customise and extend and before the footer. The section MUST include a short introduction. When that condition is false, the homepage MUST omit the section.
 
 #### Scenario: Section follows customise
 - **WHEN** the gallery is published and at least one featured build is not a placeholder
-- **THEN** the homepage shows "Built by the community" with a short introduction after Customise and extend and before the footer
+- **THEN** the homepage shows "Join the community" with a short introduction after Customise and extend and before the footer
 
 #### Scenario: Section stays hidden
 - **WHEN** the gallery is not published, or no non-placeholder build is featured
@@ -29,11 +29,15 @@ The homepage section MUST show at most twelve builds. It MUST include only featu
 - **THEN** the homepage section omits it and the gallery page still lists it
 
 ### Requirement: Homepage community calls to action
-The homepage community section MUST offer "Explore community builds" to `/community/`. The homepage row MUST contain only build cards.
+The homepage community section MUST offer "Explore community builds" to `/community/` and "Share your build" to Show and tell, side by side under the row. The homepage row MUST contain only build cards.
 
 #### Scenario: Explore opens the gallery
 - **WHEN** a visitor activates Explore community builds
 - **THEN** the browser navigates to `/community/`
+
+#### Scenario: Share sits beside Explore
+- **WHEN** a visitor activates Share your build under the homepage row
+- **THEN** the browser opens Show and tell
 
 #### Scenario: Homepage row is builds only
 - **WHEN** the homepage community section is shown

@@ -397,7 +397,7 @@ Do not copy any one reference literally.
 
 ### Current
 
-- `/` — full landing (hero + Control it → Build your own → Customise and extend → Built by the community); copy in [`landing-page.md`](landing-page.md). The community section stays hidden while `web/community/builds.json` `published` is false.
+- `/` — full landing (hero + Control it → Build your own → Customise and extend → Join the community); copy in [`landing-page.md`](landing-page.md). The community section stays hidden while `web/community/builds.json` `published` is false.
 - `/community/` — curated community builds. `noindex` and omitted from the header until that flag is true.
 - `/build/flash/` — USB web installer (ESP Web Tools)
 - `/customise/` — tile hub for screens editor, eye styles gallery + optional mods
@@ -468,7 +468,7 @@ Links to:
 
 Photo of the desk set, then three practical doors: bell shortcut, LCD budget, eyes / screens / next mod. CTA to `/customise/`.
 
-#### 8. Built by the community
+#### 8. Join the community
 
 Photo-first cards, same `5 / 4` cover crop as customise tiles. Up to six featured builds. Hidden until the gallery is published. Caption under the photo, including the words "Built by".
 

@@ -46,7 +46,7 @@ Match [`web/STYLE.md` homepage structure](../web/STYLE.md#homepage-structure-whe
 5. Hardware  
 6. Build your own  
 7. Customise and extend  
-8. Built by the community  
+8. Join the community  
 9. Footer  
 
 **Keep / cut / defer** (scored for SWE clarity, demand, funnel, STYLE fit, minimal other-page change):
@@ -344,21 +344,21 @@ One label, one title, short sentences in body color. Bell: you also get a bell b
 
 ---
 
-### 8. Built by the community
+### 8. Join the community
 
-**Intent:** Social proof after the visitor has seen the build path and the ways to change the robot. Hidden until real builds replace the samples.
+**Intent:** Ask the visitor to build a robot and post it, after they have seen the build path and the ways to change the robot. Hidden until real builds replace the samples.
 
-**Section heading:** `Built by the community`
+**Section heading:** `Join the community`
 
 **Supporting line:**
 
-> Finished robots and desk setups from people who built one.
+> Build one from the same files, then post a photo.
 
 **When `published` is false:** do not render the section. Hero **Community builds** stays on Show and tell.
 
 **When `published` is true:** up to twelve featured builds from `web/community/builds.json`, in file order, skipping placeholders. On the homepage they sit in one scrolling row. Previous and next move one card. Cards show the photo, title, description, **Built by**, and one **Original post** link.
 
-**CTAs:** the homepage row is build cards only. Under it, a short social-proof paragraph about finished robots in the row (a first build, a leaving gift, a class desk that plays Snake), then `Build yours.` → `/build/`. After that, `Explore community builds` → `/community/`. On the gallery, the first tile matches a build card and holds `Share your build` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell) and `Build one` → `/build/`. The gallery page keeps the wrapping grid.
+**CTAs:** the homepage row is build cards only. Under it: "Want one of these on your desk?" then `Build it` → `/build/` and ", then post the photo." Beside each other: `Explore community builds` → `/community/` and `Share your build` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell). On the gallery, the first tile matches a build card and holds `Share your build` and `Build one` → `/build/`. The gallery page keeps the wrapping grid.
 
 **Gallery page:** `/community/`. Same cards, with that tile first. While unpublished, the page is `noindex` and says builds are not listed yet.
 

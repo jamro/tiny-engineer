@@ -6,7 +6,7 @@
 (function () {
   const SHOW =
     "https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell";
-  const HOME_LEDE = "Finished robots and desk setups from people who built one.";
+  const HOME_LEDE = "Build one from the same files, then post a photo.";
   const PAGE_LEDE = "A few builds chosen from Show and tell.";
   const QUIET = "Community builds are not listed yet.";
   const BANNER = "Sample content. Not real community builds.";
@@ -82,7 +82,7 @@
     intro.className = "section-intro";
     const h2 = document.createElement("h2");
     h2.id = "community-title";
-    h2.append(icon(root, "i-users", "icon icon-heading"), document.createTextNode("Built by the community"));
+    h2.append(icon(root, "i-users", "icon icon-heading"), document.createTextNode("Join the community"));
     const lede = document.createElement("p");
     lede.className = "section-lede";
     lede.textContent = HOME_LEDE;
@@ -277,12 +277,11 @@
     build.href = root + "build/";
     blank(build);
     build.setAttribute("data-umami-event", "community-build-guide");
-    build.textContent = "Build yours.";
+    build.textContent = "Build it";
     note.append(
-      document.createTextNode(
-        "People have already finished the robots in this row. One was a first build by someone new to coding and PCBs. One was a gift for a coworker who was leaving. Another types starter code in class and plays Snake at a fair. Different colours, same project. They started from the same files. "
-      ),
-      build
+      document.createTextNode("Want one of these on your desk? "),
+      build,
+      document.createTextNode(", then post the photo.")
     );
     const row = document.createElement("div");
     row.className = "cta-row";
@@ -291,7 +290,14 @@
     explore.href = root + "community/";
     blank(explore);
     explore.append(icon(root, "i-users"), document.createTextNode("Explore community builds"));
-    row.appendChild(explore);
+    const share = document.createElement("a");
+    share.className = "btn";
+    share.href = SHOW;
+    blank(share);
+    share.setAttribute("data-umami-event", "community-share");
+    share.setAttribute("data-umami-event-source", "home");
+    share.append(icon(root, "i-users"), document.createTextNode("Share your build"));
+    row.append(explore, share);
     foot.append(note, row);
     return foot;
   }
