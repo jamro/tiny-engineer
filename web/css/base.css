@@ -4517,18 +4517,6 @@ esp-web-install-button .button,
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .community-card,
-  .community-card-media img {
-    transition: none;
-  }
-
-  .page-community .community-card:not(.community-card-cta):hover,
-  .community-card:hover a.community-card-media img {
-    transform: none;
-  }
-}
-
 .community-card:target {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -4641,6 +4629,18 @@ a.community-card-media:hover {
 
 .community-card:hover a.community-card-media img {
   transform: scale(1.04);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .community-card,
+  .community-card-media img {
+    transition: none;
+  }
+
+  .page-community .community-card:not(.community-card-cta):hover,
+  .community-card:hover a.community-card-media img {
+    transform: none;
+  }
 }
 
 .community-card-body {
