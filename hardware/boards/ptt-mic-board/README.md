@@ -12,7 +12,7 @@ PTT button and I2S mic breakout for the Tiny Engineer desk robot.
 
 ## Pin map — J3 ↔ main-control-board J4
 
-J3 is a 1×06 header. Main board **J4** is 12-pin; wire only the nets below (not a 1:1 ribbon). Firmware defaults: `mic_data_pin` = **GP6**, `mic_ptt_pin` = **GP7** ([pinout.md](../../../docs/hardware/pinout.md)).
+J3 is a 1×06 female socket; the cable uses a male 1×06 plug. Main board **J4** is 12-pin; wire only the nets below (not a 1:1 ribbon). Firmware defaults: `mic_data_pin` = **GP6**, `mic_ptt_pin` = **GP7** ([pinout.md](../../../docs/hardware/pinout.md)).
 
 | J3 | Net | → J4 | J4 net |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ J3 is a 1×06 header. Main board **J4** is 12-pin; wire only the nets below (not
 | 5 | `/BCLK` | 9 | `I2S BCLK` |
 | 6 | `/LRC` | 11 | `I2S LRC` |
 
-Do not wire J4 pins 1 (`SERVO_5V`), 2, 4, 6, or 8 for this board. PTT is active-low to `GND` via SWe1; firmware uses internal pull-up.
+Do not wire J4 pins 1 (`SERVO_5V`), 2, 4, 6, or 8 for this board. PTT is active-low to `GND` via SWe1. It works only after [`mic`](../../../docs/api.md#get-settings) is enabled (default **false**); the firmware then enables the internal pull-up on `mic_ptt_pin`.
 
 ## Pin map — DFRobot I2S mic on J1 / J2
 
@@ -38,4 +38,4 @@ Audio needs the [DFRobot I2S Microphone Module](https://www.dfrobot.com/product-
 | J2 | 2 | `+3.3V` | VCC |
 | J2 | 3 | `/SD` | SD |
 
-Set **L/R** on the module per the DFRobot datasheet for the desired mono channel (low = left, high = right). Other 3.3 V I2S MEMS breakouts with the same pad names may fit, but SEN0327 is the supported module.
+Set **L/R** on the module to low (GND) only. The firmware captures the left channel, so high (right) does not provide microphone audio. Other 3.3 V I2S MEMS breakouts with the same pad names may fit, but SEN0327 is the supported module.
