@@ -56,17 +56,26 @@ void applyAudioPose(uint32_t audioElapsed, uint32_t now) {
   float handAngle = anim::WELCOME_HAND_RAISED;
   float headAngle = anim::WELCOME_HEAD_UP;
 
+  // Same full-range travel as the raise. The clip's tail is shorter, so the
+  // drop continues after the audio ends.
   if (audioElapsed < WELCOME_AUDIO_QUESTION_END_MS) {
     handAngle = anim::WELCOME_HAND_RAISED;
-    headAngle = anim::WELCOME_HEAD_UP;
-  } else if (audioElapsed < WELCOME_AUDIO_END_MS) {
+  } else if (WELCOME_AUDIO_END_MS <= WELCOME_AUDIO_QUESTION_END_MS &&
+             audioElapsed >= WELCOME_AUDIO_END_MS) {
+    handAngle = anim::WELCOME_HAND_REST;
+  } else {
     handAngle = easedLerp(
       anim::WELCOME_HAND_RAISED,
       anim::WELCOME_HAND_REST,
       g_welcomeAudioStartMs + WELCOME_AUDIO_QUESTION_END_MS,
-      WELCOME_AUDIO_END_MS - WELCOME_AUDIO_QUESTION_END_MS,
+      RAISE_MS,
       now
     );
+  }
+
+  if (audioElapsed < WELCOME_AUDIO_QUESTION_END_MS) {
+    headAngle = anim::WELCOME_HEAD_UP;
+  } else if (audioElapsed < WELCOME_AUDIO_END_MS) {
     headAngle = easedLerp(
       anim::WELCOME_HEAD_UP,
       anim::WELCOME_HEAD_MID,
@@ -75,7 +84,6 @@ void applyAudioPose(uint32_t audioElapsed, uint32_t now) {
       now
     );
   } else {
-    handAngle = anim::WELCOME_HAND_REST;
     headAngle = anim::WELCOME_HEAD_MID;
   }
 
@@ -100,6 +108,13 @@ void applyAudioPose(uint32_t audioElapsed, uint32_t now) {
 
   servoAt(SERVO_HAND_RIGHT).setNormPosition(handAngle);
   servoAt(SERVO_HEAD).setNormPosition(headAngle);
+}
+
+// Between I2S chunks, so the drop is sampled on the same curve as the raise
+// instead of one jump per ~70 ms pump.
+void refreshWelcomeAudioPose() {
+  const uint32_t now = millis();
+  applyAudioPose(welcomeAudioElapsed(now), now);
 }
 
 void updateWelcomeParkServos() {
@@ -136,12 +151,15 @@ uint32_t welcomeAudioElapsed(uint32_t now) {
   return now - g_welcomeAudioStartMs;
 }
 
-void startWelcome() {
+void startWelcome(uint32_t now) {
   stopAllWavPlayback();
   stopAnimServos();
   parkWelcomeIdlePose();
 
-  g_welcomeStartMs = millis();
+  // The tick that applies a pending welcome already captured `now` before
+  // this call. A fresh millis() would sit ahead of that tick and the unsigned
+  // subtract below would look like the raise had already finished.
+  g_welcomeStartMs = now;
   g_welcomeAudioStartMs = 0;
   g_welcomeAudioStarted = false;
 }
@@ -154,15 +172,24 @@ void updateWelcome(uint32_t now) {
     updateWelcomeParkServos();
     tryStartWelcomeAudio(now, elapsed);
   } else {
-    updateWelcomePlayback();
-    applyAudioPose(welcomeAudioElapsed(now), now);
+    updateWelcomePlayback(refreshWelcomeAudioPose);
+    const uint32_t playedNow = millis();
+    applyAudioPose(welcomeAudioElapsed(playedNow), playedNow);
   }
 
-  if (g_welcomeAudioStarted &&
-      welcomeAudioElapsed(now) >= WELCOME_AUDIO_END_MS) {
-    finishAnimation(now);
-  } else if (!g_welcomeAudioStarted &&
-      elapsed >= RAISE_MS + WELCOME_AUDIO_END_MS) {
+  if (g_welcomeAudioStarted) {
+    const uint32_t playedNow = millis();
+    const uint32_t audioElapsed = welcomeAudioElapsed(playedNow);
+    const bool audioDone = audioElapsed >= WELCOME_AUDIO_END_MS;
+    // No lower window in the cue: finish with the clip. Otherwise wait out
+    // the same travel time as the raise.
+    const bool handDown =
+      WELCOME_AUDIO_END_MS <= WELCOME_AUDIO_QUESTION_END_MS ||
+      audioElapsed >= WELCOME_AUDIO_QUESTION_END_MS + RAISE_MS;
+    if (audioDone && handDown) {
+      finishAnimation(playedNow);
+    }
+  } else if (elapsed >= RAISE_MS + WELCOME_AUDIO_END_MS) {
     finishAnimation(now);
   }
 }

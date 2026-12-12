@@ -304,12 +304,12 @@ bool updateBellPlayback() {
   return wavStreamUpdate();
 }
 
-bool updateWelcomePlayback() {
-  return wavStreamUpdate();
+bool updateWelcomePlayback(void (*afterChunk)()) {
+  return wavStreamUpdate(afterChunk);
 }
 
-bool updateAttentionPlayback() {
-  return wavStreamUpdate();
+bool updateAttentionPlayback(void (*afterChunk)()) {
+  return wavStreamUpdate(afterChunk);
 }
 
 bool updateErrorPlayback() {

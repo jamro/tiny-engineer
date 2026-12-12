@@ -93,8 +93,8 @@ void startRingAt(uint32_t /*nowMs*/) {
   startRing();
 }
 
-void startWelcomeAt(uint32_t /*nowMs*/) {
-  startWelcome();
+void startWelcomeAt(uint32_t nowMs) {
+  startWelcome(nowMs);
 }
 
 void startAttentionAt(uint32_t /*nowMs*/) {
