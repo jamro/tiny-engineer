@@ -18,6 +18,13 @@ public:
     shadowFromTarget_ = jointMoving;
   }
 
+  // A failed PWM write releases the cue before angle_ is stored. True when
+  // this write held the joint on entry and no longer does, so the caller
+  // beginReturn() again from the angle it then records.
+  static bool releasedInsideWrite(bool heldBefore, bool heldAfter) {
+    return heldBefore && !heldAfter;
+  }
+
   void end() {
     smooth_ = false;
     idleHolds_ = false;
