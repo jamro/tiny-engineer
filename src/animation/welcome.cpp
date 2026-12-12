@@ -165,7 +165,7 @@ void startWelcome(uint32_t now) {
 }
 
 void updateWelcome(uint32_t now) {
-  const uint32_t elapsed = now < g_welcomeStartMs ? 0 : now - g_welcomeStartMs;
+  const uint32_t elapsed = now - g_welcomeStartMs;
 
   if (!g_welcomeAudioStarted) {
     applyRaisePose(now);

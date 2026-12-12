@@ -562,9 +562,10 @@ void ServoWrapper::cueMove(float normTarget, uint32_t easeMs, uint32_t holdMs, u
     // where the joint goes back to, unless the animation asks for another.
     shadowTarget_ = target_;
     shadowSpeedDegS_ = speedDegS_;
-    // A joint still going back from an earlier hold is where the cue left it,
-    // not where the animation sees it: the animation's joint is at its target.
-    shadowAngle_ = cueReturn_.smoothPosition() ? target_ : angle_;
+    // Shadow starts at the animation target only when that pose is already
+    // reached (uninterrupted return, or a position write). A chase after a
+    // distant setTarget starts from the horn: the slew has not arrived.
+    shadowAngle_ = cueReturn_.shadowFromTarget() ? target_ : angle_;
     shadowUpdateMs_ = 0;
   }
 
