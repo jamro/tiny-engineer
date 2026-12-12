@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "ptt_mic") (type "KiCad") (uri "${KIPRJMOD}/libraries/footprints/ptt_mic.pretty") (options "") (descr "ptt-mic-board local footprints"))
+)
