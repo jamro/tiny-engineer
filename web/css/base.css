@@ -2390,7 +2390,7 @@ esp-web-install-button .button,
 
   .preview-stack {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--header-stick) + 1rem);
   }
 }
 
@@ -2413,7 +2413,7 @@ esp-web-install-button .button,
   .preview-panel {
     order: -1;
     position: sticky;
-    top: 0;
+    top: var(--header-stick);
     z-index: 2;
     padding: 0.6rem 0.75rem;
   }
@@ -2685,7 +2685,7 @@ esp-web-install-button .button,
 
   .asm-view {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--header-stick) + 1rem);
   }
 }
 

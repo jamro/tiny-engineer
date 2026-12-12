@@ -84,6 +84,8 @@
     if (current) a.setAttribute("aria-current", "page");
     if (link.id === "github") {
       a.className = "nav-github";
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
       a.innerHTML =
         `${icon("i-star")}<span class="nav-github-count" hidden></span><span class="nav-github-label">GitHub</span>`;
     } else {
@@ -95,6 +97,8 @@
   const stars = document.createElement("a");
   stars.className = "nav-stars";
   stars.href = REPO;
+  stars.target = "_blank";
+  stars.rel = "noopener noreferrer";
   stars.hidden = true;
   stars.setAttribute("aria-label", "GitHub");
   stars.innerHTML = `${icon("i-star")}<span class="nav-stars-count" hidden></span>`;
@@ -204,7 +208,7 @@
     closeMenu(true);
   });
 
-  document.addEventListener("pointerdown", (event) => {
+  document.addEventListener("click", (event) => {
     if (toggle.getAttribute("aria-expanded") !== "true") return;
     if (!(event.target instanceof Node) || el.contains(event.target)) return;
     const hit = event.target instanceof Element
@@ -263,6 +267,11 @@
   } else {
     window.addEventListener("resize", layout);
   }
+  const nameQuery = window.matchMedia("(max-width: 22.5rem)");
+  nameQuery.addEventListener("change", () => {
+    forceMeasure = true;
+    layout();
+  });
   document.fonts?.ready?.then(() => {
     forceMeasure = true;
     layout();
