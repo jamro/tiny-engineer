@@ -65,7 +65,7 @@
   brand.href = page === "home" ? "./" : root;
   if (page === "home") brand.setAttribute("aria-current", "page");
   brand.innerHTML =
-    '<span class="brand-mark" aria-hidden="true"></span> Tiny Engineer';
+    '<span class="brand-logo" aria-hidden="true"></span><span class="brand-name">Tiny Engineer</span>';
 
   const nav = document.createElement("nav");
   nav.id = "site-nav";

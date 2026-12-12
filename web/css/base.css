@@ -59,6 +59,7 @@ a:hover {
 }
 
 .brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.65rem;
@@ -84,12 +85,27 @@ a:hover {
   outline-offset: 2px;
 }
 
-.brand-mark {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-dim);
+.brand-logo {
+  width: 4.05rem;
+  height: 1.8rem;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: url("../media/tiny-engineer-logo.svg") center / contain no-repeat;
+  mask: url("../media/tiny-engineer-logo.svg") center / contain no-repeat;
+}
+
+@media (max-width: 22.5rem) {
+  .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
 .nav {
