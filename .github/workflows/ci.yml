@@ -86,6 +86,8 @@ jobs:
           node scripts/expressions/test-assets.js
       - name: Check integration map copies
         run: node scripts/integrations/sync-maps.js --check
+      - name: Check community builds
+        run: node scripts/web/check-community-builds.js
       - name: Lint and test web UI
         run: |
           npm ci --prefix ui

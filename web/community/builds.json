@@ -1,0 +1,419 @@
+{
+  "published": true,
+  "builds": [
+    {
+      "id": "loncaster",
+      "featured": true,
+      "title": "Black and gold desk",
+      "description": "Finished robot with a gold head on a black base.",
+      "author": {
+        "username": "Loncaster",
+        "profileUrl": "https://github.com/Loncaster"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-20159367",
+      "publishedAt": "2026-12-05",
+      "cover": {
+        "src": "media/community/loncaster.jpg",
+        "alt": "Tiny Engineer robot with a gold head and blue eyes, sitting on a black desk next to a laptop.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "michaeineumann",
+      "featured": true,
+      "title": "Orange desk, taller lamp",
+      "description": "Perfboard instead of the PCB. Lamp extended to 40 mm.",
+      "author": {
+        "username": "MichaeINeumann",
+        "profileUrl": "https://github.com/MichaeINeumann"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-20146693",
+      "publishedAt": "2026-12-04",
+      "cover": {
+        "src": "media/community/michaeineumann.jpg",
+        "alt": "Orange and black Tiny Engineer robot with blue eyes, a laptop, and a glowing lamp on the desk.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "prochac",
+      "featured": true,
+      "title": "Red and blue desk",
+      "description": "Spare filament. Custom emblem from an image.",
+      "author": {
+        "username": "prochac",
+        "profileUrl": "https://github.com/prochac"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19781907",
+      "publishedAt": "2026-11-20",
+      "cover": {
+        "src": "media/community/prochac.jpg",
+        "alt": "Red and blue Tiny Engineer robot with a custom winged emblem on a blue desk.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "victorradu",
+      "featured": true,
+      "title": "Yellow desk, lit screen",
+      "description": "SuperMini build with a lit screen and calendar reminders.",
+      "author": {
+        "username": "victorRadu",
+        "profileUrl": "https://github.com/victorRadu"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19774155",
+      "publishedAt": "2026-11-20",
+      "cover": {
+        "src": "media/community/victoradu.jpg",
+        "alt": "Yellow Tiny Engineer robot at a desk, with a lit lamp and a glowing laptop screen.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "chuisman689",
+      "featured": true,
+      "title": "Orange on a black desk",
+      "description": "Their first Tiny Engineer, from someone new to coding and PCBs.",
+      "author": {
+        "username": "chuisman689",
+        "profileUrl": "https://github.com/chuisman689"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19378502",
+      "publishedAt": "2026-11-03",
+      "cover": {
+        "src": "media/community/chuisman689.jpg",
+        "alt": "Orange Tiny Engineer robot on a black desk, with a glowing red button.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "ross-lo-1",
+      "featured": true,
+      "title": "Grey robot, fox cap",
+      "description": "Colour screen in the laptop, under a black fox cap.",
+      "author": {
+        "username": "Ross-Lo",
+        "profileUrl": "https://github.com/Ross-Lo"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/100#discussion-11212533",
+      "publishedAt": "2026-11-03",
+      "cover": {
+        "src": "media/community/ross-lo_1.jpg",
+        "alt": "Grey Tiny Engineer in a black cap with a fox logo, at a laptop.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "ross-lo-2",
+      "featured": true,
+      "title": "Santa hat",
+      "description": "Grey robot in a red Santa hat.",
+      "author": {
+        "username": "Ross-Lo",
+        "profileUrl": "https://github.com/Ross-Lo"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/100#discussion-11212533",
+      "publishedAt": "2026-11-03",
+      "cover": {
+        "src": "media/community/ross-lo_2.jpg",
+        "alt": "Grey Tiny Engineer wearing a red Santa hat beside a lit lamp.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "nntin",
+      "featured": true,
+      "title": "Translucent body",
+      "description": "Controller board in front of a translucent body.",
+      "author": {
+        "username": "NNTin",
+        "profileUrl": "https://github.com/NNTin"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19334848",
+      "publishedAt": "2026-11-01",
+      "cover": {
+        "src": "media/community/nntin.jpg",
+        "alt": "Tiny Engineer robot with a translucent body and blue eyes, controller board in front.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "schnasps",
+      "featured": true,
+      "title": "Yellow robot, blue desk",
+      "description": "Gold AI emblem on a blue desk.",
+      "author": {
+        "username": "Schnasps",
+        "profileUrl": "https://www.thingiverse.com/Schnasps/designs"
+      },
+      "discussionUrl": "https://www.thingiverse.com/make:1268686",
+      "publishedAt": "2026-10-26",
+      "cover": {
+        "src": "media/community/schnasps.jpg",
+        "alt": "Yellow Tiny Engineer on a blue desk with a gold AI emblem.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "rw-hex",
+      "featured": true,
+      "title": "White robot, copper top",
+      "description": "Modular electronics. Voice lines from a desktop script.",
+      "author": {
+        "username": "rw-hex",
+        "profileUrl": "https://github.com/rw-hex"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19085266",
+      "publishedAt": "2026-10-21",
+      "cover": {
+        "src": "media/community/rw-hex.jpg",
+        "alt": "White Tiny Engineer robot on a copper and black desk, with a red emblem and a lit lamp.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "lepgithub",
+      "featured": true,
+      "title": "Red robot, white emblem",
+      "description": "Modular SG90 build. USB-C power, no custom PCB.",
+      "author": {
+        "username": "lepgithub",
+        "profileUrl": "https://github.com/lepgithub"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19080254",
+      "publishedAt": "2026-10-20",
+      "cover": {
+        "src": "media/community/lepgithub.jpg",
+        "alt": "Red Tiny Engineer robot with a white laptop and a white emblem on a black desk.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "alvinwalker314-1",
+      "featured": true,
+      "title": "OLED head on the bench",
+      "description": "Head for a standard OLED. Wired on a breadboard.",
+      "author": {
+        "username": "alvinwalker314",
+        "profileUrl": "https://github.com/alvinwalker314"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19023852",
+      "publishedAt": "2026-10-18",
+      "cover": {
+        "src": "media/community/alvinwalker314_1.jpg",
+        "alt": "Light blue Tiny Engineer with an OLED screen for a face, wired to a breadboard.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "alvinwalker314-2",
+      "featured": true,
+      "title": "Yellow desk, MG90S",
+      "description": "Base build with MG90S servos and a printed desk bottom.",
+      "author": {
+        "username": "alvinwalker314",
+        "profileUrl": "https://github.com/alvinwalker314"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19023852",
+      "publishedAt": "2026-10-18",
+      "cover": {
+        "src": "media/community/alvinwalker314_2.jpg",
+        "alt": "Yellow Tiny Engineer robot on a black desk, with MG90S servos and a lit lamp.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "timsv650s",
+      "featured": true,
+      "title": "Yellow robot, AI emblem",
+      "description": "Yellow robot on a black desk with a yellow AI emblem.",
+      "author": {
+        "username": "timsv650s",
+        "profileUrl": "https://www.thingiverse.com/timsv650s/designs"
+      },
+      "discussionUrl": "https://www.thingiverse.com/make:1268128",
+      "publishedAt": "2026-10-13",
+      "cover": {
+        "src": "media/community/timsv650s.jpg",
+        "alt": "Yellow Tiny Engineer on a black desk with a yellow AI emblem.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "jamro-1",
+      "featured": true,
+      "title": "Pumpkin head",
+      "description": "Halloween desk with a pumpkin head and a lantern.",
+      "author": {
+        "username": "Jamro",
+        "profileUrl": "https://github.com/jamro"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-18883212",
+      "publishedAt": "2026-10-12",
+      "cover": {
+        "src": "media/community/jamro_1.jpg",
+        "alt": "Tiny Engineer with a pumpkin head at a Halloween desk, with small pumpkins and a lantern.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "jamro-2",
+      "featured": true,
+      "title": "White head, red desk",
+      "description": "Red desk with a white head and an ES9051.",
+      "author": {
+        "username": "Jamro",
+        "profileUrl": "https://github.com/jamro"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-18883212",
+      "publishedAt": "2026-10-12",
+      "cover": {
+        "src": "media/community/jamro_2.jpg",
+        "alt": "Close-up of a white and red Tiny Engineer with an ES9051 servo and a white lamp.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "pauldub",
+      "featured": true,
+      "title": "Lilac on a black desk",
+      "description": "Lilac body with a dual-color head.",
+      "author": {
+        "username": "pauldub",
+        "profileUrl": "https://github.com/pauldub"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-18882531",
+      "publishedAt": "2026-10-12",
+      "cover": {
+        "src": "media/community/pauldub.jpg",
+        "alt": "Lilac Tiny Engineer robot typing on a black desk.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "job090899",
+      "featured": true,
+      "title": "Grey robot, Snake box",
+      "description": "Types starter code in class and plays Snake at fairs.",
+      "author": {
+        "username": "JoB090899",
+        "profileUrl": "https://www.thingiverse.com/JoB090899/designs"
+      },
+      "discussionUrl": "https://www.thingiverse.com/make:1268037",
+      "publishedAt": "2026-10-11",
+      "cover": {
+        "src": "media/community/job090899.jpg",
+        "alt": "Grey Tiny Engineer with lit eyes beside a white Snake arcade.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "ncodaharmless",
+      "featured": true,
+      "title": "Lime and cyan desk",
+      "description": "Lime head and laptop, cyan lamp on a black desk.",
+      "author": {
+        "username": "ncodaharmless",
+        "profileUrl": "https://github.com/ncodaharmless"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-18804786",
+      "publishedAt": "2026-10-08",
+      "cover": {
+        "src": "media/community/ncodaharmless.jpg",
+        "alt": "Tiny Engineer with a lime head and laptop, a cyan lamp, and a cyan emblem on a black desk.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "giraffcontest",
+      "featured": true,
+      "title": "Eliza on the laptop",
+      "description": "Printed screen shows an Eliza terminal.",
+      "author": {
+        "username": "giraffcontest",
+        "profileUrl": "https://github.com/giraffcontest"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-18741594",
+      "publishedAt": "2026-10-04",
+      "cover": {
+        "src": "media/community/giraffcontest.jpg",
+        "alt": "Close-up of a Tiny Engineer laptop with a printed Eliza terminal on the screen.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "mechazawa",
+      "featured": true,
+      "title": "Orange robot, green desk",
+      "description": "Built as a gift for a leaving coworker.",
+      "author": {
+        "username": "Mechazawa",
+        "profileUrl": "https://github.com/Mechazawa"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-18720965",
+      "publishedAt": "2026-10-02",
+      "cover": {
+        "src": "media/community/mechazawa.jpg",
+        "alt": "Orange Tiny Engineer robot typing on a green desk.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "jdaielin",
+      "featured": true,
+      "title": "Cream robot, black desk",
+      "description": "Cream robot on a black desk with a cream AI emblem.",
+      "author": {
+        "username": "JdaieLin",
+        "profileUrl": "https://github.com/JdaieLin"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/47#discussion-10877425",
+      "publishedAt": "2026-09-24",
+      "cover": {
+        "src": "media/community/jdaielin.jpg",
+        "alt": "Cream Tiny Engineer on a black desk with a cream AI emblem.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "jtruland",
+      "featured": true,
+      "title": "Red robot, lit eyes",
+      "description": "First community build shared.",
+      "author": {
+        "username": "jtruland",
+        "profileUrl": "https://github.com/jtruland"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussion-10725080",
+      "publishedAt": "2026-09-21",
+      "cover": {
+        "src": "media/community/jtruland.jpg",
+        "alt": "Red Tiny Engineer robot with lit eyes on a black desk.",
+        "width": 1200,
+        "height": 960
+      }
+    }
+  ]
+}

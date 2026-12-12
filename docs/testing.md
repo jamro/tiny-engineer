@@ -44,6 +44,14 @@ npm run format --prefix ui   # apply Prettier
 
 `npm test` runs [Vitest](https://vitest.dev/) in jsdom: each test renders the app with [Testing Library](https://testing-library.com/docs/preact-testing-library/intro/) and drives it against a fake robot that stubs `fetch` and records requests ([`ui/test/robot.tsx`](../ui/test/robot.tsx)). The tests cover the auth gate, config saving and access-token handling, the staged WiFi network list, the servo page range hint, and the setup wizard (servos hub, skip/assembly/guided calibration, what each step saves, LED order validation).
 
+## Public site
+
+`web/community/builds.json` stays in step with the homepage hero, the gallery `noindex` tag, and `COMMUNITY_PUBLISHED` in `web/js/site-header.js`. Placeholder entries must keep sample copy and SVG images.
+
+```bash
+node scripts/web/check-community-builds.js
+```
+
 ## Packages
 
 Node 18+. No robot.
