@@ -4,6 +4,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html {
   color-scheme: dark;
 }
@@ -41,52 +45,238 @@ a:hover {
 .site-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  padding: 0.5rem 0 1rem;
+  justify-content: flex-start;
+  flex-wrap: nowrap;
+  gap: 0.35rem 0.75rem;
+  padding: 0.35rem 0;
   border-bottom: 1px solid var(--border);
   margin-bottom: 1.75rem;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
 }
 
 .brand {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.65rem;
+  min-height: 2.75rem;
+  margin-right: auto;
   color: var(--text);
   text-decoration: none;
   font-weight: 600;
   letter-spacing: 0.02em;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .brand:hover {
   text-decoration: none;
 }
 
-.brand-mark {
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-dim);
+.brand:focus-visible,
+.nav a:focus-visible,
+.nav-stars:focus-visible,
+.nav-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.brand-logo {
+  width: 4.05rem;
+  height: 1.8rem;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: url("../media/tiny-engineer-logo.svg") center / contain no-repeat;
+  mask: url("../media/tiny-engineer-logo.svg") center / contain no-repeat;
+}
+
+@media (max-width: 22.5rem) {
+  .brand-name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
 }
 
 .nav {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: 0.35rem 0.85rem;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  min-width: 0;
   font-size: 0.9rem;
+  flex-shrink: 0;
 }
 
 .nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: var(--radius);
   color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav a:hover {
+  color: var(--text);
+  background: var(--raised);
   text-decoration: none;
 }
 
-.nav a:hover,
 .nav a[aria-current="page"] {
   color: var(--text);
+  background: var(--accent-dim);
+  font-weight: 600;
+}
+
+.nav a.nav-github {
+  border: 1px solid var(--border);
+  background: var(--panel);
+  color: var(--text);
+}
+
+.nav a.nav-github:hover {
+  border-color: var(--border-strong);
+  background: var(--raised);
+  color: var(--text);
+}
+
+.nav-github .icon,
+.nav-stars .icon,
+.nav-toggle .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.nav-github-count,
+.nav-stars-count {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-stars {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex-shrink: 0;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-stars:hover {
+  border-color: var(--border-strong);
+  background: var(--raised);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.nav-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  cursor: pointer;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+}
+
+.nav-toggle:hover {
+  border-color: #55554c;
+}
+
+.nav-toggle:active {
+  transform: translateY(1px);
+}
+
+.site-header.is-collapsed {
+  flex-wrap: wrap;
+}
+
+.site-header.is-collapsed .nav {
+  order: 4;
+  flex: 1 0 100%;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  margin-top: 0.25rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid var(--border);
+  max-height: calc(100vh - 4.5rem);
+  max-height: calc(100dvh - 4.5rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.site-header.is-collapsed .nav a {
+  width: 100%;
+}
+
+.site-header.is-collapsed .nav a.nav-github {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+
+.site-header.is-collapsed .nav a.nav-github:hover {
+  background: var(--raised);
+  color: var(--text);
+}
+
+.site-header.is-collapsed .nav-github .icon,
+.site-header.is-collapsed .nav-github-count {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header.is-collapsed .nav:not([hidden]) {
+    animation: site-nav-in var(--dur) var(--ease-mech);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-toggle:active {
+    transform: none;
+  }
+}
+
+@keyframes site-nav-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* Customise hub tiles */
@@ -2200,7 +2390,7 @@ esp-web-install-button .button,
 
   .preview-stack {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--header-stick) + 1rem);
   }
 }
 
@@ -2223,7 +2413,7 @@ esp-web-install-button .button,
   .preview-panel {
     order: -1;
     position: sticky;
-    top: 0;
+    top: var(--header-stick);
     z-index: 2;
     padding: 0.6rem 0.75rem;
   }
@@ -2495,7 +2685,7 @@ esp-web-install-button .button,
 
   .asm-view {
     position: sticky;
-    top: 1rem;
+    top: calc(var(--header-stick) + 1rem);
   }
 }
 
@@ -4523,21 +4713,33 @@ esp-web-install-button .button,
 }
 
 .community-card-cta {
+  align-items: center;
+  justify-content: center;
+  gap: 1.15rem;
+  height: auto;
   border: 0;
   border-radius: 0;
   background: transparent;
   overflow: visible;
   box-shadow: none;
+  text-align: center;
+}
+
+/* One column: keep a photo-sized frame so the copy can sit in the middle. */
+@media (max-width: 639px) {
+  .community-card-cta {
+    aspect-ratio: 5 / 4;
+  }
 }
 
 .community-card-cta-lead {
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
+  align-items: center;
+  justify-content: center;
   gap: 0.7rem;
-  aspect-ratio: 5 / 4;
   margin: 0;
-  padding: 0 0 1.15rem;
+  padding: 0;
   background: transparent;
   border: 0;
 }
@@ -4561,9 +4763,9 @@ esp-web-install-button .button,
 
 .community-card-cta .cta-row {
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
   gap: 0.85rem;
-  width: 100%;
+  width: auto;
   padding: 0;
 }
 

@@ -91,7 +91,11 @@ Links (same set every page; `aria-current` from `data-page`):
   - Halloween tile → `mods/halloween/README.md` on GitHub
   - Bell button tile → `mods/bell_button/README.md` on GitHub
   - LCD cabinet tile → `mods/lcd_cabinet/README.md` on GitHub
-- GitHub → repo root
+- GitHub → repo root, with a star-count badge on the link
+
+The bar stays one row. A `ResizeObserver` on the header measures that column. When the links do not fit, they move into a Menu panel under the bar (44px targets, Escape and a click outside close it). The GitHub star badge stays on the row. Adding a link to `LINKS` uses the same measure; there is no fixed breakpoint.
+
+The count is `stargazers_count` from `https://api.github.com/repos/jamro/tiny-engineer`, cached in `sessionStorage` for the tab session. Below 1000 it is the raw number; from 1000 it is a short form such as `1.2k`. If the request fails, the link keeps the star icon and the word GitHub, with no placeholder number.
 
 **Community** (`/community/`) is added after Customise and before GitHub only when `web/community/builds.json` has `"published": true` and `COMMUNITY_PUBLISHED` in `web/js/site-header.js` is `true`. While that flag is false, the header omits the link. `scripts/web/check-community-builds.js` fails if the flag, the hero href, and the gallery `noindex` tag disagree.
 
