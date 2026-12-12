@@ -405,7 +405,7 @@ Do not copy any one reference literally.
 - `/customise/eyes/` — OLED eye style gallery (classic / kaomoji / dots / kawaii); canvas previews in `js/eyes-preview.js`
 - `/build/assembly/` — interactive 3D assembly viewer
 
-**Site header:** do not hand-edit nav links per page. Use [`js/site-header.js`](js/site-header.js) (`data-page` + `data-root`). Canonical link set documented in [`landing-page.md`](landing-page.md#nav-canonical). Links that do not fit the column collapse into a Menu panel; the GitHub star count stays on the bar.
+**Site header:** do not hand-edit nav links per page. Use [`js/site-header.js`](js/site-header.js) (`data-page` + `data-root`). Canonical link set documented in [`landing-page.md`](landing-page.md#nav-canonical). Links that do not fit the column collapse into a Menu panel; the GitHub star count stays on the bar. The tab icon is [`favicon.svg`](favicon.svg), the gear cropped from the logo, not a second mark redrawn per size.
 
 ### Homepage structure
 
