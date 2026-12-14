@@ -88,9 +88,10 @@ Links (same set every page; `aria-current` from `data-page`):
 - Customise → `/customise/` tile hub (also current on `/customise/screens/` and `/customise/eyes/`)
   - Screens tile → `/customise/screens/`
   - Eye styles tile → `/customise/eyes/`
-  - Halloween tile → `mods/halloween/README.md` on GitHub
+  - Magnetic hats tile → `mods/magnetic_hats/README.md` on GitHub
   - Bell button tile → `mods/bell_button/README.md` on GitHub
   - LCD cabinet tile → `mods/lcd_cabinet/README.md` on GitHub
+  - Halloween tile → `mods/halloween/README.md` on GitHub
 - GitHub → repo root, with a star-count badge on the link
 
 The bar stays one row. A `ResizeObserver` on the header measures that column. When the links do not fit, they move into a Menu panel under the bar (44px targets, Escape and a click outside close it). The GitHub star badge stays on the row. Adding a link to `LINKS` uses the same measure; there is no fixed breakpoint.
