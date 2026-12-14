@@ -25,6 +25,8 @@ DESELECT_ALL_ID = 'deselect_all'
 EXPORT_3MF_ID = 'export_3mf'
 EXPORT_STL_ID = 'export_stl'
 EXPORT_STEP_ID = 'export_step'
+EXPORT_GENERIC_ID = 'export_generic'
+GENERIC_DIR = 'all'
 PARTS_VISIBLE_ROWS = 12
 
 _handlers = []
@@ -311,6 +313,7 @@ def _build_dialog(inputs, servos, children):
     servo_group = inputs.addGroupCommandInput('servos_group', 'Servos')
     servo_group.isExpanded = True
     servo_children = servo_group.children
+    servo_children.addBoolValueInput(EXPORT_GENERIC_ID, 'generic', True, '', False)
     servo_checks = []
     for index, (name, data) in enumerate(servos.items()):
         check_id = f'servo_check_{index}'
@@ -377,6 +380,11 @@ def _selected_parts(inputs, part_checks):
     return selected
 
 
+def _generic_on(inputs):
+    check = _bool_input(inputs, EXPORT_GENERIC_ID)
+    return bool(check and check.value)
+
+
 def _selected_formats(inputs):
     want_3mf = _bool_input(inputs, EXPORT_3MF_ID)
     want_stl = _bool_input(inputs, EXPORT_STL_ID)
@@ -411,6 +419,62 @@ def _prepare_visibility(geometry, children, layout_component):
     return occ_state, body_state, folder_on, layout_state
 
 
+def _skip_export_pass(errors, message, step_index, part_count, total_steps, progress):
+    errors.append(message)
+    step_index += part_count
+    progress.progressValue = min(step_index, total_steps)
+    return step_index
+
+
+def _export_part_set(
+    progress,
+    export_mgr,
+    geometry,
+    all_children,
+    export_parts,
+    label,
+    stl_dir,
+    c3mf_dir,
+    step_dir,
+    want_stl,
+    want_3mf,
+    want_step,
+    step_index,
+):
+    exported = 0
+    errors = []
+    cancelled = False
+    for occ, display in export_parts:
+        adsk.doEvents()
+        if progress.wasCancelled:
+            cancelled = True
+            break
+
+        progress.progressValue = step_index
+        progress.message = f'{label}: {display} (%v / %m)'
+        step_index += 1
+
+        _set_child_visible(all_children, occ)
+        part_errors = _export_part_formats(
+            export_mgr,
+            geometry,
+            display,
+            stl_dir,
+            c3mf_dir,
+            step_dir,
+            want_stl,
+            want_3mf,
+            want_step,
+        )
+        if part_errors:
+            errors.extend(f'{label}/{msg}' for msg in part_errors)
+        else:
+            exported += 1
+        occ.isLightBulbOn = False
+        adsk.doEvents()
+    return exported, errors, cancelled, step_index
+
+
 def _export_parts(inputs, servos, servo_checks, part_checks, all_children):
     design = adsk.fusion.Design.cast(app.activeProduct)
     if not design:
@@ -420,9 +484,10 @@ def _export_parts(inputs, servos, servo_checks, part_checks, all_children):
     selected_servos = _selected_servos(inputs, servo_checks)
     selected_parts = _selected_parts(inputs, part_checks)
     want_3mf, want_stl, want_step = _selected_formats(inputs)
+    generic_on = _generic_on(inputs)
 
-    if not selected_servos:
-        ui.messageBox('Select at least one servo.')
+    if not selected_servos and not generic_on:
+        ui.messageBox('Select at least one servo or generic.')
         return
     if not selected_parts:
         ui.messageBox('Select at least one part.')
@@ -451,7 +516,8 @@ def _export_parts(inputs, servos, servo_checks, part_checks, all_children):
     cancelled = False
     export_roots = []
 
-    total_steps = len(selected_servos) * len(export_parts)
+    pass_count = len(selected_servos) + (1 if generic_on else 0)
+    total_steps = pass_count * len(export_parts)
     progress = ui.createProgressDialog()
     progress.isBackgroundTranslucent = False
     progress.isCancelButtonShown = True
@@ -464,8 +530,45 @@ def _export_parts(inputs, servos, servo_checks, part_checks, all_children):
             'Tiny Engineer Parts Exporter', 'Exporting %v / %m', 0, total_steps, 1
         )
         step_index = 0
+        part_count = len(export_parts)
+
+        if generic_on:
+            adsk.doEvents()
+            if progress.wasCancelled:
+                cancelled = True
+            else:
+                if not visibility_ready:
+                    occ_state, body_state, folder_on, layout_state = (
+                        _prepare_visibility(geometry, all_children, layout_component)
+                    )
+                    visibility_ready = True
+
+                generic_root, stl_dir, c3mf_dir, step_dir = _export_dirs(
+                    folder, GENERIC_DIR, want_stl, want_3mf, want_step
+                )
+                export_roots.append(generic_root)
+                added, pass_errors, cancelled, step_index = _export_part_set(
+                    progress,
+                    export_mgr,
+                    geometry,
+                    all_children,
+                    export_parts,
+                    GENERIC_DIR,
+                    stl_dir,
+                    c3mf_dir,
+                    step_dir,
+                    want_stl,
+                    want_3mf,
+                    want_step,
+                    step_index,
+                )
+                exported += added
+                errors.extend(pass_errors)
 
         for servo_name, servo_data in selected_servos:
+            if cancelled:
+                break
+
             adsk.doEvents()
             if progress.wasCancelled:
                 cancelled = True
@@ -473,18 +576,39 @@ def _export_parts(inputs, servos, servo_checks, part_checks, all_children):
 
             raw_id = (servo_data.get(servo.SERVO_ID_PARAM) or '').strip()
             if not raw_id:
-                errors.append(f'{servo_name}: missing servo_id')
-                step_index += len(export_parts)
-                progress.progressValue = min(step_index, total_steps)
-                continue
-
-            if not servo._apply_servo(design, servo_data, show_errors=False):
-                errors.append(f'{servo_name}: failed to apply parameters')
-                step_index += len(export_parts)
-                progress.progressValue = min(step_index, total_steps)
+                step_index = _skip_export_pass(
+                    errors,
+                    f'{servo_name}: missing servo_id',
+                    step_index,
+                    part_count,
+                    total_steps,
+                    progress,
+                )
                 continue
 
             servo_id = _safe_filename(raw_id)
+            if servo_id == GENERIC_DIR:
+                step_index = _skip_export_pass(
+                    errors,
+                    f'{servo_name}: servo_id "{GENERIC_DIR}" is reserved',
+                    step_index,
+                    part_count,
+                    total_steps,
+                    progress,
+                )
+                continue
+
+            if not servo._apply_servo(design, servo_data, show_errors=False):
+                step_index = _skip_export_pass(
+                    errors,
+                    f'{servo_name}: failed to apply parameters',
+                    step_index,
+                    part_count,
+                    total_steps,
+                    progress,
+                )
+                continue
+
             servo_dir, stl_dir, c3mf_dir, step_dir = _export_dirs(
                 folder, servo_id, want_stl, want_3mf, want_step
             )
@@ -492,44 +616,28 @@ def _export_parts(inputs, servos, servo_checks, part_checks, all_children):
             export_roots.append(servo_dir)
 
             if not visibility_ready:
-                occ_state, body_state, folder_on, layout_state = _prepare_visibility(
-                    geometry, all_children, layout_component
+                occ_state, body_state, folder_on, layout_state = (
+                    _prepare_visibility(geometry, all_children, layout_component)
                 )
                 visibility_ready = True
 
-            for occ, display in export_parts:
-                adsk.doEvents()
-                if progress.wasCancelled:
-                    cancelled = True
-                    break
-
-                progress.progressValue = step_index
-                progress.message = f'{servo_id}: {display} (%v / %m)'
-                step_index += 1
-
-                _set_child_visible(all_children, occ)
-                part_errors = _export_part_formats(
-                    export_mgr,
-                    geometry,
-                    display,
-                    stl_dir,
-                    c3mf_dir,
-                    step_dir,
-                    want_stl,
-                    want_3mf,
-                    want_step,
-                )
-                if part_errors:
-                    errors.extend(
-                        f'{servo_id}/{msg}' for msg in part_errors
-                    )
-                else:
-                    exported += 1
-                occ.isLightBulbOn = False
-                adsk.doEvents()
-
-            if cancelled:
-                break
+            added, pass_errors, cancelled, step_index = _export_part_set(
+                progress,
+                export_mgr,
+                geometry,
+                all_children,
+                export_parts,
+                servo_id,
+                stl_dir,
+                c3mf_dir,
+                step_dir,
+                want_stl,
+                want_3mf,
+                want_step,
+                step_index,
+            )
+            exported += added
+            errors.extend(pass_errors)
 
         if not cancelled:
             progress.progressValue = total_steps

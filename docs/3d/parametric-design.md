@@ -147,15 +147,23 @@ The command reads [`servos.json`](../../3d_models/fusion/TinyEngineerTools/servo
 
 #### Tiny Engineer Parts Exporter
 
-A command dialog asks what to export (all checkboxes **on** by default):
+A command dialog asks what to export:
 
-* **Servos** — each preset in [`servos.json`](../../3d_models/fusion/TinyEngineerTools/servos.json)
-* **Parts** — each direct `PRINT_LAYOUT` child in a scrollable table, with **Select all** / **Deselect all**
-* **Formats** — `3MF`, `STL`, `STEP`
+* **Servos** — a `generic` checkbox (**off** by default) plus each preset in [`servos.json`](../../3d_models/fusion/TinyEngineerTools/servos.json) (**on** by default)
+* **Parts** — each direct `PRINT_LAYOUT` child in a scrollable table, with **Select all** / **Deselect all** (on by default)
+* **Formats** — `3MF`, `STL`, `STEP` (on by default)
 
-Then choose an export folder.
+Then choose an export folder. The run needs `generic` or at least one preset, at least one part, and at least one format.
 
-For each selected servo the add-in applies that preset’s parameters, then exports each selected part separately. For each part it temporarily hides the others, keeps that child visible in its saved print orientation, and writes the checked formats under that servo’s folder:
+When `generic` is checked, the add-in does not apply a servo preset. It exports each selected part from the open design and writes the checked formats under `all/`:
+
+* `all/3mf/{name}.3mf` (if 3MF selected)
+* `all/stl/{name}.stl` binary STL (if STL selected)
+* `all/step/{name}.step` STEP CAD via File → Export (if STEP selected)
+
+`all/` has no README. `generic` keeps the servo parameters already in the open design.
+
+When `generic` and one or more presets are checked, `all/` is written first. Then, for each selected servo, the add-in applies that preset’s parameters and exports each selected part separately. For each part it temporarily hides the others, keeps that child visible in its saved print orientation, and writes the checked formats under that servo’s folder:
 
 * `{servo_id}/3mf/{name}.3mf` (if 3MF selected)
 * `{servo_id}/stl/{name}.stl` binary STL (if STL selected)
