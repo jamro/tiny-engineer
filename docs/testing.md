@@ -50,7 +50,10 @@ npm run format --prefix ui   # apply Prettier
 
 ```bash
 node scripts/web/check-community-builds.js
+node scripts/web/check-gallery.js
 ```
+
+`web/gallery/photos.json` lists originals under `web/media/gallery/` and a JPEG thumb under `web/media/gallery-thumbs/`. Each `src` is a jpeg, png, or webp in that folder. `width` and `height`, when set, match the original. `thumb`, `thumbWidth`, and `thumbHeight` are required and match the thumb, which is 5:4 and no larger than 1200×960 or the original. The lightbox serves the original as stored.
 
 ## Packages
 

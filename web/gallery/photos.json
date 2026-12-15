@@ -1,0 +1,174 @@
+{
+  "photos": [
+    {
+      "src": "media/gallery/tiny-engineer-closeup.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-closeup.jpg",
+      "alt": "Close-up of a red Tiny Engineer: black hand over the chest, blue eyes on the head, and a red button on the desk.",
+      "caption": "Close-up",
+      "width": 1671,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-desktop.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-desktop.jpg",
+      "alt": "Orange Tiny Engineer on a wooden desk in front of a monitor showing code, next to a Logitech webcam and a round speaker.",
+      "caption": "At the monitor",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-red-and-white.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-red-and-white.jpg",
+      "alt": "Red and white Tiny Engineer with blue eyes, at a red desk with a white laptop, a white mug, and a white joystick. The desk front has a white winged AI gear.",
+      "caption": "Red and white",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-red-and-white-2.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-red-and-white-2.jpg",
+      "alt": "Red and white Tiny Engineer from above, back panel open, red arms on a white keyboard, with a white joystick, a white mug, and a small eye on the red desk.",
+      "caption": "From above",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-custom-eyes.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-custom-eyes.jpg",
+      "alt": "Red Tiny Engineer with a custom face — a dot, a smile, and a square — beside a red laptop, a glowing lamp, and a screen reading CURSOR BUDGET 18.56%.",
+      "caption": "Custom eyes",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-magnetic-hat.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-magnetic-hat.jpg",
+      "alt": "Red Tiny Engineer wearing a black top hat with an orange band, at a desk with a laptop and a glowing lamp. A screen beside it reads CURSOR BUDGET 18.56%.",
+      "caption": "Top hat",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-pumpkin-head.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-pumpkin-head.jpg",
+      "alt": "Two desk robots. The left one wears an orange pumpkin head at a black desk with a copper laptop, a lantern, and four small pumpkins. The right one is white and red at a red desk with a white laptop and a white mug.",
+      "caption": "Pumpkin head",
+      "width": 1674,
+      "height": 940,
+      "thumbWidth": 1175,
+      "thumbHeight": 940
+    },
+    {
+      "src": "media/gallery/tiny-engineer-sg90-vs-compact.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-sg90-vs-compact.jpg",
+      "alt": "Two Tiny Engineer robots on a black mat. The smaller one is red and black, with a cup and a joystick. The larger one is blue, with a laptop, a mug, and a joystick.",
+      "caption": "SG90 vs compact",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-extensions.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-extensions.jpg",
+      "alt": "Red Tiny Engineer at a black desk with a laptop, a cup, and a lamp. Beside it, a copper bell with a lightning bolt, and a screen reading AI BUDGET: 85.67% under a dollar emblem.",
+      "caption": "Bell and budget",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/big-button.jpg",
+      "thumb": "media/gallery-thumbs/big-button.jpg",
+      "alt": "Copper dome button with a black knob and a lightning-bolt gear, on a wooden desk in front of a red Tiny Engineer with blue eyes.",
+      "caption": "Big button",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-assembly.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-assembly.jpg",
+      "alt": "An orange Tiny Engineer finished at a black desk with a cup, a laptop, and a glowing lamp, next to a blue robot still open with bundles of orange, red, and brown wires spilling onto the mat.",
+      "caption": "Wires out",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/head-assembly.jpg",
+      "thumb": "media/gallery-thumbs/head-assembly.jpg",
+      "alt": "Copper printed head frame on a white background, with a blue servo inside, a black display in a slot, a white connector, and a bundle of colored wires.",
+      "caption": "Open head",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/pcb-rev2-banner.jpg",
+      "thumb": "media/gallery-thumbs/pcb-rev2-banner.jpg",
+      "alt": "Split photo: a black printed base full of loose red, yellow, and black wires and small modules, labeled lots of wiring, requires soldering, and multiple modules, then a blue Tiny Engineer board with USB-C, a capacitor, and pin headers, labeled one board and plug and go.",
+      "caption": "One board",
+      "width": 1200,
+      "height": 452,
+      "thumbWidth": 565,
+      "thumbHeight": 452
+    },
+    {
+      "src": "media/gallery/tiny-engineer-pcb-rev3.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-pcb-rev3.jpg",
+      "alt": "Blue Tiny Engineer main control board leaning on a black printed base, with a capacitor, pin headers, and a USB-C port. Behind it, a red robot with blue eyes, a red laptop, and a copper bell with a lightning bolt.",
+      "caption": "Rev 3",
+      "width": 1600,
+      "height": 900,
+      "thumbWidth": 1125,
+      "thumbHeight": 900
+    },
+    {
+      "src": "media/gallery/pcb-rev3.jpg",
+      "thumb": "media/gallery-thumbs/pcb-rev3.jpg",
+      "alt": "Red Tiny Engineer main control board on a dark surface, marked HW REV #3, with a capacitor, pin headers, a USB-C port, and a speaker connector.",
+      "caption": "Red board",
+      "width": 1422,
+      "height": 800,
+      "thumbWidth": 1000,
+      "thumbHeight": 800
+    },
+    {
+      "src": "media/gallery/tiny-engineer-evil-santa.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-evil-santa.jpg",
+      "alt": "Orange Tiny Engineer in a red Santa hat with white trim and angry white eyes, at a black desk with a laptop. A monitor behind shows a terminal. Beside it, a screen reading CURSOR BUDGET, a winged dollar gear, a small lamp, a microphone, and a smaller robot head with a lightning bolt.",
+      "caption": "Evil Santa",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/budget-cabinet.jpg",
+      "thumb": "media/gallery-thumbs/budget-cabinet.jpg",
+      "alt": "Black and orange budget cabinet on a wooden desk. The blue screen reads AI BUDGET: 85.67%. Above it, an orange winged gear with a dollar sign. Below, three black binders, orange drawers, and a printed receipt. The edge of another orange and black unit is on the left, and a laptop is behind.",
+      "caption": "Budget cabinet",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    }
+  ]
+}

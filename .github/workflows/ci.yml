@@ -88,6 +88,8 @@ jobs:
         run: node scripts/integrations/sync-maps.js --check
       - name: Check community builds
         run: node scripts/web/check-community-builds.js
+      - name: Check photo gallery
+        run: node scripts/web/check-gallery.js
       - name: Lint and test web UI
         run: |
           npm ci --prefix ui

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Gallery · Tiny Engineer</title>
+  <meta name="description" content="Hello, human. Photos of Tiny Engineer.">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+</head>
+<body class="page-gallery">
+  <div class="wrap">
+    <header class="site-header" data-page="gallery" data-root="../"></header>
+    <script src="../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <p class="eyebrow">Originals</p>
+        <h1>Gallery</h1>
+        <p class="lede" id="gallery-lede">Hello, human. Photos of the desk robot.</p>
+      </div>
+
+      <div id="gallery-root" data-root="../"></div>
+    </main>
+
+    <footer class="site-footer">
+      <p>Built because software engineers apparently needed another coworker.</p>
+    </footer>
+  </div>
+
+  <dialog class="photo-lightbox" id="photo-lightbox" aria-labelledby="photo-lightbox-caption">
+    <div class="photo-lightbox-bar">
+      <p class="photo-lightbox-caption" id="photo-lightbox-caption"></p>
+      <div class="photo-lightbox-actions">
+        <a class="photo-lightbox-original" id="photo-original" href="" target="_blank" rel="noopener noreferrer">Original</a>
+        <button type="button" class="photo-lightbox-btn" id="photo-zoom" aria-pressed="false" aria-label="Actual size">
+          <svg class="icon" aria-hidden="true"><use href="../media/icons.svg#i-zoom-in"></use></svg>
+        </button>
+        <button type="button" class="photo-lightbox-btn" id="photo-prev" aria-label="Previous photo">
+          <svg class="icon" aria-hidden="true"><use href="../media/icons.svg#i-chevron-left"></use></svg>
+        </button>
+        <button type="button" class="photo-lightbox-btn" id="photo-next" aria-label="Next photo">
+          <svg class="icon" aria-hidden="true"><use href="../media/icons.svg#i-chevron-right"></use></svg>
+        </button>
+        <button type="button" class="photo-lightbox-btn" id="photo-close" aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="../media/icons.svg#i-x"></use></svg>
+        </button>
+      </div>
+    </div>
+    <div class="photo-lightbox-stage" id="photo-stage">
+      <img id="photo-lightbox-img" alt="">
+    </div>
+  </dialog>
+
+  <script src="../js/gallery.js" defer></script>
+</body>
+</html>

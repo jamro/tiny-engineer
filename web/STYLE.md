@@ -399,6 +399,7 @@ Do not copy any one reference literally.
 
 - `/` — full landing (hero + Control it → Build your own → Customise and extend → Join the community); copy in [`landing-page.md`](landing-page.md). The community section stays hidden while `web/community/builds.json` `published` is false.
 - `/community/` — curated community builds. `noindex` and omitted from the header until that flag is true.
+- `/gallery/` — photos of the robot. Drop the original in `media/gallery/` and add an entry to `gallery/photos.json` (`src` and `thumb` relative to `web/`, `alt`, optional `caption`, `width`/`height` for the original, `thumbWidth`/`thumbHeight` for the grid). The grid uses a 5:4 JPEG in `media/gallery-thumbs/`. **Original** opens the file in `media/gallery/` unchanged.
 - `/build/flash/` — USB web installer (ESP Web Tools)
 - `/customise/` — tile hub for screens editor, eye styles gallery + optional mods
 - `/customise/screens/` — laptop screen insert generator; sizes from `presets.json`, written by `scripts/laptop_screens.py`

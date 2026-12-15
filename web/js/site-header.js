@@ -3,11 +3,11 @@
  * Mount: <header class="site-header" data-page="…" data-root="…"></header>
  * then <script src="…/js/site-header.js"></script> immediately after.
  *
- * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes | community
+ * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes | community | gallery
  * data-root: relative prefix to web/ root
  *   ("./" on home, "../" one level down, "../../" under /build/ and /customise/)
  *
- * Top-nav: Build · Customise · GitHub.
+ * Top-nav: Build · Gallery · Customise · Community · GitHub.
  * Community is inserted after Customise only when COMMUNITY_PUBLISHED is true.
  * Flip it in the same change as web/community/builds.json "published".
  * Build-stage pages (shop…setup) are not top-nav links — use the stage timeline.
@@ -29,12 +29,13 @@
 
   const LINKS = [
     { id: "build", label: "Build", path: "build/" },
+    { id: "gallery", label: "Gallery", path: "gallery/" },
     { id: "customise", label: "Customise", path: "customise/" },
     { id: "github", label: "GitHub", href: REPO },
   ];
 
   if (COMMUNITY_PUBLISHED) {
-    LINKS.splice(2, 0, { id: "community", label: "Community", path: "community/" });
+    LINKS.splice(3, 0, { id: "community", label: "Community", path: "community/" });
   }
 
   const el = document.currentScript?.previousElementSibling;

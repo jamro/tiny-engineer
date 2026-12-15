@@ -74,7 +74,7 @@ Hero may show Build + Watch demo + GitHub. Flash remains in the site nav (and op
 
 ### Nav (canonical)
 
-One source: [`web/js/site-header.js`](../web/js/site-header.js). Mounted on `/`, `/build/flash/`, `/customise/screens/`, `/customise/eyes/`, `/build/assembly/` via:
+One source: [`web/js/site-header.js`](../web/js/site-header.js). Mounted on `/`, `/gallery/`, `/build/flash/`, `/customise/screens/`, `/customise/eyes/`, `/build/assembly/` via:
 
 ```html
 <header class="site-header" data-page="…" data-root="…"></header>
@@ -85,6 +85,7 @@ Links (same set every page; `aria-current` from `data-page`):
 
 - Brand → `/`
 - Build → `/build/` (build-stage pages shop…setup highlight Build; stage timeline owns those steps)
+- Gallery → `/gallery/` (photos of the robot; originals in `web/media/gallery/`, thumbs in `web/media/gallery-thumbs/`)
 - Customise → `/customise/` tile hub (also current on `/customise/screens/` and `/customise/eyes/`)
   - Screens tile → `/customise/screens/`
   - Eye styles tile → `/customise/eyes/`

@@ -394,6 +394,7 @@ main {
 .page-home .wrap,
 .page-customise .wrap,
 .page-community .wrap,
+.page-gallery .wrap,
 .page-screens .wrap,
 .page-eyes .wrap {
   width: min(100% - 2rem, 68rem);
@@ -1668,7 +1669,8 @@ h1 {
   max-width: 46ch;
 }
 
-.page-community .flash-intro {
+.page-community .flash-intro,
+.page-gallery .flash-intro {
   padding-bottom: 1.35rem;
   margin-bottom: 1.85rem;
   border-bottom: 1px solid var(--border);
@@ -4960,4 +4962,219 @@ a.community-card-media:hover {
 .community-error {
   margin: 0;
   color: var(--error);
+}
+
+/* Photo gallery (/gallery/) — files in media/gallery/ are served unchanged. */
+.photo-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .photo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .photo-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.photo-card {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  background: #151515;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--dur) ease,
+    box-shadow var(--dur) ease,
+    transform var(--dur) var(--ease-mech);
+}
+
+.photo-card:hover {
+  border-color: #55554c;
+}
+
+.page-gallery .photo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.photo-card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.photo-card-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  overflow: hidden;
+  background: #0e0e0e;
+}
+
+.photo-card-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.photo-card-caption {
+  display: block;
+  padding: 0.7rem 0.9rem 0.75rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.gallery-status {
+  margin: 0;
+  color: var(--muted);
+}
+
+.gallery-status.is-error {
+  color: var(--error);
+}
+
+.photo-lightbox {
+  display: none;
+  flex-direction: column;
+  width: min(92vw, 90rem);
+  max-width: 92vw;
+  max-height: calc(100vh - 2rem);
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-strong);
+  border-radius: calc(var(--radius) + 2px);
+  background: #101010;
+  color: var(--text);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55);
+}
+
+.photo-lightbox[open] {
+  display: flex;
+}
+
+.photo-lightbox::backdrop {
+  background: rgba(0, 0, 0, 0.78);
+}
+
+.photo-lightbox-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem 0.85rem;
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.photo-lightbox-caption {
+  margin: 0;
+  min-width: 0;
+  font-size: 0.92rem;
+  line-height: 1.35;
+}
+
+.photo-lightbox-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.4rem;
+  margin-left: auto;
+}
+
+.photo-lightbox-original {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.7rem;
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.photo-lightbox-original:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.photo-lightbox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.photo-lightbox-btn .icon {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+
+.photo-lightbox-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.photo-lightbox-btn:focus-visible,
+.photo-lightbox-original:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.photo-lightbox-stage {
+  min-height: 0;
+  overflow: auto;
+  background: #0a0a0a;
+}
+
+.photo-lightbox-stage img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: calc(100vh - 7rem);
+  margin-inline: auto;
+  cursor: zoom-in;
+}
+
+.photo-lightbox.is-actual .photo-lightbox-stage img {
+  max-width: none;
+  max-height: none;
+  cursor: zoom-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-card {
+    transition: none;
+  }
+
+  .page-gallery .photo-card:hover {
+    transform: none;
+  }
 }
