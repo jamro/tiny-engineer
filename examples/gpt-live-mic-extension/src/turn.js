@@ -2,8 +2,8 @@ export const TAIL_SAMPLES = 9600;
 export const IDLE_MS = 1000;
 /** Reply frames are about 100 ms apart. A longer hole is a new utterance. */
 export const DROP_GAP_MS = 300;
-/** Live speech sits well below the test WAV. 3 is about +9.5 dB. */
-export const PLAY_GAIN = 3;
+/** Live speech sits well below the test WAV. 5 is about +14 dB. */
+export const PLAY_GAIN = 5;
 
 /**
  * @param {Int16Array} samples

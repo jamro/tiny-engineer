@@ -275,6 +275,6 @@ test("reply playback is gained and clamped to int16", () => {
   turn.down();
   turn.up();
   turn.reply(Int16Array.from([1000, 20000, -20000]));
-  assert.deepEqual(Array.from(plays[0].writes[0]), [3000, 32767, -32768]);
-  assert.equal(PLAY_GAIN, 3);
+  assert.deepEqual(Array.from(plays[0].writes[0]), [5000, 32767, -32768]);
+  assert.equal(PLAY_GAIN, 5);
 });
