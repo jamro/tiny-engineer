@@ -2,6 +2,24 @@
   "published": true,
   "builds": [
     {
+      "id": "andresricardo",
+      "featured": true,
+      "title": "Robot with headphones",
+      "description": "White headphones. Voice commands in Spanish from a phone.",
+      "author": {
+        "username": "AndresRicardo",
+        "profileUrl": "https://github.com/AndresRicardo"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-20451124",
+      "publishedAt": "2026-12-16",
+      "cover": {
+        "src": "media/community/andresricardo.jpg",
+        "alt": "Cream Tiny Engineer in white headphones, with blue eyes and brown arms, at a brown desk with a cream laptop and lamp.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
       "id": "loncaster",
       "featured": true,
       "title": "Black and gold desk",
