@@ -16,6 +16,7 @@ enum class AnimationId {
   Sleep,
   Dead,
   Talking,
+  Listening,
   Waiting
 };
 
