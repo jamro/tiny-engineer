@@ -169,6 +169,16 @@
       "height": 941,
       "thumbWidth": 1176,
       "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-custom-eyes-2.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-custom-eyes-2.jpg",
+      "alt": "Close-up of a wood-grain copper Tiny Engineer. Two white pixel eyes look up on the black face, above a black neck, a translucent blue body, and three vent slots on the chest.",
+      "caption": "Eyes up",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
     }
   ]
 }

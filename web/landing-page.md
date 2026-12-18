@@ -74,7 +74,7 @@ Hero may show Build + Watch demo + GitHub. Flash remains in the site nav (and op
 
 ### Nav (canonical)
 
-One source: [`web/js/site-header.js`](../web/js/site-header.js). Mounted on `/`, `/gallery/`, `/build/flash/`, `/customise/screens/`, `/customise/eyes/`, `/build/assembly/` via:
+One source: [`web/js/site-header.js`](../web/js/site-header.js). Mounted on `/`, `/gallery/`, `/build/flash/`, `/customise/screens/`, `/customise/eyes/`, each mod page under `/customise/`, and `/build/assembly/` via:
 
 ```html
 <header class="site-header" data-page="…" data-root="…"></header>
@@ -86,13 +86,13 @@ Links (same set every page; `aria-current` from `data-page`):
 - Brand → `/`
 - Build → `/build/` (build-stage pages shop…setup highlight Build; stage timeline owns those steps)
 - Gallery → `/gallery/` (photos of the robot; originals in `web/media/gallery/`, thumbs in `web/media/gallery-thumbs/`)
-- Customise → `/customise/` tile hub (also current on `/customise/screens/` and `/customise/eyes/`)
+- Customise → `/customise/` tile hub (also current on `/customise/screens/`, `/customise/eyes/`, and each mod page)
   - Screens tile → `/customise/screens/`
   - Eye styles tile → `/customise/eyes/`
-  - Magnetic hats tile → `mods/magnetic_hats/README.md` on GitHub
-  - Bell button tile → `mods/bell_button/README.md` on GitHub
-  - LCD cabinet tile → `mods/lcd_cabinet/README.md` on GitHub
-  - Halloween tile → `mods/halloween/README.md` on GitHub
+  - Magnetic hats tile → `/customise/magnetic-hats/` (build guide stays on `mods/magnetic_hats/README.md`)
+  - Bell button tile → `/customise/bell-button/` (build guide stays on `mods/bell_button/README.md`)
+  - LCD cabinet tile → `/customise/lcd-cabinet/` (build guide stays on `mods/lcd_cabinet/README.md`)
+  - Halloween tile → `/customise/halloween/` (build guide stays on `mods/halloween/README.md`)
 - GitHub → repo root, with a star-count badge on the link
 
 The bar stays one row. A `ResizeObserver` on the header measures that column. When the links do not fit, they move into a Menu panel under the bar (44px targets, Escape and a click outside close it). The GitHub star badge stays on the row. Adding a link to `LINKS` uses the same measure; there is no fixed breakpoint.
@@ -338,8 +338,8 @@ servos + OLED + speaker
 
 | Kicker | Title | Link |
 | --- | --- | --- |
-| Shortcut | You also get a bell button | [bell button](https://github.com/jamro/tiny-engineer/blob/main/mods/bell_button/README.md) |
-| Readout | Keep an eye on the AI budget | [LCD cabinet](https://github.com/jamro/tiny-engineer/blob/main/mods/lcd_cabinet/README.md) |
+| Shortcut | You also get a bell button | `/customise/bell-button/` |
+| Readout | Keep an eye on the AI budget | `/customise/lcd-cabinet/` |
 | Yours | Change the look, then go further | `/customise/` |
 
 One label, one title, short sentences in body color. Bell: you also get a bell button, and it runs whatever you want. For example, one press opens Music, a double-click opens Cursor, and a hold starts Claude Code. LCD: the cabinet keeps the AI budget in sight, right on the desk next to you. A glance shows what is left. Do not mention per-turn updates or that the screen can show arbitrary text. Third card: OLED eyes, laptop screen, extension port ready for the next part.

@@ -404,6 +404,7 @@ Do not copy any one reference literally.
 - `/customise/` — tile hub for screens editor, eye styles gallery + optional mods
 - `/customise/screens/` — laptop screen insert generator; sizes from `presets.json`, written by `scripts/laptop_screens.py`
 - `/customise/eyes/` — OLED eye style gallery (classic / kaomoji / dots / kawaii); canvas previews in `js/eyes-preview.js`
+- `/customise/bell-button/`, `/customise/lcd-cabinet/`, `/customise/magnetic-hats/`, `/customise/halloween/` — one page per mod (photo, what you print, extra parts, how it attaches). Bell and Halloween play a YouTube clip from that photo (`js/video-poster.js`, click to load). The GitHub README stays the build guide. Umami counts a page view per mod; the build-guide link sends `customise-guide` with that mod id.
 - `/build/assembly/` — interactive 3D assembly viewer
 
 **Site header:** do not hand-edit nav links per page. Use [`js/site-header.js`](js/site-header.js) (`data-page` + `data-root`). Canonical link set documented in [`landing-page.md`](landing-page.md#nav-canonical). Links that do not fit the column collapse into a Menu panel; the GitHub star count stays on the bar. The tab icon is [`favicon.svg`](favicon.svg), the gear cropped from the logo, not a second mark redrawn per size.

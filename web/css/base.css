@@ -359,23 +359,129 @@ a:hover {
 }
 
 .customise-tile-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
   font-size: 1.05rem;
   font-weight: 600;
-}
-
-.customise-tile-ext {
-  width: 0.95rem;
-  height: 0.95rem;
-  color: var(--muted);
 }
 
 .customise-tile-desc {
   color: var(--muted);
   font-size: 0.9rem;
   line-height: 1.45;
+}
+
+/* Mod detail pages under /customise/ */
+.page-mod .flash-intro {
+  max-width: 46rem;
+  padding-bottom: 1.35rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.page-mod .flash-intro .lede {
+  max-width: 58ch;
+}
+
+.mod-hero {
+  margin: 0 0 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  overflow: hidden;
+  background: #0e0e0e;
+}
+
+.mod-hero img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mod-hats {
+  list-style: none;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+@media (min-width: 720px) {
+  .mod-hats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mod-hats figure {
+  margin: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) + 2px);
+  background: #f3f1ea;
+}
+
+.mod-hats img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mod-hats figcaption {
+  margin-top: auto;
+  padding: 0.75rem 0.9rem 0.9rem;
+  background: #151515;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.mod-hats figcaption .mono {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--text);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mod-facts {
+  list-style: none;
+  margin: 0 0 1.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.85rem;
+}
+
+@media (min-width: 720px) {
+  .mod-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.mod-facts li {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #151515;
+  padding: 0.9rem 1rem 1.05rem;
+}
+
+.mod-facts h2 {
+  margin: 0 0 0.45rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.mod-facts p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.page-mod .cta-row {
+  margin-bottom: 0.25rem;
 }
 
 main {
@@ -396,7 +502,8 @@ main {
 .page-community .wrap,
 .page-gallery .wrap,
 .page-screens .wrap,
-.page-eyes .wrap {
+.page-eyes .wrap,
+.page-mod .wrap {
   width: min(100% - 2rem, 68rem);
 }
 

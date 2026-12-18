@@ -3,16 +3,17 @@
  * Mount: <header class="site-header" data-page="…" data-root="…"></header>
  * then <script src="…/js/site-header.js"></script> immediately after.
  *
- * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes | community | gallery
+ * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes
+ *   | bell-button | lcd-cabinet | magnetic-hats | halloween | community | gallery
  * data-root: relative prefix to web/ root
- *   ("./" on home, "../" one level down, "../../" under /build/ and /customise/)
+ *   ("./" on home, "../" one level down, "../../" under /build/ and /customise/<page>/)
  *
  * Top-nav: Build · Gallery · Customise · Community · GitHub.
  * Community is inserted after Customise only when COMMUNITY_PUBLISHED is true.
  * Flip it in the same change as web/community/builds.json "published".
  * Build-stage pages (shop…setup) are not top-nav links — use the stage timeline.
  * Top-nav Build → /build/, which redirects to /build/shop/.
- * Customise → /customise/ (tile hub). Screens + eyes gallery also highlight Customise.
+ * Customise → /customise/ (tile hub). Screens, eyes, and each mod page also highlight Customise.
  *
  * The bar stays one row. A ResizeObserver collapses the links into a Menu
  * panel when they do not fit the column. The GitHub star count stays on the row.
@@ -25,7 +26,10 @@
   const BUILD_PAGES = new Set([
     "build", "shop", "print", "flash", "assembly", "setup",
   ]);
-  const CUSTOMISE_PAGES = new Set(["customise", "screens", "eyes"]);
+  const CUSTOMISE_PAGES = new Set([
+    "customise", "screens", "eyes",
+    "bell-button", "lcd-cabinet", "magnetic-hats", "halloween",
+  ]);
 
   const LINKS = [
     { id: "build", label: "Build", path: "build/" },

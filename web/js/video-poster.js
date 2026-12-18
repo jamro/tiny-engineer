@@ -11,7 +11,7 @@
       "https://www.youtube-nocookie.com/embed/" +
       encodeURIComponent(id) +
       "?autoplay=1&rel=0&modestbranding=1";
-    iframe.title = "Tiny Engineer demo";
+    iframe.title = frame.dataset.youtubeTitle || "Tiny Engineer demo";
     iframe.allow =
       "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
     iframe.allowFullscreen = true;
