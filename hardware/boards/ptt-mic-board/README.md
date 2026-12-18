@@ -31,11 +31,11 @@ Audio needs the [DFRobot I2S Microphone Module](https://www.dfrobot.com/product-
 
 | Connector | Pin | Net | DFRobot pad |
 | --- | --- | --- | --- |
-| J1 | 1 | `GND` | GND |
+| J1 | 1 | `GND` | L/R |
 | J1 | 2 | `/LRC` | WS |
 | J1 | 3 | `/BCLK` | SCK |
 | J2 | 1 | `GND` | GND |
 | J2 | 2 | `+3.3V` | VCC |
 | J2 | 3 | `/SD` | SD |
 
-Set **L/R** on the module to low (GND) only. The firmware captures the left channel, so high (right) does not provide microphone audio. Other 3.3 V I2S MEMS breakouts with the same pad names may fit, but SEN0327 is the supported module.
+J1 pin 1 ties the module **L/R** pad to GND, so the left channel is already selected. Leave that pad on the socket. Connecting it to 3.3 V shorts the supply to ground. The firmware captures the left channel. Other 3.3 V I2S MEMS breakouts with the same pad names may fit, but SEN0327 is the supported module.

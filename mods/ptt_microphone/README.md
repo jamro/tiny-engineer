@@ -43,7 +43,7 @@ Open the Fusion file for how the pieces stack and how many `Clamp` feet to print
    | `SCK` | SCK |
    | `L/R` | L/R |
 
-   **L/R** chooses the mono channel: low is left, high is right. Tie it on the module. The Extensions page says the same thing as “SEL to ground” when you want the left channel.
+   The pin printed `L/R` is tied to GND on this board, so the plugged-in module already selects the left channel. Leave that pin as it sits in the socket.
 4. Wire the 6-pin edge socket to the main control board header marked **EXTENSIONS**. That header is printed with signal names. Use the header under **EXTENSIONS**, not the one marked **I2C (EXT)**. Match name to name.
 
    | Mic board print | EXTENSIONS print |
