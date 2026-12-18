@@ -89,6 +89,6 @@ const GUIDE = {
     "   - In Claude Code run /login and finish the browser sign-in. This has to be a Claude.ai subscription login.",
     '   - On macOS the hook reads the Keychain item "Claude Code-credentials". claudeAiOauth.accessToken must be a non-empty string. If that is missing, it reads ~/.claude/.credentials.json with the same field. Tiny Engineer only reads the login. It does not refresh it and it does not write it.',
     "   - In Claude Code run /cost. If that shows usage, the next finished turn (Stop) writes 100 minus the used percent to the LCD.",
-    "   - If /login succeeded but the screen stays blank, run /login again. An empty access token is ignored. An API-key login has no plan windows, so the screen will not update.",
+    "   - If the LCD shows CLAUDE BUDGET / LOGIN NEEDED, run /login again with a Claude.ai subscription. An empty access token and an API-key login have no plan windows, so the screen shows LOGIN NEEDED instead of a percent.",
   ],
 };

@@ -29,7 +29,7 @@ When the flag is `1` and the Claude Code hook maps the turn to the `ring` animat
 - **THEN** the CLI does not post budget text
 
 ### Requirement: Remaining percent uses the fullest window
-The remaining percent MUST be `100` minus the highest utilization among every usage window in the Claude subscription payload, then clamped to at least `0`, then rounded to two decimal places. A payload with no numeric window MUST NOT post LCD text.
+The remaining percent MUST be `100` minus the highest utilization among every usage window in the Claude subscription payload, then clamped to at least `0`, then rounded to two decimal places. A payload with no numeric window MUST post `LOGIN NEEDED` instead of a percent.
 
 #### Scenario: Weekly is fuller than the session
 - **WHEN** the session window utilization is 20 and the weekly window utilization is 40
@@ -49,18 +49,26 @@ The remaining percent MUST be `100` minus the highest utilization among every us
 
 #### Scenario: No windows
 - **WHEN** the usage payload has no numeric utilization
-- **THEN** the CLI does not post LCD text
+- **THEN** the LCD post sets line 1 to `CLAUDE BUDGET` and line 2 to `LOGIN NEEDED`, left-aligned
 
 ### Requirement: Claude budget lookup fails open
-A missing Claude Code login, an API-key login with no subscription windows, an unusable token, a failed or slow usage request, a disabled LCD extension, or a robot error MUST NOT throw, MUST NOT change the hook exit code from success, and MUST NOT post budget text when no percent was obtained. The CLI MUST NOT write or refresh Claude Code credentials.
+A missing Claude Code login, an API-key login with no subscription windows, an HTTP 401, or an HTTP 429 from the usage API MUST post LCD line 1 `CLAUDE BUDGET` and line 2 `LOGIN NEEDED` (left-aligned) and MUST NOT post a percent. A failed or slow usage request, a disabled LCD extension, or a robot error MUST NOT throw, MUST NOT change the hook exit code from success, and MUST NOT post LCD text. The CLI MUST NOT write or refresh Claude Code credentials.
 
 #### Scenario: No subscription login
 - **WHEN** the flag is `1`, the turn maps to `ring`, and no usable subscription login is present
-- **THEN** the hook exits successfully and the CLI does not post budget text
+- **THEN** the hook exits successfully and the LCD post sets line 1 to `CLAUDE BUDGET` and line 2 to `LOGIN NEEDED`
+
+#### Scenario: Usage token is rejected
+- **WHEN** the flag is `1`, the turn maps to `ring`, and the usage API answers HTTP 401
+- **THEN** the hook exits successfully and the LCD post sets line 1 to `CLAUDE BUDGET` and line 2 to `LOGIN NEEDED`
+
+#### Scenario: Usage request is rate limited
+- **WHEN** the flag is `1`, the turn maps to `ring`, and the usage API answers HTTP 429
+- **THEN** the hook exits successfully and the LCD post sets line 1 to `CLAUDE BUDGET` and line 2 to `LOGIN NEEDED`
 
 #### Scenario: Usage request fails
 - **WHEN** the flag is `1`, the turn maps to `ring`, and the usage request fails or exceeds the lookup time cap
-- **THEN** the hook exits successfully and the CLI does not post budget text
+- **THEN** the hook exits successfully and the CLI does not post LCD text
 
 #### Scenario: Credentials stay untouched
 - **WHEN** the CLI reads a Claude Code login to compute the percent
@@ -90,4 +98,4 @@ Interactive setup MUST ask about LCD AI budget only when a selected IDE is Curso
 
 #### Scenario: Claude enable prints login steps
 - **WHEN** setup enables LCD AI budget for Claude Code
-- **THEN** the CLI prints that `/login` is required and that an API key will not update the screen
+- **THEN** the CLI prints that `/login` is required and that a missing subscription login shows `LOGIN NEEDED` on the LCD
