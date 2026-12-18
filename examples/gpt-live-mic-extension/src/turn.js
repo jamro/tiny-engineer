@@ -4,6 +4,8 @@ export const IDLE_MS = 1000;
 export const DROP_GAP_MS = 300;
 /** Live speech sits well below the test WAV. 5 is about +14 dB. */
 export const PLAY_GAIN = 5;
+/** Gained peak. A raw sample of 1 stays silence; 1000 is speech. */
+export const SPEECH_PEAK = 400;
 
 /**
  * @param {Int16Array} samples
@@ -18,6 +20,16 @@ function amplify(samples) {
     out[i] = value;
   }
   return out;
+}
+
+/** @param {Int16Array} samples */
+function peakOf(samples) {
+  let peak = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const value = samples[i] < 0 ? -samples[i] : samples[i];
+    if (value > peak) peak = value;
+  }
+  return peak;
 }
 
 /**
@@ -189,14 +201,19 @@ export function createTurn(deps) {
   /** @param {Int16Array} pcm */
   function emitPlay(pcm) {
     if (!pcm.length) return;
+    const audible = peakOf(pcm) >= SPEECH_PEAK;
     if (!play) {
+      if (!audible) {
+        log(`reply silent samples=${pcm.length}`);
+        return;
+      }
       log(`speak samples=${pcm.length}`);
       noteSpeak();
       play = openPlay();
       state = "speak";
     }
     play.write(pcm);
-    armIdle();
+    if (audible) armIdle();
   }
 
   /** @param {Int16Array} samples */
