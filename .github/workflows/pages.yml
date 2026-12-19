@@ -203,17 +203,39 @@ jobs:
           ):
               raise SystemExit("invalid UMAMI_WEBSITE_ID")
 
-          snippet = (
-              f'<script defer src="https://cloud.umami.is/script.js" '
-              f'data-website-id="{wid}"></script>\n'
-          )
-
           injected = 0
+          consent = re.compile(
+              r'(<script\s+src="(?:\.\./)*js/umami-consent\.js")([^>]*?)(></script>)'
+          )
           for path in sorted(Path("web").rglob("*.html")):
               rel = path.as_posix()
               text = path.read_text(encoding="utf-8")
-              if "cloud.umami.is/script.js" in text or "</head>" not in text:
+              if (
+                  "cloud.umami.is/script.js" in text
+                  or "</head>" not in text
+                  or 'http-equiv="refresh"' in text
+                  or "http-equiv='refresh'" in text
+              ):
                   continue
+              match = consent.search(text)
+              if match:
+                  if "data-website-id=" in match.group(2):
+                      continue
+                  stamped = (
+                      match.group(1)
+                      + f' data-website-id="{wid}"'
+                      + match.group(3)
+                  )
+                  text = text[: match.start()] + stamped + text[match.end() :]
+                  path.write_text(text, encoding="utf-8")
+                  print(f"umami: {rel}")
+                  injected += 1
+                  continue
+              depth = len(path.relative_to("web").parent.parts)
+              src = f"{'../' * depth}js/umami-consent.js"
+              snippet = (
+                  f'<script src="{src}" data-website-id="{wid}"></script>\n'
+              )
               path.write_text(
                   text.replace("</head>", snippet + "</head>", 1),
                   encoding="utf-8",
