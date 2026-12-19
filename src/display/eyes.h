@@ -22,6 +22,7 @@ enum class EyeMode {
   Wakeup,
   Dead,
   Talking,
+  Listening,
   Waiting
 };
 

@@ -191,3 +191,26 @@ When the face pose is not set, attention MUST use the same poses it uses without
 #### Scenario: Attention without face pose
 - **WHEN** no face pose is set and attention starts
 - **THEN** attention rests at head `6/35`, neck `0` and body `0`, as before this change
+
+### Requirement: Listening faces the user when face pose is set
+When the face pose is set, the listening animation MUST use the face head, neck and body as its rest pose. Neck cocks and head nods MUST be offsets from that rest pose, limited to −1..1. Hands MUST stay parked. A change to the face pose MUST apply the next time listening starts, without reboot.
+
+#### Scenario: Listening settles on the face pose
+- **WHEN** the face pose is `[0.3, -0.5, 0.2]` and listening starts
+- **THEN** the head, neck and body move toward `0.3`, `-0.5` and `0.2`
+- **AND** later neck cocks and head nods stay within their offset width around that rest pose
+
+#### Scenario: Listening offsets are limited
+- **WHEN** the face neck is `1` and listening cocks the neck to a positive offset
+- **THEN** the neck target is `1`, not a value above the saved max
+
+#### Scenario: New face pose applies on next listening
+- **WHEN** a client saves a new face pose and then starts listening
+- **THEN** listening uses the new face pose
+
+### Requirement: Listening without face pose uses the talking rest
+When the face pose is not set, listening MUST rest at head `1/7`, neck `0` and body `0`.
+
+#### Scenario: Listening without face pose
+- **WHEN** no face pose is set and listening starts
+- **THEN** listening rests at head `1/7`, neck `0` and body `0`

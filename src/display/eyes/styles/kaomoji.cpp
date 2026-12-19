@@ -39,6 +39,7 @@ expressions::Expression expressionFor(
       return expressions::Expression::Thinking;
     case EyeMode::Reading:
     case EyeMode::Attention:
+    case EyeMode::Listening:
       return expressions::Expression::Curious;
     case EyeMode::Ring:
       return expressions::Expression::Surprise;

@@ -39,6 +39,7 @@ test("validateAnimName accepts firmware names", () => {
   assert.equal(validateAnimName("typing"), null);
   assert.ok(ANIM_NAMES.has("sleep"));
   assert.ok(ANIM_NAMES.has("waiting"));
+  assert.ok(ANIM_NAMES.has("listening"));
 });
 
 test("validateAnimName rejects unknown names", () => {

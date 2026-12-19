@@ -81,6 +81,8 @@ Same bus as J2 / PCA9685. **Pin order is not the same as J2** (GND and 3.3 V are
 
 I2S **DIN** is not on J4 (ESP32 → amp only). **SERVO_5V** is the eFuse-protected rail — [power.md](power.md).
 
+Optional [ptt-mic-board](../../hardware/boards/ptt-mic-board/README.md) hangs off J4: `+3.3V`/GND, I2S BCLK/LRC, GP6 (mic data), GP7 (PTT). Full J3↔J4 and mic J1/J2 tables live in that board README.
+
 ## PCA9685 channels (not ESP32 GPIO)
 
 | PCA9685 channel | Firmware | Mechanism |

@@ -5,6 +5,7 @@ export const ANIM_NAMES = new Set([
   "reading",
   "thinking",
   "talking",
+  "listening",
   "waiting",
   "ring",
   "welcome",
