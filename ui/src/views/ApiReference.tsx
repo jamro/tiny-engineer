@@ -358,6 +358,12 @@ export function ApiReference() {
           </tr>
           <tr>
             <td>
+              <code>listening</code>
+            </td>
+            <td>Looks at the user (face me) and nods as if listening</td>
+          </tr>
+          <tr>
+            <td>
               <code>waiting</code>
             </td>
             <td>Turned to the left, taps the desk with the left hand, looks around</td>

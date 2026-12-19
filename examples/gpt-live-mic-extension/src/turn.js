@@ -2,8 +2,10 @@ export const TAIL_SAMPLES = 9600;
 export const IDLE_MS = 1000;
 /** Reply frames are about 100 ms apart. A longer hole is a new utterance. */
 export const DROP_GAP_MS = 300;
-/** Live speech sits well below the test WAV. 3 is about +9.5 dB. */
-export const PLAY_GAIN = 3;
+/** Live speech sits well below the test WAV. 5 is about +14 dB. */
+export const PLAY_GAIN = 5;
+/** Gained peak. A raw sample of 1 stays silence; 1000 is speech. */
+export const SPEECH_PEAK = 400;
 
 /**
  * @param {Int16Array} samples
@@ -18,6 +20,16 @@ function amplify(samples) {
     out[i] = value;
   }
   return out;
+}
+
+/** @param {Int16Array} samples */
+function peakOf(samples) {
+  let peak = 0;
+  for (let i = 0; i < samples.length; i++) {
+    const value = samples[i] < 0 ? -samples[i] : samples[i];
+    if (value > peak) peak = value;
+  }
+  return peak;
 }
 
 /**
@@ -78,6 +90,10 @@ export function createTurn(deps) {
   let dropping = false;
   /** @type {unknown} */
   let dropTimer = null;
+  /** Quiet lead-in never opens play, but it is still this reply. */
+  let replyPending = false;
+  /** @type {unknown} */
+  let pendingTimer = null;
   let draining = false;
   /** A release happened while this drain was still in flight. */
   let releasedDuringDrain = false;
@@ -102,6 +118,22 @@ export function createTurn(deps) {
   function stopDrop() {
     dropping = false;
     clearDrop();
+  }
+
+  function clearReplyPending() {
+    replyPending = false;
+    if (pendingTimer === null) return;
+    clearTimer(pendingTimer);
+    pendingTimer = null;
+  }
+
+  function armReplyPending() {
+    clearReplyPending();
+    replyPending = true;
+    pendingTimer = schedule(() => {
+      pendingTimer = null;
+      replyPending = false;
+    }, DROP_GAP_MS);
   }
 
   function noteReply() {
@@ -189,14 +221,21 @@ export function createTurn(deps) {
   /** @param {Int16Array} pcm */
   function emitPlay(pcm) {
     if (!pcm.length) return;
+    const audible = peakOf(pcm) >= SPEECH_PEAK;
     if (!play) {
+      if (!audible) {
+        log(`reply silent samples=${pcm.length}`);
+        armReplyPending();
+        return;
+      }
       log(`speak samples=${pcm.length}`);
       noteSpeak();
+      clearReplyPending();
       play = openPlay();
       state = "speak";
     }
     play.write(pcm);
-    armIdle();
+    if (audible) armIdle();
   }
 
   /** @param {Int16Array} samples */
@@ -214,7 +253,8 @@ export function createTurn(deps) {
     down() {
       buttonDown = true;
       ensureStarted();
-      const interrupted = play !== null || draining;
+      const interrupted = play !== null || draining || replyPending;
+      clearReplyPending();
       if (play) {
         clearIdle();
         const current = play;

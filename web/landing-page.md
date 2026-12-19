@@ -87,12 +87,13 @@ Links (same set every page; `aria-current` from `data-page`):
 - Build → `/build/` (build-stage pages shop…setup highlight Build; stage timeline owns those steps)
 - Gallery → `/gallery/` (photos of the robot; originals in `web/media/gallery/`, thumbs in `web/media/gallery-thumbs/`)
 - Customise → `/customise/` tile hub (also current on `/customise/screens/`, `/customise/eyes/`, and each mod page)
-  - Screens tile → `/customise/screens/`
-  - Eye styles tile → `/customise/eyes/`
   - Magnetic hats tile → `/customise/magnetic-hats/` (build guide stays on `mods/magnetic_hats/README.md`)
-  - Bell button tile → `/customise/bell-button/` (build guide stays on `mods/bell_button/README.md`)
+  - Eye styles tile → `/customise/eyes/`
   - LCD cabinet tile → `/customise/lcd-cabinet/` (build guide stays on `mods/lcd_cabinet/README.md`)
+  - Microphone tile → `/customise/microphone/` (build guide stays on `mods/ptt_microphone/README.md`)
+  - Bell button tile → `/customise/bell-button/` (build guide stays on `mods/bell_button/README.md`)
   - Halloween tile → `/customise/halloween/` (build guide stays on `mods/halloween/README.md`)
+  - Screens tile → `/customise/screens/`
 - GitHub → repo root, with a star-count badge on the link
 
 The bar stays one row. A `ResizeObserver` on the header measures that column. When the links do not fit, they move into a Menu panel under the bar (44px targets, Escape and a click outside close it). The GitHub star badge stays on the row. Adding a link to `LINKS` uses the same measure; there is no fixed breakpoint.

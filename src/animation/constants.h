@@ -48,6 +48,12 @@ constexpr float TALKING_HAND_LIFT_AMBIENT = TYPING_HAND_BAND * 1.4f;
 constexpr float TALKING_EMPHASIS_NOD = 0.18f;
 constexpr uint32_t TALKING_NOD_COOLDOWN_MS = 160;
 
+// Listening faces the user (see anim::facePose()) and stays there.
+// Nod is a small acknowledgement above the face head; cock is a side tilt
+// around the face neck. Both clamp to -1..1.
+constexpr float LISTEN_HEAD_NOD = 1.0f / 5.0f;
+constexpr float LISTEN_NECK_COCK = 1.0f / 6.0f;
+
 constexpr float READING_HEAD_LOW = -1.0f;
 constexpr float READING_HEAD_HIGH = READING_HEAD_LOW + READING_HEAD_BAND;
 constexpr float READING_NECK_MID = 0.0f;

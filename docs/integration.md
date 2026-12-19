@@ -198,6 +198,7 @@ curl -X POST "http://tiny-engineer.local/anim?name=typing"
 | `typing` | Agent writing / editing / running tools |
 | `reading` | Agent reading files / context |
 | `thinking` | Agent reasoning / waiting on a long step |
+| `listening` | User is speaking; robot faces them (face me) and nods |
 | `ring` | Turn finished (attention ping) |
 | `welcome` | Session start / greeting |
 | `wakeup` | Sleep-inertia wake (eyes/head) |

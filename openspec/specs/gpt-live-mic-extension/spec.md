@@ -62,22 +62,30 @@ After `mic.up` the example MUST send a short silence tail to the live session an
 - **THEN** those played samples are not appended to the live session input
 
 ### Requirement: Reply plays on the play socket
-When the first reply sample arrives and the button is up, the example MUST open `ws://<host>:81/play` and send one text frame `{"name":"talking"}`, then binary frames of 22050 Hz mono signed 16-bit little-endian PCM. It MUST NOT open `POST /play`. The socket MUST NOT start before the first sample. When the reply ends, the example MUST send `{"end":true}`.
+When the first audible reply sample arrives and the button is up, the example MUST open `ws://<host>:81/play` and send one text frame `{"name":"talking"}`, then binary frames of 22050 Hz mono signed 16-bit little-endian PCM. It MUST NOT open `POST /play`. The socket MUST NOT start before the first audible sample. A reply whose samples stay under the speech peak MUST NOT open the play socket. When the reply ends, the example MUST send `{"end":true}`.
 
 #### Scenario: Name precedes samples
-- **WHEN** the first reply sample arrives while the button is up
+- **WHEN** the first audible reply sample arrives while the button is up
 - **THEN** the play socket's first frame is `{"name":"talking"}` and a later binary frame contains the sample
 
 #### Scenario: No audio does not open play
 - **WHEN** the live session sends no reply audio
 - **THEN** the example does not open the play socket
 
+#### Scenario: Silence does not open play
+- **WHEN** the live session sends reply audio below the speech peak and the button is up
+- **THEN** the example does not open the play socket
+
 ### Requirement: A quiet reply releases the speaker
-After playback has started, if no further reply sample arrives for an idle gap shorter than the robot's 30 second stream stall, the example MUST send `{"end":true}`. A later reply sample MUST open a new play socket.
+After playback has started, if no further audible reply sample arrives for an idle gap shorter than the robot's 30 second stream stall, the example MUST send `{"end":true}`. Samples below the speech peak MUST NOT extend that gap. A later audible reply sample MUST open a new play socket.
 
 #### Scenario: Idle gap ends the clip
-- **WHEN** a play socket is open and no reply sample arrives for the idle gap
+- **WHEN** a play socket is open and no audible reply sample arrives for the idle gap
 - **THEN** the example sends `{"end":true}`
+
+#### Scenario: Silence does not extend the gap
+- **WHEN** a play socket is open and only inaudible samples arrive
+- **THEN** those samples do not reset the idle gap
 
 ### Requirement: A press during playback starts a new hold
 If `mic.down` arrives while a play socket is open, the example MUST stop forwarding reply audio and MUST treat a `preempted` text frame as a completed turn. It MUST stream the new hold. It MUST NOT open the play socket while the button is held.
