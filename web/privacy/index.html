@@ -24,20 +24,28 @@
       </div>
 
       <div class="privacy-body">
+        <h2>Who</h2>
+        <p>Krzysztof Jamroz, a private person, publishes this site. Contact is a <a href="https://github.com/jamro/tiny-engineer/issues" target="_blank" rel="noopener noreferrer">GitHub issue</a> on this project. Issues are public, so say what you want and leave out anything else.</p>
+        <p>Pages are hosted on GitHub Pages. Opening one sends your IP address to GitHub in the United States. GitHub is on the <a href="https://www.dataprivacyframework.gov/participant/6174" target="_blank" rel="noopener noreferrer">EU-US Data Privacy Framework list</a>, the Commission's adequacy decision for that transfer. This site does not keep a server log of visits. The basis is providing the page you opened (GDPR Article 6(1)(b)).</p>
+
         <h2>Analytics</h2>
-        <p>Every page, including this one, loads <a href="https://cloud.umami.is" target="_blank" rel="noopener noreferrer">Umami Cloud</a>. The script does not set a cookie and does not write to local storage.</p>
-        <p>A page view sends the page address, referrer, browser, operating system, device type, language, screen size, and a country derived from the IP address. Some links also send a named event, such as opening a build guide. Umami anonymizes the IP address. The purpose is to see which guides get used. The basis is legitimate interest in running a free hardware project (GDPR Article 6(1)(f)).</p>
-        <p>Visit data stays in the Umami Cloud project until it is deleted there. The request goes to <span class="mono">cloud.umami.is</span>, off this site. Details are in the <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer">Umami privacy policy</a>.</p>
-        <p>This site has no analytics switch. Blocking <span class="mono">cloud.umami.is</span> in the browser also stops the script.</p>
+        <p>Every page on the published site, including this one, loads <a href="https://cloud.umami.is" target="_blank" rel="noopener noreferrer">Umami Cloud</a>. The script does not set a cookie and does not store the visit in local storage. It reads one key there, <span class="mono">umami.disabled</span>, when that key exists. This site does not receive or store the visit.</p>
+        <p>A page view sends the page address, title, referrer, browser, operating system, device type, language, screen size, and a place derived from the IP address: country, and possibly region and city. Some links also send a named event, and sometimes an id (a guide name or a build id) or a source (<span class="mono">home</span> or <span class="mono">community</span>). The purpose is to see which guides get used. The basis is legitimate interest in running a free hardware project (GDPR Article 6(1)(f)).</p>
+        <p>Umami does not store the raw IP address in the analytics record. It turns the IP address, the browser, the site id, and a salt that changes each month into a session id. That is not full anonymity. The IP address can still appear in Umami's operational logs.</p>
+        <p>The statistics stay in the Umami Cloud project until they are deleted there. This site sets no cutoff of its own and keeps no copy, so there is no row here for one visitor to show or erase. The request goes to <span class="mono">cloud.umami.is</span> (Umami Software, Inc., United States). A transfer outside the EEA uses the standard contractual clauses in <a href="https://umami.is/dpa" target="_blank" rel="noopener noreferrer">Umami's data processing terms</a>. Details are in the <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer">Umami privacy policy</a>.</p>
+        <p>This site has no analytics switch. Blocking <span class="mono">cloud.umami.is</span> in the browser stops the script. The rest of the site still works.</p>
 
         <h2>Fonts</h2>
-        <p>Pages load IBM Plex from <a href="https://fonts.bunny.net" target="_blank" rel="noopener noreferrer">Bunny Fonts</a> (<span class="mono">fonts.bunny.net</span>). That request includes your IP address. Bunny Fonts does not set a cookie. The purpose is to show the type. The basis is legitimate interest in presenting the site.</p>
+        <p>Content pages load IBM Plex from <a href="https://fonts.bunny.net" target="_blank" rel="noopener noreferrer">Bunny Fonts</a> (<span class="mono">fonts.bunny.net</span>). Redirect pages do not. Bunny Fonts is run by BunnyWay d.o.o. in Ljubljana, and the files can come from their CDN. That request includes your IP address. Bunny says it sets no cookie and keeps no log. This site does not receive the request. The purpose is to show the type. The basis is legitimate interest in presenting the site.</p>
 
         <h2>Video</h2>
-        <p>A video on this site stays unloaded until you press play. The player then comes from <span class="mono">youtube-nocookie.com</span>. Google receives your IP address and can set its own cookies. Pressing play is the choice to load that player.</p>
+        <p>A video on this site stays unloaded until you press play. The player then comes from <span class="mono">youtube-nocookie.com</span>. Google, in the United States, receives your IP address and can set its own cookies. Google is on the <a href="https://www.dataprivacyframework.gov/participant/5780" target="_blank" rel="noopener noreferrer">EU-US Data Privacy Framework list</a>. This site does not receive that request. Pressing play is consent for that load (GDPR Article 6(1)(a)). Skipping play keeps Google out. A load that already happened cannot be pulled back.</p>
 
         <h2>GitHub star count</h2>
-        <p>The header reads the public star count from <span class="mono">api.github.com</span>. GitHub receives your IP address. The number is stored in <span class="mono">sessionStorage</span> under <span class="mono">te-gh-stars</span> for that tab, then dropped when the tab closes. This site does not set a cookie for it. The basis is legitimate interest in showing the repository link.</p>
+        <p>The header reads the public star count from <span class="mono">api.github.com</span>. GitHub, in the United States, receives your IP address. GitHub's Data Privacy Framework listing covers this request too. The number is stored in <span class="mono">sessionStorage</span> under <span class="mono">te-gh-stars</span> for that tab, then dropped when the tab closes. This site does not set a cookie and does not keep your IP. The basis is legitimate interest in showing the repository link.</p>
+
+        <h2>Community builds</h2>
+        <p>The community page shows builds copied onto this site from GitHub Show and tell. Each one has a username, a profile link, a title, a short description, a date, a discussion link, and a photo. The photos in the catalog are of robots and desks. The purpose is to show those builds. The basis is legitimate interest in publishing a build the author already shared (GDPR Article 6(1)(f)). An issue is how to ask for one to come off this page. Removing it is an edit to the site.</p>
 
         <h2>Saved in this browser</h2>
         <p>The build guide remembers a few choices in <span class="mono">localStorage</span>. Nothing in that store is sent to a server:</p>
@@ -47,7 +55,13 @@
           <li><span class="mono">tiny-engineer.print.checked</span> — print checklist</li>
           <li><span class="mono">tiny-engineer.build.assemblyStep</span> — assembly step</li>
         </ul>
-        <p>Restarting the guide from scratch deletes those keys. Clearing site data in the browser deletes them too. They stay until one of those happens.</p>
+        <p>Restarting the guide from scratch deletes the two checklists and the assembly step. The servo choice stays. Clearing site data in the browser deletes all four keys. They stay until then.</p>
+
+        <h2>Objection</h2>
+        <p>You can object to processing based on legitimate interest: analytics, fonts, the star count, and a community build. Block <span class="mono">cloud.umami.is</span> to stop analytics on your browser, <span class="mono">fonts.bunny.net</span> to stop the font request, and <span class="mono">api.github.com</span> to stop the star count. This site cannot single one visitor out in Umami, so that objection has no personal row to switch off. A community build can be taken off this page by an edit after the request.</p>
+
+        <h2>Requests</h2>
+        <p>Open a <a href="https://github.com/jamro/tiny-engineer/issues" target="_blank" rel="noopener noreferrer">GitHub issue</a> to ask for access, correction, deletion, or restriction, or to ask for a copy where this site actually has one. There is no account and no visitor log here. Umami keeps the statistics and does not send them back, so a note about one visit cannot be matched to a row from this site.</p>
 
         <p class="privacy-updated">Updated 19 December 2026. This page is the current notice. It covers this website, not the control panel a robot serves on a local network.</p>
       </div>

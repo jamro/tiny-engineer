@@ -504,7 +504,8 @@ main {
 .page-gallery .wrap,
 .page-screens .wrap,
 .page-eyes .wrap,
-.page-mod .wrap {
+.page-mod .wrap,
+.page-privacy .wrap {
   width: min(100% - 2rem, 68rem);
 }
 
@@ -1327,12 +1328,16 @@ h1 {
 }
 
 
+.page-privacy .flash-intro,
+.page-privacy .privacy-body {
+  max-width: none;
+}
+
 .page-privacy .flash-intro .lede {
-  max-width: 58ch;
+  max-width: none;
 }
 
 .privacy-body {
-  max-width: 40rem;
   margin-top: 1.75rem;
 }
 
