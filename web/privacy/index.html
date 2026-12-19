@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Privacy · Tiny Engineer</title>
+  <meta name="description" content="What the Tiny Engineer website stores, which services receive a request, and how to reach the publisher.">
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+</head>
+<body class="page-privacy">
+  <div class="wrap">
+    <header class="site-header" data-page="privacy" data-root="../"></header>
+    <script src="../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <p class="eyebrow">This site</p>
+        <h1>Privacy</h1>
+        <p class="lede">What this website stores, and which services receive a request when a page opens. No account, no newsletter, and no sale of data.</p>
+      </div>
+
+      <div class="privacy-body">
+        <h2>Analytics</h2>
+        <p>Every page, including this one, loads <a href="https://cloud.umami.is" target="_blank" rel="noopener noreferrer">Umami Cloud</a>. The script does not set a cookie and does not write to local storage.</p>
+        <p>A page view sends the page address, referrer, browser, operating system, device type, language, screen size, and a country derived from the IP address. Some links also send a named event, such as opening a build guide. Umami anonymizes the IP address. The purpose is to see which guides get used. The basis is legitimate interest in running a free hardware project (GDPR Article 6(1)(f)).</p>
+        <p>Visit data stays in the Umami Cloud project until it is deleted there. The request goes to <span class="mono">cloud.umami.is</span>, off this site. Details are in the <a href="https://umami.is/privacy" target="_blank" rel="noopener noreferrer">Umami privacy policy</a>.</p>
+        <p>This site has no analytics switch. Blocking <span class="mono">cloud.umami.is</span> in the browser also stops the script.</p>
+
+        <h2>Fonts</h2>
+        <p>Pages load IBM Plex from <a href="https://fonts.bunny.net" target="_blank" rel="noopener noreferrer">Bunny Fonts</a> (<span class="mono">fonts.bunny.net</span>). That request includes your IP address. Bunny Fonts does not set a cookie. The purpose is to show the type. The basis is legitimate interest in presenting the site.</p>
+
+        <h2>Video</h2>
+        <p>A video on this site stays unloaded until you press play. The player then comes from <span class="mono">youtube-nocookie.com</span>. Google receives your IP address and can set its own cookies. Pressing play is the choice to load that player.</p>
+
+        <h2>GitHub star count</h2>
+        <p>The header reads the public star count from <span class="mono">api.github.com</span>. GitHub receives your IP address. The number is stored in <span class="mono">sessionStorage</span> under <span class="mono">te-gh-stars</span> for that tab, then dropped when the tab closes. This site does not set a cookie for it. The basis is legitimate interest in showing the repository link.</p>
+
+        <h2>Saved in this browser</h2>
+        <p>The build guide remembers a few choices in <span class="mono">localStorage</span>. Nothing in that store is sent to a server:</p>
+        <ul>
+          <li><span class="mono">tiny-engineer.shop.servo</span> — servo model</li>
+          <li><span class="mono">tiny-engineer.shop.checked</span> — shop checklist</li>
+          <li><span class="mono">tiny-engineer.print.checked</span> — print checklist</li>
+          <li><span class="mono">tiny-engineer.build.assemblyStep</span> — assembly step</li>
+        </ul>
+        <p>Restarting the guide from scratch deletes those keys. Clearing site data in the browser deletes them too. They stay until one of those happens.</p>
+
+        <p class="privacy-updated">Updated 19 December 2026. This page is the current notice. It covers this website, not the control panel a robot serves on a local network.</p>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-page="privacy" data-root="../"></footer>
+    <script src="../js/site-footer.js"></script>
+  </div>
+</body>
+</html>

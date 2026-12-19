@@ -208,12 +208,9 @@ jobs:
               f'data-website-id="{wid}"></script>\n'
           )
 
-          skip = {"web/pcba_test/index.html"}
           injected = 0
           for path in sorted(Path("web").rglob("*.html")):
               rel = path.as_posix()
-              if rel in skip:
-                  continue
               text = path.read_text(encoding="utf-8")
               if "cloud.umami.is/script.js" in text or "</head>" not in text:
                   continue

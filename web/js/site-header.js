@@ -4,7 +4,7 @@
  * then <script src="…/js/site-header.js"></script> immediately after.
  *
  * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes
- *   | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | community | gallery
+ *   | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | community | gallery | privacy
  * data-root: relative prefix to web/ root
  *   ("./" on home, "../" one level down, "../../" under /build/ and /customise/<page>/)
  *

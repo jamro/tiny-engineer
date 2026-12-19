@@ -1326,16 +1326,38 @@ h1 {
   margin: 0.3rem 0;
 }
 
-.footer-licenses {
-  font-size: 0.82rem;
+
+.page-privacy .flash-intro .lede {
+  max-width: 58ch;
 }
 
-.footer-licenses a {
+.privacy-body {
+  max-width: 40rem;
+  margin-top: 1.75rem;
+}
+
+.privacy-body h2 {
+  margin: 1.75rem 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+}
+
+.privacy-body p,
+.privacy-body li {
+  margin: 0.45rem 0;
+}
+
+.privacy-body ul {
+  margin: 0.35rem 0 0;
+  padding-left: 1.15rem;
+}
+
+.privacy-updated {
+  margin-top: 1.75rem;
   color: var(--muted);
-}
-
-.footer-licenses a:hover {
-  color: var(--text);
+  font-size: 0.88rem;
 }
 
 .cta-row {
@@ -1665,22 +1687,79 @@ h1 {
 
 .site-footer {
   flex-shrink: 0;
-  margin-top: 1.75rem;
-  padding-top: 0.9rem;
+  margin-top: 2.25rem;
+  padding-top: 1.15rem;
   border-top: 1px solid var(--border);
   color: var(--muted);
   font-size: 0.88rem;
 }
 
-.site-footer p {
-  margin: 0 0 0.3rem;
+.footer-tagline {
+  margin: 0 0 0.85rem;
+  max-width: 36rem;
+  line-height: 1.45;
 }
 
-.site-footer p:last-child {
-  margin-bottom: 0;
+.footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.55rem 1.5rem;
 }
 
-/* Build-guide pages: one-line stage stamp under the continue CTA. */
+.footer-licenses {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 1.15rem;
+  row-gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.03em;
+  line-height: 1.7;
+}
+
+.footer-licenses li {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.35rem;
+}
+
+.footer-licenses a,
+.footer-privacy {
+  color: var(--text);
+  text-decoration-color: var(--border-strong);
+  text-underline-offset: 0.2em;
+}
+
+.footer-licenses a:hover,
+.footer-privacy:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
+.footer-privacy {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.footer-privacy[aria-current="page"] {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.site-footer a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* Build-guide pages sit the shared footer closer under the continue CTA. */
 .page-build .site-footer {
   margin-top: 1.25rem;
 }
