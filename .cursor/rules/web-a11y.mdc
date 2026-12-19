@@ -1,0 +1,34 @@
+---
+description: Keep WCAG 2.2 A and AA when changing the public site under web/.
+globs: web/**/*.{html,css,js}
+alwaysApply: false
+---
+
+# Web accessibility
+
+Changes under `web/` stay at WCAG 2.2 A and AA. Skip `web/vendor/`. Do not add a skip link; each page already has `<nav>` and `<main>`. `web/`-only edits do not need `pio run`.
+
+## Color and links
+
+- In-sentence links stay underlined. `text-decoration: none` is only for controls that are already a button, nav item, tile, or icon-and-arrow group (`.section-links a`, `.community-links a`, `.nav a`, `.btn`).
+- Do not use `--accent` as the only cue that something is a link or a state. Accent against body text is about 1.1:1.
+- Text needs 4.5:1 against the painted background. UI borders and icons need 3:1. Measure the composite (for example `--accent-dim` over `--raised`), not the raw rgba.
+
+## Controls
+
+- Icon-only buttons need `aria-label`. Toggles also need `aria-pressed`. The `<svg>` stays `aria-hidden="true"`.
+- Keep a visible `:focus-visible` outline. New targets are at least 24×24 CSS pixels.
+- A drag-only action needs a button that does the same thing. Do not set `tabIndex` inside `createStage`; the assembly canvas is shared with flash. Set it only in `web/js/assembly/main.js`.
+
+## Motion
+
+- Motion that runs longer than 5 seconds needs a pause, stop, or hide control for everyone, not only `prefers-reduced-motion`.
+- That control is in tab order, named, visible without hover, and at least 24px. A small icon button next to the moving content is enough.
+- `prefers-reduced-motion: reduce` starts that motion paused.
+- Offscreen WebGL canvases get `aria-hidden="true"`.
+
+## Structure and status
+
+- One `h1`. Do not skip a heading level.
+- A result that is only an icon swap (copy success) is also written into the existing `role="status"` element.
+- Opening the collapsed header menu moves focus to the first link. Escape returns focus to the toggle; keep `stopPropagation` on that toggle click.
