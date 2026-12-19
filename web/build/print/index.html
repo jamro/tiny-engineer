@@ -89,7 +89,12 @@
       <section id="print-testers" class="panel shop-lane" aria-label="Fit testers" hidden>
         <div class="shop-lane-head">
           <p class="panel-label">2 · Fit testers <span class="print-optional-tag mono">optional · recommended</span></p>
-          <span id="print-tester-progress" class="shop-lane-progress mono" aria-live="polite"></span>
+          <div class="print-lane-tools">
+            <button type="button" id="print-motion" class="btn print-motion" aria-pressed="true" aria-label="Pause previews">
+              <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-pause"></use></svg>
+            </button>
+            <span id="print-tester-progress" class="shop-lane-progress mono" aria-live="polite"></span>
+          </div>
         </div>
         <p class="shop-step-lede">
           Two small pieces to check servo pocket and M2 screw fit on your printer — saves a full-set reprint if something is off. Skip if you already know this setup.

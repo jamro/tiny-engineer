@@ -198,11 +198,13 @@
     if (restoreFocus) toggle.focus();
   }
 
-  toggle.addEventListener("click", () => {
+  toggle.addEventListener("click", (event) => {
+    event.stopPropagation();
     if (toggle.getAttribute("aria-expanded") === "true") closeMenu(false);
     else {
       renderToggle(true);
       nav.hidden = false;
+      nav.querySelector("a")?.focus();
     }
   });
 

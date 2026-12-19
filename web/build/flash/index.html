@@ -19,7 +19,7 @@
     }
   </script>
   <script type="module" src="../../vendor/esp-web-tools/install-button.js"></script>
-  <script type="module" src="../../js/flash-prep.js?v=usbc70"></script>
+  <script type="module" src="../../js/flash-prep.js?v=a11y-pause"></script>
 </head>
 <body class="page-flash page-build">
   <div class="wrap">
@@ -60,6 +60,9 @@
       <div class="flash-main">
         <section class="panel flash-prep" aria-label="Board preparation animation">
           <div class="flash-prep-view">
+            <button type="button" id="flash-prep-pause" class="btn flash-prep-pause" aria-pressed="true" aria-label="Pause animation">
+              <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-pause"></use></svg>
+            </button>
             <div id="flash-prep-stage" class="flash-prep-stage"></div>
             <p id="flash-prep-status" class="flash-prep-status mono" role="status" data-state="loading">Loading model…</p>
           </div>

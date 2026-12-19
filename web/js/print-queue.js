@@ -32,6 +32,8 @@ function createPreviewPool() {
   let renderer = null;
   let webglOk = true;
   let raf = 0;
+  let spin = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const STILL_ANGLE = 0.7;
 
   const ensureRenderer = () => {
     if (renderer || !webglOk) return renderer;
@@ -50,6 +52,7 @@ function createPreviewPool() {
       renderer.domElement.style.left = "-9999px";
       renderer.domElement.style.top = "0";
       renderer.domElement.style.pointerEvents = "none";
+      renderer.domElement.setAttribute("aria-hidden", "true");
       document.body.appendChild(renderer.domElement);
     } catch {
       webglOk = false;
@@ -96,8 +99,8 @@ function createPreviewPool() {
     for (const view of views.values()) {
       if (!view.active || !view.root || !view.ctx) continue;
       any = true;
-      // Part + bed grid spin together.
-      view.root.rotation.y = now * 0.00045;
+      // Part + bed grid spin together, unless paused or reduced motion.
+      view.root.rotation.y = spin ? now * 0.00045 : STILL_ANGLE;
       sizePreviewCanvas(view.canvas);
       const w = view.canvas.width;
       const h = view.canvas.height;
@@ -108,11 +111,20 @@ function createPreviewPool() {
       view.ctx.clearRect(0, 0, w, h);
       view.ctx.drawImage(r.domElement, 0, 0, w, h);
     }
-    if (any) raf = requestAnimationFrame(tick);
+    if (any && spin) raf = requestAnimationFrame(tick);
   };
 
   const requestTick = () => {
     if (!raf) raf = requestAnimationFrame(tick);
+  };
+
+  const setPlaying = (on) => {
+    spin = on;
+    if (raf) {
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+    requestTick();
   };
 
   const showFallback = (host, swatch, label) => {
@@ -301,7 +313,12 @@ function createPreviewPool() {
     };
   };
 
-  return { attach, webglAvailable: () => webglOk && !!ensureRenderer() };
+  return {
+    attach,
+    setPlaying,
+    playing: () => spin,
+    webglAvailable: () => webglOk && !!ensureRenderer(),
+  };
 }
 
 function resolveServo(data) {
@@ -613,6 +630,23 @@ async function main() {
   const filesBase = servo.filesBase;
   const checked = loadChecked(checkedKey);
   const previews = createPreviewPool();
+  const motionBtn = el("print-motion");
+  const paintMotion = () => {
+    if (!motionBtn) return;
+    const playing = previews.playing();
+    motionBtn.setAttribute("aria-pressed", playing ? "true" : "false");
+    motionBtn.setAttribute("aria-label", playing ? "Pause previews" : "Play previews");
+    const use = motionBtn.querySelector("use");
+    if (use) {
+      const base = (use.getAttribute("href") || "").replace(/#.*$/, "");
+      use.setAttribute("href", `${base}#${playing ? "i-pause" : "i-play"}`);
+    }
+  };
+  paintMotion();
+  motionBtn?.addEventListener("click", () => {
+    previews.setPlaying(!previews.playing());
+    paintMotion();
+  });
 
   const variant = el("print-variant");
   const labelEl = el("print-variant-label");

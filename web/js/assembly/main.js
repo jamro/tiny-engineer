@@ -40,12 +40,13 @@ function setHashParam(key, value) {
 
 async function main() {
   const status = $('#asm-status');
-  const stage = createStage($('#asm-stage'), 'Tiny Engineer, assembled. Drag to orbit, scroll to zoom, right-drag to pan.');
+  const stage = createStage($('#asm-stage'), 'Tiny Engineer, assembled. Rotate with the buttons or arrow keys. Zoom with the buttons or scroll. Reset restores the view.');
   if (!stage) {
     status.textContent = 'The 3D view needs WebGL. Turn on hardware acceleration in your browser and reload.';
     status.dataset.state = 'error';
     return;
   }
+  stage.renderer.domElement.tabIndex = 0;
 
   let gltf;
   let stepData = null;
@@ -181,6 +182,14 @@ async function main() {
   }
 
   document.addEventListener('keydown', (event) => {
+    if (event.target === stage.renderer.domElement) {
+      const yaw = 0.18;
+      const polar = 0.12;
+      if (event.key === 'ArrowLeft') { stage.orbitBy(yaw, 0); event.preventDefault(); return; }
+      if (event.key === 'ArrowRight') { stage.orbitBy(-yaw, 0); event.preventDefault(); return; }
+      if (event.key === 'ArrowUp') { stage.orbitBy(0, -polar); event.preventDefault(); return; }
+      if (event.key === 'ArrowDown') { stage.orbitBy(0, polar); event.preventDefault(); return; }
+    }
     if (!build?.active || event.target.closest?.('input, textarea, select')) return;
     if (event.key === 'ArrowRight') { build.next(); event.preventDefault(); }
     if (event.key === 'ArrowLeft') { build.prev(); event.preventDefault(); }
@@ -188,6 +197,12 @@ async function main() {
   $('#asm-reset-view').addEventListener('click', () => stage.reset());
   $('#asm-zoom-in').addEventListener('click', () => stage.zoomIn());
   $('#asm-zoom-out').addEventListener('click', () => stage.zoomOut());
+  const orbitStep = 0.45;
+  const tiltStep = 0.22;
+  $('#asm-orbit-left')?.addEventListener('click', () => stage.orbitBy(orbitStep, 0));
+  $('#asm-orbit-right')?.addEventListener('click', () => stage.orbitBy(-orbitStep, 0));
+  $('#asm-orbit-up')?.addEventListener('click', () => stage.orbitBy(0, -tiltStep));
+  $('#asm-orbit-down')?.addEventListener('click', () => stage.orbitBy(0, tiltStep));
 
   // URL hash wins (shareable links); else resume the remembered step.
   const linkedStep = Number(hashParams().get('s'));

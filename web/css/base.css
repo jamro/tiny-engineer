@@ -26,7 +26,8 @@ body {
 
 a {
   color: var(--accent);
-  text-decoration: none;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 a:hover {
@@ -519,6 +520,14 @@ main {
   vertical-align: -0.15em;
 }
 
+.icon-rot-up {
+  transform: rotate(-90deg);
+}
+
+.icon-rot-down {
+  transform: rotate(90deg);
+}
+
 .btn .icon {
   width: 1rem;
   height: 1rem;
@@ -549,6 +558,43 @@ main {
 .section-links a {
   display: inline-flex;
   align-items: center;
+  text-decoration: none;
+}
+
+.section-links a:hover {
+  text-decoration: none;
+}
+
+.print-lane-tools {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  flex: 0 0 auto;
+}
+
+.print-motion {
+  width: 2rem;
+  height: 2rem;
+  min-height: 2rem;
+  padding: 0;
+  border-color: var(--border);
+  background: transparent;
+  color: var(--muted);
+}
+
+.print-motion:hover {
+  color: var(--text);
+  background: var(--raised);
+}
+
+.print-motion:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.print-motion .icon {
+  width: 0.95rem;
+  height: 0.95rem;
 }
 
 .page-build:not(.page-assembly) .wrap {
@@ -2011,6 +2057,10 @@ h1 {
   color: var(--error);
 }
 
+.setup-copy-fail.is-ok {
+  color: var(--muted);
+}
+
 .setup-flow {
   list-style: none;
   margin: 0;
@@ -2289,6 +2339,18 @@ esp-web-install-button .button,
 .flash-prep-view {
   position: relative;
   min-width: 0;
+}
+
+.flash-prep-pause {
+  position: absolute;
+  z-index: 2;
+  top: 0.65rem;
+  right: 0.65rem;
+  width: 2.4rem;
+  height: 2.4rem;
+  min-height: 2.4rem;
+  padding: 0;
+  background: rgba(22, 22, 22, 0.72);
 }
 
 .flash-prep-stage {
@@ -2635,6 +2697,10 @@ esp-web-install-button .button,
   background: var(--accent-dim);
 }
 
+.choice:has(input:checked) .hint {
+  color: #d2d2cb;
+}
+
 .choice input {
   margin-top: 0.25rem;
   accent-color: var(--accent);
@@ -2822,6 +2888,24 @@ esp-web-install-button .button,
   cursor: grabbing;
 }
 
+.asm-orbit {
+  position: absolute;
+  top: 0.65rem;
+  left: 0.65rem;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.92rem 1.92rem;
+  grid-template-rows: repeat(3, 1.92rem);
+  column-gap: 0;
+  row-gap: 0.22rem;
+  justify-items: center;
+}
+
+.asm-orbit-up { grid-column: 1 / -1; grid-row: 1; }
+.asm-orbit-left { grid-column: 1; grid-row: 2; }
+.asm-orbit-right { grid-column: 2; grid-row: 2; }
+.asm-orbit-down { grid-column: 1 / -1; grid-row: 3; }
+
 .asm-view-controls {
   position: absolute;
   top: 0.65rem;
@@ -2858,6 +2942,18 @@ esp-web-install-button .button,
   width: 1.15rem;
   height: 1.15rem;
   margin: 0;
+}
+
+.page-assembly .asm-orbit .asm-view-btn.btn {
+  width: 1.92rem;
+  height: 1.92rem;
+  min-width: 1.92rem;
+  min-height: 1.92rem;
+}
+
+.page-assembly .asm-orbit .asm-view-btn .icon {
+  width: 0.92rem;
+  height: 0.92rem;
 }
 
 .asm-status {
@@ -5050,6 +5146,11 @@ a.community-card-media:hover {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
+  text-decoration: none;
+}
+
+.community-links a:hover {
+  text-decoration: none;
 }
 
 .community-links .icon {

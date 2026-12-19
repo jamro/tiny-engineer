@@ -163,7 +163,7 @@
 
     const body = document.createElement("div");
     body.className = "community-card-body";
-    const title = document.createElement("h3");
+    const title = document.createElement(mode === "page" ? "h2" : "h3");
     title.className = "community-card-title";
     title.textContent = build.title || "";
     body.appendChild(title);
@@ -241,7 +241,7 @@
     item.className = "community-card community-card-cta";
     const lead = document.createElement("div");
     lead.className = "community-card-cta-lead";
-    const title = document.createElement("h3");
+    const title = document.createElement("h2");
     title.className = "community-card-cta-title";
     title.textContent = "Add your build";
     const lede = document.createElement("p");
