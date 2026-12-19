@@ -1159,6 +1159,53 @@ h1 {
   color: var(--text);
 }
 
+.home-facts {
+  padding-top: 1.35rem;
+  padding-bottom: 0.35rem;
+}
+
+.home-define {
+  margin: 0;
+  max-width: none;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.fact-strip {
+  list-style: none;
+  margin: 1.05rem 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 1.5rem;
+}
+
+@media (min-width: 760px) {
+  .fact-strip {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.1rem 1.25rem;
+  }
+}
+
+.fact-strip li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.fact-k {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.fact-v {
+  font-size: 1rem;
+}
+
 .code-block {
   margin: 0 0 0.65rem;
   padding: 0.8rem 0.95rem;

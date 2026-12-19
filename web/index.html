@@ -4,8 +4,18 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <title>Tiny Engineer</title>
-  <meta name="description" content="Tiny Engineer — a desk robot for AI coding agents. Build one from open hardware, flash firmware in the browser, and hook Cursor, Claude Code, or any script that can POST.">
+  <title>Tiny Engineer: open-source desk robot for AI coding agents</title>
+  <meta name="description" content="Tiny Engineer — a desk robot for AI coding agents. Build one from open hardware, flash firmware in the browser, and hook Grok Build (Cursor), Claude Code, or any script that can POST.">
+  <link rel="canonical" href="https://tinyengineer.dev/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/">
+  <meta property="og:title" content="Tiny Engineer — open-source desk robot for AI coding agents">
+  <meta property="og:description" content="Tiny Engineer — a desk robot for AI coding agents. Build one from open hardware, flash firmware in the browser, and hook Grok Build (Cursor), Claude Code, or any script that can POST.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Tiny Engineer — open-source desk robot for AI coding agents">
+  <meta name="twitter:description" content="Tiny Engineer — a desk robot for AI coding agents. Build one from open hardware, flash firmware in the browser, and hook Grok Build (Cursor), Claude Code, or any script that can POST.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
@@ -69,19 +79,63 @@
         <ul class="pose-strip" aria-label="Agent to robot mapping">
           <li>
             <svg class="icon icon-pose" aria-hidden="true"><use href="media/icons.svg#i-book"></use></svg>
-            <span class="pose-from">Reads</span><span class="pose-arrow" aria-hidden="true">→</span><span class="pose-to">looks around</span>
+            <span class="pose-from">AI Reads</span><span class="pose-arrow" aria-hidden="true">→</span><span class="pose-to">looks at laptop</span>
           </li>
           <li>
             <svg class="icon icon-pose" aria-hidden="true"><use href="media/icons.svg#i-keyboard"></use></svg>
-            <span class="pose-from">Writes</span><span class="pose-arrow" aria-hidden="true">→</span><span class="pose-to">types</span>
+            <span class="pose-from">AI Writes</span><span class="pose-arrow" aria-hidden="true">→</span><span class="pose-to">types</span>
           </li>
           <li>
             <svg class="icon icon-pose" aria-hidden="true"><use href="media/icons.svg#i-brain"></use></svg>
-            <span class="pose-from">Thinks</span><span class="pose-arrow" aria-hidden="true">→</span><span class="pose-to">looks up</span>
+            <span class="pose-from">AI Thinks</span><span class="pose-arrow" aria-hidden="true">→</span><span class="pose-to">looks up</span>
           </li>
           <li>
             <svg class="icon icon-pose" aria-hidden="true"><use href="media/icons.svg#i-bell"></use></svg>
-            <span class="pose-from">Done</span><span class="pose-arrow" aria-hidden="true">→</span><span class="pose-to">rings bell</span>
+            <span class="pose-from">AI Done</span><span class="pose-arrow" aria-hidden="true">→</span><span class="pose-to">rings bell</span>
+          </li>
+        </ul>
+      </section>
+
+      <section class="home-section home-facts" aria-label="What it is">
+        <p class="home-define">
+          Tiny Engineer is an open-source desktop robot for an AI coding agent.
+          As the agent reads, writes, thinks, and finishes, the robot looks around, types, looks up, and rings a bell.
+          You watch the desk, not the terminal.
+          Print the body, plug in the main control board, and flash it in the browser.
+          The agent stays on your computer.
+        </p>
+        <ul class="fact-strip">
+          <li>
+            <span class="fact-k">Compact Size</span>
+            <span class="fact-v">13 × 15 × 12 cm</span>
+          </li>
+          <li>
+            <span class="fact-k">Parts Cost</span>
+            <span class="fact-v">About $100</span>
+          </li>
+          <li>
+            <span class="fact-k">Build Time</span>
+            <span class="fact-v">One afternoon</span>
+          </li>
+          <li>
+            <span class="fact-k">Power</span>
+            <span class="fact-v">USB</span>
+          </li>
+          <li>
+            <span class="fact-k">Servos</span>
+            <span class="fact-v">Five SG90</span>
+          </li>
+          <li>
+            <span class="fact-k">Brain</span>
+            <span class="fact-v">ESP32-C3</span>
+          </li>
+          <li>
+            <span class="fact-k">Works with</span>
+            <span class="fact-v">Grok Build (Cursor), Claude Code, Antigravity</span>
+          </li>
+          <li>
+            <span class="fact-k">Licence</span>
+            <span class="fact-v">MIT and CERN&#8209;OHL&#8209;S&#8209;2.0</span>
           </li>
         </ul>
       </section>
@@ -163,7 +217,7 @@
         </div>
 
         <div class="control-foot">
-          <p class="muted ide-line">Cursor · Claude Code · Antigravity</p>
+          <p class="muted ide-line">Grok Build (Cursor) · Claude Code · Antigravity</p>
           <p class="section-body">
             Codex, Windsurf, CI, or a custom agent: <code class="mono">POST /anim</code> over Wi‑Fi, or USB serial when the network is locked down.
           </p>
@@ -299,7 +353,7 @@
                 </span>
                 <span class="build-step-body">
                   <span class="build-step-title">You also get a bell button</span>
-                  <span class="build-step-note">It runs whatever you want. For example, one press opens Music, a double-click opens Cursor, and a hold starts Claude Code.</span>
+                  <span class="build-step-note">It runs whatever you want. For example, one press opens Music, a double-click opens Grok Build (Cursor), and a hold starts Claude Code.</span>
                 </span>
                 <span class="build-step-go mono" aria-hidden="true">→</span>
               </a>
