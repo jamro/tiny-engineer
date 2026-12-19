@@ -2,6 +2,9 @@
 
 Desk microphone with a push-to-talk button. Hold the button and the robot streams speech to the host. The speaker stays quiet for that hold.
 
+
+![PTT microphone](ptt_microphone_preview.png)
+
 The shell fits the [ptt-mic-board](../../hardware/boards/ptt-mic-board/README.md). That board has no microphone of its own. Audio needs a [DFRobot I2S Microphone Module](https://www.dfrobot.com/product-1954.html) (SEN0327) on the two 3-pin sockets. The switch on the board is the 6×6×5 mm tactile marked **PUSH-TO-TALK** (TS665CJ). The 6-pin edge socket cables to the **EXTENSIONS** header on the main control board. Its footprint is [`ptt_mic.pretty`](../../hardware/boards/ptt-mic-board/libraries/footprints/ptt_mic.pretty) (`PinSocket_1x06_P2.54mm_Horizontal_Edge`), shortened so the body sits flush with the board edge.
 
 Sockets on the mic board are not numbered. Match the words printed beside the pins.
