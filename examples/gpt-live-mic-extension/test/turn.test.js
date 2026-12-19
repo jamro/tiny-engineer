@@ -299,6 +299,38 @@ test("silence does not open play and does not extend an open clip", () => {
   assert.ok(1 * PLAY_GAIN < SPEECH_PEAK);
 });
 
+test("a press after a silent reply frame drops the old utterance", () => {
+  const { turn, plays, lines } = harness();
+  turn.down();
+  turn.up();
+  turn.reply(Int16Array.from([0, 1, -1]));
+  assert.equal(plays.length, 0);
+
+  turn.down();
+  assert.ok(lines.includes("reply drop"));
+  turn.reply(Int16Array.from([1000]));
+  turn.up();
+  assert.equal(plays.length, 0);
+
+  turn.reply(Int16Array.from([200]));
+  assert.equal(plays.length, 1);
+  assert.equal(plays[0].writes[0][0], 200 * PLAY_GAIN);
+});
+
+test("a silent reply gap ends the pending utterance", () => {
+  const { turn, plays, lines, fireDrop } = harness();
+  turn.down();
+  turn.up();
+  turn.reply(Int16Array.from([0, 1, -1]));
+  fireDrop();
+  turn.down();
+  assert.equal(lines.includes("reply drop"), false);
+  turn.reply(Int16Array.from([1000]));
+  turn.up();
+  assert.equal(plays.length, 1);
+  assert.equal(plays[0].writes[0][0], 1000 * PLAY_GAIN);
+});
+
 test("reply playback is gained and clamped to int16", () => {
   const { turn, plays } = harness();
   turn.down();

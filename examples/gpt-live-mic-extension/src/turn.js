@@ -90,6 +90,10 @@ export function createTurn(deps) {
   let dropping = false;
   /** @type {unknown} */
   let dropTimer = null;
+  /** Quiet lead-in never opens play, but it is still this reply. */
+  let replyPending = false;
+  /** @type {unknown} */
+  let pendingTimer = null;
   let draining = false;
   /** A release happened while this drain was still in flight. */
   let releasedDuringDrain = false;
@@ -114,6 +118,22 @@ export function createTurn(deps) {
   function stopDrop() {
     dropping = false;
     clearDrop();
+  }
+
+  function clearReplyPending() {
+    replyPending = false;
+    if (pendingTimer === null) return;
+    clearTimer(pendingTimer);
+    pendingTimer = null;
+  }
+
+  function armReplyPending() {
+    clearReplyPending();
+    replyPending = true;
+    pendingTimer = schedule(() => {
+      pendingTimer = null;
+      replyPending = false;
+    }, DROP_GAP_MS);
   }
 
   function noteReply() {
@@ -205,10 +225,12 @@ export function createTurn(deps) {
     if (!play) {
       if (!audible) {
         log(`reply silent samples=${pcm.length}`);
+        armReplyPending();
         return;
       }
       log(`speak samples=${pcm.length}`);
       noteSpeak();
+      clearReplyPending();
       play = openPlay();
       state = "speak";
     }
@@ -231,7 +253,8 @@ export function createTurn(deps) {
     down() {
       buttonDown = true;
       ensureStarted();
-      const interrupted = play !== null || draining;
+      const interrupted = play !== null || draining || replyPending;
+      clearReplyPending();
       if (play) {
         clearIdle();
         const current = play;
