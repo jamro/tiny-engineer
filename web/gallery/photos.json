@@ -179,6 +179,26 @@
       "height": 941,
       "thumbWidth": 1176,
       "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/ptt-mic.jpg",
+      "thumb": "media/gallery-thumbs/ptt-mic.jpg",
+      "alt": "Orange slotted microphone grille on a black base with orange corner feet and an orange front button, on a wooden desk beside a black and orange vented box. A speaker is blurred in the foreground.",
+      "caption": "Push to talk",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/tiny-engineer-extensions-2.jpg",
+      "thumb": "media/gallery-thumbs/tiny-engineer-extensions-2.jpg",
+      "alt": "Copper Tiny Engineer with blue eyes behind a black desk with an orange laptop, a cup, a small lamp, and a winged AI gear. An orange grille microphone is on the left, a copper dome button with a lightning bolt on the right, and a black cabinet with a winged dollar sign and a blue screen behind. A monitor above shows a browser.",
+      "caption": "Mic, bell, cabinet",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
     }
   ]
 }
