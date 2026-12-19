@@ -4186,8 +4186,8 @@ esp-web-install-button .button,
   flex-direction: column;
   align-items: flex-start;
   gap: 0.55rem;
-  width: fit-content;
-  max-width: 100%;
+  width: 100%;
+  max-width: 36rem;
   margin-top: 0.35rem;
 }
 
@@ -4199,26 +4199,15 @@ esp-web-install-button .button,
 }
 
 .shop-board-stock {
-  display: flex;
-  flex-direction: column;
-  gap: 0.12rem;
-  width: auto;
-  max-width: min(18rem, 100%);
+  width: 100%;
+  max-width: 36rem;
   margin: 0;
-  padding: 0.45rem 0.65rem 0.5rem;
-  border: 1px solid rgba(255, 200, 87, 0.42);
-  border-radius: var(--radius);
-  background: rgba(255, 200, 87, 0.08);
-  font-size: 0.75rem;
-  line-height: 1.35;
-}
-
-.shop-board-stock-lead {
-  color: var(--amber);
-  font-weight: 500;
-}
-
-.shop-board-stock-next {
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: 0.72rem;
+  font-weight: 400;
+  line-height: 1.45;
   color: var(--muted);
 }
 

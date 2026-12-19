@@ -349,7 +349,7 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
       buy.href = board.buyUrl;
       buy.target = "_blank";
       buy.rel = "noopener noreferrer";
-      buy.append(board.buyLabel || "Buy on Elecrow");
+      buy.append(board.buyLabel || "Elecrow Shop");
       appendExternalIcon(buy);
       actions.append(buy);
       foot.append(actions);
@@ -358,13 +358,7 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
     if (board.stockNote) {
       const stock = document.createElement("p");
       stock.className = "shop-board-stock";
-      board.stockNote.split(/(?<=\.)\s+/).forEach((part, index) => {
-        const line = document.createElement("span");
-        line.className =
-          index === 0 ? "shop-board-stock-lead" : "shop-board-stock-next";
-        line.textContent = part;
-        stock.append(line);
-      });
+      stock.textContent = board.stockNote;
       foot.append(stock);
     }
 
