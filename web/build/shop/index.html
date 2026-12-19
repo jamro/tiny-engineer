@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tokens.css">
-  <link rel="stylesheet" href="../../css/base.css?v=board-layout">
+  <link rel="stylesheet" href="../../css/base.css?v=shop-cls">
   <script src="../../js/umami-consent.js"></script>
 </head>
 <body class="page-shop page-build">
@@ -59,14 +59,61 @@
         <p class="shop-step-lede">
           Plug-in modules are the next list.
         </p>
-        <div id="shop-jlcpcb" class="shop-jlcpcb"></div>
+        <!-- Skeleton matches cart.json; shop-cart.js replaces #shop-jlcpcb and #shop-lanes. -->
+        <div id="shop-jlcpcb" class="shop-jlcpcb">
+          <div class="shop-jlcpcb-media" aria-hidden="true"></div>
+          <div class="shop-jlcpcb-body" aria-hidden="true">
+            <p class="shop-path-label mono">Made by Elecrow</p>
+            <div class="shop-jlcpcb-title-row">
+              <h2 class="shop-section-title">Main circuit board (assembled)</h2>
+            </div>
+            <p class="shop-jlcpcb-disclaimer">
+              Plug in the modules from the list below. ESP32, servos, screen, and speaker are not included.
+            </p>
+            <div class="shop-jlcpcb-foot">
+              <div class="shop-jlcpcb-actions">
+                <span class="btn btn-primary">Buy on Elecrow</span>
+              </div>
+              <p class="shop-board-stock">
+                <span class="shop-board-stock-lead">Elecrow's first batch is almost sold out.</span>
+                <span class="shop-board-stock-next">Next batch around January.</span>
+              </p>
+            </div>
+          </div>
+        </div>
         <p class="shop-board-self mono">
           Open source — change the design and order the board yourself.
           <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/order-main-control-board.md" target="_blank" rel="noopener noreferrer">Order guide</a>
         </p>
       </section>
 
-      <div id="shop-lanes" class="shop-lanes"></div>
+      <div id="shop-lanes" class="shop-lanes">
+        <section class="panel shop-lane" aria-hidden="true">
+          <div class="shop-lane-head">
+            <p class="panel-label">2 · Plug-in modules</p>
+          </div>
+          <p class="shop-step-lede">
+            Parts that plug into the board. Standard build uses SG90 servos — switch to compact on the servo row if you want a smaller robot.
+          </p>
+          <ul class="shop-check-list">
+            <li class="shop-item"></li>
+            <li class="shop-item"></li>
+            <li class="shop-item"></li>
+            <li class="shop-item"></li>
+          </ul>
+        </section>
+        <section class="panel shop-lane" aria-hidden="true">
+          <div class="shop-lane-head">
+            <p class="panel-label">3 · Fasteners and power</p>
+          </div>
+          <p class="shop-step-lede">Everyday bits — a mixed screw pack is fine.</p>
+          <ul class="shop-check-list">
+            <li class="shop-item"></li>
+            <li class="shop-item"></li>
+            <li class="shop-item"></li>
+          </ul>
+        </section>
+      </div>
 
       <section id="shop-step-continue" class="panel shop-footer-panel" aria-label="Continue to print">
         <div class="shop-footer-main">

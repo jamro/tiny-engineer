@@ -3689,6 +3689,18 @@ esp-web-install-button .button,
   color: var(--error);
 }
 
+/* Loading line is out of flow so hiding it does not pull the cart up. */
+.page-shop .shop-status[data-state="loading"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .shop-status[data-state="ready"][hidden],
 .shop-status[hidden] {
   display: none;
@@ -3907,9 +3919,18 @@ esp-web-install-button .button,
   gap: 0.35rem;
 }
 
+/* Four steps, reserved before shop-cart.js fills the list. */
+.page-shop .shop-order-timeline {
+  min-height: calc(4 * 2rem + 3 * 0.35rem);
+}
+
 @media (min-width: 560px) {
   .shop-order-timeline {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .page-shop .shop-order-timeline {
+    min-height: calc(2 * 2rem + 0.35rem);
   }
 }
 
@@ -3917,6 +3938,10 @@ esp-web-install-button .button,
   .shop-order-timeline {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 0.4rem;
+  }
+
+  .page-shop .shop-order-timeline {
+    min-height: 2rem;
   }
 }
 
@@ -4255,7 +4280,7 @@ esp-web-install-button .button,
   display: grid;
   grid-template-columns: 6.96rem minmax(0, 1fr);
   min-width: 0;
-  min-height: 6.96rem;
+  min-height: 7.875rem;
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: calc(var(--radius) + 2px);
