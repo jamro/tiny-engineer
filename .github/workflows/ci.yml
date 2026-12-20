@@ -94,6 +94,10 @@ jobs:
         run: node scripts/web/check-gallery.js
       - name: Check sitemap
         run: node scripts/web/check-sitemap.js
+      - name: Check social meta
+        run: node scripts/web/check-social-meta.js
+      - name: Check site footer
+        run: node scripts/web/check-site-footer.js
       - name: Lint and test web UI
         run: |
           npm ci --prefix ui

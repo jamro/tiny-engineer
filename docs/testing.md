@@ -52,12 +52,20 @@ The shop list visitors read is `web/build/shop/index.html`. `web/build/shop/cart
 
 `web/sitemap.xml` lists each content page: an `index.html` without a meta refresh and without `noindex`. `web/robots.txt` allows every path and points at that sitemap. The check fails when a page is missing, a stub is listed, or `Disallow` appears.
 
+Canonical, Open Graph, and Twitter tags on those content pages are generated from the page `<title>` and `meta name="description"`. After editing either, regenerate the block. The check fails when it is stale. CI runs the check only.
+
+The site footer markup is generated into each `<footer class="site-footer">`. `web/js/site-footer.js` only marks the current Privacy link. After a footer wording change, regenerate. The check fails when a footer is stale or the script replaces the markup.
+
 ```bash
 node scripts/web/render-community-page.js
 node scripts/web/check-community-builds.js
 node scripts/web/check-shop-cart.js
 node scripts/web/check-gallery.js
 node scripts/web/check-sitemap.js
+node scripts/web/render-social-meta.js
+node scripts/web/check-social-meta.js
+node scripts/web/render-site-footer.js
+node scripts/web/check-site-footer.js
 ```
 
 `web/gallery/photos.json` lists originals under `web/media/gallery/` and a JPEG thumb under `web/media/gallery-thumbs/`. Each `src` is a jpeg, png, or webp in that folder. `width` and `height`, when set, match the original. `thumb`, `thumbWidth`, and `thumbHeight` are required and match the thumb, which is 5:4 and no larger than 1200×960 or the original. The lightbox serves the original as stored.
