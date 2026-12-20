@@ -49,7 +49,7 @@ function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, out);
-    else if (entry.name === "index.html") out.push(full);
+    else if (entry.name === "index.html" || entry.name === "404.html") out.push(full);
   }
   return out;
 }

@@ -2184,6 +2184,42 @@ body.has-umami-bar {
   max-width: 46ch;
 }
 
+.page-404 main {
+  justify-content: center;
+  padding-bottom: 8vh;
+}
+
+.page-404 .flash-intro {
+  max-width: 40rem;
+}
+
+.page-404 .flash-intro h1 {
+  max-width: 28ch;
+  font-size: clamp(2.15rem, 4.6vw, 3rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.page-404 .flash-intro .lede {
+  max-width: 28ch;
+  margin-top: 0.35rem;
+  font-size: 1.2rem;
+  line-height: 1.45;
+}
+
+.page-404 .cta-row {
+  margin-top: 1.75rem;
+}
+
+.page-404 .btn-mark {
+  width: 1.45rem;
+  height: 0.7rem;
+  flex-shrink: 0;
+  background: currentColor;
+  -webkit-mask: url("../media/tiny-engineer-logo.svg") center / contain no-repeat;
+  mask: url("../media/tiny-engineer-logo.svg") center / contain no-repeat;
+}
+
 .page-community .flash-intro,
 .page-gallery .flash-intro {
   padding-bottom: 1.35rem;

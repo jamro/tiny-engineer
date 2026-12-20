@@ -398,6 +398,7 @@ Do not copy any one reference literally.
 ### Current
 
 - `/` — full landing (hero + Control it → Build your own → Customise and extend → Join the community); copy in [`landing-page.md`](landing-page.md). The community section stays hidden while `web/community/builds.json` `published` is false.
+- Missing URLs use [`404.html`](404.html). It is `noindex`, has no canonical, and is not in the sitemap. GitHub Pages serves it with HTTP 404.
 - `/community/` — curated community builds. The card list in `index.html` is generated from `builds.json`; after editing the JSON, run `node scripts/web/render-community-page.js`. `noindex` and omitted from the header until that flag is true.
 - `/gallery/` — photos of the robot. Drop the original in `media/gallery/` and add an entry to `gallery/photos.json` (`src` and `thumb` relative to `web/`, `alt`, optional `caption`, `width`/`height` for the original, `thumbWidth`/`thumbHeight` for the grid). The grid in `index.html` is generated from that JSON; after editing it, run `node scripts/web/render-gallery-page.js`. The grid uses a 5:4 JPEG in `media/gallery-thumbs/`. **Original** opens the file in `media/gallery/` unchanged.
 - `/build/flash/` — USB web installer (ESP Web Tools)

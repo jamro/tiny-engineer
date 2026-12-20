@@ -43,9 +43,21 @@ if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`)) {
   fail(`robots.txt must point at ${origin}/sitemap.xml`);
 }
 
+const missingPage = path.join(root, "web/404.html");
+if (!fs.existsSync(missingPage)) {
+  fail("web/404.html is missing");
+} else {
+  const missingHtml = fs.readFileSync(missingPage, "utf8");
+  const missingNoindex = /<meta\b[^>]*\bname=["']robots["'][^>]*\bnoindex/i.test(missingHtml)
+    || /<meta\b[^>]*\bcontent=["'][^"']*noindex[^"']*["'][^>]*\bname=["']robots["']/i.test(missingHtml);
+  if (!missingNoindex) fail("web/404.html must be noindex");
+  if (/rel=["']canonical["']/i.test(missingHtml)) fail("web/404.html must not set a canonical");
+}
+
 const sitemap = read("web/sitemap.xml");
 const locs = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((match) => match[1]);
 const listed = new Set(locs);
+if (locs.some((loc) => loc.includes("404"))) fail("sitemap must not list the 404 page");
 
 const expected = new Set();
 for (const file of walk(path.join(root, "web"))) {
