@@ -60,6 +60,7 @@ The site footer markup is generated into each `<footer class="site-footer">`. `w
 node scripts/web/render-community-page.js
 node scripts/web/check-community-builds.js
 node scripts/web/check-shop-cart.js
+node scripts/web/render-gallery-page.js
 node scripts/web/check-gallery.js
 node scripts/web/check-sitemap.js
 node scripts/web/render-social-meta.js
@@ -68,7 +69,7 @@ node scripts/web/render-site-footer.js
 node scripts/web/check-site-footer.js
 ```
 
-`web/gallery/photos.json` lists originals under `web/media/gallery/` and a JPEG thumb under `web/media/gallery-thumbs/`. Each `src` is a jpeg, png, or webp in that folder. `width` and `height`, when set, match the original. `thumb`, `thumbWidth`, and `thumbHeight` are required and match the thumb, which is 5:4 and no larger than 1200×960 or the original. The lightbox serves the original as stored.
+`web/gallery/photos.json` lists originals under `web/media/gallery/` and a JPEG thumb under `web/media/gallery-thumbs/`. Each `src` is a jpeg, png, or webp in that folder. `width` and `height`, when set, match the original. `thumb`, `thumbWidth`, and `thumbHeight` are required and match the thumb, which is 5:4 and no larger than 1200×960 or the original. The grid in `web/gallery/index.html` is generated from that JSON. After editing the JSON, regenerate. The check fails when that HTML is stale. CI runs the check only. The lightbox serves the original as stored.
 
 ## Packages
 

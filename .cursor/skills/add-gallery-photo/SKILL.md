@@ -64,7 +64,15 @@ Append to the `photos` array in `web/gallery/photos.json`. Keep existing order. 
 - `width` and `height` are the original's real pixels. Read them. Do not guess. On macOS: `sips -g pixelWidth -g pixelHeight <file>`. Otherwise import `imageSize` from [`scripts/web/check-gallery.js`](../../../scripts/web/check-gallery.js).
 - `thumbWidth` and `thumbHeight` are the pixels the script printed.
 
-Do not edit the gallery page, nav, or CSS for this task.
+Do not hand-edit the gallery grid, nav, or CSS. The renderer writes the grid.
+
+## Page
+
+From the repo root, after the JSON entry:
+
+```bash
+node scripts/web/render-gallery-page.js
+```
 
 ## Check
 
@@ -74,4 +82,4 @@ From the repo root:
 node scripts/web/check-gallery.js
 ```
 
-It must print `gallery: ok`. If it fails, fix the JSON or rerun the thumb script and run the check again. Do not commit unless the user asks.
+It must print `gallery: ok`. If it fails, fix the JSON, rerun the thumb script, or regenerate the page, then run the check again. Do not commit unless the user asks.

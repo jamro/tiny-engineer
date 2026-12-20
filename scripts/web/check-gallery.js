@@ -1,11 +1,13 @@
 #!/usr/bin/env node
 /**
  * Checks /gallery/ photos: JSON shape, originals under web/media/gallery/,
- * 5:4 JPEG thumbs under web/media/gallery-thumbs/, and declared pixel sizes.
+ * 5:4 JPEG thumbs under web/media/gallery-thumbs/, declared pixel sizes,
+ * and that the static grid matches photos.json.
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderGalleryHtml } from "./render-gallery-page.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const web = path.join(root, "web");
@@ -106,6 +108,10 @@ function main() {
     if (!page.includes("../js/gallery.js")) fail("gallery page must load js/gallery.js");
   }
 
+  const script = read("web/js/gallery.js");
+  if (script.includes("replaceChildren")) fail("gallery.js must not replace the photo list");
+  if (script.includes("photos.json")) fail("gallery.js must not fetch photos.json");
+
   let data;
   try {
     data = JSON.parse(read("web/gallery/photos.json"));
@@ -120,6 +126,16 @@ function main() {
     } else {
       const thumbs = new Set();
       data.photos.forEach((photo, i) => checkPhoto(photo, i, thumbs));
+    }
+    if (fs.existsSync(pagePath)) {
+      try {
+        const page = fs.readFileSync(pagePath, "utf8");
+        if (renderGalleryHtml(page, data) !== page) {
+          fail("gallery/index.html is stale; run node scripts/web/render-gallery-page.js");
+        }
+      } catch (err) {
+        fail(err.message);
+      }
     }
   }
 
