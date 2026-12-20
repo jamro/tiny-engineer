@@ -1,7 +1,8 @@
 /**
  * Community builds for the homepage section and /community/.
  * Mount: <element data-community="home|page" data-root="./"></element>
- * Content: web/community/builds.json (paths relative to web/).
+ * The community page list is static HTML. This script rebuilds it only for preview=1.
+ * The homepage carousel reads web/community/builds.json and uses the 960 px WebP.
  */
 (function () {
   const SHOW =
@@ -18,6 +19,7 @@
     const mode = mount.dataset.community;
     const root = mount.dataset.root || "./";
     const preview = new URLSearchParams(location.search).get("preview") === "1";
+    if (mode === "page" && !preview) return;
     let data;
     try {
       const res = await fetch(root + "community/builds.json", { cache: "no-cache" });
@@ -305,12 +307,19 @@
   function coverImage(cover, root, lazy) {
     const img = document.createElement("img");
     const data = cover || {};
+    const src = text(data.src);
+    const width = Number(data.width) || 1200;
+    const webp = src.replace(/\.(jpe?g|png)$/i, "-960.webp");
     img.alt = text(data.alt);
-    img.width = Number(data.width) || 1200;
+    img.width = width;
     img.height = Number(data.height) || 960;
     img.decoding = "async";
     if (lazy) img.loading = "lazy";
-    img.src = asset(root, data.src || "");
+    img.src = asset(root, webp || src);
+    if (webp !== src && width > 960) {
+      img.srcset = asset(root, webp) + " 960w, " + asset(root, src) + " " + width + "w";
+      img.sizes = "(min-width: 960px) 17rem, (min-width: 640px) 26rem, calc((100vw - 2rem) * 0.85)";
+    }
     return img;
   }
 

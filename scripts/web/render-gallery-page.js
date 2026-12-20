@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { cardPicture, prefixSrcset } from "./card-image.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const pagePath = path.join(root, "web/gallery/index.html");
@@ -15,6 +16,8 @@ const dataPath = path.join(root, "web/gallery/photos.json");
 
 export const START = "<!-- gallery-photos:start -->";
 export const END = "<!-- gallery-photos:end -->";
+export const LCP_START = "<!-- lcp-preload:start -->";
+export const LCP_END = "<!-- lcp-preload:end -->";
 
 const SRC = /^media\/gallery\/[^/]+\.(jpe?g|png|webp)$/i;
 const THUMB = /^media\/gallery-thumbs\/[^/]+\.jpe?g$/i;
@@ -45,7 +48,7 @@ function validPhoto(photo) {
   return true;
 }
 
-function card(photo) {
+function card(photo, index) {
   const alt = photo.alt.trim();
   const caption = typeof photo.caption === "string" ? photo.caption.trim() : "";
   const label = caption || alt;
@@ -58,10 +61,19 @@ function card(photo) {
   return `          <li>
             <button type="button" class="photo-card" aria-label="${esc(label)}" data-src="${esc(`../${photo.src}`)}">
               <span class="photo-card-media">
-                <img src="${esc(`../${photo.thumb}`)}" alt="${esc(alt)}"${size} decoding="async" loading="lazy">
+                ${imgTag(photo.thumb, photo.thumbWidth, alt, index === 0, size)}
               </span>${cap}
             </button>
           </li>`;
+}
+
+function imgTag(srcRel, width, alt, eager, size) {
+  const picture = cardPicture(srcRel, width);
+  const srcset = picture.srcset
+    ? ` srcset="${esc(prefixSrcset(picture.srcset, "../"))}" sizes="${esc(picture.sizes)}"`
+    : "";
+  const hint = eager ? ' fetchpriority="high"' : ' loading="lazy"';
+  return `<img src="${esc(`../${picture.src}`)}"${srcset} alt="${esc(alt)}"${size} decoding="async"${hint}>`;
 }
 
 function renderRegion(photos) {
@@ -75,12 +87,22 @@ ${photos.map(card).join("\n")}
         ${END}`;
 }
 
+function renderPreload(photos) {
+  if (!photos.length) return `${LCP_START}\n  ${LCP_END}`;
+  const picture = cardPicture(photos[0].thumb, photos[0].thumbWidth);
+  return `${LCP_START}\n  <link rel="preload" as="image" href="${esc(`../${picture.src}`)}" fetchpriority="high">\n  ${LCP_END}`;
+}
+
 export function renderGalleryHtml(html, data) {
   if (!html.includes(START) || !html.includes(END)) {
     throw new Error("gallery/index.html is missing gallery-photos markers");
   }
-  const region = renderRegion(visiblePhotos(data));
-  return html.replace(new RegExp(`${START}[\\s\\S]*?${END}`), region);
+  if (!html.includes(LCP_START) || !html.includes(LCP_END)) {
+    throw new Error("gallery/index.html is missing lcp-preload markers");
+  }
+  const photos = visiblePhotos(data);
+  const withPhotos = html.replace(new RegExp(`${START}[\\s\\S]*?${END}`), renderRegion(photos));
+  return withPhotos.replace(new RegExp(`${LCP_START}[\\s\\S]*?${LCP_END}`), renderPreload(photos));
 }
 
 function main() {

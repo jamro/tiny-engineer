@@ -18,6 +18,7 @@
   <meta name="twitter:description" content="Customise Tiny Engineer — eye styles, laptop screen inserts, and optional mods (magnetic hats, bell button, LCD cabinet, Halloween, microphone).">
   <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <!-- social-meta:end -->
+  <link rel="preload" as="image" href="../media/customise/magnetic-hats-960.webp" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../css/tokens.css">
@@ -43,12 +44,14 @@
           <a class="customise-tile" href="magnetic-hats/">
             <span class="customise-tile-media">
               <img
-                src="../media/customise/magnetic-hats.jpg"
+                src="../media/customise/magnetic-hats-960.webp"
+                srcset="../media/customise/magnetic-hats-960.webp 960w, ../media/customise/magnetic-hats.jpg 1672w"
+                sizes="(min-width: 960px) 17rem, (min-width: 640px) 26rem, calc(100vw - 2rem)"
                 width="1672"
                 height="941"
                 alt=""
-                loading="lazy"
                 decoding="async"
+                fetchpriority="high"
               >
             </span>
             <span class="customise-tile-body">
@@ -61,7 +64,7 @@
         <li>
           <a class="customise-tile" href="eyes/">
             <span class="customise-tile-media">
-              <img src="../media/customise/eyes.jpg" width="640" height="512" alt="" decoding="async">
+              <img src="../media/customise/eyes-960.webp" width="640" height="512" alt="" decoding="async" loading="lazy">
             </span>
             <span class="customise-tile-body">
               <span class="customise-tile-kicker mono">Display</span>
@@ -74,7 +77,9 @@
           <a class="customise-tile" href="lcd-cabinet/">
             <span class="customise-tile-media">
               <img
-                src="../media/customise/lcd-cabinet.jpg"
+                src="../media/customise/lcd-cabinet-960.webp"
+                srcset="../media/customise/lcd-cabinet-960.webp 960w, ../media/customise/lcd-cabinet.jpg 1200w"
+                sizes="(min-width: 960px) 17rem, (min-width: 640px) 26rem, calc(100vw - 2rem)"
                 width="1200"
                 height="684"
                 alt=""
@@ -93,7 +98,9 @@
           <a class="customise-tile" href="microphone/">
             <span class="customise-tile-media">
               <img
-                src="../media/customise/microphone.jpg"
+                src="../media/customise/microphone-960.webp"
+                srcset="../media/customise/microphone-960.webp 960w, ../media/customise/microphone.jpg 1672w"
+                sizes="(min-width: 960px) 17rem, (min-width: 640px) 26rem, calc(100vw - 2rem)"
                 width="1672"
                 height="941"
                 alt=""
@@ -112,9 +119,11 @@
           <a class="customise-tile" href="bell-button/">
             <span class="customise-tile-media">
               <img
-                src="../media/customise/bell-button.jpg"
-                width="960"
-                height="720"
+                src="../media/customise/bell-button-960.webp"
+                srcset="../media/customise/bell-button-960.webp 960w, ../media/customise/bell-button.jpg 1422w"
+                sizes="(min-width: 960px) 17rem, (min-width: 640px) 26rem, calc(100vw - 2rem)"
+                width="1422"
+                height="800"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -131,9 +140,11 @@
           <a class="customise-tile" href="halloween/">
             <span class="customise-tile-media">
               <img
-                src="../media/customise/halloween.jpg"
-                width="960"
-                height="720"
+                src="../media/customise/halloween-960.webp"
+                srcset="../media/customise/halloween-960.webp 960w, ../media/customise/halloween.jpg 1267w"
+                sizes="(min-width: 960px) 17rem, (min-width: 640px) 26rem, calc(100vw - 2rem)"
+                width="1267"
+                height="800"
                 alt=""
                 loading="lazy"
                 decoding="async"
@@ -149,7 +160,16 @@
         <li>
           <a class="customise-tile" href="screens/">
             <span class="customise-tile-media">
-              <img src="../media/customise/screen_print.jpg" width="640" height="512" alt="" decoding="async">
+              <img
+                src="../media/customise/screen_print-960.webp"
+                srcset="../media/customise/screen_print-960.webp 960w, ../media/customise/screen_print.jpg 1085w"
+                sizes="(min-width: 960px) 17rem, (min-width: 640px) 26rem, calc(100vw - 2rem)"
+                width="1085"
+                height="793"
+                alt=""
+                loading="lazy"
+                decoding="async"
+              >
             </span>
             <span class="customise-tile-body">
               <span class="customise-tile-kicker mono">Editor</span>

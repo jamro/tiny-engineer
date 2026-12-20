@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderGalleryHtml } from "./render-gallery-page.js";
+import { CARD_MAX, cardWebpRel } from "./card-image.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const web = path.join(root, "web");
@@ -139,6 +140,8 @@ function main() {
     }
   }
 
+  checkCustomiseHub();
+
   if (errors.length) {
     for (const message of errors) console.error(`gallery: ${message}`);
     process.exit(1);
@@ -181,6 +184,8 @@ function checkPhoto(photo, i, thumbs) {
     fail(`${where} missing ${thumb}`);
     return;
   }
+  const cardError = cardWebpError(thumb);
+  if (cardError) fail(`${where} ${cardError}`);
 
   const size = imageSize(fs.readFileSync(file));
   if (!size || size.width < 1 || size.height < 1) {
@@ -204,6 +209,53 @@ function checkPhoto(photo, i, thumbs) {
 
   checkDeclaredSize(where, photo, "width", "height", size, src);
   checkDeclaredSize(where, photo, "thumbWidth", "thumbHeight", thumbSize, thumb, true);
+}
+
+export function cardWebpError(jpegRel) {
+  const webpRel = cardWebpRel(jpegRel);
+  const webpFile = path.join(web, webpRel);
+  if (!existsExact(webpFile)) return `missing ${webpRel}; run node scripts/web/make-card-images.js`;
+  const jpegFile = path.join(web, jpegRel);
+  if (fs.statSync(webpFile).size >= fs.statSync(jpegFile).size) {
+    return `${webpRel} is not smaller than the JPEG`;
+  }
+  const size = imageSize(fs.readFileSync(webpFile));
+  if (!size || size.width > CARD_MAX || size.height < 1) {
+    return `${webpRel} must be at most ${CARD_MAX} px wide`;
+  }
+  return "";
+}
+
+function checkCustomiseHub() {
+  const html = read("web/customise/index.html");
+  const imgs = [...html.matchAll(/<img\b[^>]*>/g)]
+    .map((match) => match[0])
+    .filter((tag) => tag.includes("../media/customise/") && tag.includes("-960.webp"));
+  if (imgs.length < 2) {
+    fail("customise hub must use -960.webp card images");
+    return;
+  }
+  imgs.forEach((tag, i) => {
+    const src = tag.match(/\bsrc="([^"]+)"/);
+    if (!src) {
+      fail(`customise card ${i} is missing src`);
+      return;
+    }
+    if (i === 0) {
+      if (!tag.includes('fetchpriority="high"')) fail("customise first card must set fetchpriority=high");
+      if (/loading="lazy"/.test(tag)) fail("customise first card must not be lazy");
+    } else if (!/loading="lazy"/.test(tag)) {
+      fail(`customise card ${i} must be lazy`);
+    }
+    const jpegRel = src[1].replace(/^\.\.\//, "").replace(/-960\.webp$/, ".jpg");
+    const cardError = cardWebpError(jpegRel);
+    if (cardError) fail(`customise card ${i} ${cardError}`);
+  });
+  const preload = html.match(/<link rel="preload" as="image" href="([^"]+)"/);
+  const firstSrc = imgs[0].match(/\bsrc="([^"]+)"/);
+  if (!preload || !firstSrc || preload[1] !== firstSrc[1]) {
+    fail("customise preload must match the first card src");
+  }
 }
 
 function checkDeclaredSize(where, photo, widthKey, heightKey, size, file, required) {

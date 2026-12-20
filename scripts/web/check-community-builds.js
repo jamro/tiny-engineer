@@ -7,6 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { renderCommunityHtml } from "./render-community-page.js";
+import { cardWebpError } from "./check-gallery.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const web = path.join(root, "web");
@@ -126,6 +127,10 @@ if (data) {
       if (!(Number(cover.width) > 0) || !(Number(cover.height) > 0)) {
         fail(`${build.id}: cover width and height must be positive`);
       }
+      if (typeof cover.src === "string" && /\.jpe?g$/i.test(cover.src)) {
+        const cardError = cardWebpError(cover.src);
+        if (cardError) fail(`${build.id}: ${cardError}`);
+      }
       const sources = [cover.src, ...(build.images || []).map((image) => image.src)];
       if (build.author && build.author.avatar) sources.push(build.author.avatar);
       for (const src of sources) {
@@ -151,6 +156,14 @@ if (data) {
       }
     }
   }
+}
+
+const pageScript = read("web/js/community-builds.js");
+if (!pageScript.includes('mode === "page" && !preview')) {
+  fail("community-builds.js must leave the static community list unless preview=1");
+}
+if (!pageScript.includes("-960.webp")) {
+  fail("community-builds.js must use the 960 WebP for homepage cover cards");
 }
 
 if (errors.length) {

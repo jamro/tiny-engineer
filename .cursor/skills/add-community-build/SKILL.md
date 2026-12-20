@@ -89,8 +89,9 @@ Insert at the start of the `builds` array in `web/community/builds.json`. Keep e
 From the repo root, regenerate the static list, then check it:
 
 ```bash
+node scripts/web/make-card-images.js
 node scripts/web/render-community-page.js
 node scripts/web/check-community-builds.js
 ```
 
-The check must print `community-builds: ok`. If it fails, fix the JSON and run both commands again. `builds.json` is the source. The renderer writes the same builds into `web/community/index.html`.
+The card script writes a WebP at most 960 px wide next to the cover. The grid uses that file. The check must print `community-builds: ok`. If it fails, fix the JSON and run the commands again. `builds.json` is the source. The renderer writes the same builds into `web/community/index.html`.

@@ -1,13 +1,14 @@
 #!/usr/bin/env node
 /**
  * Writes the published community builds into web/community/index.html.
- * builds.json stays the source. The page script still replaces the list after load.
+ * builds.json stays the source. The page script leaves this list unless preview=1.
  *
  * Usage: node scripts/web/render-community-page.js
  */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { cardPicture, prefixSrcset } from "./card-image.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const pagePath = path.join(root, "web/community/index.html");
@@ -15,6 +16,8 @@ const dataPath = path.join(root, "web/community/builds.json");
 
 export const START = "<!-- community-builds:start -->";
 export const END = "<!-- community-builds:end -->";
+export const LCP_START = "<!-- lcp-preload:start -->";
+export const LCP_END = "<!-- lcp-preload:end -->";
 
 const SHOW =
   "https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell";
@@ -73,15 +76,24 @@ function promptTile() {
         </li>`;
 }
 
-function card(build, index) {
-  const cover = build.cover || {};
+function coverTag(cover, eager) {
+  const src = text(cover.src);
   const width = Number(cover.width) > 0 ? Number(cover.width) : 1200;
   const height = Number(cover.height) > 0 ? Number(cover.height) : 960;
-  const lazy = index > 0 ? ' loading="lazy"' : "";
+  const picture = cardPicture(src, width);
+  const srcset = picture.srcset
+    ? ` srcset="${esc(prefixSrcset(picture.srcset, "../"))}" sizes="${esc(picture.sizes)}"`
+    : "";
+  const hint = eager ? ' fetchpriority="high"' : ' loading="lazy"';
+  return `<img alt="${esc(text(cover.alt))}" width="${width}" height="${height}" decoding="async"${hint}${srcset} src="${esc(asset(picture.src))}">`;
+}
+
+function card(build, index) {
+  const cover = build.cover || {};
   const lines = [
     `        <li class="community-card" id="${esc(build.id)}">`,
     `          <div class="community-card-media">`,
-    `            <img alt="${esc(text(cover.alt))}" width="${width}" height="${height}" decoding="async"${lazy} src="${esc(asset(cover.src || ""))}">`,
+    `            ${coverTag(cover, index === 0)}`,
     `          </div>`,
     `          <div class="community-card-body">`,
     `            <h2 class="community-card-title">${esc(text(build.title))}</h2>`,
@@ -134,9 +146,20 @@ ${cards}
         ${END}`;
 }
 
+function renderPreload(data) {
+  const first = visibleBuilds(data)[0];
+  if (!first) return `${LCP_START}\n  ${LCP_END}`;
+  const cover = first.cover || {};
+  const picture = cardPicture(text(cover.src), Number(cover.width) > 0 ? Number(cover.width) : 1200);
+  return `${LCP_START}\n  <link rel="preload" as="image" href="${esc(asset(picture.src))}" fetchpriority="high">\n  ${LCP_END}`;
+}
+
 export function renderCommunityHtml(html, data) {
   if (!html.includes(START) || !html.includes(END)) {
     throw new Error("community/index.html is missing community-builds markers");
+  }
+  if (!html.includes(LCP_START) || !html.includes(LCP_END)) {
+    throw new Error("community/index.html is missing lcp-preload markers");
   }
   const lede = visibleBuilds(data).length ? PAGE_LEDE : QUIET;
   const withLede = html.replace(
@@ -146,8 +169,8 @@ export function renderCommunityHtml(html, data) {
   if (withLede === html && !html.includes(`>${lede}<`) && !html.includes(`>${esc(lede)}<`)) {
     throw new Error("community/index.html is missing #community-lede");
   }
-  const region = renderRegion(data);
-  return withLede.replace(new RegExp(`${START}[\\s\\S]*?${END}`), region);
+  const withCards = withLede.replace(new RegExp(`${START}[\\s\\S]*?${END}`), renderRegion(data));
+  return withCards.replace(new RegExp(`${LCP_START}[\\s\\S]*?${LCP_END}`), renderPreload(data));
 }
 
 function main() {

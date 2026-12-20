@@ -71,8 +71,11 @@ Do not hand-edit the gallery grid, nav, or CSS. The renderer writes the grid.
 From the repo root, after the JSON entry:
 
 ```bash
+node scripts/web/make-card-images.js
 node scripts/web/render-gallery-page.js
 ```
+
+The card script writes a WebP at most 960 px wide next to the thumb. The grid uses that file. The lightbox still opens the original.
 
 ## Check
 
