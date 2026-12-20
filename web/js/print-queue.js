@@ -696,7 +696,9 @@ async function main() {
     motionBtn.setAttribute("aria-label", playing ? "Pause previews" : "Play previews");
     const use = motionBtn.querySelector("use");
     if (use) {
-      const base = (use.getAttribute("href") || "").replace(/#.*$/, "");
+      const href = use.getAttribute("href") || "";
+      const hash = href.indexOf("#");
+      const base = hash < 0 ? href : href.slice(0, hash);
       use.setAttribute("href", `${base}#${playing ? "i-pause" : "i-play"}`);
     }
   };

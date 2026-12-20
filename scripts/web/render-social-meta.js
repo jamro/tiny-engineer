@@ -55,7 +55,7 @@ export function walkPages() {
     }
   };
   walk(path.join(root, "web"));
-  return out.sort();
+  return out.sort((a, b) => a.localeCompare(b, "en"));
 }
 
 function field(html, pattern, label) {

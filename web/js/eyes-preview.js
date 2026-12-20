@@ -425,7 +425,9 @@ function paintMotion(button, playing) {
   button.setAttribute("aria-label", playing ? "Pause previews" : "Play previews");
   const use = button.querySelector("use");
   if (!use) return;
-  const base = (use.getAttribute("href") || "").replace(/#.*$/, "");
+  const href = use.getAttribute("href") || "";
+  const hash = href.indexOf("#");
+  const base = hash < 0 ? href : href.slice(0, hash);
   use.setAttribute("href", `${base}#${playing ? "i-pause" : "i-play"}`);
 }
 

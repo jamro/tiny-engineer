@@ -36,7 +36,8 @@ function pageUrl(file) {
 }
 
 const robots = read("web/robots.txt");
-if (/^\s*disallow\s*:/im.test(robots)) {
+const hasDisallow = robots.split("\n").some((line) => /^[ \t]*disallow[ \t]*:/i.test(line));
+if (hasDisallow) {
   fail("robots.txt must not contain Disallow");
 }
 if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`)) {
@@ -55,7 +56,7 @@ if (!fs.existsSync(missingPage)) {
 }
 
 const sitemap = read("web/sitemap.xml");
-const locs = [...sitemap.matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)].map((match) => match[1]);
+const locs = [...sitemap.matchAll(/<loc>([^<]*)<\/loc>/g)].map((match) => match[1].trim());
 const listed = new Set(locs);
 if (locs.some((loc) => loc.includes("404"))) fail("sitemap must not list the 404 page");
 

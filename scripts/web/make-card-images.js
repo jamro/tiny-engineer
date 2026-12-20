@@ -32,9 +32,21 @@ function fail(message) {
   process.exit(1);
 }
 
+const CWEBP_CANDIDATES = [
+  "/opt/homebrew/bin/cwebp",
+  "/usr/local/bin/cwebp",
+  "/usr/bin/cwebp",
+];
+
+function cwebpBin() {
+  return CWEBP_CANDIDATES.find((bin) => fs.existsSync(bin)) || "";
+}
+
 function cwebp(args) {
-  const result = spawnSync("cwebp", args, { encoding: "utf8" });
-  if (result.error) fail(result.error.code === "ENOENT" ? "cwebp is required" : result.error.message);
+  const bin = cwebpBin();
+  if (!bin) fail("cwebp is required");
+  const result = spawnSync(bin, args, { encoding: "utf8" });
+  if (result.error) fail(result.error.message);
   if (result.status !== 0) fail((result.stderr || result.stdout || "cwebp failed").trim());
 }
 
