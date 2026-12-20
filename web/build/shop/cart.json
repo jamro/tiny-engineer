@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "about": "UI cart for /build/shop/. Keep in sync manually with docs/shopping.md (qtys and default parts).",
+  "about": "Structured copy of the /build/shop/ list. Visitors read web/build/shop/index.html. scripts/web/check-shop-cart.js fails when that HTML drifts from this file. Keep qtys and default parts in sync with docs/shopping.md.",
   "sizeConvention": {
     "order": "H\u00d7W\u00d7D",
     "label": "height \u00d7 width \u00d7 depth",

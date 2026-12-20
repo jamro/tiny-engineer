@@ -48,9 +48,12 @@ npm run format --prefix ui   # apply Prettier
 
 `web/community/builds.json` stays in step with the homepage hero, the gallery `noindex` tag, and `COMMUNITY_PUBLISHED` in `web/js/site-header.js`. Placeholder entries must keep sample copy and SVG images. After editing `builds.json`, regenerate the static list in `web/community/index.html`. The check fails when that HTML is stale. CI runs the check only.
 
+The shop list visitors read is `web/build/shop/index.html`. `web/build/shop/cart.json` is the structured copy. The check fails when a label, quantity, or servo option in the HTML drifts from that JSON. CI runs the check only.
+
 ```bash
 node scripts/web/render-community-page.js
 node scripts/web/check-community-builds.js
+node scripts/web/check-shop-cart.js
 node scripts/web/check-gallery.js
 ```
 
