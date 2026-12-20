@@ -19,6 +19,7 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
       img.alt = altText || "Image unavailable";
       img.classList.add("shop-img-fallback");
     };
+    if (img.complete && img.naturalWidth === 0) img.onerror();
   };
 
   const progressLabel = (done, total) => {
@@ -177,6 +178,7 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
     applyServo(servoSelect.value);
     window.umami?.track("shop-servo", { id: servoSelect.value });
   });
+  if (servoSelect) servoSelect.disabled = false;
 
   document.querySelectorAll(".shop-item-tips-btn").forEach((btn) => {
     const panel = document.getElementById(btn.getAttribute("aria-controls") || "");

@@ -21,8 +21,18 @@
   const write = (value) => {
     try {
       localStorage.setItem(KEY, value);
+      return true;
     } catch {
-      /* private mode / quota */
+      return false;
+    }
+  };
+
+  const restoreChoice = (previous) => {
+    try {
+      if (previous == null) localStorage.removeItem(KEY);
+      else localStorage.setItem(KEY, previous);
+    } catch {
+      /* the failure message still shows */
     }
   };
 
@@ -31,26 +41,49 @@
     return src.match(/^(\.\.\/)*/)[0];
   };
 
-  const loadUmami = () => {
-    if (!websiteId || document.querySelector(`script[src="${SCRIPT}"]`)) return;
+  const clearDisabled = () => {
     try {
       localStorage.removeItem("umami.disabled");
+      return true;
     } catch {
-      /* private mode */
+      return false;
     }
+  };
+
+  const loadUmami = () => {
+    if (!clearDisabled()) return false;
+    if (!websiteId || document.querySelector(`script[src="${SCRIPT}"]`)) return true;
     const script = document.createElement("script");
     script.src = SCRIPT;
     script.defer = true;
     script.dataset.websiteId = websiteId;
     document.head.appendChild(script);
+    return true;
   };
 
   const stopLoaded = () => {
     try {
       localStorage.setItem("umami.disabled", "1");
+      return true;
     } catch {
-      /* private mode */
+      return false;
     }
+  };
+
+  const noteFailure = () => {
+    const sentence = "This browser did not save that choice.";
+    const status = document.getElementById("umami-status");
+    if (status) {
+      status.hidden = false;
+      status.textContent = sentence;
+    }
+    const bar = document.querySelector(".umami-bar");
+    if (!bar || bar.querySelector(".umami-bar-error")) return;
+    const p = document.createElement("p");
+    p.className = "umami-bar-error";
+    p.setAttribute("role", "status");
+    p.textContent = sentence;
+    (bar.querySelector(".umami-bar-body") || bar).prepend(p);
   };
 
   const syncPrivacy = () => {
@@ -85,9 +118,22 @@
   };
 
   const choose = (value) => {
-    write(value);
-    if (value === "yes") loadUmami();
-    else stopLoaded();
+    const previous = read();
+    if (!write(value)) {
+      noteFailure();
+      return;
+    }
+    if (value === "yes") {
+      if (!loadUmami()) {
+        restoreChoice(previous);
+        noteFailure();
+        return;
+      }
+    } else if (!stopLoaded()) {
+      restoreChoice(previous);
+      noteFailure();
+      return;
+    }
     document.querySelector(".umami-bar")?.remove();
     document.body.classList.remove("has-umami-bar");
     syncPrivacy();

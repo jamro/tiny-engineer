@@ -367,7 +367,7 @@ One label, one title, short sentences in body color. Bell: you also get a bell b
 
 **CTAs:** the homepage row is build cards only. Under it: "Want one of these on your desk?" then `Build it` → `/build/` and ", then post the photo." Beside each other: `Explore community builds` → `/community/` and `Share your build` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell). On the gallery, the first tile matches a build card and holds `Share your build` and `Build one` → `/build/`. The gallery page keeps the wrapping grid.
 
-**Gallery page:** `/community/`. Same cards, with that tile first. The cards in `web/community/index.html` are generated from `builds.json`. After editing that JSON, run `node scripts/web/render-community-page.js` from the repo root and commit the HTML. The check fails if the page is stale. CI does not run the renderer. While unpublished, the page is `noindex` and says builds are not listed yet.
+**Gallery page:** `/community/`. Same cards, with that tile first. The cards in `web/community/index.html` are generated from `builds.json`. After editing that JSON, run `node scripts/web/make-card-images.js`, then `node scripts/web/render-community-page.js` from the repo root and commit the HTML. The check fails if the page is stale. CI does not run the renderer. While unpublished, the page is `noindex` and says builds are not listed yet.
 
 **Preview:** `?preview=1` shows unpublished builds. Placeholder cards, when present, include a notice that they are sample content, not real community builds.
 

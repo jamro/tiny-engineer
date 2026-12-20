@@ -169,8 +169,8 @@ export function renderCommunityHtml(html, data) {
   if (withLede === html && !html.includes(`>${lede}<`) && !html.includes(`>${esc(lede)}<`)) {
     throw new Error("community/index.html is missing #community-lede");
   }
-  const withCards = withLede.replace(new RegExp(`${START}[\\s\\S]*?${END}`), renderRegion(data));
-  return withCards.replace(new RegExp(`${LCP_START}[\\s\\S]*?${LCP_END}`), renderPreload(data));
+  const withCards = withLede.replace(new RegExp(`${START}[\\s\\S]*?${END}`), () => renderRegion(data));
+  return withCards.replace(new RegExp(`${LCP_START}[\\s\\S]*?${LCP_END}`), () => renderPreload(data));
 }
 
 function main() {

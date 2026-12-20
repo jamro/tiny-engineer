@@ -101,8 +101,8 @@ export function renderGalleryHtml(html, data) {
     throw new Error("gallery/index.html is missing lcp-preload markers");
   }
   const photos = visiblePhotos(data);
-  const withPhotos = html.replace(new RegExp(`${START}[\\s\\S]*?${END}`), renderRegion(photos));
-  return withPhotos.replace(new RegExp(`${LCP_START}[\\s\\S]*?${LCP_END}`), renderPreload(photos));
+  const withPhotos = html.replace(new RegExp(`${START}[\\s\\S]*?${END}`), () => renderRegion(photos));
+  return withPhotos.replace(new RegExp(`${LCP_START}[\\s\\S]*?${LCP_END}`), () => renderPreload(photos));
 }
 
 function main() {

@@ -58,9 +58,9 @@ export function walkPages() {
   return out.sort((a, b) => a.localeCompare(b, "en"));
 }
 
-function field(html, pattern, label) {
+function field(html, pattern, label, group = 1) {
   const match = html.match(pattern);
-  const value = match?.[1]?.replace(/\s+/g, " ").trim();
+  const value = match?.[group]?.replace(/\s+/g, " ").trim();
   if (!value) throw new Error(`missing ${label}`);
   return value;
 }
@@ -88,8 +88,9 @@ export function renderSocialMeta(html, url) {
   const title = field(html, /<title>([^<]*)<\/title>/i, "title");
   const description = field(
     html,
-    /<meta\b[^>]*\bname=["']description["'][^>]*\bcontent=["']([^"']*)["'][^>]*>/i,
+    /<meta\b[^>]*\bname=["']description["'][^>]*\bcontent=(["'])([\s\S]*?)\1[^>]*>/i,
     "meta description",
+    2,
   );
   let next = html.replace(new RegExp(`[ \\t]*${START}[\\s\\S]*?${END}\\n?`), "");
   next = next.replace(/^[ \t]*<link\b[^>]*\brel=["']canonical["'][^>]*>\n?/gm, "");
