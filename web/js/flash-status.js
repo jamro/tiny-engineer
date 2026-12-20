@@ -120,6 +120,7 @@
     const activate = document.createElement("button");
     activate.setAttribute("slot", "activate");
     activate.className = "btn btn-primary";
+    activate.setAttribute("data-umami-event", "flash-install");
     activate.textContent = "Connect & install";
     btn.appendChild(activate);
     installWrap.appendChild(btn);

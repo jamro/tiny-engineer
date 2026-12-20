@@ -139,7 +139,10 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
       bindImageFallback(img, label);
     }
     const buy = row?.querySelector("[data-servo-buy]");
-    if (buy && opt.dataset.url) buy.href = opt.dataset.url;
+    if (buy) {
+      if (opt.dataset.url) buy.href = opt.dataset.url;
+      buy.setAttribute("data-umami-event-servo", id);
+    }
     const box = row?.querySelector(".shop-item-check");
     if (box) box.setAttribute("aria-label", `Mark ${label} as ordered or owned`);
     write(SERVO_KEY, id);
@@ -161,10 +164,18 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
     });
   });
 
+  document.querySelectorAll("[data-item-id] a.shop-item-buy, [data-item-id] a.btn").forEach((link) => {
+    const id = link.closest("[data-item-id]")?.dataset.itemId;
+    if (!id) return;
+    link.setAttribute("data-umami-event", "shop-buy");
+    link.setAttribute("data-umami-event-id", id);
+  });
+
   const savedServo = read(SERVO_KEY);
   applyServo(servoOption(savedServo) ? savedServo : "sg90");
   servoSelect?.addEventListener("change", () => {
     applyServo(servoSelect.value);
+    window.umami?.track("shop-servo", { id: servoSelect.value });
   });
 
   document.querySelectorAll(".shop-item-tips-btn").forEach((btn) => {

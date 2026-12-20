@@ -405,7 +405,7 @@ function relFile(filesBase, name) {
   return base + name;
 }
 
-function makeTile(item, { filesBase, swatch, checked, onToggle, previews }) {
+function makeTile(item, { filesBase, servoId, swatch, checked, onToggle, previews }) {
   const li = document.createElement("li");
   li.className =
     "shop-item print-item" + (checked.has(item.id) ? " is-done" : "");
@@ -493,6 +493,10 @@ function makeTile(item, { filesBase, swatch, checked, onToggle, previews }) {
     a.href = relFile(filesBase, name);
     a.download = name;
     a.title = `Download ${name}`;
+    a.setAttribute("data-umami-event", "print-download");
+    a.setAttribute("data-umami-event-id", item.id);
+    a.setAttribute("data-umami-event-format", fmt);
+    a.setAttribute("data-umami-event-servo", servoId);
     const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     icon.setAttribute("class", "icon");
     icon.setAttribute("aria-hidden", "true");
@@ -738,6 +742,7 @@ async function main() {
       testerList.appendChild(
         makeTile(t, {
           filesBase,
+          servoId,
           swatch: "#7a7a72",
           checked,
           onToggle,
@@ -801,6 +806,7 @@ async function main() {
         ul.appendChild(
           makeTile(p, {
             filesBase,
+            servoId,
             swatch: g.swatch,
             checked,
             onToggle,
