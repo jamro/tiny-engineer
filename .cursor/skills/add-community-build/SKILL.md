@@ -86,10 +86,11 @@ Insert at the start of the `builds` array in `web/community/builds.json`. Keep e
 
 ## Check
 
-From the repo root:
+From the repo root, regenerate the static list, then check it:
 
 ```bash
+node scripts/web/render-community-page.js
 node scripts/web/check-community-builds.js
 ```
 
-It must print `community-builds: ok`. If it fails, fix the JSON and run it again.
+The check must print `community-builds: ok`. If it fails, fix the JSON and run both commands again. `builds.json` is the source. The renderer writes the same builds into `web/community/index.html`.

@@ -6,6 +6,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { renderCommunityHtml } from "./render-community-page.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const web = path.join(root, "web");
@@ -94,6 +95,14 @@ if (data) {
     }
     if (isCommunityHref(href)) fail("unpublished gallery: hero must not point at community/");
     if (!noindex) fail("unpublished gallery: web/community/index.html must be noindex");
+  }
+
+  try {
+    if (renderCommunityHtml(gallery, data) !== gallery) {
+      fail("community/index.html is stale; run node scripts/web/render-community-page.js");
+    }
+  } catch (err) {
+    fail(err.message);
   }
 
   if (!Array.isArray(data.builds)) {

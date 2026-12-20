@@ -46,9 +46,10 @@ npm run format --prefix ui   # apply Prettier
 
 ## Public site
 
-`web/community/builds.json` stays in step with the homepage hero, the gallery `noindex` tag, and `COMMUNITY_PUBLISHED` in `web/js/site-header.js`. Placeholder entries must keep sample copy and SVG images.
+`web/community/builds.json` stays in step with the homepage hero, the gallery `noindex` tag, and `COMMUNITY_PUBLISHED` in `web/js/site-header.js`. Placeholder entries must keep sample copy and SVG images. After editing `builds.json`, regenerate the static list in `web/community/index.html`. The check fails when that HTML is stale. CI runs the check only.
 
 ```bash
+node scripts/web/render-community-page.js
 node scripts/web/check-community-builds.js
 node scripts/web/check-gallery.js
 ```
