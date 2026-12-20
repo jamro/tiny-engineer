@@ -30,6 +30,10 @@ function isWordChar(ch) {
   return ch !== undefined && /[A-Za-z0-9_]/.test(ch);
 }
 
+function isAttrNameChar(ch) {
+  return ch !== undefined && /[A-Za-z0-9_:.-]/.test(ch);
+}
+
 function blockName(html, index) {
   if (html[index] !== "<") return "";
   if (html.startsWith("pre", index + 1) && !isWordChar(html[index + 4])) return "pre";
@@ -89,7 +93,7 @@ function classHasToken(tag, token) {
     const at = lower.indexOf("class", from);
     if (at < 0) return false;
     const eq = at + "class".length;
-    if (!isWordChar(tag[at - 1]) && tag[eq] === "=") {
+    if (!isAttrNameChar(tag[at - 1]) && tag[eq] === "=") {
       const quote = tag[eq + 1];
       if (quote === "\"" || quote === "'") {
         const end = tag.indexOf(quote, eq + 2);
