@@ -96,6 +96,8 @@ jobs:
         run: node scripts/web/check-sitemap.js
       - name: Check social meta
         run: node scripts/web/check-social-meta.js
+      - name: Check FAQ schema
+        run: node scripts/web/check-faq-schema.js
       - name: Check site footer
         run: node scripts/web/check-site-footer.js
       - name: Lint and test web UI

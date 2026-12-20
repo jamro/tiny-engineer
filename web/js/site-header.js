@@ -5,13 +5,14 @@
  *
  * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes
  *   | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | gallery
- *   | gallery-community | docs | privacy
+ *   | gallery-community | docs | faq | privacy
  * data-root: relative prefix to web/ root
  *   ("./" on home, "../" one level down, "../../" under /build/, /customise/<page>/,
  *   and /gallery/community/)
  *
  * Top-nav: Build · Customise · Gallery · Docs · GitHub.
  * Gallery stays current on /gallery/ and /gallery/community/.
+ * Docs stays current on /docs/ and /docs/faq/.
  * COMMUNITY_PUBLISHED stays in step with web/community/builds.json "published".
  * It does not add a nav link. Community builds live at /gallery/community/.
  * Build-stage pages (shop…setup) are not top-nav links — use the stage timeline.
@@ -31,6 +32,7 @@
     "build", "shop", "print", "flash", "assembly", "setup",
   ]);
   const GALLERY_PAGES = new Set(["gallery", "gallery-community"]);
+  const DOCS_PAGES = new Set(["docs", "faq"]);
   const CUSTOMISE_PAGES = new Set([
     "customise", "screens", "eyes",
     "bell-button", "lcd-cabinet", "magnetic-hats", "halloween", "microphone",
@@ -89,7 +91,9 @@
           ? CUSTOMISE_PAGES.has(page)
           : link.id === "gallery"
             ? GALLERY_PAGES.has(page)
-            : page === link.id;
+            : link.id === "docs"
+              ? DOCS_PAGES.has(page)
+              : page === link.id;
     if (current) a.setAttribute("aria-current", "page");
     if (link.id === "github") {
       a.className = "nav-github";

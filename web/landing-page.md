@@ -94,7 +94,7 @@ Links (same set every page; `aria-current` from `data-page`):
   - Halloween tile → `/customise/halloween/` (build guide stays on `mods/halloween/README.md`)
   - Screens tile → `/customise/screens/`
 - Gallery → `/gallery/` (photos of the robot; originals in `web/media/gallery/`, thumbs in `web/media/gallery-thumbs/`). Also current on `/gallery/community/`. The page switches between the robot photos and community builds.
-- Docs → `/docs/` (assembly guide on `/build/`, the HTTP API, and the GitHub docs folder)
+- Docs → `/docs/` (assembly guide on `/build/`, the HTTP API, the GitHub docs folder, and FAQ at `/docs/faq/`)
 - GitHub → repo root, with a star-count badge on the link
 
 The bar stays one row. A `ResizeObserver` on the header measures that column. When the links do not fit, they move into a Menu panel under the bar (44px targets, Escape and a click outside close it). The GitHub star badge stays on the row. Adding a link to `LINKS` uses the same measure; there is no fixed breakpoint.
@@ -220,6 +220,7 @@ POST /play                 →     speaks
 
 - Integrations: [integration.md](https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md)  
 - HTTP API: [api.md](https://github.com/jamro/tiny-engineer/blob/main/docs/api.md)  
+- FAQ: `/docs/faq/`  
 - Serial (optional footnote): [serial.md](https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md)
 
 **Reuse:** README “Works with” + integration.md install block.

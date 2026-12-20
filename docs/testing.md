@@ -54,6 +54,8 @@ The shop list visitors read is `web/build/shop/index.html`. `web/build/shop/cart
 
 Canonical, Open Graph, and Twitter tags on those content pages are generated from the page `<title>` and `meta name="description"`. After editing either, regenerate the block. The check fails when it is stale. CI runs the check only.
 
+The FAQ JSON-LD in `web/docs/faq/index.html` is generated from the visible questions, answers, and `<time datetime>`. After editing any of those, regenerate the block. The check fails when it is stale, a question has no `id`, or two questions share an `id`. CI runs the check only.
+
 The site footer markup is generated into each `<footer class="site-footer">`. `web/js/site-footer.js` only marks the current Privacy link. After a footer wording change, regenerate. The check fails when a footer is stale or the script replaces the markup.
 
 ```bash
@@ -66,6 +68,8 @@ node scripts/web/check-gallery.js
 node scripts/web/check-sitemap.js
 node scripts/web/render-social-meta.js
 node scripts/web/check-social-meta.js
+node scripts/web/render-faq-schema.js
+node scripts/web/check-faq-schema.js
 node scripts/web/render-site-footer.js
 node scripts/web/check-site-footer.js
 ```

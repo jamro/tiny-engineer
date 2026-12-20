@@ -2185,6 +2185,22 @@ body.has-umami-bar {
   max-width: 46ch;
 }
 
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.faq-updated {
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
 .page-404 main {
   justify-content: center;
   padding-bottom: 8vh;
@@ -2295,6 +2311,10 @@ body.has-umami-bar {
   color: var(--muted);
 }
 
+.gallery-switch a[aria-current="page"] .gallery-switch-hint {
+  color: var(--text);
+}
+
 .gallery-switch a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -2352,11 +2372,13 @@ body.has-umami-bar {
 .docs-tile {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: center;
+  justify-content: center;
   gap: 0.55rem;
   height: 100%;
   min-height: 11rem;
-  padding: 1.15rem 1.1rem 1.25rem;
+  padding: 1.9rem 1.1rem 2rem;
+  text-align: center;
   border: 1px solid var(--line);
   border-radius: calc(var(--radius) + 2px);
   background: var(--panel);
@@ -2379,17 +2401,15 @@ body.has-umami-bar {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--raised);
+  width: 2.7rem;
+  height: 2.7rem;
+  margin-bottom: 0.45rem;
   color: var(--text);
 }
 
 .docs-tile-icon .icon {
-  width: 1.35rem;
-  height: 1.35rem;
+  width: 2.7rem;
+  height: 2.7rem;
   vertical-align: 0;
 }
 
@@ -2407,8 +2427,139 @@ body.has-umami-bar {
 
 @media (min-width: 720px) {
   .docs-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+}
+
+@media (min-width: 1100px) {
+  .docs-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.faq-body {
+  margin-top: 1.15rem;
+}
+
+.faq-nav {
+  z-index: 5;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+
+.faq-nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0.15rem 0 0.7rem;
+  list-style: none;
+}
+
+.faq-nav a {
+  display: flex;
+  align-items: flex-start;
+  min-height: 2rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-size: 0.92rem;
+  line-height: 1.35;
+  text-align: left;
+  text-decoration: none;
+}
+
+.faq-nav a:hover {
+  border-color: var(--line-hover);
+  background: var(--raised);
+  text-decoration: none;
+}
+
+.faq-nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.faq-group,
+.faq-group h3 {
+  scroll-margin-top: calc(var(--header-stick) + 0.75rem);
+}
+
+.faq-group h2 {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 2.1rem 0 0.65rem;
+  color: var(--accent);
+  font-size: clamp(1.5rem, 2.2vw, 1.85rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.faq-group h2 .icon {
+  width: 1.45rem;
+  height: 1.45rem;
+  margin-top: 0.16rem;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+@media (min-width: 900px) {
+  .faq-body {
+    display: grid;
+    grid-template-columns: minmax(16rem, 22rem) minmax(0, 1fr);
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .faq-nav {
+    position: sticky;
+    top: var(--header-stick);
+    max-height: calc(100vh - var(--header-stick) - 1.25rem);
+    margin-top: 0.15rem;
+    overflow-y: auto;
+    border-bottom: 0;
+    border-right: 1px solid var(--border);
+    padding-right: 1rem;
+  }
+
+  .faq-nav ul {
+    padding-bottom: 0.25rem;
+  }
+
+  .faq-groups > .faq-group:first-child h2 {
+    margin-top: 0.15rem;
+  }
+}
+
+.faq-item {
+  padding: 0.85rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.faq-item h3 {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.faq-item p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.faq-item p + p,
+.faq-item .code-block + p {
+  margin-top: 0.75rem;
+}
+
+.faq-item .code-block {
+  margin: 0.75rem 0 0;
 }
 
 .page-build .build-head {
