@@ -26,12 +26,59 @@ function decode(value) {
     .replaceAll("&amp;", "&");
 }
 
+function isWordChar(ch) {
+  return ch !== undefined && /[A-Za-z0-9_]/.test(ch);
+}
+
+function blockName(html, index) {
+  if (html[index] !== "<") return "";
+  if (html.startsWith("pre", index + 1) && !isWordChar(html[index + 4])) return "pre";
+  if (html[index + 1] === "p" && !isWordChar(html[index + 2])) return "p";
+  return "";
+}
+
+function stripTags(value) {
+  let out = "";
+  let i = 0;
+  while (i < value.length) {
+    const open = value.indexOf("<", i);
+    if (open < 0) return out + value.slice(i);
+    const close = value.indexOf(">", open + 1);
+    if (close < 0) return out + value.slice(i);
+    out += value.slice(i, open);
+    if (close === open + 1) out += "<>";
+    i = close + 1;
+  }
+  return out;
+}
+
 function answerText(body) {
-  const blocks = [...body.matchAll(/<(p|pre)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((match) => {
-    const text = decode(match[2].replace(/<[^>]+>/g, ""));
-    if (match[1] === "pre") return text.replace(/\s+$/, "").replace(/^\s+/, "");
-    return text.replace(/\s+/g, " ").trim();
-  }).filter(Boolean);
+  const blocks = [];
+  let i = 0;
+  while (i < body.length) {
+    const start = body.indexOf("<", i);
+    if (start < 0) break;
+    const name = blockName(body, start);
+    if (!name) {
+      i = start + 1;
+      continue;
+    }
+    const openEnd = body.indexOf(">", start + 1 + name.length);
+    if (openEnd < 0) {
+      i = start + 1;
+      continue;
+    }
+    const close = `</${name}>`;
+    const closeAt = body.indexOf(close, openEnd + 1);
+    if (closeAt < 0) {
+      i = start + 1;
+      continue;
+    }
+    const text = decode(stripTags(body.slice(openEnd + 1, closeAt)));
+    const plain = name === "pre" ? text.trim() : text.replace(/\s+/g, " ").trim();
+    if (plain) blocks.push(plain);
+    i = closeAt + close.length;
+  }
   return blocks.join("\n");
 }
 
@@ -112,11 +159,11 @@ function block(html) {
 }
 
 export function renderFaqSchema(html) {
-  const next = block(html);
+  const next = `${block(html)}\n`;
   const marker = new RegExp(`[ \\t]*${START}[\\s\\S]*?${END}\\n?`);
-  if (marker.test(html)) return html.replace(marker, `${next}\n`);
+  if (marker.test(html)) return html.replace(marker, () => next);
   if (!html.includes("</head>")) throw new Error("missing </head>");
-  return html.replace("</head>", `${next}\n</head>`);
+  return html.replace("</head>", () => `${next}</head>`);
 }
 
 function main() {

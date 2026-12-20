@@ -65,6 +65,71 @@ function field(html, pattern, label, group = 1) {
   return value;
 }
 
+function isWordChar(ch) {
+  return ch !== undefined && /[A-Za-z0-9_]/.test(ch);
+}
+
+function nextAttr(html, lower, from, end, attr) {
+  const needle = attr.toLowerCase();
+  let i = from;
+  while (i < end) {
+    const at = lower.indexOf(needle, i);
+    if (at < 0 || at >= end) return null;
+    const eq = at + needle.length;
+    if (eq + 1 < end && !isWordChar(html[at - 1]) && html[eq] === "=") {
+      const quote = html[eq + 1];
+      if (quote === "\"" || quote === "'") return { at, quote, valueAt: eq + 2 };
+    }
+    i = at + 1;
+  }
+  return null;
+}
+
+function lastAttr(html, lower, from, end, attr) {
+  let found = null;
+  let i = from;
+  while (i < end) {
+    const next = nextAttr(html, lower, i, end, attr);
+    if (!next) return found;
+    found = next;
+    i = next.at + 1;
+  }
+  return found;
+}
+
+function metaDescription(html) {
+  const lower = html.toLowerCase();
+  let from = 0;
+  while (from < html.length) {
+    const at = lower.indexOf("<meta", from);
+    if (at < 0) return null;
+    from = at + 1;
+    if (isWordChar(html[at + 5])) continue;
+    const head = at + 5;
+    const gt = html.indexOf(">", head);
+    if (gt < 0) continue;
+    let chosen = null;
+    let nameFrom = head;
+    while (nameFrom < gt) {
+      const name = nextAttr(html, lower, nameFrom, gt, "name");
+      if (!name) break;
+      const word = "description";
+      const nameEnd = name.valueAt + word.length;
+      const isDescription = nameEnd < gt && lower.startsWith(word, name.valueAt) && html[nameEnd] === name.quote;
+      if (isDescription) {
+        const content = lastAttr(html, lower, nameEnd + 1, gt, "content");
+        if (content) chosen = content;
+      }
+      nameFrom = name.at + 1;
+    }
+    if (!chosen) continue;
+    const valueEnd = html.indexOf(chosen.quote, chosen.valueAt);
+    if (valueEnd < 0 || html.indexOf(">", valueEnd + 1) < 0) continue;
+    return html.slice(chosen.valueAt, valueEnd);
+  }
+  return null;
+}
+
 function block(url, title, description) {
   const lines = [
     START,
@@ -86,12 +151,8 @@ function block(url, title, description) {
 export function renderSocialMeta(html, url) {
   if (!isContentPage(html)) return html;
   const title = field(html, /<title>([^<]*)<\/title>/i, "title");
-  const description = field(
-    html,
-    /<meta\b[^>]*\bname=["']description["'][^>]*\bcontent=(["'])([\s\S]*?)\1[^>]*>/i,
-    "meta description",
-    2,
-  );
+  const description = (metaDescription(html) ?? "").replace(/\s+/g, " ").trim();
+  if (!description) throw new Error("missing meta description");
   let next = html.replace(new RegExp(`[ \\t]*${START}[\\s\\S]*?${END}\\n?`), "");
   next = next.replace(/^[ \t]*<link\b[^>]*\brel=["']canonical["'][^>]*>\n?/gm, "");
   next = next.replace(/^[ \t]*<meta\b[^>]*\bproperty=["']og:[^"']+["'][^>]*>\n?/gm, "");
