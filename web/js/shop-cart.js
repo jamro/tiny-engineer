@@ -12,14 +12,14 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
   const el = (id) => document.getElementById(id);
   let checked = loadChecked(CHECKED_KEY);
 
-  const bindImageFallback = (img, altText) => {
+  const bindImageFallback = (img, altText, checkNow) => {
     img.onerror = () => {
       img.onerror = null;
       img.removeAttribute("src");
       img.alt = altText || "Image unavailable";
       img.classList.add("shop-img-fallback");
     };
-    if (img.complete && img.naturalWidth === 0) img.onerror();
+    if (checkNow && img.complete && img.naturalWidth === 0) img.onerror();
   };
 
   const progressLabel = (done, total) => {
@@ -135,9 +135,10 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
     if (notes) notes.textContent = `${kind}Robot ${size}. Five identical — never mix.`;
     const img = row?.querySelector("[data-servo-image]");
     if (img) {
+      img.classList.remove("shop-img-fallback");
+      bindImageFallback(img, label, false);
       if (opt.dataset.image) img.src = opt.dataset.image;
       img.alt = label;
-      bindImageFallback(img, label);
     }
     const buy = row?.querySelector("[data-servo-buy]");
     if (buy) {
@@ -150,7 +151,7 @@ import { read, write, loadChecked, saveChecked } from "./storage.js";
   };
 
   document.querySelectorAll(".shop-item-photo, .shop-jlcpcb-media img").forEach((img) => {
-    bindImageFallback(img, img.alt);
+    bindImageFallback(img, img.alt, true);
   });
 
   document.querySelectorAll(".shop-item-check").forEach((box) => {
