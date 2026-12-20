@@ -1,9 +1,9 @@
 /**
  * Print stage queue: parts.json, Shop servo lock, color lanes, checklist,
  * dual downloads, live STL thumbs (shared Three.js renderer).
+ * Three.js and each STL load when a thumb is near the viewport, so the
+ * parts list paints without the 2 MB module graph.
  */
-import * as THREE from "three";
-import { STLLoader } from "three/addons/loaders/STLLoader.js";
 import { read, loadChecked, saveChecked } from "./storage.js";
 
 const SERVO_KEY = "tiny-engineer.shop.servo";
@@ -24,19 +24,38 @@ const PREVIEW_CSS_SIZE = 288;
 const previewDpr = () =>
   Math.min(window.devicePixelRatio || 1, PREVIEW_DPR_CAP);
 
+/** How far ahead of the viewport a thumb may start its STL. */
+const PREVIEW_NEAR = "480px";
+
 /** Shared WebGL → 2D canvas thumbs (one context, many views). */
 function createPreviewPool() {
-  const loader = new STLLoader();
   const geomCache = new Map();
   const views = new Map();
+  let THREE = null;
+  let loader = null;
+  let threePromise = null;
   let renderer = null;
   let webglOk = true;
   let raf = 0;
   let spin = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const STILL_ANGLE = 0.7;
 
+  const loadThree = () => {
+    if (!threePromise) {
+      threePromise = Promise.all([
+        import("three"),
+        import("three/addons/loaders/STLLoader.js"),
+      ]).then(([threeNs, stl]) => {
+        THREE = threeNs;
+        loader = new stl.STLLoader();
+        return THREE;
+      });
+    }
+    return threePromise;
+  };
+
   const ensureRenderer = () => {
-    if (renderer || !webglOk) return renderer;
+    if (renderer || !webglOk || !THREE) return renderer;
     try {
       renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -127,7 +146,19 @@ function createPreviewPool() {
     requestTick();
   };
 
+  const showLoading = (host) => {
+    host.classList.remove("is-fallback");
+    host.classList.add("is-loading");
+    if (host.querySelector(".print-preview-spinner")) return;
+    const spinner = document.createElement("span");
+    spinner.className = "print-preview-spinner";
+    spinner.setAttribute("role", "status");
+    spinner.setAttribute("aria-label", "Loading preview");
+    host.replaceChildren(spinner);
+  };
+
   const showFallback = (host, swatch, label) => {
+    host.classList.remove("is-loading");
     host.replaceChildren();
     host.classList.add("is-fallback");
     const sw = document.createElement("span");
@@ -212,39 +243,18 @@ function createPreviewPool() {
 
   const attach = (host, { url, color, label }) => {
     if (!host) return () => {};
-    if (!ensureRenderer()) {
-      showFallback(host, color, label);
-      return () => {};
-    }
 
+    let dropped = false;
+    let started = false;
     const dark = isDarkSwatch(color);
-    const canvas = document.createElement("canvas");
-    canvas.className = "print-preview-canvas";
-    sizePreviewCanvas(canvas);
-    canvas.setAttribute("aria-hidden", "true");
-    host.replaceChildren(canvas);
-    host.classList.remove("is-fallback");
     host.classList.toggle("is-dark-part", dark);
-
-    const scene = new THREE.Scene();
-    // Match assembly stage: dark clear + GridHelper bed.
-    scene.background = new THREE.Color(0x161616);
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 5000);
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3a34, 1.4));
-    const key = new THREE.DirectionalLight(0xfff4e6, 1.6);
-    key.position.set(2.4, 3.4, 4.2);
-    const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
-    fill.position.set(-2.8, 1.4, -1.6);
-    const rim = new THREE.DirectionalLight(0xffffff, 0.35);
-    rim.position.set(-1.4, 2.6, -3.2);
-    scene.add(key, fill, rim);
 
     const view = {
       host,
-      canvas,
-      ctx: canvas.getContext("2d"),
-      scene,
-      camera,
+      canvas: null,
+      ctx: null,
+      scene: null,
+      camera: null,
       root: null,
       mesh: null,
       grid: null,
@@ -255,60 +265,104 @@ function createPreviewPool() {
     };
     views.set(host, view);
 
-    const setActive = (on) => {
-      view.active = on;
-      if (on) requestTick();
+    const fail = () => {
+      if (dropped || !views.has(host)) return;
+      showFallback(host, color, label);
+      io.disconnect();
+      views.delete(host);
+    };
+
+    const mountMesh = (geom) => {
+      if (dropped || !views.has(host) || !view.scene) return;
+      const copper = isCopperSwatch(color);
+      const mat = new THREE.MeshStandardMaterial({
+        color: hexColor(displayColor(color)),
+        metalness: copper ? 0.55 : dark ? 0.08 : 0.1,
+        roughness: copper ? 0.32 : dark ? 0.62 : 0.55,
+      });
+      const mesh = new THREE.Mesh(geom.clone(), mat);
+      // geom.center() → lift so the part sits on the shared bed (y = 0).
+      const box = new THREE.Box3().setFromObject(mesh);
+      mesh.position.y = -box.min.y;
+
+      const grid = makeBedGrid();
+      const root = new THREE.Group();
+      root.add(grid);
+      root.add(mesh);
+      view.scene.add(root);
+
+      fitCameraToBed(view.camera);
+      view.root = root;
+      view.mesh = mesh;
+      view.grid = grid;
+      host.classList.remove("is-loading");
+      host.replaceChildren(view.canvas);
+      requestTick();
+    };
+
+    const begin = () => {
+      if (started || dropped) return;
+      started = true;
+      showLoading(host);
+      loadThree()
+        .then(() => {
+          if (dropped || !views.has(host)) return null;
+          if (!ensureRenderer()) {
+            fail();
+            return null;
+          }
+          const canvas = document.createElement("canvas");
+          canvas.className = "print-preview-canvas";
+          sizePreviewCanvas(canvas);
+          canvas.setAttribute("aria-hidden", "true");
+          view.canvas = canvas;
+          view.ctx = canvas.getContext("2d");
+
+          const scene = new THREE.Scene();
+          // Match assembly stage: dark clear + GridHelper bed.
+          scene.background = new THREE.Color(0x161616);
+          const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 5000);
+          scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3a34, 1.4));
+          const key = new THREE.DirectionalLight(0xfff4e6, 1.6);
+          key.position.set(2.4, 3.4, 4.2);
+          const fill = new THREE.DirectionalLight(0xdfe8ff, 0.7);
+          fill.position.set(-2.8, 1.4, -1.6);
+          const rim = new THREE.DirectionalLight(0xffffff, 0.35);
+          rim.position.set(-1.4, 2.6, -3.2);
+          scene.add(key, fill, rim);
+          view.scene = scene;
+          view.camera = camera;
+          return loadGeometry(url);
+        })
+        .then((geom) => {
+          if (geom) mountMesh(geom);
+        })
+        .catch(() => fail());
     };
 
     const io = new IntersectionObserver(
       (entries) => {
-        for (const entry of entries) setActive(entry.isIntersecting);
+        for (const entry of entries) {
+          view.active = entry.isIntersecting;
+          if (!entry.isIntersecting) continue;
+          begin();
+          requestTick();
+        }
       },
-      { rootMargin: "80px", threshold: 0.05 },
+      { rootMargin: PREVIEW_NEAR, threshold: 0.05 },
     );
     io.observe(host);
 
-    loadGeometry(url)
-      .then((geom) => {
-        if (!views.has(host)) return;
-        const copper = isCopperSwatch(color);
-        const mat = new THREE.MeshStandardMaterial({
-          color: hexColor(displayColor(color)),
-          metalness: copper ? 0.55 : dark ? 0.08 : 0.1,
-          roughness: copper ? 0.32 : dark ? 0.62 : 0.55,
-        });
-        const mesh = new THREE.Mesh(geom.clone(), mat);
-        // geom.center() → lift so the part sits on the shared bed (y = 0).
-        const box = new THREE.Box3().setFromObject(mesh);
-        mesh.position.y = -box.min.y;
-
-        const grid = makeBedGrid();
-        const root = new THREE.Group();
-        root.add(grid);
-        root.add(mesh);
-        scene.add(root);
-
-        fitCameraToBed(camera);
-        view.root = root;
-        view.mesh = mesh;
-        view.grid = grid;
-        requestTick();
-      })
-      .catch(() => {
-        if (!views.has(host)) return;
-        showFallback(host, color, label);
-        io.disconnect();
-        views.delete(host);
-      });
-
     return () => {
+      dropped = true;
+      host.classList.remove("is-loading");
       io.disconnect();
       if (view.mesh) {
         view.mesh.geometry.dispose();
         view.mesh.material.dispose();
       }
       disposeGrid(view.grid);
-      if (view.root) scene.remove(view.root);
+      if (view.root && view.scene) view.scene.remove(view.root);
       views.delete(host);
     };
   };

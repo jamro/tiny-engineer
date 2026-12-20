@@ -5011,11 +5011,34 @@ esp-web-install-button .button,
 }
 
 .print-preview {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
   min-height: 0;
+}
+
+.print-preview-spinner {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.16);
+  border-top-color: var(--accent);
+  animation: print-preview-spin 0.7s linear infinite;
+}
+
+@keyframes print-preview-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print-preview-spinner {
+    animation: none;
+    border-color: var(--accent);
+  }
 }
 
 .print-preview-canvas {
