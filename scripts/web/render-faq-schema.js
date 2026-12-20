@@ -82,15 +82,42 @@ function answerText(body) {
   return blocks.join("\n");
 }
 
+function classHasToken(tag, token) {
+  const lower = tag.toLowerCase();
+  let from = 0;
+  while (from < lower.length) {
+    const at = lower.indexOf("class", from);
+    if (at < 0) return false;
+    const eq = at + "class".length;
+    if (!isWordChar(tag[at - 1]) && tag[eq] === "=") {
+      const quote = tag[eq + 1];
+      if (quote === "\"" || quote === "'") {
+        const end = tag.indexOf(quote, eq + 2);
+        if (end < 0) return false;
+        return tag.slice(eq + 2, end).split(/\s+/).includes(token);
+      }
+    }
+    from = at + "class".length;
+  }
+  return false;
+}
+
 function faqArticleCount(html) {
-  const needle = "<article class=\"faq-item\">";
+  const lower = html.toLowerCase();
+  const needle = "<article";
   let count = 0;
   let from = 0;
   while (from < html.length) {
-    const at = html.indexOf(needle, from);
+    const at = lower.indexOf(needle, from);
     if (at < 0) return count;
-    count++;
-    from = at + needle.length;
+    if (isWordChar(html[at + needle.length])) {
+      from = at + needle.length;
+      continue;
+    }
+    const gt = html.indexOf(">", at + needle.length);
+    if (gt < 0) return count;
+    if (classHasToken(html.slice(at + needle.length, gt), "faq-item")) count++;
+    from = gt + 1;
   }
   return count;
 }
