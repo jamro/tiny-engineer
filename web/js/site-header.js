@@ -5,12 +5,12 @@
  *
  * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes
  *   | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | gallery
- *   | gallery-community | privacy
+ *   | gallery-community | docs | privacy
  * data-root: relative prefix to web/ root
  *   ("./" on home, "../" one level down, "../../" under /build/, /customise/<page>/,
  *   and /gallery/community/)
  *
- * Top-nav: Build · Customise · Gallery · GitHub.
+ * Top-nav: Build · Customise · Gallery · Docs · GitHub.
  * Gallery stays current on /gallery/ and /gallery/community/.
  * COMMUNITY_PUBLISHED stays in step with web/community/builds.json "published".
  * It does not add a nav link. Community builds live at /gallery/community/.
@@ -40,6 +40,7 @@
     { id: "build", label: "Build", path: "build/" },
     { id: "customise", label: "Customise", path: "customise/" },
     { id: "gallery", label: "Gallery", path: "gallery/" },
+    { id: "docs", label: "Docs", path: "docs/" },
     { id: "github", label: "GitHub", href: REPO },
   ];
 
