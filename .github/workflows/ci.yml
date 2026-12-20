@@ -92,6 +92,8 @@ jobs:
         run: node scripts/web/check-shop-cart.js
       - name: Check photo gallery
         run: node scripts/web/check-gallery.js
+      - name: Check sitemap
+        run: node scripts/web/check-sitemap.js
       - name: Lint and test web UI
         run: |
           npm ci --prefix ui
