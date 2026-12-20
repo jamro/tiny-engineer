@@ -82,8 +82,25 @@ function answerText(body) {
   return blocks.join("\n");
 }
 
+function faqArticleCount(html) {
+  const needle = "<article class=\"faq-item\">";
+  let count = 0;
+  let from = 0;
+  while (from < html.length) {
+    const at = html.indexOf(needle, from);
+    if (at < 0) return count;
+    count++;
+    from = at + needle.length;
+  }
+  return count;
+}
+
 export function faqQuestions(html) {
   const articles = [...html.matchAll(/<article class="faq-item">\s*<h3(?:\s+id="([^"]*)")?\s*>([^<]*)<\/h3>([\s\S]*?)<\/article>/g)];
+  const found = faqArticleCount(html);
+  if (found !== articles.length) {
+    throw new Error(`question heading skipped: ${found} articles, ${articles.length} parsed`);
+  }
   const seen = new Set();
   return articles.map((match) => {
     const id = match[1] || "";

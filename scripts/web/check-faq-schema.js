@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Fails when the FAQ JSON-LD drifts from the visible questions, a question
- * has no id, or two questions share an id. Does not write files.
+ * has no id, two questions share an id, or an article heading is skipped.
+ * Does not write files.
  */
 import fs from "node:fs";
 import path from "node:path";
