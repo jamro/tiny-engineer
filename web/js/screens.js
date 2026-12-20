@@ -474,6 +474,13 @@ function setSource(source) {
   renderPreview();
 }
 
+function tagScreenDownload() {
+  const button = $('scr-download');
+  if (!button || !state.preset) return;
+  button.setAttribute('data-umami-event', 'screen-download');
+  button.setAttribute('data-umami-event-id', state.preset.id);
+}
+
 function bind() {
   $('scr-preset').addEventListener('change', (e) => {
     state.preset = state.presets.find((p) => p.id === e.target.value);
@@ -482,6 +489,7 @@ function bind() {
     $('scr-insert-size').textContent = `${w.toFixed(1)} × ${h.toFixed(1)} mm`;
     $('scr-window-size').textContent = `${ww.toFixed(1)} × ${wh.toFixed(1)} mm`;
     $('scr-stock-pdf').href = `https://github.com/jamro/tiny-engineer/raw/main/3d_models/laptop_screens/laptop-screens-${state.preset.id}.pdf`;
+    tagScreenDownload();
     renderPreview();
   });
   $('scr-template').addEventListener('change', (e) => setDesign(state.designs[Number(e.target.value)]));

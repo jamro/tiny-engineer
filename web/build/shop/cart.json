@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "about": "UI cart for /build/shop/. Keep in sync manually with docs/shopping.md (qtys and default parts).",
+  "about": "Structured copy of the /build/shop/ list. Visitors read web/build/shop/index.html. scripts/web/check-shop-cart.js fails when that HTML drifts from this file. Keep qtys and default parts in sync with docs/shopping.md.",
   "sizeConvention": {
     "order": "H\u00d7W\u00d7D",
     "label": "height \u00d7 width \u00d7 depth",
@@ -53,11 +53,11 @@
   ],
   "board": {
     "title": "Main circuit board (assembled)",
-    "pathLabel": "Assembled board",
+    "pathLabel": "Made by Elecrow",
     "blurb": "Plug in the modules from the list below. ESP32, servos, screen, and speaker are not included.",
     "buyUrl": "https://www.elecrow.com/tiny-engineer-main-board-open-source-ai-coding-companion.html",
-    "buyLabel": "Buy on Elecrow",
-    "stockNote": "First production batch is almost sold out. Next batch around January.",
+    "buyLabel": "Elecrow Shop",
+    "stockNote": "Elecrow builds this board and sells it in their shop. They make one batch at a time. If a batch sells out, you may have to wait for the next one. A rush of orders can make that a bit more likely.",
     "image": "../../media/shop/main-control-board.jpg?v=r1"
   },
   "lanes": [
@@ -71,7 +71,7 @@
           "id": "board-ordered",
           "label": "Main board ordered",
           "qty": 1,
-          "notes": "Assembled board from Elecrow — mark when your order is placed.",
+          "notes": "Made by Elecrow — mark when your order is placed.",
           "image": "../../media/shop/main-control-board.jpg?v=r1",
           "checkOnly": true,
           "blurb": "Assembled board — mark when ordered.",

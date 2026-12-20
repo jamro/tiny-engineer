@@ -398,8 +398,10 @@ Do not copy any one reference literally.
 ### Current
 
 - `/` — full landing (hero + Control it → Build your own → Customise and extend → Join the community); copy in [`landing-page.md`](landing-page.md). The community section stays hidden while `web/community/builds.json` `published` is false.
-- `/community/` — curated community builds. `noindex` and omitted from the header until that flag is true.
-- `/gallery/` — photos of the robot. Drop the original in `media/gallery/` and add an entry to `gallery/photos.json` (`src` and `thumb` relative to `web/`, `alt`, optional `caption`, `width`/`height` for the original, `thumbWidth`/`thumbHeight` for the grid). The grid uses a 5:4 JPEG in `media/gallery-thumbs/`. **Original** opens the file in `media/gallery/` unchanged.
+- Missing URLs use [`404.html`](404.html). It is `noindex`, has no canonical, and is not in the sitemap. GitHub Pages serves it with HTTP 404.
+- `/gallery/` — photos of the robot, with a switch to community builds. Drop the original in `media/gallery/` and add an entry to `gallery/photos.json` (`src` and `thumb` relative to `web/`, `alt`, optional `caption`, `width`/`height` for the original, `thumbWidth`/`thumbHeight` for the grid). The grid in `index.html` is generated from that JSON; after editing it, run `node scripts/web/make-card-images.js`, then `node scripts/web/render-gallery-page.js`. The grid `src` is the WebP from that command. The 5:4 JPEG in `media/gallery-thumbs/` stays the thumb file. **Original** opens the file in `media/gallery/` unchanged.
+- `/gallery/community/` — curated community builds. The card list in `index.html` is generated from `web/community/builds.json`; after editing the JSON, run `node scripts/web/make-card-images.js`, then `node scripts/web/render-community-page.js`. `noindex` until `published` is true. `/community/` redirects here.
+- `/docs/` — four tiles: assembly guide (`/build/`), the HTTP API (`docs/api.md` on GitHub), the GitHub docs folder, and FAQ (`/docs/faq/`). Each tile sends `docs-tile` with id `assembly`, `api`, `github`, or `faq`. `/docs/faq/` is the public FAQ: 14 groups and 99 questions from `docs/Tiny-Engineer-FAQ.md`, with a group nav.
 - `/build/flash/` — USB web installer (ESP Web Tools)
 - `/customise/` — tile hub for screens editor, eye styles gallery + optional mods
 - `/customise/screens/` — laptop screen insert generator; sizes from `presets.json`, written by `scripts/laptop_screens.py`

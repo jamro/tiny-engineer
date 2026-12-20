@@ -6,11 +6,24 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Eye styles · Tiny Engineer</title>
   <meta name="description" content="Preview Tiny Engineer OLED eye styles — classic, kaomoji, dots, kawaii, and evil — then pick one in the web config.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/customise/eyes/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/customise/eyes/">
+  <meta property="og:title" content="Eye styles · Tiny Engineer">
+  <meta property="og:description" content="Preview Tiny Engineer OLED eye styles — classic, kaomoji, dots, kawaii, and evil — then pick one in the web config.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Eye styles · Tiny Engineer">
+  <meta name="twitter:description" content="Preview Tiny Engineer OLED eye styles — classic, kaomoji, dots, kawaii, and evil — then pick one in the web config.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/base.css">
   <script type="module" src="../../js/eyes-preview.js"></script>
+  <script src="../../js/umami-consent.js"></script>
 </head>
 <body class="page-eyes">
   <div class="wrap">
@@ -26,6 +39,12 @@
           Pick one in the web config at
           <a href="http://tiny-engineer.local">http://tiny-engineer.local</a>.
         </p>
+      </div>
+
+      <div class="eyes-tools">
+        <button type="button" id="eyes-motion" class="btn eyes-motion" aria-pressed="true" aria-label="Pause previews">
+          <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-pause"></use></svg>
+        </button>
       </div>
 
       <ul class="eyes-grid" aria-label="Eye style previews">
@@ -88,9 +107,18 @@
       </p>
     </main>
 
-    <footer class="site-footer">
-      <p><a href="../">← Customise</a></p>
+    <footer class="site-footer" data-page="eyes" data-root="../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../privacy/">Privacy</a>
+      </div>
     </footer>
+    <script src="../../js/site-footer.js"></script>
   </div>
 </body>
 </html>

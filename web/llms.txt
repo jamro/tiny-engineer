@@ -1,0 +1,25 @@
+# Tiny Engineer
+
+> Open-source ESP32-C3 desk robot for AI coding agents.
+
+The FAQ is the long answer page: 99 questions on building, connecting coding agents, the HTTP API, 3D printing, and parts. The answers live on that page.
+
+- [Home](https://tinyengineer.dev/)
+- [FAQ](https://tinyengineer.dev/docs/faq/)
+- [Docs](https://tinyengineer.dev/docs/)
+- [Gallery](https://tinyengineer.dev/gallery/)
+- [Community builds](https://tinyengineer.dev/gallery/community/)
+- [Shop](https://tinyengineer.dev/build/shop/)
+- [Print](https://tinyengineer.dev/build/print/)
+- [Flash](https://tinyengineer.dev/build/flash/)
+- [Assembly](https://tinyengineer.dev/build/assembly/)
+- [Setup](https://tinyengineer.dev/build/setup/)
+- [Customise](https://tinyengineer.dev/customise/)
+- [Eye styles](https://tinyengineer.dev/customise/eyes/)
+- [Laptop screens](https://tinyengineer.dev/customise/screens/)
+- [Bell button](https://tinyengineer.dev/customise/bell-button/)
+- [LCD cabinet](https://tinyengineer.dev/customise/lcd-cabinet/)
+- [Magnetic hats](https://tinyengineer.dev/customise/magnetic-hats/)
+- [Halloween](https://tinyengineer.dev/customise/halloween/)
+- [Microphone](https://tinyengineer.dev/customise/microphone/)
+- [Privacy](https://tinyengineer.dev/privacy/)

@@ -23,7 +23,10 @@
 
   document.querySelectorAll(".video-frame[data-youtube-id]").forEach(function (frame) {
     const button = frame.querySelector(".video-poster");
-    if (!button) return;
+    const id = frame.dataset.youtubeId;
+    if (!button || !id) return;
+    button.setAttribute("data-umami-event", "video-play");
+    button.setAttribute("data-umami-event-id", id);
     button.addEventListener("click", function () {
       activate(frame);
     });

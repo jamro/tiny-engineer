@@ -15,7 +15,7 @@ If any data is missing, suggest a value where you can and ask for confirmation b
 
 The photo must already be in `web/media/community`. Do not copy, move, resize, recompress, or download it. If the file is not there, stop and tell the user to copy it there first.
 
-Do not edit the community page, homepage, nav, CSS, `published`, or `COMMUNITY_PUBLISHED`. Do not mark the entry `placeholder`. Do not commit unless the user asks.
+Do not edit `web/gallery/community/index.html`, the homepage, nav, CSS, `published`, or `COMMUNITY_PUBLISHED`. Do not mark the entry `placeholder`. Do not commit unless the user asks.
 
 ## Required
 
@@ -86,10 +86,12 @@ Insert at the start of the `builds` array in `web/community/builds.json`. Keep e
 
 ## Check
 
-From the repo root:
+From the repo root, regenerate the static list, then check it:
 
 ```bash
+node scripts/web/make-card-images.js
+node scripts/web/render-community-page.js
 node scripts/web/check-community-builds.js
 ```
 
-It must print `community-builds: ok`. If it fails, fix the JSON and run it again.
+The card script writes a WebP at most 960 px wide next to the cover. The grid uses that file. The check must print `community-builds: ok`. If it fails, fix the JSON and run the commands again. `builds.json` is the source. The renderer writes the same builds into `web/gallery/community/index.html`.

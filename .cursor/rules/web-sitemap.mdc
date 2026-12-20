@@ -1,0 +1,24 @@
+---
+description: Update web/sitemap.xml when a public page is added, removed, or moved.
+globs: web/**/*.html,web/robots.txt,web/sitemap.xml
+alwaysApply: false
+---
+
+# Sitemap
+
+`web/sitemap.xml` lists the public pages. `web/robots.txt` only points at it.
+
+When a public page is added, removed, or moved, update `web/sitemap.xml` in the same change. A content page is `web/**/index.html` with no `meta refresh` and no `noindex`. Its loc is `https://tinyengineer.dev/` plus the directory path, with a trailing slash. The homepage loc is `https://tinyengineer.dev/`.
+
+Leave these out:
+
+- A stub whose HTML has `http-equiv="refresh"`. That stub also has `<meta name="robots" content="noindex">`. The URL stays.
+- A page with `noindex`. `/pcba_test/` is one.
+
+`web/robots.txt` stays `Allow: /` plus `Sitemap: https://tinyengineer.dev/sitemap.xml`. Do not add `Disallow`.
+
+After the list changes, run:
+
+```bash
+node scripts/web/check-sitemap.js
+```

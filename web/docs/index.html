@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Docs · Tiny Engineer</title>
+  <meta name="description" content="Assembly guide, FAQ, HTTP API, and the rest of the Tiny Engineer docs.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/docs/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/docs/">
+  <meta property="og:title" content="Docs · Tiny Engineer">
+  <meta property="og:description" content="Assembly guide, FAQ, HTTP API, and the rest of the Tiny Engineer docs.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Docs · Tiny Engineer">
+  <meta name="twitter:description" content="Assembly guide, FAQ, HTTP API, and the rest of the Tiny Engineer docs.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../css/tokens.css">
+  <link rel="stylesheet" href="../css/base.css">
+  <script src="../js/umami-consent.js"></script>
+</head>
+<body class="page-docs">
+  <div class="wrap">
+    <header class="site-header" data-page="docs" data-root="../"></header>
+    <script src="../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <h1>Docs</h1>
+        <div class="docs-intro">
+          <p class="docs-intro-label">No robot yet</p>
+          <p>Start with the <a href="../build/">assembly guide</a>. Shop, print, flash, then assemble.</p>
+          <p class="docs-intro-label">Already online</p>
+          <ul>
+            <li><a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">CLI</a> <span class="mono">npx -y tiny-engineer anim thinking</span></li>
+            <li><a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">HTTP API</a> <span class="mono">POST /anim</span> on port 80</li>
+            <li>Address on the OLED, or <span class="mono">tiny-engineer.local</span></li>
+            <li>Wiring, mods, and settings are in the <a href="https://github.com/jamro/tiny-engineer/tree/main/docs" target="_blank" rel="noopener noreferrer">GitHub docs</a></li>
+          </ul>
+          <p>No answer in the docs? Ask in <a href="https://github.com/jamro/tiny-engineer/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a>.</p>
+        </div>
+      </div>
+
+      <ul class="docs-grid" aria-label="Docs">
+        <li>
+          <a class="docs-tile" href="../build/" data-umami-event="docs-tile" data-umami-event-id="assembly">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../media/icons.svg#i-wrench"></use></svg></span>
+            <span class="docs-tile-title">Assembly guide</span>
+            <span class="docs-tile-desc">Shop, print, flash, and put the robot together.</span>
+          </a>
+        </li>
+        <li>
+          <a class="docs-tile" href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer" data-umami-event="docs-tile" data-umami-event-id="api">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../media/icons.svg#i-code"></use></svg></span>
+            <span class="docs-tile-title">HTTP API</span>
+            <span class="docs-tile-desc">Poses, playback, and settings. Opens on GitHub.</span>
+          </a>
+        </li>
+        <li>
+          <a class="docs-tile" href="https://github.com/jamro/tiny-engineer/tree/main/docs" target="_blank" rel="noopener noreferrer" data-umami-event="docs-tile" data-umami-event-id="github">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../media/icons.svg#i-book"></use></svg></span>
+            <span class="docs-tile-title">GitHub docs</span>
+            <span class="docs-tile-desc">Every guide in the repository. Opens on GitHub.</span>
+          </a>
+        </li>
+        <li>
+          <a class="docs-tile" href="faq/" data-umami-event="docs-tile" data-umami-event-id="faq">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../media/icons.svg#i-circle-help"></use></svg></span>
+            <span class="docs-tile-title">FAQ</span>
+            <span class="docs-tile-desc">Build, agents, API, printing, and parts.</span>
+          </a>
+        </li>
+      </ul>
+    </main>
+
+    <footer class="site-footer" data-page="docs" data-root="../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../privacy/">Privacy</a>
+      </div>
+    </footer>
+    <script src="../js/site-footer.js"></script>
+  </div>
+</body>
+</html>

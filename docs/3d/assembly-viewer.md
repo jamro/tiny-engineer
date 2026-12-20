@@ -1,6 +1,6 @@
 # 3D assembly model
 
-The **[assembly viewer](https://jamro.github.io/tiny-engineer/build/assembly/)** shows the stock SG90 robot assembled from the same meshes you print. CI always builds its 3D model from the repository; the [Pages workflow](../../.github/workflows/pages.yml) publishes `models/sg90.glb`, rebuilding when assembly model inputs change and otherwise reusing a cached GLB keyed by those inputs. The only generated files in git are the electronics the CAD does not have ([below](#electronics-the-design-does-not-have)).
+The **[assembly viewer](https://tinyengineer.dev/build/assembly/)** shows the stock SG90 robot assembled from the same meshes you print. CI always builds its 3D model from the repository; the [Pages workflow](../../.github/workflows/pages.yml) publishes `models/sg90.glb`, rebuilding when assembly model inputs change and otherwise reusing a cached GLB keyed by those inputs. The only generated files in git are the electronics the CAD does not have ([below](#electronics-the-design-does-not-have)).
 
 ```mermaid
 flowchart LR

@@ -4,13 +4,17 @@
  * then <script src="…/js/site-header.js"></script> immediately after.
  *
  * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes
- *   | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | community | gallery
+ *   | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | gallery
+ *   | gallery-community | docs | faq | privacy
  * data-root: relative prefix to web/ root
- *   ("./" on home, "../" one level down, "../../" under /build/ and /customise/<page>/)
+ *   ("./" on home, "../" one level down, "../../" under /build/, /customise/<page>/,
+ *   and /gallery/community/)
  *
- * Top-nav: Build · Gallery · Customise · Community · GitHub.
- * Community is inserted after Customise only when COMMUNITY_PUBLISHED is true.
- * Flip it in the same change as web/community/builds.json "published".
+ * Top-nav: Build · Customise · Gallery · Docs · GitHub.
+ * Gallery stays current on /gallery/ and /gallery/community/.
+ * Docs stays current on /docs/ and /docs/faq/.
+ * COMMUNITY_PUBLISHED stays in step with web/community/builds.json "published".
+ * It does not add a nav link. Community builds live at /gallery/community/.
  * Build-stage pages (shop…setup) are not top-nav links — use the stage timeline.
  * Top-nav Build → /build/, which redirects to /build/shop/.
  * Customise → /customise/ (tile hub). Screens, eyes, and each mod page also highlight Customise.
@@ -22,10 +26,13 @@
   const REPO = "https://github.com/jamro/tiny-engineer";
   const STARS_URL = "https://api.github.com/repos/jamro/tiny-engineer";
   const STARS_CACHE = "te-gh-stars";
+  // scripts/web/check-community-builds.js reads this flag. It does not add a link.
   const COMMUNITY_PUBLISHED = true;
   const BUILD_PAGES = new Set([
     "build", "shop", "print", "flash", "assembly", "setup",
   ]);
+  const GALLERY_PAGES = new Set(["gallery", "gallery-community"]);
+  const DOCS_PAGES = new Set(["docs", "faq"]);
   const CUSTOMISE_PAGES = new Set([
     "customise", "screens", "eyes",
     "bell-button", "lcd-cabinet", "magnetic-hats", "halloween", "microphone",
@@ -33,14 +40,11 @@
 
   const LINKS = [
     { id: "build", label: "Build", path: "build/" },
-    { id: "gallery", label: "Gallery", path: "gallery/" },
     { id: "customise", label: "Customise", path: "customise/" },
+    { id: "gallery", label: "Gallery", path: "gallery/" },
+    { id: "docs", label: "Docs", path: "docs/" },
     { id: "github", label: "GitHub", href: REPO },
   ];
-
-  if (COMMUNITY_PUBLISHED) {
-    LINKS.splice(3, 0, { id: "community", label: "Community", path: "community/" });
-  }
 
   const el = document.currentScript?.previousElementSibling;
   if (!el || !el.classList.contains("site-header")) return;
@@ -85,7 +89,11 @@
         ? BUILD_PAGES.has(page)
         : link.id === "customise"
           ? CUSTOMISE_PAGES.has(page)
-          : page === link.id;
+          : link.id === "gallery"
+            ? GALLERY_PAGES.has(page)
+            : link.id === "docs"
+              ? DOCS_PAGES.has(page)
+              : page === link.id;
     if (current) a.setAttribute("aria-current", "page");
     if (link.id === "github") {
       a.className = "nav-github";
@@ -198,11 +206,13 @@
     if (restoreFocus) toggle.focus();
   }
 
-  toggle.addEventListener("click", () => {
+  toggle.addEventListener("click", (event) => {
+    event.stopPropagation();
     if (toggle.getAttribute("aria-expanded") === "true") closeMenu(false);
     else {
       renderToggle(true);
       nav.hidden = false;
+      nav.querySelector("a")?.focus();
     }
   });
 

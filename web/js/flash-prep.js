@@ -251,6 +251,8 @@ async function main() {
 
   // Animation phase (0 = seat/align, 1 = flip/plug) — not shown in the panel.
   let stepIndex = 0;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let paused = reduceMotion;
   let step2Timer = null;
   let loopEndTimer = null;
   let loopRestartTimer = null;
@@ -901,6 +903,12 @@ async function main() {
                 onDone: () => {
                   loopRestartTimer = setTimeout(() => {
                     loopRestartTimer = null;
+                    if (paused || reduceMotion) {
+                      paused = true;
+                      paintPause();
+                      setStatus(status, 'Preparation paused', 'ready');
+                      return;
+                    }
                     go(0, { animate: true });
                   }, LOOP_RESTART_DELAY_MS);
                 },
@@ -948,8 +956,48 @@ async function main() {
   });
   // Scripted takes keep the pose locked for the whole loop.
   stage.lockPose();
-  setStatus(status, 'Playing preparation animation', 'ready');
-  go(0, { animate: true });
+
+  const pauseBtn = $('#flash-prep-pause');
+  const paintPause = () => {
+    if (!pauseBtn) return;
+    const playing = !paused;
+    pauseBtn.setAttribute('aria-pressed', playing ? 'true' : 'false');
+    pauseBtn.setAttribute('aria-label', playing ? 'Pause animation' : 'Play animation');
+    const use = pauseBtn.querySelector('use');
+    if (use) {
+      const href = use.getAttribute('href') || '';
+      const hash = href.indexOf('#');
+      const base = hash < 0 ? href : href.slice(0, hash);
+      use.setAttribute('href', `${base}#${playing ? 'i-pause' : 'i-play'}`);
+    }
+  };
+  const freeze = () => {
+    clearLoopTimers();
+    if (stopMove) { stopMove(); stopMove = null; }
+    if (stopGlide) { stopGlide(); stopGlide = null; }
+    if (stopPlug) { stopPlug(); stopPlug = null; }
+    if (stopRipple) { stopRipple(); stopRipple = null; }
+    stage.cancelFlight();
+  };
+  pauseBtn?.addEventListener('click', () => {
+    if (!paused) {
+      paused = true;
+      freeze();
+      setStatus(status, 'Preparation paused', 'ready');
+    } else {
+      paused = false;
+      setStatus(status, 'Playing preparation animation', 'ready');
+      go(stepIndex, { animate: true });
+    }
+    paintPause();
+  });
+  paintPause();
+  if (reduceMotion) {
+    setStatus(status, 'Preparation paused', 'ready');
+  } else {
+    setStatus(status, 'Playing preparation animation', 'ready');
+    go(0, { animate: true });
+  }
 }
 
 main().catch((error) => {

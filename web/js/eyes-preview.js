@@ -360,38 +360,35 @@ const STYLE_PHASE = {
   evil: 2400,
 };
 
-function createPreview(canvas, style) {
+function createPreview(canvas, style, isPaused) {
   const buf = createBuffer();
-  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const phaseMs = STYLE_PHASE[style] || 0;
   let visible = true;
+  let painted = false;
   let raf = 0;
   let last = 0;
 
+  function draw(now, still) {
+    const pose = poseAt(now, still, phaseMs);
+    if (style === "classic") drawClassic(buf, pose);
+    else if (style === "dots") drawDots(buf, pose);
+    else if (style === "kaomoji") drawKaomoji(buf, now + phaseMs, still);
+    else if (style === "kawaii") drawKawaii(buf, pose, now + phaseMs, still);
+    else if (style === "evil") drawEvil(buf, pose);
+    blit(buf, canvas);
+    painted = true;
+  }
+
   function frame(now) {
     raf = 0;
-    if (!visible && !reduceMotion) return;
-    if (now - last < FRAME_MS && !reduceMotion) {
+    if (!visible || isPaused()) return;
+    if (now - last < FRAME_MS) {
       raf = requestAnimationFrame(frame);
       return;
     }
     last = now;
-    const pose = poseAt(now, reduceMotion, phaseMs);
-    if (style === "classic") drawClassic(buf, pose);
-    else if (style === "dots") drawDots(buf, pose);
-    else if (style === "kaomoji") drawKaomoji(buf, now + phaseMs, reduceMotion);
-    else if (style === "kawaii") drawKawaii(buf, pose, now + phaseMs, reduceMotion);
-    else if (style === "evil") drawEvil(buf, pose);
-    blit(buf, canvas);
-    if (!reduceMotion && visible) raf = requestAnimationFrame(frame);
-  }
-
-  function start() {
-    if (raf || reduceMotion) {
-      if (reduceMotion) frame(0);
-      return;
-    }
-    raf = requestAnimationFrame(frame);
+    draw(now, false);
+    if (visible && !isPaused()) raf = requestAnimationFrame(frame);
   }
 
   function stop() {
@@ -399,30 +396,59 @@ function createPreview(canvas, style) {
     raf = 0;
   }
 
+  function sync() {
+    if (isPaused()) {
+      stop();
+      if (!painted) draw(0, true);
+      return;
+    }
+    if (raf || !visible) return;
+    raf = requestAnimationFrame(frame);
+  }
+
   const io = new IntersectionObserver(
     (entries) => {
       visible = entries.some((e) => e.isIntersecting);
-      if (visible) start();
+      if (visible) sync();
       else stop();
     },
     { threshold: 0.15 }
   );
   io.observe(canvas);
-  start();
+  sync();
 
-  return () => {
-    stop();
-    io.disconnect();
-  };
+  return { sync };
+}
+
+function paintMotion(button, playing) {
+  button.setAttribute("aria-pressed", playing ? "true" : "false");
+  button.setAttribute("aria-label", playing ? "Pause previews" : "Play previews");
+  const use = button.querySelector("use");
+  if (!use) return;
+  const href = use.getAttribute("href") || "";
+  const hash = href.indexOf("#");
+  const base = hash < 0 ? href : href.slice(0, hash);
+  use.setAttribute("href", `${base}#${playing ? "i-pause" : "i-play"}`);
 }
 
 function init() {
-  const nodes = document.querySelectorAll("canvas[data-eye-style]");
-  for (const canvas of nodes) {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let paused = reduceMotion;
+  const previews = [];
+  for (const canvas of document.querySelectorAll("canvas[data-eye-style]")) {
     const style = canvas.getAttribute("data-eye-style");
     if (!style) continue;
-    createPreview(canvas, style);
+    previews.push(createPreview(canvas, style, () => paused));
   }
+
+  const button = document.getElementById("eyes-motion");
+  if (!button) return;
+  paintMotion(button, !paused);
+  button.addEventListener("click", () => {
+    paused = !paused;
+    for (const preview of previews) preview.sync();
+    paintMotion(button, !paused);
+  });
 }
 
 if (document.readyState === "loading") {

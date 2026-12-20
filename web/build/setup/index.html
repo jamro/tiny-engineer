@@ -6,10 +6,23 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Setup · Tiny Engineer</title>
   <meta name="description" content="Power on the robot, finish the setup screens, and join home Wi-Fi.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/build/setup/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/build/setup/">
+  <meta property="og:title" content="Setup · Tiny Engineer">
+  <meta property="og:description" content="Power on the robot, finish the setup screens, and join home Wi-Fi.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Setup · Tiny Engineer">
+  <meta name="twitter:description" content="Power on the robot, finish the setup screens, and join home Wi-Fi.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/base.css">
+  <script src="../../js/umami-consent.js"></script>
 </head>
 <body class="page-setup page-build">
   <div class="wrap">
@@ -144,7 +157,7 @@
             <label class="field-label" for="setup-curl-health">curl health</label>
             <div class="setup-curl-row">
               <input id="setup-curl-health" class="setup-curl-field mono" type="text" readonly spellcheck="false" value="curl http://tiny-engineer.local/health">
-              <button class="btn setup-copy" type="button" data-copy-target="setup-curl-health" aria-label="Copy curl health">
+              <button class="btn setup-copy" type="button" data-copy-target="setup-curl-health" data-umami-event="setup-copy" data-umami-event-id="health" aria-label="Copy curl health">
                 <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg?v=1#i-copy"></use></svg>
               </button>
             </div>
@@ -153,7 +166,7 @@
             <label class="field-label" for="setup-curl-ring">curl ring</label>
             <div class="setup-curl-row">
               <input id="setup-curl-ring" class="setup-curl-field mono" type="text" readonly spellcheck="false" value="curl -X POST &quot;http://tiny-engineer.local/anim?name=ring&quot;">
-              <button class="btn setup-copy" type="button" data-copy-target="setup-curl-ring" aria-label="Copy curl ring">
+              <button class="btn setup-copy" type="button" data-copy-target="setup-curl-ring" data-umami-event="setup-copy" data-umami-event-id="ring" aria-label="Copy curl ring">
                 <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg?v=1#i-copy"></use></svg>
               </button>
             </div>
@@ -180,7 +193,7 @@
             <label class="field-label" for="setup-cli-setup">CLI setup</label>
             <div class="setup-curl-row">
               <input id="setup-cli-setup" class="setup-curl-field mono" type="text" readonly spellcheck="false" value="npx -y tiny-engineer setup">
-              <button class="btn setup-copy" type="button" data-copy-target="setup-cli-setup" aria-label="Copy CLI setup">
+              <button class="btn setup-copy" type="button" data-copy-target="setup-cli-setup" data-umami-event="setup-copy" data-umami-event-id="cli" aria-label="Copy CLI setup">
                 <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg?v=1#i-copy"></use></svg>
               </button>
             </div>
@@ -221,9 +234,18 @@
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p class="mono">Tiny Engineer build guide · Setup</p>
+    <footer class="site-footer" data-page="setup" data-root="../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../privacy/">Privacy</a>
+      </div>
     </footer>
+    <script src="../../js/site-footer.js"></script>
   </div>
   <script>
     document.getElementById("setup-restart-guide")?.addEventListener("click", () => {

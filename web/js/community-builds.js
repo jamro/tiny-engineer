@@ -1,7 +1,8 @@
 /**
- * Community builds for the homepage section and /community/.
+ * Community builds for the homepage section and /gallery/community/.
  * Mount: <element data-community="home|page" data-root="./"></element>
- * Content: web/community/builds.json (paths relative to web/).
+ * The community page list is static HTML. This script rebuilds it only for preview=1.
+ * The homepage carousel reads web/community/builds.json and uses the 960 px WebP.
  */
 (function () {
   const SHOW =
@@ -18,6 +19,10 @@
     const mode = mount.dataset.community;
     const root = mount.dataset.root || "./";
     const preview = new URLSearchParams(location.search).get("preview") === "1";
+    if (mode === "page" && !preview) {
+      mount.querySelectorAll(".community-card-media img").forEach(armCardSpinner);
+      return;
+    }
     let data;
     try {
       const res = await fetch(root + "community/builds.json", { cache: "no-cache" });
@@ -155,15 +160,17 @@
     const media = document.createElement(mode === "home" ? "a" : "div");
     media.className = "community-card-media";
     if (mode === "home") {
-      media.href = root + "community/#" + build.id;
+      media.href = root + "gallery/community/#" + build.id;
       blank(media);
     }
-    media.appendChild(coverImage(build.cover, root, index > 0));
+    const photo = coverImage(build.cover, root, index > 0);
+    media.appendChild(photo);
+    armCardSpinner(photo);
     item.appendChild(media);
 
     const body = document.createElement("div");
     body.className = "community-card-body";
-    const title = document.createElement("h3");
+    const title = document.createElement(mode === "page" ? "h2" : "h3");
     title.className = "community-card-title";
     title.textContent = build.title || "";
     body.appendChild(title);
@@ -241,7 +248,7 @@
     item.className = "community-card community-card-cta";
     const lead = document.createElement("div");
     lead.className = "community-card-cta-lead";
-    const title = document.createElement("h3");
+    const title = document.createElement("h2");
     title.className = "community-card-cta-title";
     title.textContent = "Add your build";
     const lede = document.createElement("p");
@@ -287,7 +294,7 @@
     row.className = "cta-row";
     const explore = document.createElement("a");
     explore.className = "btn btn-primary";
-    explore.href = root + "community/";
+    explore.href = root + "gallery/community/";
     blank(explore);
     explore.append(icon(root, "i-users"), document.createTextNode("Explore community builds"));
     const share = document.createElement("a");
@@ -302,15 +309,31 @@
     return foot;
   }
 
+  function armCardSpinner(img) {
+    const media = img.closest(".community-card-media");
+    if (!media || img.complete) return;
+    const done = () => media.classList.remove("is-loading");
+    media.classList.add("is-loading");
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  }
+
   function coverImage(cover, root, lazy) {
     const img = document.createElement("img");
     const data = cover || {};
+    const src = text(data.src);
+    const width = Number(data.width) || 1200;
+    const webp = src.replace(/\.(jpe?g|png)$/i, "-960.webp");
     img.alt = text(data.alt);
-    img.width = Number(data.width) || 1200;
+    img.width = width;
     img.height = Number(data.height) || 960;
     img.decoding = "async";
     if (lazy) img.loading = "lazy";
-    img.src = asset(root, data.src || "");
+    img.src = asset(root, webp || src);
+    if (webp !== src && width > 960) {
+      img.srcset = asset(root, webp) + " 960w, " + asset(root, src) + " " + width + "w";
+      img.sizes = "(min-width: 960px) 17rem, (min-width: 640px) 26rem, calc((100vw - 2rem) * 0.85)";
+    }
     return img;
   }
 

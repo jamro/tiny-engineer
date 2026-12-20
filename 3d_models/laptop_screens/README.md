@@ -52,7 +52,7 @@ Measured from the exported meshes (`LaptopScreen.stl` for the insert, the lid po
 
 ## Make your own
 
-**[Laptop screen generator](https://jamro.github.io/tiny-engineer/customise/screens/)** — in the browser, nothing to install. Pick your servo preset, then either type a screen (or edit one of the stock designs, colours included) or drop in a screenshot, which is cropped to the visible window. It previews the insert at real proportions and downloads an A4 PDF of copies with the same scale check. Images stay in your browser.
+**[Laptop screen generator](https://tinyengineer.dev/customise/screens/)** — in the browser, nothing to install. Pick your servo preset, then either type a screen (or edit one of the stock designs, colours included) or drop in a screenshot, which is cropped to the visible window. It previews the insert at real proportions and downloads an A4 PDF of copies with the same scale check. Images stay in your browser.
 
 No internet? Cut out the **Blank template** and draw on it or glue a print inside the dashed line, using the sizes above.
 

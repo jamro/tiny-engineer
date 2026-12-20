@@ -10,6 +10,9 @@
   --error: #ff5c5c;
   --border: #2e2e2a;
   --border-strong: #3a3a34;
+  /* 3:1 on --raised. Control edges only; panels stay on --border. */
+  --line: #6e6e68;
+  --line-hover: #8a8a84;
   --radius: 8px;
   --font-sans: "IBM Plex Sans", "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;

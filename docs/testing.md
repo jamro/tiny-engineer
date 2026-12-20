@@ -46,14 +46,35 @@ npm run format --prefix ui   # apply Prettier
 
 ## Public site
 
-`web/community/builds.json` stays in step with the homepage hero, the gallery `noindex` tag, and `COMMUNITY_PUBLISHED` in `web/js/site-header.js`. Placeholder entries must keep sample copy and SVG images.
+`web/community/builds.json` stays in step with the homepage hero, the `noindex` tag on `web/gallery/community/index.html`, and `COMMUNITY_PUBLISHED` in `web/js/site-header.js`. Placeholder entries must keep sample copy and SVG images. After editing `builds.json`, write the card WebP and regenerate the static list in `web/gallery/community/index.html`. Each cover card uses a WebP at most 960 px wide. A wider JPEG stays in `srcset`. The check fails when the WebP or the HTML is stale. CI runs the check only. The homepage carousel uses the same WebP. `/community/` redirects to `/gallery/community/` and is `noindex`.
+
+The shop list visitors read is `web/build/shop/index.html`. `web/build/shop/cart.json` is the structured copy. The check fails when a label, quantity, or servo option in the HTML drifts from that JSON. CI runs the check only.
+
+`web/sitemap.xml` lists each content page: an `index.html` without a meta refresh and without `noindex`. `web/robots.txt` allows every path and points at that sitemap. A redirect stub keeps its URL and carries `noindex`. `web/404.html` is the missing-page document: `noindex`, no canonical, and absent from the sitemap. The check fails when a page is missing, a stub is listed, a stub lacks `noindex`, the 404 page drifts from that, or `Disallow` appears.
+
+Canonical, Open Graph, and Twitter tags on those content pages are generated from the page `<title>` and `meta name="description"`. After editing either, regenerate the block. The check fails when it is stale. CI runs the check only.
+
+The FAQ JSON-LD in `web/docs/faq/index.html` is generated from the visible questions, answers, and `<time datetime>`. After editing any of those, regenerate the block. The check fails when it is stale, a question has no `id`, or two questions share an `id`. CI runs the check only.
+
+The site footer markup is generated into each `<footer class="site-footer">`. `web/js/site-footer.js` only marks the current Privacy link. After a footer wording change, regenerate. The check fails when a footer is stale or the script replaces the markup.
 
 ```bash
+node scripts/web/make-card-images.js
+node scripts/web/render-community-page.js
 node scripts/web/check-community-builds.js
+node scripts/web/check-shop-cart.js
+node scripts/web/render-gallery-page.js
 node scripts/web/check-gallery.js
+node scripts/web/check-sitemap.js
+node scripts/web/render-social-meta.js
+node scripts/web/check-social-meta.js
+node scripts/web/render-faq-schema.js
+node scripts/web/check-faq-schema.js
+node scripts/web/render-site-footer.js
+node scripts/web/check-site-footer.js
 ```
 
-`web/gallery/photos.json` lists originals under `web/media/gallery/` and a JPEG thumb under `web/media/gallery-thumbs/`. Each `src` is a jpeg, png, or webp in that folder. `width` and `height`, when set, match the original. `thumb`, `thumbWidth`, and `thumbHeight` are required and match the thumb, which is 5:4 and no larger than 1200×960 or the original. The lightbox serves the original as stored.
+`web/gallery/photos.json` lists originals under `web/media/gallery/` and a JPEG thumb under `web/media/gallery-thumbs/`. Each `src` is a jpeg, png, or webp in that folder. `width` and `height`, when set, match the original. `thumb`, `thumbWidth`, and `thumbHeight` are required and match the thumb, which is 5:4 and no larger than 1200×960 or the original. The grid in `web/gallery/index.html` is generated from that JSON. Each card also has a WebP at most 960 px wide, written by `node scripts/web/make-card-images.js`. The grid `src` is that WebP. A wider JPEG stays in `srcset`. After editing the JSON, regenerate the WebP and the page. The check fails when either is stale. CI runs the check only. The lightbox serves the original as stored.
 
 ## Packages
 

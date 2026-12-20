@@ -110,6 +110,19 @@ export function createStage(element, label) {
   const zoomIn = () => zoomBy(0.8);
   const zoomOut = () => zoomBy(1.25);
 
+  /** Single-pointer stand-in for drag-to-orbit. Yaw and polar are radians. */
+  const orbitBy = (yaw, polar) => {
+    const offset = camera.position.clone().sub(controls.target);
+    const spherical = new THREE.Spherical().setFromVector3(offset);
+    spherical.theta += yaw;
+    spherical.phi = THREE.MathUtils.clamp(spherical.phi + polar, 0.12, Math.PI - 0.12);
+    offset.setFromSpherical(spherical);
+    camera.position.copy(controls.target).add(offset);
+    userMoved = true;
+    controls.update();
+    invalidate();
+  };
+
   /** Frame a bounding box: sets the floor under it and the home view around it. */
   const frame = (box, { keepFloor = false, direction: fromDir = null, margin = 0.9 } = {}) => {
     framed = box.clone();
@@ -168,7 +181,7 @@ export function createStage(element, label) {
   animation = requestAnimationFrame(loop);
 
   return {
-    renderer, scene, camera, controls, content, invalidate, reset, zoomIn, zoomOut, frame, onTick,
+    renderer, scene, camera, controls, content, invalidate, reset, zoomIn, zoomOut, orbitBy, frame, onTick,
     /**
      * Glide the camera to frame `box`, keeping the direction it looks from.
      * `margin` scales the distance (1 = fits snugly).

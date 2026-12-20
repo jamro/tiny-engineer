@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>FAQ · Tiny Engineer</title>
+  <meta name="description" content="Answers on building Tiny Engineer, connecting Cursor and Claude Code, the HTTP API, 3D printing, and parts.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/docs/faq/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/docs/faq/">
+  <meta property="og:title" content="FAQ · Tiny Engineer">
+  <meta property="og:description" content="Answers on building Tiny Engineer, connecting Cursor and Claude Code, the HTTP API, 3D printing, and parts.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FAQ · Tiny Engineer">
+  <meta name="twitter:description" content="Answers on building Tiny Engineer, connecting Cursor and Claude Code, the HTTP API, 3D printing, and parts.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <script src="../../js/umami-consent.js"></script>
+  <!-- faq-schema:start -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Docs",
+            "item": "https://tinyengineer.dev/docs/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "FAQ",
+            "item": "https://tinyengineer.dev/docs/faq/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "url": "https://tinyengineer.dev/docs/faq/",
+        "dateModified": "2026-12-20",
+        "publisher": {
+          "@type": "Organization",
+          "name": "Tiny Engineer",
+          "url": "https://tinyengineer.dev/"
+        },
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is Tiny Engineer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer is an open-source, 3D-printed desktop robot that gives your AI coding agent a physical presence. You can build it without soldering using the assembled board and plug-in parts. It looks around as the agent reads files, taps a miniature keyboard as it writes code and rings a bell when the turn ends. It works with Claude Code, Cursor and Google Antigravity. You can also program the robot yourself over Wi-Fi or USB. See what you need to build one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I tell when my AI coding agent is done without watching the terminal?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer gives you a physical notification on your desk. When Claude Code, Cursor or Google Antigravity finishes a turn, the robot strikes its miniature bell and the speaker plays a ding. You can switch windows and listen for it. The signal means it’s time to check the result, even if the tests haven’t run. Watch the demo."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does Tiny Engineer do when my coding agent reads files, writes code or pauses to think?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer is an ambient interface for your AI coding agent. You can follow its progress out of the corner of your eye and hear when it’s time to switch back to your editor. Which animations play automatically depends on the signals your coding tool sends.\nWhile the agent works, Tiny Engineer looks around as it reads files (Reading), taps a miniature keyboard as it edits code (Typing) and looks up when it pauses to think (Thinking). When the agent finishes a turn, the robot strikes its bell (Ring).\nWhen the agent needs you, Tiny Engineer raises a hand (Attention) or taps the desk while it waits (Waiting). It points out a problem (Error), shrugs if the task is interrupted (Abort) or acts out running out of resources (Dead).\nAt startup, Tiny Engineer can wave hello (Welcome). It nods off (Sleep) and opens its eyes again (Wake Up). An optional macOS helper can link these movements to locking and unlocking your screen.\nDuring a voice conversation, the robot can face you (Listening) and gesture as it speaks (Talking). The “none” command returns it to rest.\nYou can also create custom animations by combining built-in movements and syncing gestures to your own recorded or AI-generated voiceovers. For example, Tiny Engineer could look up and say, “Human, all tests passed!” when your test script reports success."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the robot actually type on a miniature keyboard and ring a real bell?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s hands really move, but the miniature keyboard is a prop. When the robot strikes its 3D-printed bell, the speaker plays a synchronized ding. You don’t need a separate metal bell."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much space does Tiny Engineer take up on a desk?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The standard SG90 version of Tiny Engineer is about 15 cm wide, 12 cm deep and 13 cm tall. The compact FS0307 and ES9051 versions are about 13 cm wide, 10 cm deep and 11 cm tall. Leave a little room behind the desk for the USB cable."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How loud are the motors and the bell in a quiet office?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In a quiet office, expect to hear Tiny Engineer’s motors as it types and a distinct ding when it finishes. The bell sound comes from the speaker. Set speaker volume to 0% for meetings or turn it down from the 70% default. The motors will still be audible."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use a silent gesture instead of the bell during meetings?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer can look up instead of ringing when a task finishes. In your own script, send the “thinking” command, wait a couple of seconds, then send “none” to bring the robot back to rest. You may still hear the motors."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I see Tiny Engineer in action before I build one?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Watch the Tiny Engineer demo to see the robot type and hear the bell. Browse the community gallery to see how other builders have made Tiny Engineer their own. Explore the customization page for eye styles, miniature laptop screens and accessories you can add to your robot. You can also try the interactive assembly guide to see how the parts fit together before you order anything."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What’s a useful 3D printing project for someone who doesn’t use AI coding tools?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can build Tiny Engineer as a programmable desk companion without using an AI agent. For example, if your 3D printer reports job status, a short script can make the robot tap its keyboard during a print and ring when it finishes. Add the optional desk button and you can press it to hear how much time is left. With the optional LCD cabinet extension, the same script can show live print progress on the two-line screen, so you can check the percentage complete and time remaining at a glance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What have other builders made with Tiny Engineer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "One Tiny Engineer has two jobs. JoB090899’s robot, Rob, helps teach programming in class and celebrates high scores on a homemade Snake arcade machine at trade fairs. Other builders have personalized the tiny desk itself. giraffcontest printed a screenshot of the ELIZA chatbot and slipped it behind clear plastic to make the laptop look alive. Ross-Lo fitted a working two-inch color display inside Tiny Engineer’s miniature laptop. Browse Show and tell for more builds. You can also make your own printable laptop screen."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Tiny Engineer turn software events into physical movements?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer gives software a physical interface. When your coding agent edits a file, a small program on your computer sends a “typing” command over Wi-Fi or USB. The robot coordinates its hands, head and eyes. Your own app can send the same command, so you can change what the gesture means without modifying the robot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which parts of the system run on my computer and which run on the ESP32-C3?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your computer runs the coding tool and tells Tiny Engineer when to move. The ESP32-C3 is the small computer inside the robot. It runs the robot’s built-in software, called firmware, which controls the motors, face and speaker. The AI model can run on your computer or in the cloud."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the robot write code itself or act out what my AI agent is doing?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your AI agent writes the code on your computer. Tiny Engineer acts out the agent’s work at its miniature desk. There’s a little moment of magic when you ask for a change and a tiny pair of hands starts tapping away at a miniature keyboard. It’s also an ambient interface. You can follow the action out of the corner of your eye, switch to another task and listen for the bell when it’s time to review the result."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does my coding tool tell the robot that a task has started or finished?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your coding tool uses hooks to tell Tiny Engineer when a task starts or finishes. The project includes a setup wizard that configures these hooks for Cursor, Claude Code and Google Antigravity, so you don’t have to write any code. A hook is a command that runs automatically when something happens. For example, when your agent finishes a task, a hook tells the robot to ring its bell."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What information about my code and prompts reaches the robot?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s standard coding integrations send the robot an animation name, such as reading or typing. The robot doesn’t need your files or prompt text to perform them. Custom scripts can send more, including text for the external display or audio for the speaker, so review what those scripts forward."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use Tiny Engineer over USB without connecting it to Wi-Fi?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can control Tiny Engineer through a USB data cable. During first setup, connect your phone to the robot’s temporary Wi-Fi network. In the setup wizard, choose “USB connection only”. On your computer, choose “serial”, which means commands travel through the cable. The robot never needs your home Wi-Fi password."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What can Tiny Engineer do without an internet connection?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Once set up, Tiny Engineer can run its animations, play stored sounds and respond to local commands over USB or a local Wi-Fi network. Download any software you need beforehand. Cloud-based coding agents and voice services still need their own connections."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need a subscription or an AI API key to control the robot?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No subscription or AI API key is required to move Tiny Engineer or play sounds. A script on your computer can control it directly. Any paid coding assistant or voice service you choose has its own pricing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I control Tiny Engineer from a Raspberry Pi instead of my laptop?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A Raspberry Pi can make Tiny Engineer wave. Connect both devices to the same network, open the Terminal app on the Pi and paste this command. It assumes the robot still uses its default name and you haven’t set an access token.\ncurl -X POST \"http://tiny-engineer.local/anim?name=welcome\""
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens to the robot when I close my coding tool?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Closing your coding tool stops it from sending new commands to Tiny Engineer. The robot may finish a gesture or keep repeating a movement until its timer runs out. To stop it sooner, send the animation command “none”."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which AI coding tools have built-in Tiny Engineer setup support and which need a custom integration?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s setup wizard for coding tools connects Claude Code, Cursor and Google Antigravity. For Codex, Windsurf or another agent, you’ll need a small program that tells the robot what to do over Wi-Fi or USB. A good first step is to make it ring when the agent finishes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get a desk robot to ring a bell when Claude Code finishes a task?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer can ring when Claude Code finishes a turn. Install Node.js, then open a terminal (the app where you type commands) in your project folder. Run the command below, choose Claude Code and select one project or all projects. Follow the connection instructions to finish.\nnpx -y tiny-engineer setup"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I connect Tiny Engineer to Cursor?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To connect Cursor to Tiny Engineer, install Node.js and open a terminal in your project folder. Run the setup command below, choose Cursor and decide whether the robot should react in one project or all of them.\nnpx -y tiny-engineer setup\nOnce setup finishes, check the connection settings with this command.\nnpx -y tiny-engineer doctor"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use Tiny Engineer with OpenAI Codex?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "OpenAI Codex can make Tiny Engineer ring, but you’ll need a small program on your computer. Set it up to listen for a notification that Codex has finished a task. When that arrives, have the program send the ring command to the robot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I set up Tiny Engineer with Google Antigravity?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To connect Google Antigravity to Tiny Engineer, install Node.js and open a terminal in your project folder. Run the command below, choose Antigravity and follow the prompts. Repeat this for each project you want the robot to follow.\nnpx -y tiny-engineer setup"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I connect a coding agent that only supports shell scripts or webhooks?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If your coding agent can run a script, have it send a command directly to Tiny Engineer. Some agents instead send a web notification called a webhook. In that case, use an app on your network to receive the notification and pass the command to the robot. Keep the robot’s controls off the public internet."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can the robot alert me when an AI agent needs my approval?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer can alert you when an AI agent needs approval. If your coding tool reports that event, map it to the attention animation. The robot raises a hand and asks you to take a look. You still review and approve the request in your coding tool."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I get a physical alert when a software build succeeds or a test fails?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use Tiny Engineer as a build monitor on your desk. Have your build script check the result and send the ring animation on success or the error animation on failure. If your tests run in the cloud, a script on your computer can check the result and trigger the robot locally."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I tell which of several running agents needs my attention?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer doesn’t identify individual AI agents out of the box, but you can add custom alerts with a script on your computer. Have the script label each alert by agent or project, then let the robot say “Human, Cursor needs your approval” or show the project name on the optional desk display. You can even build your own extension, such as a row of lights with one light per agent. If several alerts arrive together, your script can queue them so you hear each one."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I test the integration without starting a real coding task?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can check Tiny Engineer without giving your AI agent a task. First, open a terminal and check the setup.\nnpx -y tiny-engineer doctor\nIf you use Cursor on macOS or Linux, paste this second command to simulate a finished task. If the bell rings, Cursor’s notification script can reach the robot.\necho '{\"hook_event_name\":\"stop\"}' | npx -y tiny-engineer hook cursor"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I give my app a physical interface on my desk?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer gives your app a physical interface on your desk. Your app can trigger movements and sounds, and the optional desk button can send a signal back. For example, with the Tiny Engineer command-line tool installed and configured, your calendar app could run tiny-engineer anim ring to ring the bell or tiny-engineer play meeting.wav to play a recorded reminder. You could then tap the button to open the meeting link. Your app can also control the robot directly through the REST API over Wi-Fi or a cable using USB serial."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which movements, expressions and sounds can I control through the HTTP API?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s HTTP API is a set of commands your app can send over Wi-Fi. A single command can make the robot type, look around or play a sound. You can also change the eye style or send your own audio. To design entirely new movements for individual joints, you may need to change the robot’s built-in software."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What’s the simplest curl command to make Tiny Engineer wave?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To make Tiny Engineer wave and say hello, connect your computer to the same network as the robot. Open a terminal and paste this command.\ncurl -X POST \"http://tiny-engineer.local/anim?name=welcome\"\nIf your computer can’t find the robot, replace tiny-engineer.local with the number shown on its screen (its IP address). If you set an access token, follow the instructions for adding the authorization header."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I control Tiny Engineer from a Python script?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To ring Tiny Engineer’s bell from Python, install the requests package and run these two lines together. This example uses the robot’s default network name and assumes you haven’t set an access token.\nimport requests\nrequests.post(\"http://tiny-engineer.local/anim?name=ring\", timeout=5).raise_for_status()"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I create a custom animation by combining head movements, typing and facial expressions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can combine Tiny Engineer’s built-in animations without writing firmware. Try “reading” to look around, “thinking” to look up and “typing” to tap the keyboard. Leave at least a second between separate animation commands. Preview the available eye styles.\nFor a voiceover, use timed cues to match gestures, eye movements and poses to specific words. For example, Tiny Engineer could look up as it says “Let me think…” and start typing on “I’ve got it!”\nSave the timing instructions in a plain text file called clip.cues next to your recording, clip.wav. Run tiny-engineer play clip.wav and the command automatically loads both files. Creating entirely new movements may require firmware changes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I make the robot speak a message and move in sync with it?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To make Tiny Engineer look up just before it says your name, first record or generate a spoken message. Mark the moment when you want the robot to move. These timing marks are called cues. Use the POST /play command to send the audio with its cues to the robot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I get a notification on my desk for a new GitHub star or pull request?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A small script on your computer can check GitHub for new activity and send a command to Tiny Engineer. Try a ring for a star and the attention gesture for a pull request. Checking periodically from your computer lets you keep the robot on your local network."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I connect Tiny Engineer to Home Assistant or n8n?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer can ring when an automation runs, for example when your washing machine finishes. In Home Assistant, add a REST command. In n8n, use an HTTP Request node. Choose POST as the method and paste this address into the URL field.\nhttp://tiny-engineer.local/anim?name=ring\nThe automation needs to reach the robot on your network. If the name fails, replace tiny-engineer.local with the robot’s IP address."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use the robot to show when a server goes offline or comes back up?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A local script can turn server status changes into alerts on Tiny Engineer. Send error when the server goes down and ring when it recovers. Trigger the command only when the status changes so the robot doesn’t repeat the same warning every minute."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I make several Tiny Engineers respond to the same event?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. For a team demo, try giving two Tiny Engineer robots different jobs. When a code review starts, one could type while the other looks around as if reading the changes. Give each robot a unique network name or IP address and have your script send each one a different animation for the same event. They may start a moment apart."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which hardware extensions can I add to Tiny Engineer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s optional hardware extensions let you interact with your software without switching windows. A desk button can launch a script. A miniature filing cabinet has a two-line display where your app can show a remaining AI budget or a live build result. A push-to-talk microphone lets you send voice commands to an app on your computer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I start with the basic robot and add accessories later?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can build the standard Tiny Engineer first and add an accessory when you have a use for it. The main board already has extension connectors. Check the accessory’s parts list before ordering because each one needs its own hardware."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I use a physical button on my desk to run a script on my computer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s bell button can start a program on your computer. Connect the button and turn on “Push button” under Extensions. Then follow the event rules guide to tell the computer which program to run when it receives button.click. Keep the Tiny Engineer service running in the background so it can hear the button press."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I assign different actions to a single press, a double press and a long press?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can give Tiny Engineer’s optional desk button three shortcuts. For example, press once to hear your GitHub star count, twice to open the project page or hold to put the robot to sleep. When setting up those shortcuts on your computer, use button.click, button.double_click and button.long_click respectively. The microphone button only reports when you press and release it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I show my remaining AI usage budget on the miniature filing cabinet display?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s built-in budget tracker can show how much of your Cursor or Claude Code plan you have left on the LCD cabinet. Connect the display and turn on “LCD 1602” under Extensions. On your computer, run tiny-engineer setup, select Cursor or Claude Code and enable budget tracking when prompted. Cursor uses the account you’re already signed in to. For Claude Code, sign in with /login. After each completed turn, the display automatically updates the remaining percentage."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can the external display show live data from my own application?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s miniature filing cabinet can show two lines of live information, up to 16 characters each. For example, your 3D printer could report “PRINTING HEAD” on one line and “82% 14 MIN LEFT” on the other. Have your app send both lines with POST /extensions/lcd1602/text whenever the numbers change."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I press a button to start a task and have the robot ring when it’s done?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can start a task with Tiny Engineer’s optional desk button and hear the result without checking your screen. For example, set one press to run your software tests. Your computer can then send “ring” if they pass or “error” if they fail."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which extensions can I use together on one robot?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can use Tiny Engineer’s cabinet display alongside the desk button or microphone. The display plugs into the Qwiic extension socket on the main board (J3). The button and microphone both use the extension port (J4). To use those two together, you’ll need to wire both accessories to that connector. They use different pins by default. Check the pin diagram before wiring them."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What do I need to design my own hardware extension?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For a first Tiny Engineer accessory, try building your own button using the existing switch design. The main board pin diagram shows where each wire goes. Before adding a sensor, check the voltage it needs and how it sends data. You may need to change the robot’s software to read the sensor."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I add new interactions without modifying the robot’s firmware?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can give Tiny Engineer new routines by changing what runs on your computer. For example, rw-hex used PowerShell shortcuts to trigger robot commands and play custom speech. Try making a focus timer that puts the robot to sleep for 25 minutes, then wakes it and plays a recorded reminder to stretch. Those actions use the existing firmware."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I build an AI voice assistant that talks and moves like a desk robot?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Imagine asking “Did my tests pass?” and seeing Tiny Engineer look up, announce the result and ring its bell. To build this kind of AI desk assistant, add the push-to-talk microphone and connect the robot to an app on your computer. Your app reads the test results, generates a spoken answer and chooses the gestures. Tiny Engineer gives the answer a voice, a face and a physical presence on your desk."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What does the microphone extension do out of the box and what software do I need to add?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can try Tiny Engineer’s microphone extension before choosing an AI service. It sends your voice to your computer while you hold the button. Enable Microphone under Extensions, connect the robot and install Node.js on your computer. Then run this command in a terminal.\nnpx -y tiny-engineer record take.wav --once\nHold the button, ask a question and release it. Open take.wav to hear exactly what your app would receive. To get a spoken answer, connect an assistant app that can understand the recording and send speech back to the robot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does push-to-talk work on Tiny Engineer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer’s microphone button lets you decide when to speak, even halfway through a long reply. Hold it down to interrupt the robot and ask a follow-up question. The speaker stays quiet while you talk. Release the button to stop sending audio and let your app reply. The interrupted clip won’t resume."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can my application receive microphone audio over USB or Wi-Fi?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can try two different Tiny Engineer projects with the same microphone. Use USB for a voice shortcut on the computer beside you, or Wi-Fi to send your voice to an app on another computer on your network. To test the recording first, enable the microphone, install Node.js and run this command. Hold the button while you speak, then release it and open take.wav.\nnpx -y tiny-engineer record take.wav --once\nFor a custom app, connect to ws://tiny-engineer.local:81/mic over Wi-Fi or use serial stream kind 5 over USB. Each audio block starts with a two-byte sequence number, followed by mono, signed 16-bit audio at 22,050 samples per second. The API reference explains how your app can detect each press and release."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I connect Tiny Engineer to a real-time voice model for two-way conversations?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "With a real-time voice model, Tiny Engineer can start speaking while the rest of the answer is still being generated. You can interrupt a long explanation by holding the button and asking “Can you show me an example?” A companion app on your computer passes audio between the robot and the model. For Wi-Fi playback, it can stream the reply through the robot’s /play WebSocket."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I run a robot voice assistant locally without sending my recordings to the cloud?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can build a Tiny Engineer voice assistant that works offline, even for a question about a private project. Run speech recognition, a language model and text-to-speech on your computer. Tiny Engineer handles the microphone, speaker and gestures. To keep the conversation local, check that each app processes audio and text on your computer and that any files it needs are available offline."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I give my assistant a custom voice and matching facial expressions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can give Tiny Engineer a personality through the voice, eyes and timing you choose. Try a quiz host that looks up while players think, pauses for suspense and rings the bell after a correct answer. Select an eye style on the robot, choose a voice in your speech software and have your app time the gestures to the spoken answer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I make the robot respond to a spoken command with a gesture?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use a speech recognition app to match spoken commands to Tiny Engineer’s built-in gestures. For example, “hola” could trigger the welcome animation to make the robot wave, and “mira alrededor” could trigger the reading animation to make it look around.\nOne builder, AndresRicardo, made a phone app so the family could give the robot commands in Spanish. You can also use Tiny Engineer’s optional push-to-talk microphone extension. Hold the button while you speak, and the microphone sends your voice to the app on your computer over USB or Wi-Fi."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Tiny Engineer support hands-free wake words or do I need to build that myself?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer doesn’t support hands-free wake words out of the box. To use the robot’s own microphone for a wake phrase like “Hey Tiny,” you’d need to modify its firmware. The current firmware streams audio from the push-to-talk microphone only while you hold the button."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I tell when the microphone is active and where the audio goes?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You control when Tiny Engineer sends microphone audio by holding the talk button. Release it and the stream stops. You can make that visible by having your app show a recording light on mic.down and turn it off on mic.up. USB and Wi-Fi both deliver audio to connected software. Check that software’s settings to see whether it saves recordings or sends them to a cloud service."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What’s a good first ESP32 robotics project if I’ve never worked with electronics?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can build Tiny Engineer as your first ESP32 project without ever picking up a soldering iron. Choose the assembled board and plug-in parts. You’ll fit five small motors, connect a screen and speaker, then adjust the movements on your phone. Try the interactive 3D guide to see how the pieces fit and check the parts list before ordering."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much does a complete Tiny Engineer build cost, including printed parts and electronics?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A complete Tiny Engineer build costs around US$70, including electronics and printed parts, if you print at home. Ordering the parts from a 3D printing service can raise the total. See the complete shopping list to check local prices."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much hands-on time does assembly take once I have all the parts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For a first Tiny Engineer build, set aside 3–5 hours of hands-on time once the parts are ready. This is a planning estimate for the plug-in version. Allow 30–60 minutes for firmware and motor centering, 2–3 hours for assembly and wiring, and 30–60 minutes for calibration and testing. The build uses about 50 small M2 screws. Printing and any changes needed to make parts fit take extra time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I build a programmable robot without soldering?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. You can assemble the standard Tiny Engineer without soldering. Choose the assembled main board, the Waveshare ESP32-C3-Zero-M with pins already attached and the Adafruit Mini Oval Speaker with its plug. The parts list shows the matching components. Look for the “-M” suffix on the controller. If the pins come loose in the box, you’ll need to solder them on."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do I need to know how to code to get the standard robot working?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can set up Tiny Engineer without writing any code. Install the robot’s firmware (the software inside the robot) from your browser. Then use your phone to adjust the movements. To connect a supported coding tool, copy the setup command into a terminal on your computer and follow the prompts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which tools do I need to assemble Tiny Engineer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You won’t need a soldering iron to assemble Tiny Engineer with the assembled board and plug-in components. Use a small screwdriver that fits the M2 screws and the screws supplied with your motors. Tweezers or small pliers help with the tiny nuts. The printed parts screw together without glue or heated inserts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I build a 3D-printed desk robot without owning a 3D printer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can build Tiny Engineer without owning a 3D printer. Choose your motor model first, then send the matching files to a local makerspace or a 3D printing service. You can also register interest in a pre-printed set if you’d prefer to buy all the plastic parts together."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which components are essential for the basic build and which are optional?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For a solder-free standard Tiny Engineer build, get the assembled main board, an ESP32-C3-Zero-M with pins fitted and a plug-in speaker. You’ll also need the printed body, five matching motors, a small OLED face display, screws, nuts, connecting wires, a power supply and a USB data cable. The desk button, cabinet display and microphone are optional."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What’s the trickiest part of the build for a beginner?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Before attaching an arm, make sure its motor is halfway through its range of motion. Tiny Engineer’s guide calls this step centering the motors. When prompted, open Assembly support and choose “Move all to 90°”. If you skip this step, the arm may run out of room when it moves."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What’s the easiest way to get started if I’ve never built a robot?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For an easy first Tiny Engineer build, choose the SG90 version and skip soldering by using the assembled board, an ESP32-C3-Zero-M with pins fitted and a plug-in speaker. Select SG90 in the shopping list and order five matching motors. Once they arrive, try the two small fit tests before printing the full robot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I buy a fully assembled Tiny Engineer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There’s no official fully assembled Tiny Engineer available to order yet. You can already skip the circuit-board assembly by buying the finished main board. If printing is your main obstacle, register interest in ready-made parts."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a complete DIY kit with all the electronics, hardware and printed parts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "There’s no official Tiny Engineer kit that includes the electronics, hardware and printed parts yet. The build guide splits the project into a shopping list and a matching set of printable files. You can order the electronics and have a printing service make the plastic parts while you wait."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which parts can I already buy ready-made to simplify the build?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can buy the Tiny Engineer main board fully assembled, with the motor controller, audio amplifier and USB-C connector already installed. To keep the rest of the build solder-free, choose the ESP32-C3-Zero-M with pins fitted, a plug-in speaker and the recommended display and motors with their cables."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I order the assembled Tiny Engineer PCB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Order Tiny Engineer’s assembled main control board from Elecrow. Check the listing for current availability before ordering the other parts. The ESP32 module, five motors, face display and speaker are separate purchases."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I register my interest in a set of ready-made 3D-printed parts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Leave a thumbs-up on GitHub Discussion #133 if you’d like to buy a complete set of 3D-printed parts for Tiny Engineer. This is an interest check. It doesn’t place an order or reserve a set, and electronics would still be a separate purchase."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I find the complete shopping list with quantities and links?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Tiny Engineer shopping list includes quantities, component links and motor choices. Select your motor first. The Print page uses that selection to show files that fit your hardware."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which parts should I order first to avoid delays?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "When ordering parts for Tiny Engineer, check availability of the main board and five matching motors first. Board availability can affect your schedule, and the motor model determines the size of the printed parts. Once you’ve confirmed both, order the remaining electronics and start printing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I check whether locally available components will fit the robot?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To check whether a replacement part fits Tiny Engineer, compare its model, dimensions, connector and pin order with the component specifications.\nSome servos sold as SG90 are third-party versions that can differ slightly in size from the original Tower Pro SG90. Before printing the whole robot, use the small printed fit tester to check that your servo slides in easily, the mounting holes line up and the shaft has room to turn."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which servo motors can I use with the standard printed parts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The standard Tiny Engineer uses five Tower Pro SG90 motors. For a smaller robot, choose five Feetech FS0307 or five EMAX ES9051 motors and download the corresponding print set. Keep all five the same model, even when two versions have similar dimensions.\nTiny Engineer’s 3D model is parametric, so you can also adapt it to other servo models. Measure your servo, add its dimensions as a new preset and use the Servo Configurator in Autodesk Fusion to update the design. Then export a matching set of parts for printing."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What power supply and USB cable do I need for Tiny Engineer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Power Tiny Engineer with a 5 V USB supply rated for at least 2 A and a USB-C cable that carries data. A weak supply can cause restarts when several motors move. A charge-only cable may light up the board but won’t let your computer install firmware or send USB commands."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I download the 3D printing files for my version of Tiny Engineer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The right Tiny Engineer files depend on the motors you bought. Select your motor in Shop, open Print and check that the same model appears at the top. For home printing, download the individual 3MF files. If you’re ordering prints, ask the service whether it accepts STL files."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I print all the parts on a small FDM printer like the Bambu Lab A1 mini?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. All 27 printed pieces Tiny Engineer fit at full scale on a Bambu Lab A1 mini when split across multiple plates. The longest piece is the 153 mm desk pad. We checked the individual 3MF files in OrcaSlicer using the A1 mini’s 180 × 180 mm bed."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How much filament and printing time should I budget for a complete set of parts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For the standard SG90 Tiny Engineer, plan on about 300 g of PLA and 12 hours of printing. The full print set requires roughly 220 g of black PLA, 70 g of copper PLA and less than 1 g of translucent filament.\nThese estimates come from OrcaSlicer using a Bambu Lab A1 mini profile with a 0.4 mm nozzle, 0.2 mm layers, two walls, 20% infill and no supports. Your slicer settings can change both filament use and print time. Print time also depends on your printer model. Allow extra time and material for fit tests and reprints."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which filaments give Tiny Engineer its original copper and black finish?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For Tiny Engineer’s original copper and black finish, use ROSA3D PLA Silk Copper for the metallic parts and black PLA for the dark pieces. Use white or translucent filament for the thin lamp diffuser so the light can shine through.\nROSA3D is a Polish filament manufacturer, and PLA Silk Copper may be hard to find in some countries. If you can’t get it locally, ask other Tiny Engineer builders on GitHub Discussions which copper silk PLA they use and how it looks on their finished robots."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get the two-tone look with a single-color 3D printer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A single-color 3D printer can produce Tiny Engineer’s two-tone finish. The copper and black pieces print separately, so you can finish one color, change the spool and print the next batch. Print the small lamp diffuser separately in white or translucent filament."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which print settings help the servos and screws fit correctly?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For a snug fit around Tiny Engineer’s motors and screws, keep the parts at 100% scale and start with the supplied orientation. Print both fit testers using the same profile and filament you’ll use for the robot. The motor should slide in without force and an M2 screw should cut a firm thread without spinning freely."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What should I send to a 3D printing service to get a complete set of parts?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Send the printing service three Tiny Engineer files from the folder for your motor model. Choose PartsSetA, PartsSetB and LampDiffuser. Ask for copper for the first file, black for the second and translucent white for the third. Specify PLA plastic, millimeters, full size and 20% infill (how much plastic fills the inside). See the printing service guide for file formats."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I find the interactive 3D assembly guide?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open Tiny Engineer’s interactive 3D assembly guide and select Start building. Each step shows the next piece moving into position. The viewer shows the SG90 robot, but the compact versions follow the same assembly sequence."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I connect the electronics using the labeled sockets on the PCB?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Unplug Tiny Engineer before connecting the electronics. Line up the ESP32 controller with the USB mark on the board. Plug the face screen into the socket labeled OLED and the speaker into its own socket. The wiring diagram shows which motor goes where and which way each plug faces. Follow the assembly guide when it’s time to center the motors."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I install the ESP32-C3 firmware from a web browser?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can install Tiny Engineer’s software from Chrome or Edge on a computer. Fit the ESP32-C3 into the main board. Plug a USB data cable into the main board’s USB-C port, leaving the smaller port on the ESP32 free. Open Flash firmware, choose a release and click “Connect & install”. Select the robot from the list of devices. Once installation finishes, open the 3D assembly guide."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is Tiny Engineer open source, and which licenses cover the hardware and software?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer is open source. Its software and documentation use the MIT License. The mechanical designs and circuit boards use CERN-OHL-S-2.0, a reciprocal open hardware license. The licensing guide explains which files each license covers. The project name and logo have separate rules."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there an open-source desktop robot I can build entirely from published designs?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Tiny Engineer is an open-source robotics project you can build and customize yourself. The editable mechanical designs let you reshape the body or adapt it to different motors. You can order the board from a manufacturer of your choice, install the published firmware and modify the desktop software. You’ll need electronic components, but you can source them independently."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I find the editable CAD models, PCB design files, firmware and desktop software?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Open Tiny Engineer’s GitHub repository and choose the folder for what you want to change. The 3D design is in 3d_models/cad and the circuit boards are in hardware/boards. The software that runs inside the robot is in src. The computer tool that sends commands is in packages/tiny-engineer-cli. Use files from the same release."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I get the PCB manufactured and assembled by a supplier of my choice?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To order a ready-to-use Tiny Engineer circuit board from your own supplier, request both manufacturing and assembly. Otherwise you may receive a bare board. The main board ordering guide includes three files the factory needs. The Gerber archive shows the board layout, the parts list says what to install and the placement file shows where each part goes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I adapt the parametric CAD models to fit components I already own?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "To fit a different motor into Tiny Engineer, measure the motor body, the mounting tabs and the position of the turning shaft. Open TinyEngineer.f3d in Autodesk Fusion. The parametric design guide shows how to enter those measurements and create matching print files. Print a small test piece before printing the full robot."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How can I test the motors, display and speaker before connecting an AI agent?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You can test Tiny Engineer’s motors, screen and speaker before connecting a coding agent. Open the setup wizard instructions first. On first boot, join the TinyEngineer-XXXX network from your phone and visit http://192.168.4.1/config. Calibrate the body, neck, head and hands, check the screen orientation and play the welcome clip. Once setup is complete, try a greeting before adding any coding tool."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What should I check if the robot powers on but doesn’t move?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "If Tiny Engineer lights up but stays still, check that your 5 V power supply can deliver at least 2 A. Unplug the robot before checking the motor connectors. Reconnect power and try the setup wizard’s movement test. If the motors move, check the connection to your computer by running this command in a terminal.\nnpx -y tiny-engineer doctor"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I get help if I get stuck during the build?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "For help assembling or troubleshooting Tiny Engineer, ask in the project’s GitHub Discussions. Include your motor model, the step you’re on, what you expected and what happened. A clear photo of the wiring or a short video of the movement can help another builder spot the issue. Hide passwords and access tokens."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where can I share my finished robot or contribute a new extension?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Share your finished Tiny Engineer by posting a photo or short video in Show and tell. Include the parts you changed and a link to any files you’re sharing so others can try your build. For a new extension, read the contribution guide before submitting a pull request."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <!-- faq-schema:end -->
+</head>
+<body class="page-docs">
+  <div class="wrap">
+    <header class="site-header" data-page="faq" data-root="../../"></header>
+    <script src="../../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <h1>FAQ</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../">Docs</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">FAQ</span>
+        </nav>
+        <p class="lede">Answers on building Tiny Engineer, connecting Cursor and Claude Code, the HTTP API, 3D printing, and parts.</p>
+        <p class="faq-updated">Updated <time datetime="2026-12-20">20 Dec 2026</time></p>
+      </div>
+
+      <div class="faq-body">
+        <nav class="faq-nav" aria-label="FAQ groups">
+          <ul>
+            <li><a href="#meet-tiny-engineer">Meet Tiny Engineer</a></li>
+            <li><a href="#how-the-robot-works-and-what-stays-on-your-computer">How the robot works and what stays on your computer</a></li>
+            <li><a href="#connecting-ai-coding-agents">Connecting AI coding agents</a></li>
+            <li><a href="#controlling-tiny-engineer-through-the-api">Controlling Tiny Engineer through the API</a></li>
+            <li><a href="#automation-beyond-coding">Automation beyond coding</a></li>
+            <li><a href="#buttons-displays-and-hardware-extensions">Buttons, displays and hardware extensions</a></li>
+            <li><a href="#building-a-voice-assistant">Building a voice assistant</a></li>
+            <li><a href="#planning-your-first-build">Planning your first build</a></li>
+            <li><a href="#ready-made-robots-kits-and-parts">Ready-made robots, kits and parts</a></li>
+            <li><a href="#choosing-and-ordering-components">Choosing and ordering components</a></li>
+            <li><a href="#3d-printing-the-parts">3D printing the parts</a></li>
+            <li><a href="#assembly-and-firmware-installation">Assembly and firmware installation</a></li>
+            <li><a href="#open-source-files-modifications-and-licensing">Open-source files, modifications and licensing</a></li>
+            <li><a href="#testing-troubleshooting-and-community-support">Testing, troubleshooting and community support</a></li>
+          </ul>
+        </nav>
+        <div class="faq-groups">
+        <section class="faq-group" id="meet-tiny-engineer" aria-labelledby="meet-tiny-engineer-title">
+          <h2 id="meet-tiny-engineer-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-bot"></use></svg> Meet Tiny Engineer</h2>
+          <article class="faq-item">
+            <h3 id="what-is-tiny-engineer">What is Tiny Engineer?</h3>
+            <p>Tiny Engineer is an open-source, 3D-printed desktop robot that gives your AI coding agent a physical presence. You can build it without soldering using the assembled board and plug-in parts. It looks around as the agent reads files, taps a miniature keyboard as it writes code and rings a bell when the turn ends. It works with Claude Code, Cursor and Google Antigravity. You can also <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">program the robot yourself</a> over Wi-Fi or USB. <a href="../../build/shop/">See what you need to build one</a>.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-tell-when-my-ai-coding-agent-is-done-without-watching-the-terminal">How can I tell when my AI coding agent is done without watching the terminal?</h3>
+            <p>Tiny Engineer gives you a physical notification on your desk. When Claude Code, Cursor or Google Antigravity finishes a turn, the robot strikes its miniature bell and the speaker plays a ding. You can switch windows and listen for it. The signal means it’s time to check the result, even if the tests haven’t run. <a href="https://youtu.be/RX_QRxdXMjg" target="_blank" rel="noopener noreferrer">Watch the demo</a>.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-does-tiny-engineer-do-when-my-coding-agent-reads-files-writes-code-or-pauses-to-think">What does Tiny Engineer do when my coding agent reads files, writes code or pauses to think?</h3>
+            <p>Tiny Engineer is an ambient interface for your AI coding agent. You can follow its progress out of the corner of your eye and hear when it’s time to switch back to your editor. Which animations play automatically depends on the signals your coding tool sends.</p>
+            <p>While the agent works, Tiny Engineer looks around as it reads files (<strong>Reading</strong>), taps a miniature keyboard as it edits code (<strong>Typing</strong>) and looks up when it pauses to think (<strong>Thinking</strong>). When the agent finishes a turn, the robot strikes its bell (<strong>Ring</strong>).</p>
+            <p>When the agent needs you, Tiny Engineer raises a hand (<strong>Attention</strong>) or taps the desk while it waits (<strong>Waiting</strong>). It points out a problem (<strong>Error</strong>), shrugs if the task is interrupted (<strong>Abort</strong>) or acts out running out of resources (<strong>Dead</strong>).</p>
+            <p>At startup, Tiny Engineer can wave hello (<strong>Welcome</strong>). It nods off (<strong>Sleep</strong>) and opens its eyes again (<strong>Wake Up</strong>). An optional <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/macos-lock-unlock.md" target="_blank" rel="noopener noreferrer">macOS helper</a> can link these movements to locking and unlocking your screen.</p>
+            <p>During a voice conversation, the robot can face you (<strong>Listening</strong>) and gesture as it speaks (<strong>Talking</strong>). The “none” command returns it to rest.</p>
+            <p>You can also create custom animations by combining <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">built-in movements</a> and syncing gestures to your own recorded or AI-generated <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">voiceovers</a>. For example, Tiny Engineer could look up and say, “Human, all tests passed!” when your test script reports success.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="does-the-robot-actually-type-on-a-miniature-keyboard-and-ring-a-real-bell">Does the robot actually type on a miniature keyboard and ring a real bell?</h3>
+            <p>Tiny Engineer’s hands really move, but the <a href="../../gallery/">miniature keyboard</a> is a prop. When the robot strikes its 3D-printed bell, the speaker plays a synchronized ding. You don’t need a separate metal bell.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-much-space-does-tiny-engineer-take-up-on-a-desk">How much space does Tiny Engineer take up on a desk?</h3>
+            <p>The standard SG90 version of Tiny Engineer is about 15 cm wide, 12 cm deep and 13 cm tall. The <a href="../../build/shop/">compact FS0307 and ES9051 versions</a> are about 13 cm wide, 10 cm deep and 11 cm tall. Leave a little room behind the desk for the USB cable.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-loud-are-the-motors-and-the-bell-in-a-quiet-office">How loud are the motors and the bell in a quiet office?</h3>
+            <p>In a quiet office, expect to hear Tiny Engineer’s motors as it types and a distinct ding when it finishes. The bell sound comes from the speaker. Set <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">speaker volume</a> to 0% for meetings or turn it down from the 70% default. The motors will still be audible.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-use-a-silent-gesture-instead-of-the-bell-during-meetings">Can I use a silent gesture instead of the bell during meetings?</h3>
+            <p>Tiny Engineer can look up instead of ringing when a task finishes. In your own script, send the “thinking” command, wait a couple of seconds, then send “none” to bring the robot back to rest. You may still hear the motors.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="where-can-i-see-tiny-engineer-in-action-before-i-build-one">Where can I see Tiny Engineer in action before I build one?</h3>
+            <p>Watch the <a href="https://youtu.be/RX_QRxdXMjg" target="_blank" rel="noopener noreferrer">Tiny Engineer demo</a> to see the robot type and hear the bell. Browse the <a href="../../gallery/community/">community gallery</a> to see how other builders have made Tiny Engineer their own. Explore the <a href="../../customise/">customization page</a> for eye styles, miniature laptop screens and accessories you can add to your robot. You can also try the <a href="../../build/assembly/">interactive assembly guide</a> to see how the parts fit together before you order anything.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="whats-a-useful-3d-printing-project-for-someone-who-doesnt-use-ai-coding-tools">What’s a useful 3D printing project for someone who doesn’t use AI coding tools?</h3>
+            <p>You can build Tiny Engineer as a programmable desk companion without using an AI agent. For example, if your 3D printer reports job status, a short script can make the robot tap its keyboard during a print and ring when it finishes. Add the optional <a href="https://github.com/jamro/tiny-engineer/blob/main/mods/bell_button/README.md" target="_blank" rel="noopener noreferrer">desk button</a> and you can press it to hear how much time is left. With the optional <a href="../../customise/lcd-cabinet/">LCD cabinet extension</a>, the same script can show live print progress on the two-line screen, so you can check the percentage complete and time remaining at a glance.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-have-other-builders-made-with-tiny-engineer">What have other builders made with Tiny Engineer?</h3>
+            <p>One Tiny Engineer has two jobs. <a href="https://www.thingiverse.com/make:1268037" target="_blank" rel="noopener noreferrer">JoB090899’s robot, Rob</a>, helps teach programming in class and celebrates high scores on a homemade Snake arcade machine at trade fairs. Other builders have personalized the tiny desk itself. <a href="https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-18741594" target="_blank" rel="noopener noreferrer">giraffcontest</a> printed a screenshot of the ELIZA chatbot and slipped it behind clear plastic to make the laptop look alive. <a href="https://github.com/jamro/tiny-engineer/discussions/100" target="_blank" rel="noopener noreferrer">Ross-Lo</a> fitted a working two-inch color display inside Tiny Engineer’s miniature laptop. Browse <a href="https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell" target="_blank" rel="noopener noreferrer">Show and tell</a> for more builds. You can also <a href="../../customise/screens/">make your own printable laptop screen</a>.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="how-the-robot-works-and-what-stays-on-your-computer" aria-labelledby="how-the-robot-works-and-what-stays-on-your-computer-title">
+          <h2 id="how-the-robot-works-and-what-stays-on-your-computer-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-monitor"></use></svg> How the robot works and what stays on your computer</h2>
+          <article class="faq-item">
+            <h3 id="how-does-tiny-engineer-turn-software-events-into-physical-movements">How does Tiny Engineer turn software events into physical movements?</h3>
+            <p>Tiny Engineer gives software a physical interface. When your coding agent edits a file, a small program on your computer sends a “typing” command over Wi-Fi or USB. The robot coordinates its hands, head and eyes. Your own app can send the same command, so you can change what the gesture means without modifying the robot.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-parts-of-the-system-run-on-my-computer-and-which-run-on-the-esp32-c3">Which parts of the system run on my computer and which run on the ESP32-C3?</h3>
+            <p>Your computer runs the coding tool and tells Tiny Engineer when to move. The ESP32-C3 is the small computer inside the robot. It runs the robot’s built-in software, called firmware, which controls the motors, face and speaker. The AI model can run on your computer or in the cloud.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="does-the-robot-write-code-itself-or-act-out-what-my-ai-agent-is-doing">Does the robot write code itself or act out what my AI agent is doing?</h3>
+            <p>Your AI agent writes the code on your computer. Tiny Engineer acts out the agent’s work at its miniature desk. There’s a little moment of magic when you ask for a change and a tiny pair of hands starts tapping away at a miniature keyboard. It’s also an ambient interface. You can follow the action out of the corner of your eye, switch to another task and listen for the bell when it’s time to review the result.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-does-my-coding-tool-tell-the-robot-that-a-task-has-started-or-finished">How does my coding tool tell the robot that a task has started or finished?</h3>
+            <p>Your coding tool uses hooks to tell Tiny Engineer when a task starts or finishes. The project includes a <a href="../../build/setup/">setup wizard</a> that configures these hooks for Cursor, Claude Code and Google Antigravity, so you don’t have to write any code. A hook is a command that runs automatically when something happens. For example, when your agent finishes a task, a hook tells the robot to ring its bell.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-information-about-my-code-and-prompts-reaches-the-robot">What information about my code and prompts reaches the robot?</h3>
+            <p>Tiny Engineer’s standard coding integrations send the robot an animation name, such as reading or typing. The robot doesn’t need your files or prompt text to perform them. Custom scripts can send more, including text for the external display or audio for the speaker, so review what those scripts forward.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-use-tiny-engineer-over-usb-without-connecting-it-to-wi-fi">Can I use Tiny Engineer over USB without connecting it to Wi-Fi?</h3>
+            <p>You can control Tiny Engineer through a USB data cable. During first setup, connect your phone to the robot’s temporary Wi-Fi network. In the <a href="../../build/setup/">setup wizard</a>, choose “USB connection only”. On your computer, choose “serial”, which means commands travel through the cable. The robot never needs your home Wi-Fi password.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-can-tiny-engineer-do-without-an-internet-connection">What can Tiny Engineer do without an internet connection?</h3>
+            <p>Once set up, Tiny Engineer can run its animations, play stored sounds and respond to local commands over <a href="../../build/setup/">USB or a local Wi-Fi network</a>. Download any software you need beforehand. Cloud-based coding agents and voice services still need their own connections.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="do-i-need-a-subscription-or-an-ai-api-key-to-control-the-robot">Do I need a subscription or an AI API key to control the robot?</h3>
+            <p>No subscription or AI API key is required to move Tiny Engineer or play sounds. A script on your computer can control it directly. Any paid coding assistant or voice service you choose has its own pricing.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-control-tiny-engineer-from-a-raspberry-pi-instead-of-my-laptop">Can I control Tiny Engineer from a Raspberry Pi instead of my laptop?</h3>
+            <p>A Raspberry Pi can make Tiny Engineer wave. Connect both devices to the same network, open the Terminal app on the Pi and paste this command. It assumes the robot still uses its default name and you haven’t set an access token.</p>
+            <pre class="code-block"><code>curl -X POST &quot;http://tiny-engineer.local/anim?name=welcome&quot;</code></pre>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-happens-to-the-robot-when-i-close-my-coding-tool">What happens to the robot when I close my coding tool?</h3>
+            <p>Closing your coding tool stops it from sending new commands to Tiny Engineer. The robot may finish a gesture or keep repeating a movement until its timer runs out. To stop it sooner, send the animation command “none”.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="connecting-ai-coding-agents" aria-labelledby="connecting-ai-coding-agents-title">
+          <h2 id="connecting-ai-coding-agents-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-brain"></use></svg> Connecting AI coding agents</h2>
+          <article class="faq-item">
+            <h3 id="which-ai-coding-tools-have-built-in-tiny-engineer-setup-support-and-which-need-a-custom-integration">Which AI coding tools have built-in Tiny Engineer setup support and which need a custom integration?</h3>
+            <p>Tiny Engineer’s <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">setup wizard for coding tools</a> connects Claude Code, Cursor and Google Antigravity. For Codex, Windsurf or another agent, you’ll need a small program that tells the robot what to do over Wi-Fi or USB. A good first step is to make it ring when the agent finishes.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-get-a-desk-robot-to-ring-a-bell-when-claude-code-finishes-a-task">Can I get a desk robot to ring a bell when Claude Code finishes a task?</h3>
+            <p>Tiny Engineer can ring when Claude Code finishes a turn. Install Node.js, then open a terminal (the app where you type commands) in your project folder. Run the command below, choose Claude Code and select one project or all projects. Follow the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">connection instructions</a> to finish.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer setup</code></pre>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-do-i-connect-tiny-engineer-to-cursor">How do I connect Tiny Engineer to Cursor?</h3>
+            <p>To connect Cursor to Tiny Engineer, install Node.js and open a terminal in your project folder. Run the setup command below, choose Cursor and decide whether the robot should react in one project or all of them.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer setup</code></pre>
+            <p>Once setup finishes, check the connection settings with this command.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer doctor</code></pre>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-use-tiny-engineer-with-openai-codex">Can I use Tiny Engineer with OpenAI Codex?</h3>
+            <p>OpenAI Codex can make Tiny Engineer ring, but you’ll need a small program on your computer. Set it up to listen for a notification that Codex has finished a task. When that arrives, have the program send <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">the ring command</a> to the robot.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-do-i-set-up-tiny-engineer-with-google-antigravity">How do I set up Tiny Engineer with Google Antigravity?</h3>
+            <p>To connect Google Antigravity to Tiny Engineer, install Node.js and open a terminal in your project folder. Run the command below, choose Antigravity and follow the prompts. Repeat this for each project you want the robot to follow.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer setup</code></pre>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-connect-a-coding-agent-that-only-supports-shell-scripts-or-webhooks">Can I connect a coding agent that only supports shell scripts or webhooks?</h3>
+            <p>If your coding agent can run a script, have it send a command directly to Tiny Engineer. Some agents instead send a web notification called a webhook. In that case, use an app on your network to receive the notification and pass the command to the robot. Keep the robot’s controls off the public internet.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-the-robot-alert-me-when-an-ai-agent-needs-my-approval">Can the robot alert me when an AI agent needs my approval?</h3>
+            <p>Tiny Engineer can alert you when an AI agent needs approval. If your coding tool reports that event, map it to the attention animation. The robot raises a hand and asks you to take a look. You still review and approve the request in your coding tool.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-get-a-physical-alert-when-a-software-build-succeeds-or-a-test-fails">How can I get a physical alert when a software build succeeds or a test fails?</h3>
+            <p>Use Tiny Engineer as a build monitor on your desk. Have your build script check the result and send the ring animation on success or the error animation on failure. If your tests run in the cloud, a script on your computer can check the result and <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">trigger the robot locally</a>.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-tell-which-of-several-running-agents-needs-my-attention">How can I tell which of several running agents needs my attention?</h3>
+            <p>Tiny Engineer doesn’t identify individual AI agents out of the box, but you can add custom alerts with a script on your computer. Have the script label each alert by agent or project, then let the robot say “Human, Cursor needs your approval” or show the project name on the <a href="../../customise/lcd-cabinet/">optional desk display</a>. You can even build your own extension, such as a row of lights with one light per agent. If several alerts arrive together, your script can queue them so you hear each one.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-test-the-integration-without-starting-a-real-coding-task">How can I test the integration without starting a real coding task?</h3>
+            <p>You can check Tiny Engineer without giving your AI agent a task. First, open a terminal and check the setup.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer doctor</code></pre>
+            <p>If you use Cursor on macOS or Linux, paste this second command to simulate a finished task. If the bell rings, Cursor’s notification script can reach the robot.</p>
+            <pre class="code-block"><code>echo '{&quot;hook_event_name&quot;:&quot;stop&quot;}' | npx -y tiny-engineer hook cursor</code></pre>
+          </article>
+        </section>
+        <section class="faq-group" id="controlling-tiny-engineer-through-the-api" aria-labelledby="controlling-tiny-engineer-through-the-api-title">
+          <h2 id="controlling-tiny-engineer-through-the-api-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-code"></use></svg> Controlling Tiny Engineer through the API</h2>
+          <article class="faq-item">
+            <h3 id="how-can-i-give-my-app-a-physical-interface-on-my-desk">How can I give my app a physical interface on my desk?</h3>
+            <p>Tiny Engineer gives your app a physical interface on your desk. Your app can trigger movements and sounds, and the optional desk button can send a signal back. For example, with the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">Tiny Engineer command-line tool</a> installed and configured, your calendar app could run <code class="mono">tiny-engineer anim ring</code> to ring the bell or <code class="mono">tiny-engineer play meeting.wav</code> to play a recorded reminder. You could then tap the button to open the meeting link. Your app can also control the robot directly through the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">REST API over Wi-Fi</a> or a cable using <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">USB serial</a>.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-movements-expressions-and-sounds-can-i-control-through-the-http-api">Which movements, expressions and sounds can I control through the HTTP API?</h3>
+            <p>Tiny Engineer’s <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">HTTP API</a> is a set of commands your app can send over Wi-Fi. A single command can make the robot type, look around or play a sound. You can also change the eye style or send your own audio. To design entirely new movements for individual joints, you may need to change the robot’s built-in software.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="whats-the-simplest-curl-command-to-make-tiny-engineer-wave">What’s the simplest curl command to make Tiny Engineer wave?</h3>
+            <p>To make Tiny Engineer wave and say hello, connect your computer to the same network as the robot. Open a terminal and paste this command.</p>
+            <pre class="code-block"><code>curl -X POST &quot;http://tiny-engineer.local/anim?name=welcome&quot;</code></pre>
+            <p>If your computer can’t find the robot, replace tiny-engineer.local with the number shown on its screen (its IP address). If you set an access token, follow the instructions for adding the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">authorization header</a>.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-control-tiny-engineer-from-a-python-script">How can I control Tiny Engineer from a Python script?</h3>
+            <p>To ring Tiny Engineer’s bell from Python, install the requests package and run these two lines together. This example uses the robot’s default network name and assumes you haven’t set an access token.</p>
+            <pre class="code-block"><code>import requests
+requests.post(&quot;http://tiny-engineer.local/anim?name=ring&quot;, timeout=5).raise_for_status()</code></pre>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-create-a-custom-animation-by-combining-head-movements-typing-and-facial-expressions">Can I create a custom animation by combining head movements, typing and facial expressions?</h3>
+            <p>Yes. You can combine Tiny Engineer’s built-in animations without writing firmware. Try “reading” to look around, “thinking” to look up and “typing” to tap the keyboard. Leave at least a second between separate animation commands. <a href="../../customise/eyes/">Preview the available eye styles</a>.</p>
+            <p>For a voiceover, use <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md#voice-cues" target="_blank" rel="noopener noreferrer">timed cues</a> to match gestures, eye movements and poses to specific words. For example, Tiny Engineer could look up as it says “Let me think…” and start typing on “I’ve got it!”</p>
+            <p>Save the timing instructions in a plain text file called <code class="mono">clip.cues</code> next to your recording, <code class="mono">clip.wav</code>. Run <code class="mono">tiny-engineer play clip.wav</code> and the command automatically loads both files. Creating entirely new movements may require firmware changes.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-make-the-robot-speak-a-message-and-move-in-sync-with-it">How can I make the robot speak a message and move in sync with it?</h3>
+            <p>To make Tiny Engineer look up just before it says your name, first record or generate a spoken message. Mark the moment when you want the robot to move. These timing marks are called cues. Use the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">POST /play</a> command to send the audio with its cues to the robot.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="automation-beyond-coding" aria-labelledby="automation-beyond-coding-title">
+          <h2 id="automation-beyond-coding-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-bell"></use></svg> Automation beyond coding</h2>
+          <article class="faq-item">
+            <h3 id="how-can-i-get-a-notification-on-my-desk-for-a-new-github-star-or-pull-request">How can I get a notification on my desk for a new GitHub star or pull request?</h3>
+            <p>A small script on your computer can check GitHub for new activity and send a command to Tiny Engineer. Try a ring for a star and the attention gesture for a pull request. Checking periodically from your computer lets you keep the robot on your local network.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-connect-tiny-engineer-to-home-assistant-or-n8n">How can I connect Tiny Engineer to Home Assistant or n8n?</h3>
+            <p>Tiny Engineer can ring when an automation runs, for example when your washing machine finishes. In Home Assistant, add a REST command. In n8n, use an HTTP Request node. Choose POST as the method and paste this address into the URL field.</p>
+            <pre class="code-block"><code>http://tiny-engineer.local/anim?name=ring</code></pre>
+            <p>The automation needs to reach the robot on your network. If the name fails, replace tiny-engineer.local with the robot’s IP address.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-use-the-robot-to-show-when-a-server-goes-offline-or-comes-back-up">Can I use the robot to show when a server goes offline or comes back up?</h3>
+            <p>A local script can turn server status changes into alerts on Tiny Engineer. Send error when the server goes down and ring when it recovers. Trigger the command only when the status changes so the robot doesn’t repeat the same warning every minute.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-make-several-tiny-engineers-respond-to-the-same-event">Can I make several Tiny Engineers respond to the same event?</h3>
+            <p>Yes. For a team demo, try giving two Tiny Engineer robots different jobs. When a code review starts, one could type while the other looks around as if reading the changes. Give each robot a unique network name or IP address and have your script send each one a different animation for the same event. They may start a moment apart.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="buttons-displays-and-hardware-extensions" aria-labelledby="buttons-displays-and-hardware-extensions-title">
+          <h2 id="buttons-displays-and-hardware-extensions-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-plug"></use></svg> Buttons, displays and hardware extensions</h2>
+          <article class="faq-item">
+            <h3 id="which-hardware-extensions-can-i-add-to-tiny-engineer">Which hardware extensions can I add to Tiny Engineer?</h3>
+            <p>Tiny Engineer’s optional <a href="../../customise/">hardware extensions</a> let you interact with your software without switching windows. A desk button can launch a script. A miniature filing cabinet has a two-line display where your app can show a remaining AI budget or a live build result. A push-to-talk microphone lets you send voice commands to an app on your computer.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-start-with-the-basic-robot-and-add-accessories-later">Can I start with the basic robot and add accessories later?</h3>
+            <p>You can build the standard Tiny Engineer first and <a href="../../customise/">add an accessory</a> when you have a use for it. The main board already has extension connectors. Check the accessory’s parts list before ordering because each one needs its own hardware.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-use-a-physical-button-on-my-desk-to-run-a-script-on-my-computer">How can I use a physical button on my desk to run a script on my computer?</h3>
+            <p>Tiny Engineer’s <a href="https://github.com/jamro/tiny-engineer/blob/main/mods/bell_button/README.md" target="_blank" rel="noopener noreferrer">bell button</a> can start a program on your computer. Connect the button and turn on “Push button” under Extensions. Then follow the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">event rules guide</a> to tell the computer which program to run when it receives button.click. Keep the Tiny Engineer service running in the background so it can hear the button press.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-assign-different-actions-to-a-single-press-a-double-press-and-a-long-press">Can I assign different actions to a single press, a double press and a long press?</h3>
+            <p>You can give Tiny Engineer’s <a href="../../customise/bell-button/">optional desk button</a> three shortcuts. For example, press once to hear your GitHub star count, twice to open the project page or hold to put the robot to sleep. When setting up those shortcuts on your computer, use button.click, button.double_click and button.long_click respectively. The microphone button only reports when you press and release it.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-show-my-remaining-ai-usage-budget-on-the-miniature-filing-cabinet-display">How can I show my remaining AI usage budget on the miniature filing cabinet display?</h3>
+            <p>Tiny Engineer’s <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md#setup-wizard" target="_blank" rel="noopener noreferrer">built-in budget tracker</a> can show how much of your Cursor or Claude Code plan you have left on the <a href="https://github.com/jamro/tiny-engineer/blob/main/mods/lcd_cabinet/README.md" target="_blank" rel="noopener noreferrer">LCD cabinet</a>. Connect the display and turn on “LCD 1602” under Extensions. On your computer, run <code class="mono">tiny-engineer setup</code>, select Cursor or Claude Code and enable budget tracking when prompted. Cursor uses the account you’re already signed in to. For Claude Code, sign in with <code class="mono">/login</code>. After each completed turn, the display automatically updates the remaining percentage.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-the-external-display-show-live-data-from-my-own-application">Can the external display show live data from my own application?</h3>
+            <p>Tiny Engineer’s miniature <a href="../../customise/lcd-cabinet/">filing cabinet</a> can show two lines of live information, up to 16 characters each. For example, your 3D printer could report “PRINTING HEAD” on one line and “82%  14 MIN LEFT” on the other. Have your app send both lines with <code class="mono">POST /extensions/lcd1602/text</code> whenever the numbers change.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-press-a-button-to-start-a-task-and-have-the-robot-ring-when-its-done">Can I press a button to start a task and have the robot ring when it’s done?</h3>
+            <p>You can start a task with Tiny Engineer’s <a href="../../customise/bell-button/">optional desk button</a> and hear the result without checking your screen. For example, set one press to run your software tests. Your computer can then send “ring” if they pass or “error” if they fail.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-extensions-can-i-use-together-on-one-robot">Which extensions can I use together on one robot?</h3>
+            <p>You can use Tiny Engineer’s cabinet display alongside the desk button or microphone. The display plugs into the Qwiic extension socket on the main board (J3). The button and microphone both use the extension port (J4). To use those two together, you’ll need to wire both accessories to that connector. They use different pins by default. Check the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/pinout.md" target="_blank" rel="noopener noreferrer">pin diagram</a> before wiring them.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-do-i-need-to-design-my-own-hardware-extension">What do I need to design my own hardware extension?</h3>
+            <p>For a first Tiny Engineer accessory, try building your own button using the existing switch design. The <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/pinout.md" target="_blank" rel="noopener noreferrer">main board pin diagram</a> shows where each wire goes. Before adding a sensor, check the voltage it needs and how it sends data. You may need to change the robot’s software to read the sensor.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-add-new-interactions-without-modifying-the-robots-firmware">Can I add new interactions without modifying the robot’s firmware?</h3>
+            <p>You can give Tiny Engineer new routines by changing what runs on your computer. For example, <a href="https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-19085266" target="_blank" rel="noopener noreferrer">rw-hex</a> used PowerShell shortcuts to trigger robot commands and play custom speech. Try making a focus timer that puts the robot to sleep for 25 minutes, then wakes it and plays a recorded reminder to stretch. Those actions use the existing firmware.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="building-a-voice-assistant" aria-labelledby="building-a-voice-assistant-title">
+          <h2 id="building-a-voice-assistant-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-speaker"></use></svg> Building a voice assistant</h2>
+          <article class="faq-item">
+            <h3 id="how-can-i-build-an-ai-voice-assistant-that-talks-and-moves-like-a-desk-robot">How can I build an AI voice assistant that talks and moves like a desk robot?</h3>
+            <p>Imagine asking “Did my tests pass?” and seeing Tiny Engineer look up, announce the result and ring its bell. To build this kind of AI desk assistant, add the <a href="https://github.com/jamro/tiny-engineer/blob/main/mods/ptt_microphone/README.md" target="_blank" rel="noopener noreferrer">push-to-talk microphone</a> and connect the robot to an app on your computer. Your app reads the test results, generates a spoken answer and chooses the gestures. Tiny Engineer gives the answer a voice, a face and a physical presence on your desk.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-does-the-microphone-extension-do-out-of-the-box-and-what-software-do-i-need-to-add">What does the microphone extension do out of the box and what software do I need to add?</h3>
+            <p>You can try Tiny Engineer’s <a href="../../customise/microphone/">microphone extension</a> before choosing an AI service. It sends your voice to your computer while you hold the button. Enable Microphone under Extensions, connect the robot and install Node.js on your computer. Then run this command in a terminal.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer record take.wav --once</code></pre>
+            <p>Hold the button, ask a question and release it. Open take.wav to hear exactly what your app would receive. To get a spoken answer, connect an assistant app that can understand the recording and send speech back to the robot.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-does-push-to-talk-work-on-tiny-engineer">How does push-to-talk work on Tiny Engineer?</h3>
+            <p>Tiny Engineer’s <a href="../../customise/microphone/">microphone button</a> lets you decide when to speak, even halfway through a long reply. Hold it down to interrupt the robot and ask a follow-up question. The speaker stays quiet while you talk. Release the button to stop sending audio and let your app reply. The interrupted clip won’t resume.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-my-application-receive-microphone-audio-over-usb-or-wi-fi">How can my application receive microphone audio over USB or Wi-Fi?</h3>
+            <p>You can try two different Tiny Engineer projects with the same microphone. Use USB for a voice shortcut on the computer beside you, or Wi-Fi to send your voice to an app on another computer on your network. To test the recording first, enable the microphone, install Node.js and run this command. Hold the button while you speak, then release it and open take.wav.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer record take.wav --once</code></pre>
+            <p>For a custom app, connect to <code class="mono">ws://tiny-engineer.local:81/mic</code> over Wi-Fi or use <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial stream kind 5</a> over USB. Each audio block starts with a two-byte sequence number, followed by mono, signed 16-bit audio at 22,050 samples per second. The <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">API reference</a> explains how your app can detect each press and release.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-connect-tiny-engineer-to-a-real-time-voice-model-for-two-way-conversations">Can I connect Tiny Engineer to a real-time voice model for two-way conversations?</h3>
+            <p>With a real-time voice model, Tiny Engineer can start speaking while the rest of the answer is still being generated. You can interrupt a long explanation by holding the button and asking “Can you show me an example?” A companion app on your computer passes audio between the robot and the model. For Wi-Fi playback, it can stream the reply through the robot’s /play WebSocket.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-run-a-robot-voice-assistant-locally-without-sending-my-recordings-to-the-cloud">Can I run a robot voice assistant locally without sending my recordings to the cloud?</h3>
+            <p>You can build a Tiny Engineer voice assistant that works offline, even for a question about a private project. Run speech recognition, a language model and text-to-speech on your computer. Tiny Engineer handles the microphone, speaker and gestures. To keep the conversation local, check that each app processes audio and text on your computer and that any files it needs are available offline.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-give-my-assistant-a-custom-voice-and-matching-facial-expressions">Can I give my assistant a custom voice and matching facial expressions?</h3>
+            <p>You can give Tiny Engineer a personality through the voice, eyes and timing you choose. Try a quiz host that looks up while players think, pauses for suspense and rings the bell after a correct answer. <a href="../../customise/eyes/">Select an eye style</a> on the robot, choose a voice in your speech software and have your app time the gestures to the spoken answer.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-make-the-robot-respond-to-a-spoken-command-with-a-gesture">How can I make the robot respond to a spoken command with a gesture?</h3>
+            <p>Use a speech recognition app to match spoken commands to Tiny Engineer’s built-in gestures. For example, “hola” could trigger the welcome animation to make the robot wave, and “mira alrededor” could trigger the reading animation to make it look around.</p>
+            <p>One builder, <a href="https://github.com/jamro/tiny-engineer/discussions/13" target="_blank" rel="noopener noreferrer">AndresRicardo</a>, made a phone app so the family could give the robot commands in Spanish. You can also use Tiny Engineer’s optional <a href="../../customise/microphone/">push-to-talk microphone extension</a>. Hold the button while you speak, and the microphone sends your voice to the app on your computer over USB or Wi-Fi.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="does-tiny-engineer-support-hands-free-wake-words-or-do-i-need-to-build-that-myself">Does Tiny Engineer support hands-free wake words or do I need to build that myself?</h3>
+            <p>Tiny Engineer doesn’t support hands-free wake words out of the box. To use the robot’s own microphone for a wake phrase like “Hey Tiny,” you’d need to modify its firmware. The current firmware streams audio from the <a href="../../customise/microphone/">push-to-talk microphone</a> only while you hold the button.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-tell-when-the-microphone-is-active-and-where-the-audio-goes">How can I tell when the microphone is active and where the audio goes?</h3>
+            <p>You control when Tiny Engineer sends microphone audio by holding the talk button. Release it and the stream stops. You can make that visible by having your app show a recording light on mic.down and turn it off on mic.up. USB and Wi-Fi both deliver audio to connected software. Check that software’s settings to see whether it saves recordings or sends them to a cloud service.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="planning-your-first-build" aria-labelledby="planning-your-first-build-title">
+          <h2 id="planning-your-first-build-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-checklist"></use></svg> Planning your first build</h2>
+          <article class="faq-item">
+            <h3 id="whats-a-good-first-esp32-robotics-project-if-ive-never-worked-with-electronics">What’s a good first ESP32 robotics project if I’ve never worked with electronics?</h3>
+            <p>You can build Tiny Engineer as your first ESP32 project without ever picking up a soldering iron. Choose the assembled board and plug-in parts. You’ll fit five small motors, connect a screen and speaker, then adjust the movements on your phone. Try the <a href="../../build/assembly/">interactive 3D guide</a> to see how the pieces fit and <a href="../../build/shop/">check the parts list</a> before ordering.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-much-does-a-complete-tiny-engineer-build-cost-including-printed-parts-and-electronics">How much does a complete Tiny Engineer build cost, including printed parts and electronics?</h3>
+            <p>A complete Tiny Engineer build costs around US$70, including electronics and printed parts, if you print at home. Ordering the parts from a 3D printing service can raise the total. See the <a href="../../build/shop/">complete shopping list</a> to check local prices.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-much-hands-on-time-does-assembly-take-once-i-have-all-the-parts">How much hands-on time does assembly take once I have all the parts?</h3>
+            <p>For a first Tiny Engineer build, set aside 3–5 hours of hands-on time once the parts are ready. This is a planning estimate for the plug-in version. Allow 30–60 minutes for firmware and motor centering, 2–3 hours for <a href="../../build/assembly/">assembly</a> and wiring, and 30–60 minutes for <a href="../../build/setup/">calibration and testing</a>. The build uses about 50 small M2 screws. Printing and any changes needed to make parts fit take extra time.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-build-a-programmable-robot-without-soldering">Can I build a programmable robot without soldering?</h3>
+            <p>Yes. You can assemble the standard Tiny Engineer without soldering. Choose the assembled main board, the Waveshare ESP32-C3-Zero-M with pins already attached and the Adafruit Mini Oval Speaker with its plug. The <a href="../../build/shop/">parts list</a> shows the matching components. Look for the “-M” suffix on the controller. If the pins come loose in the box, you’ll need to solder them on.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="do-i-need-to-know-how-to-code-to-get-the-standard-robot-working">Do I need to know how to code to get the standard robot working?</h3>
+            <p>You can set up Tiny Engineer without writing any code. <a href="../../build/flash/">Install the robot’s firmware</a> (the software inside the robot) from your browser. Then use your phone to adjust the movements. To connect a supported coding tool, copy the setup command into a terminal on your computer and follow the prompts.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-tools-do-i-need-to-assemble-tiny-engineer">Which tools do I need to assemble Tiny Engineer?</h3>
+            <p>You won’t need a soldering iron to <a href="../../build/assembly/">assemble Tiny Engineer</a> with the assembled board and plug-in components. Use a small screwdriver that fits the M2 screws and the screws supplied with your motors. Tweezers or small pliers help with the tiny nuts. The printed parts screw together without glue or heated inserts.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-build-a-3d-printed-desk-robot-without-owning-a-3d-printer">Can I build a 3D-printed desk robot without owning a 3D printer?</h3>
+            <p>You can build Tiny Engineer without owning a 3D printer. Choose your motor model first, then send the <a href="../../build/print/">matching files</a> to a local makerspace or a <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/3d/order-parts.md" target="_blank" rel="noopener noreferrer">3D printing service</a>. You can also <a href="https://github.com/jamro/tiny-engineer/discussions/133" target="_blank" rel="noopener noreferrer">register interest in a pre-printed set</a> if you’d prefer to buy all the plastic parts together.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-components-are-essential-for-the-basic-build-and-which-are-optional">Which components are essential for the basic build and which are optional?</h3>
+            <p>For a solder-free <a href="../../build/shop/">standard Tiny Engineer build</a>, get the assembled main board, an ESP32-C3-Zero-M with pins fitted and a plug-in speaker. You’ll also need the printed body, five matching motors, a small OLED face display, screws, nuts, connecting wires, a power supply and a USB data cable. The desk button, cabinet display and microphone are optional.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="whats-the-trickiest-part-of-the-build-for-a-beginner">What’s the trickiest part of the build for a beginner?</h3>
+            <p>Before attaching an arm, make sure its motor is halfway through its range of motion. Tiny Engineer’s guide calls this step <a href="../../build/assembly/">centering the motors</a>. When prompted, open Assembly support and choose “Move all to 90°”. If you skip this step, the arm may run out of room when it moves.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="whats-the-easiest-way-to-get-started-if-ive-never-built-a-robot">What’s the easiest way to get started if I’ve never built a robot?</h3>
+            <p>For an easy first Tiny Engineer build, choose the SG90 version and skip soldering by using the assembled board, an ESP32-C3-Zero-M with pins fitted and a plug-in speaker. Select SG90 in the <a href="../../build/shop/">shopping list</a> and order five matching motors. Once they arrive, try the <a href="../../build/print/">two small fit tests</a> before printing the full robot.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="ready-made-robots-kits-and-parts" aria-labelledby="ready-made-robots-kits-and-parts-title">
+          <h2 id="ready-made-robots-kits-and-parts-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-package"></use></svg> Ready-made robots, kits and parts</h2>
+          <article class="faq-item">
+            <h3 id="can-i-buy-a-fully-assembled-tiny-engineer">Can I buy a fully assembled Tiny Engineer?</h3>
+            <p>There’s no official fully assembled Tiny Engineer available to order yet. You can already skip the circuit-board assembly by buying the <a href="../../build/shop/">finished main board</a>. If printing is your main obstacle, <a href="https://github.com/jamro/tiny-engineer/discussions/133" target="_blank" rel="noopener noreferrer">register interest in ready-made parts</a>.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="is-there-a-complete-diy-kit-with-all-the-electronics-hardware-and-printed-parts">Is there a complete DIY kit with all the electronics, hardware and printed parts?</h3>
+            <p>There’s no official Tiny Engineer kit that includes the electronics, hardware and printed parts yet. The <a href="../../build/shop/">build guide</a> splits the project into a shopping list and a matching set of printable files. You can order the electronics and have a printing service make the plastic parts while you wait.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-parts-can-i-already-buy-ready-made-to-simplify-the-build">Which parts can I already buy ready-made to simplify the build?</h3>
+            <p>You can buy the <a href="https://www.elecrow.com/tiny-engineer-main-board-open-source-ai-coding-companion.html" target="_blank" rel="noopener noreferrer">Tiny Engineer main board</a> fully assembled, with the motor controller, audio amplifier and USB-C connector already installed. To keep the rest of the build solder-free, choose the ESP32-C3-Zero-M with pins fitted, a plug-in speaker and the recommended display and motors with their cables.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="where-can-i-order-the-assembled-tiny-engineer-pcb">Where can I order the assembled Tiny Engineer PCB?</h3>
+            <p>Order Tiny Engineer’s <a href="https://www.elecrow.com/tiny-engineer-main-board-open-source-ai-coding-companion.html" target="_blank" rel="noopener noreferrer">assembled main control board from Elecrow</a>. Check the listing for current availability before ordering the other parts. The <a href="../../build/shop/">ESP32 module, five motors, face display and speaker</a> are separate purchases.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="where-can-i-register-my-interest-in-a-set-of-ready-made-3d-printed-parts">Where can I register my interest in a set of ready-made 3D-printed parts?</h3>
+            <p>Leave a thumbs-up on <a href="https://github.com/jamro/tiny-engineer/discussions/133" target="_blank" rel="noopener noreferrer">GitHub Discussion #133</a> if you’d like to buy a complete set of 3D-printed parts for Tiny Engineer. This is an interest check. It doesn’t place an order or reserve a set, and electronics would still be a separate purchase.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="choosing-and-ordering-components" aria-labelledby="choosing-and-ordering-components-title">
+          <h2 id="choosing-and-ordering-components-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-cart"></use></svg> Choosing and ordering components</h2>
+          <article class="faq-item">
+            <h3 id="where-can-i-find-the-complete-shopping-list-with-quantities-and-links">Where can I find the complete shopping list with quantities and links?</h3>
+            <p>The <a href="../../build/shop/">Tiny Engineer shopping list</a> includes quantities, component links and motor choices. Select your motor first. The Print page uses that selection to show files that fit your hardware.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-parts-should-i-order-first-to-avoid-delays">Which parts should I order first to avoid delays?</h3>
+            <p>When ordering parts for Tiny Engineer, check availability of the <a href="../../build/shop/">main board and five matching motors</a> first. Board availability can affect your schedule, and the motor model determines the size of the printed parts. Once you’ve confirmed both, order the remaining electronics and start printing.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-check-whether-locally-available-components-will-fit-the-robot">How can I check whether locally available components will fit the robot?</h3>
+            <p>To check whether a replacement part fits Tiny Engineer, compare its model, dimensions, connector and pin order with the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/shopping.md" target="_blank" rel="noopener noreferrer">component specifications</a>.</p>
+            <p>Some servos sold as SG90 are third-party versions that can differ slightly in size from the original Tower Pro SG90. Before printing the whole robot, use the small <a href="../../build/print/">printed fit tester</a> to check that your servo slides in easily, the mounting holes line up and the shaft has room to turn.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-servo-motors-can-i-use-with-the-standard-printed-parts">Which servo motors can I use with the standard printed parts?</h3>
+            <p>The standard Tiny Engineer uses five Tower Pro SG90 motors. For a smaller robot, choose five Feetech FS0307 or five EMAX ES9051 motors and <a href="../../build/print/">download the corresponding print set</a>. Keep all five the same model, even when two versions have similar dimensions.</p>
+            <p>Tiny Engineer’s 3D model is parametric, so you can also <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/3d/parametric-design.md#add-a-new-servo" target="_blank" rel="noopener noreferrer">adapt it to other servo models</a>. Measure your servo, add its dimensions as a new preset and use the Servo Configurator in Autodesk Fusion to update the design. Then export a matching set of parts for printing.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-power-supply-and-usb-cable-do-i-need-for-tiny-engineer">What power supply and USB cable do I need for Tiny Engineer?</h3>
+            <p>Power Tiny Engineer with a 5 V USB supply rated for at least 2 A and a USB-C cable that carries data. A weak supply can cause restarts when several motors move. A charge-only cable may light up the board but won’t let your computer install firmware or send USB commands.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="3d-printing-the-parts" aria-labelledby="3d-printing-the-parts-title">
+          <h2 id="3d-printing-the-parts-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-layers"></use></svg> 3D printing the parts</h2>
+          <article class="faq-item">
+            <h3 id="where-can-i-download-the-3d-printing-files-for-my-version-of-tiny-engineer">Where can I download the 3D printing files for my version of Tiny Engineer?</h3>
+            <p>The right Tiny Engineer files depend on the motors you bought. Select your motor in <a href="../../build/shop/">Shop</a>, open <a href="../../build/print/">Print</a> and check that the same model appears at the top. For home printing, download the individual 3MF files. If you’re ordering prints, ask the service whether it accepts STL files.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-print-all-the-parts-on-a-small-fdm-printer-like-the-bambu-lab-a1-mini">Can I print all the parts on a small FDM printer like the Bambu Lab A1 mini?</h3>
+            <p>Yes. All 27 printed pieces Tiny Engineer fit at full scale on a Bambu Lab A1 mini when split across multiple plates. The longest piece is the 153 mm desk pad. We checked the <a href="../../build/print/">individual 3MF files</a> in OrcaSlicer using the A1 mini’s <a href="https://cdn1.bambulab.com/documentation/quick-start-f507128172bdf/Quick%20start%20guide%20-%20A1%20mini-EN.pdf#page=14" target="_blank" rel="noopener noreferrer">180 × 180 mm bed</a>.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-much-filament-and-printing-time-should-i-budget-for-a-complete-set-of-parts">How much filament and printing time should I budget for a complete set of parts?</h3>
+            <p>For the standard SG90 Tiny Engineer, plan on about 300 g of PLA and 12 hours of printing. The full <a href="../../build/print/">print set</a> requires roughly 220 g of black PLA, 70 g of copper PLA and less than 1 g of translucent filament.</p>
+            <p>These estimates come from OrcaSlicer using a Bambu Lab A1 mini profile with a 0.4 mm nozzle, 0.2 mm layers, two walls, 20% infill and no supports. Your slicer settings can change both filament use and print time. Print time also depends on your printer model. Allow extra time and material for fit tests and reprints.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-filaments-give-tiny-engineer-its-original-copper-and-black-finish">Which filaments give Tiny Engineer its original copper and black finish?</h3>
+            <p>For Tiny Engineer’s <a href="../../gallery/">original copper and black finish</a>, use ROSA3D PLA Silk Copper for the metallic parts and black PLA for the dark pieces. Use white or translucent filament for the thin lamp diffuser so the light can shine through.</p>
+            <p>ROSA3D is a Polish filament manufacturer, and PLA Silk Copper may be hard to find in some countries. If you can’t get it locally, ask other Tiny Engineer builders on <a href="https://github.com/jamro/tiny-engineer/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a> which copper silk PLA they use and how it looks on their finished robots.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="can-i-get-the-two-tone-look-with-a-single-color-3d-printer">Can I get the two-tone look with a single-color 3D printer?</h3>
+            <p>A single-color 3D printer can produce Tiny Engineer’s two-tone finish. The <a href="../../build/print/">copper and black pieces</a> print separately, so you can finish one color, change the spool and print the next batch. Print the small lamp diffuser separately in white or translucent filament.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="which-print-settings-help-the-servos-and-screws-fit-correctly">Which print settings help the servos and screws fit correctly?</h3>
+            <p>For a snug fit around Tiny Engineer’s motors and screws, keep the parts at 100% scale and start with the supplied orientation. Print <a href="https://github.com/jamro/tiny-engineer/blob/main/3d_models/README.md" target="_blank" rel="noopener noreferrer">both fit testers</a> using the same profile and filament you’ll use for the robot. The motor should slide in without force and an M2 screw should cut a firm thread without spinning freely.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-should-i-send-to-a-3d-printing-service-to-get-a-complete-set-of-parts">What should I send to a 3D printing service to get a complete set of parts?</h3>
+            <p>Send the printing service three Tiny Engineer files from the folder for your motor model. Choose PartsSetA, PartsSetB and LampDiffuser. Ask for copper for the first file, black for the second and translucent white for the third. Specify PLA plastic, millimeters, full size and 20% infill (how much plastic fills the inside). See the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/3d/order-parts.md" target="_blank" rel="noopener noreferrer">printing service guide</a> for file formats.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="assembly-and-firmware-installation" aria-labelledby="assembly-and-firmware-installation-title">
+          <h2 id="assembly-and-firmware-installation-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-wrench"></use></svg> Assembly and firmware installation</h2>
+          <article class="faq-item">
+            <h3 id="where-can-i-find-the-interactive-3d-assembly-guide">Where can I find the interactive 3D assembly guide?</h3>
+            <p>Open Tiny Engineer’s <a href="../../build/assembly/">interactive 3D assembly guide</a> and select Start building. Each step shows the next piece moving into position. The viewer shows the SG90 robot, but the compact versions follow the same assembly sequence.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-do-i-connect-the-electronics-using-the-labeled-sockets-on-the-pcb">How do I connect the electronics using the labeled sockets on the PCB?</h3>
+            <p>Unplug Tiny Engineer before connecting the electronics. Line up the ESP32 controller with the USB mark on the board. Plug the face screen into the socket labeled OLED and the speaker into its own socket. The <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/main-control-board.md" target="_blank" rel="noopener noreferrer">wiring diagram</a> shows which motor goes where and which way each plug faces. Follow the <a href="../../build/assembly/">assembly guide</a> when it’s time to center the motors.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-do-i-install-the-esp32-c3-firmware-from-a-web-browser">How do I install the ESP32-C3 firmware from a web browser?</h3>
+            <p>You can install Tiny Engineer’s software from Chrome or Edge on a computer. Fit the ESP32-C3 into the main board. Plug a USB data cable into the main board’s USB-C port, leaving the smaller port on the ESP32 free. Open <a href="../../build/flash/">Flash firmware</a>, choose a release and click “Connect &amp; install”. Select the robot from the list of devices. Once installation finishes, open the <a href="../../build/assembly/">3D assembly guide</a>.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="open-source-files-modifications-and-licensing" aria-labelledby="open-source-files-modifications-and-licensing-title">
+          <h2 id="open-source-files-modifications-and-licensing-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-file-archive"></use></svg> Open-source files, modifications and licensing</h2>
+          <article class="faq-item">
+            <h3 id="is-tiny-engineer-open-source-and-which-licenses-cover-the-hardware-and-software">Is Tiny Engineer open source, and which licenses cover the hardware and software?</h3>
+            <p>Tiny Engineer is open source. Its software and documentation use the MIT License. The mechanical designs and circuit boards use CERN-OHL-S-2.0, a reciprocal open hardware license. The <a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md" target="_blank" rel="noopener noreferrer">licensing guide</a> explains which files each license covers. The project name and logo have separate rules.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="is-there-an-open-source-desktop-robot-i-can-build-entirely-from-published-designs">Is there an open-source desktop robot I can build entirely from published designs?</h3>
+            <p>Tiny Engineer is an open-source robotics project you can build and customize yourself. The <a href="https://github.com/jamro/tiny-engineer/blob/main/3d_models/README.md" target="_blank" rel="noopener noreferrer">editable mechanical designs</a> let you reshape the body or adapt it to different motors. You can <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/order-main-control-board.md" target="_blank" rel="noopener noreferrer">order the board from a manufacturer of your choice</a>, install the published firmware and modify the desktop software. You’ll need electronic components, but you can source them independently.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="where-can-i-find-the-editable-cad-models-pcb-design-files-firmware-and-desktop-software">Where can I find the editable CAD models, PCB design files, firmware and desktop software?</h3>
+            <p>Open Tiny Engineer’s <a href="https://github.com/jamro/tiny-engineer" target="_blank" rel="noopener noreferrer">GitHub repository</a> and choose the folder for what you want to change. The 3D design is in 3d_models/cad and the circuit boards are in hardware/boards. The software that runs inside the robot is in src. The computer tool that sends commands is in packages/tiny-engineer-cli. Use files from the same release.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-get-the-pcb-manufactured-and-assembled-by-a-supplier-of-my-choice">How can I get the PCB manufactured and assembled by a supplier of my choice?</h3>
+            <p>To order a ready-to-use Tiny Engineer circuit board from your own supplier, request both manufacturing and assembly. Otherwise you may receive a bare board. The <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/order-main-control-board.md" target="_blank" rel="noopener noreferrer">main board ordering guide</a> includes three files the factory needs. The Gerber archive shows the board layout, the parts list says what to install and the placement file shows where each part goes.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="how-can-i-adapt-the-parametric-cad-models-to-fit-components-i-already-own">How can I adapt the parametric CAD models to fit components I already own?</h3>
+            <p>To fit a different motor into Tiny Engineer, measure the motor body, the mounting tabs and the position of the turning shaft. Open TinyEngineer.f3d in Autodesk Fusion. The <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/3d/parametric-design.md" target="_blank" rel="noopener noreferrer">parametric design guide</a> shows how to enter those measurements and create matching print files. Print a small test piece before printing the full robot.</p>
+          </article>
+        </section>
+        <section class="faq-group" id="testing-troubleshooting-and-community-support" aria-labelledby="testing-troubleshooting-and-community-support-title">
+          <h2 id="testing-troubleshooting-and-community-support-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-users"></use></svg> Testing, troubleshooting and community support</h2>
+          <article class="faq-item">
+            <h3 id="how-can-i-test-the-motors-display-and-speaker-before-connecting-an-ai-agent">How can I test the motors, display and speaker before connecting an AI agent?</h3>
+            <p>You can test Tiny Engineer’s motors, screen and speaker before connecting a coding agent. Open the <a href="../../build/setup/">setup wizard instructions</a> first. On first boot, join the TinyEngineer-XXXX network from your phone and visit http://192.168.4.1/config. Calibrate the body, neck, head and hands, check the screen orientation and play the welcome clip. Once setup is complete, try a greeting before adding any coding tool.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="what-should-i-check-if-the-robot-powers-on-but-doesnt-move">What should I check if the robot powers on but doesn’t move?</h3>
+            <p>If Tiny Engineer lights up but stays still, check that your 5 V power supply can deliver at least 2 A. Unplug the robot before checking the motor connectors. Reconnect power and try the <a href="../../build/setup/">setup wizard’s movement test</a>. If the motors move, check the connection to your computer by running this command in a terminal.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer doctor</code></pre>
+          </article>
+          <article class="faq-item">
+            <h3 id="where-can-i-get-help-if-i-get-stuck-during-the-build">Where can I get help if I get stuck during the build?</h3>
+            <p>For help assembling or troubleshooting Tiny Engineer, ask in the project’s <a href="https://github.com/jamro/tiny-engineer/discussions" target="_blank" rel="noopener noreferrer">GitHub Discussions</a>. Include your motor model, the step you’re on, what you expected and what happened. A clear photo of the wiring or a short video of the movement can help another builder spot the issue. Hide passwords and access tokens.</p>
+          </article>
+          <article class="faq-item">
+            <h3 id="where-can-i-share-my-finished-robot-or-contribute-a-new-extension">Where can I share my finished robot or contribute a new extension?</h3>
+            <p>Share your finished Tiny Engineer by posting a photo or short video in <a href="https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell" target="_blank" rel="noopener noreferrer">Show and tell</a>. Include the parts you changed and a link to any files you’re sharing so others can try your build. For a new extension, read the <a href="https://github.com/jamro/tiny-engineer/blob/main/CONTRIBUTING.md" target="_blank" rel="noopener noreferrer">contribution guide</a> before submitting a pull request.</p>
+          </article>
+        </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-page="faq" data-root="../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../privacy/">Privacy</a>
+      </div>
+    </footer>
+    <script src="../../js/site-footer.js"></script>
+  </div>
+</body>
+</html>

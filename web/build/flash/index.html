@@ -6,6 +6,18 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Flash firmware · Tiny Engineer</title>
   <meta name="description" content="Flash Tiny Engineer firmware from the browser over USB (Chrome or Edge).">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/build/flash/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/build/flash/">
+  <meta property="og:title" content="Flash firmware · Tiny Engineer">
+  <meta property="og:description" content="Flash Tiny Engineer firmware from the browser over USB (Chrome or Edge).">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Flash firmware · Tiny Engineer">
+  <meta name="twitter:description" content="Flash Tiny Engineer firmware from the browser over USB (Chrome or Edge).">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tokens.css">
@@ -19,7 +31,8 @@
     }
   </script>
   <script type="module" src="../../vendor/esp-web-tools/install-button.js"></script>
-  <script type="module" src="../../js/flash-prep.js?v=usbc70"></script>
+  <script type="module" src="../../js/flash-prep.js?v=a11y-pause"></script>
+  <script src="../../js/umami-consent.js"></script>
 </head>
 <body class="page-flash page-build">
   <div class="wrap">
@@ -60,6 +73,9 @@
       <div class="flash-main">
         <section class="panel flash-prep" aria-label="Board preparation animation">
           <div class="flash-prep-view">
+            <button type="button" id="flash-prep-pause" class="btn flash-prep-pause" aria-pressed="true" aria-label="Pause animation">
+              <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-pause"></use></svg>
+            </button>
             <div id="flash-prep-stage" class="flash-prep-stage"></div>
             <p id="flash-prep-status" class="flash-prep-status mono" role="status" data-state="loading">Loading model…</p>
           </div>
@@ -81,7 +97,7 @@
 
             <div id="flash-install" class="flash-install" hidden>
               <esp-web-install-button manifest="">
-                <button slot="activate" class="btn btn-primary">Connect &amp; install</button>
+                <button slot="activate" class="btn btn-primary" data-umami-event="flash-install">Connect &amp; install</button>
               </esp-web-install-button>
             </div>
           </div>
@@ -113,9 +129,18 @@
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p class="mono">Tiny Engineer build guide · Flash</p>
+    <footer class="site-footer" data-page="flash" data-root="../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../privacy/">Privacy</a>
+      </div>
     </footer>
+    <script src="../../js/site-footer.js"></script>
   </div>
   <script src="../../js/flash-status.js"></script>
 </body>

@@ -88,8 +88,18 @@ jobs:
         run: node scripts/integrations/sync-maps.js --check
       - name: Check community builds
         run: node scripts/web/check-community-builds.js
+      - name: Check shop cart
+        run: node scripts/web/check-shop-cart.js
       - name: Check photo gallery
         run: node scripts/web/check-gallery.js
+      - name: Check sitemap
+        run: node scripts/web/check-sitemap.js
+      - name: Check social meta
+        run: node scripts/web/check-social-meta.js
+      - name: Check FAQ schema
+        run: node scripts/web/check-faq-schema.js
+      - name: Check site footer
+        run: node scripts/web/check-site-footer.js
       - name: Lint and test web UI
         run: |
           npm ci --prefix ui

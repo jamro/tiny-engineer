@@ -1,0 +1,32 @@
+---
+description: Update web/privacy/index.html when a public-site change makes that notice wrong.
+globs: web/**/*,.github/workflows/pages.yml
+alwaysApply: false
+---
+
+# Privacy notice
+
+`web/privacy/index.html` is the public notice for the GitHub Pages site. If a change makes a sentence there false, update the page in the same change and bump the `Updated` line (for example `19 December 2026`).
+
+Skip `web/vendor/` unless the edit sends data to a new host. The robot control panel under `ui/` is outside this notice.
+
+## Update the notice
+
+- A new or removed third-party request: analytics, font host, embed, API called from the browser, or a script injected in `.github/workflows/pages.yml`.
+- Cookies, `localStorage`, or `sessionStorage`: a new key, a removed key, or data that now leaves the browser. The notice lists the build-guide keys by name.
+- A claim stops being true: which pages load a script, whether a script sets a cookie, or that a video stays unloaded until play.
+- Publisher, contact, purpose, legal basis, retention, or the rights and UODO paragraph.
+
+## Leave the notice
+
+- New pages, copy, or layout that do not add a host, cookie, or storage key.
+- Another click-to-play video from `youtube-nocookie.com`. Do not name the pages that embed it.
+- Another Umami `data-umami-event` that still only sends a page view or a named click, with no new data category.
+
+```html
+<!-- ❌ BAD: privacy still says the board test page has no analytics -->
+<!-- pages.yml now injects cloud.umami.is into web/pcba_test/index.html -->
+
+<!-- ✅ GOOD: same change edits web/privacy/index.html -->
+<p>Every page, including this one, loads Umami Cloud.</p>
+```

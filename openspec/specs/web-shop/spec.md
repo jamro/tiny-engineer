@@ -88,12 +88,16 @@ The plug-in modules servo row MUST show a working image for the selected preset 
 - **WHEN** a visitor views FS0307 and ES9051 cards
 - **THEN** each card displays an image or an intentional placeholder, not a broken-image icon with empty content
 
-### Requirement: Cart data from structured JSON
-The shop checklist and related shop UI data MUST load from a same-origin `cart.json` (or equivalent structured cart file under `web/build/shop/`). The page MUST NOT scrape `docs/shopping.md` at runtime to build the cart.
+### Requirement: Cart list in the page HTML
+The default shop checklist MUST be in `web/build/shop/index.html`. The page MUST NOT fetch `cart.json` to build that list, and MUST NOT scrape `docs/shopping.md` at runtime. `web/build/shop/cart.json` stays the structured copy. `scripts/web/check-shop-cart.js` MUST fail when the HTML is missing an item label, that item's quantity, a servo id, servo label, or servo size, or the board title and the sentence that plug-in modules are separate.
 
-#### Scenario: Cart loads
+#### Scenario: Cart is visible without JavaScript
+- **WHEN** a client reads `/build/shop/` without running scripts
+- **THEN** the board, plug-in modules, and fasteners are already in the HTML, including the default SG90 servo row
+
+#### Scenario: Script does not redraw the list
 - **WHEN** the shop page initializes successfully
-- **THEN** checklist lanes and items are rendered from the structured cart file
+- **THEN** `shop-cart.js` restores checklist state, progress, and the servo row, and does not replace the part list from `cart.json`
 
 ### Requirement: Order timeline lanes
 The shop page MUST present the default cart in an order that prioritizes the main control board first, then plug-in modules, then fasteners and power/cables.

@@ -6,6 +6,18 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Assembly · Tiny Engineer</title>
   <meta name="description" content="Tiny Engineer assembled in 3D from the same meshes you print. Walk through the build step by step.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/build/assembly/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/build/assembly/">
+  <meta property="og:title" content="Assembly · Tiny Engineer">
+  <meta property="og:description" content="Tiny Engineer assembled in 3D from the same meshes you print. Walk through the build step by step.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Assembly · Tiny Engineer">
+  <meta name="twitter:description" content="Tiny Engineer assembled in 3D from the same meshes you print. Walk through the build step by step.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tokens.css">
@@ -19,6 +31,7 @@
     }
   </script>
   <script type="module" src="../../js/assembly/main.js"></script>
+  <script src="../../js/umami-consent.js"></script>
 </head>
 <body class="page-assembly page-build">
   <div class="wrap">
@@ -43,6 +56,20 @@
       <div class="asm-layout">
         <section class="panel asm-view" aria-label="3D view">
           <div id="asm-stage" class="asm-stage">
+            <div class="asm-orbit" role="group" aria-label="Rotate view">
+              <button id="asm-orbit-up" class="asm-view-btn btn btn-ghost asm-orbit-up" type="button" aria-label="Rotate up">
+                <svg class="icon icon-rot-up" aria-hidden="true"><use href="../../media/icons.svg#i-chevron-right"></use></svg>
+              </button>
+              <button id="asm-orbit-left" class="asm-view-btn btn btn-ghost asm-orbit-left" type="button" aria-label="Rotate left">
+                <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-chevron-left"></use></svg>
+              </button>
+              <button id="asm-orbit-right" class="asm-view-btn btn btn-ghost asm-orbit-right" type="button" aria-label="Rotate right">
+                <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-chevron-right"></use></svg>
+              </button>
+              <button id="asm-orbit-down" class="asm-view-btn btn btn-ghost asm-orbit-down" type="button" aria-label="Rotate down">
+                <svg class="icon icon-rot-down" aria-hidden="true"><use href="../../media/icons.svg#i-chevron-right"></use></svg>
+              </button>
+            </div>
             <div class="asm-view-controls">
               <button id="asm-reset-view" class="asm-view-btn btn btn-ghost" type="button" aria-label="Reset view">
                 <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-frame"></use></svg>
@@ -142,9 +169,18 @@
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p class="mono">Tiny Engineer build guide · Assembly</p>
+    <footer class="site-footer" data-page="assembly" data-root="../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../privacy/">Privacy</a>
+      </div>
     </footer>
+    <script src="../../js/site-footer.js"></script>
   </div>
 </body>
 </html>

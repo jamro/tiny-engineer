@@ -5,11 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Shop · Tiny Engineer</title>
-  <meta name="description" content="Buy parts for Tiny Engineer before you print or flash.">
+  <meta name="description" content="Buy the assembled Tiny Engineer main control board, then an ESP32-C3, five SG90 servos, the OLED, and a speaker.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/build/shop/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/build/shop/">
+  <meta property="og:title" content="Shop · Tiny Engineer">
+  <meta property="og:description" content="Buy the assembled Tiny Engineer main control board, then an ESP32-C3, five SG90 servos, the OLED, and a speaker.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Shop · Tiny Engineer">
+  <meta name="twitter:description" content="Buy the assembled Tiny Engineer main control board, then an ESP32-C3, five SG90 servos, the OLED, and a speaker.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tokens.css">
-  <link rel="stylesheet" href="../../css/base.css?v=board-layout">
+  <link rel="stylesheet" href="../../css/base.css?v=shop-cls">
+  <script src="../../js/umami-consent.js"></script>
 </head>
 <body class="page-shop page-build">
   <div class="wrap">
@@ -30,14 +43,49 @@
         </div>
       </div>
 
-      <p id="shop-status" class="shop-status mono" role="status" data-state="loading">Loading cart…</p>
-
       <section class="panel shop-timeline-panel" aria-label="Order timeline">
         <div class="shop-timeline-head">
           <p class="panel-label">At a glance</p>
           <span id="shop-check-progress" class="shop-check-progress mono" aria-live="polite"></span>
         </div>
-        <ol id="shop-order-timeline" class="shop-order-timeline"></ol>
+        <ol id="shop-order-timeline" class="shop-order-timeline">
+          <li>
+            <a class="shop-order-timeline-item" href="#shop-step-board">
+              <span class="shop-order-timeline-main">
+                <span class="shop-order-timeline-label mono">1</span>
+                <span class="shop-order-timeline-title">Board ordered</span>
+              </span>
+              <span class="shop-order-timeline-meta mono" data-timeline-meta="now"></span>
+            </a>
+          </li>
+          <li>
+            <a class="shop-order-timeline-item" href="#shop-lane-next">
+              <span class="shop-order-timeline-main">
+                <span class="shop-order-timeline-label mono">2</span>
+                <span class="shop-order-timeline-title">Plug-in modules</span>
+              </span>
+              <span class="shop-order-timeline-meta mono" data-timeline-meta="next"></span>
+            </a>
+          </li>
+          <li>
+            <a class="shop-order-timeline-item" href="#shop-lane-also">
+              <span class="shop-order-timeline-main">
+                <span class="shop-order-timeline-label mono">3</span>
+                <span class="shop-order-timeline-title">Fasteners and power</span>
+              </span>
+              <span class="shop-order-timeline-meta mono" data-timeline-meta="also"></span>
+            </a>
+          </li>
+          <li>
+            <a class="shop-order-timeline-item" href="#shop-step-continue">
+              <span class="shop-order-timeline-main">
+                <span class="shop-order-timeline-label mono">4</span>
+                <span class="shop-order-timeline-title">Continue to print</span>
+              </span>
+              <span class="shop-order-timeline-meta mono" data-timeline-meta="continue"></span>
+            </a>
+          </li>
+        </ol>
       </section>
 
       <section
@@ -58,14 +106,205 @@
         <p class="shop-step-lede">
           Plug-in modules are the next list.
         </p>
-        <div id="shop-jlcpcb" class="shop-jlcpcb"></div>
+        <!-- Default cart is this HTML. shop-cart.js restores checks, progress, and the servo row. -->
+        <div id="shop-jlcpcb" class="shop-jlcpcb" data-item-id="board-ordered" data-qty="1">
+          <div class="shop-jlcpcb-media">
+            <img src="../../media/shop/main-control-board.jpg?v=r1" alt="Tiny Engineer main control board" width="800" height="640">
+            <label class="shop-item-check-hit" for="shop-check-board-ordered" title="Mark as ordered or owned">
+              <input type="checkbox" id="shop-check-board-ordered" class="shop-item-check" aria-label="Mark Main board ordered as ordered or owned" title="Mark as ordered or owned">
+              <span class="shop-card-check" aria-hidden="true" hidden>✓</span>
+            </label>
+            <span class="shop-item-qty shop-jlcpcb-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+          </div>
+          <div class="shop-jlcpcb-body">
+            <p class="shop-path-label mono">Made by Elecrow</p>
+            <div class="shop-jlcpcb-title-row">
+              <h2 class="shop-section-title">Main circuit board (assembled)</h2>
+            </div>
+            <p class="shop-jlcpcb-disclaimer">
+              Plug in the modules from the list below. ESP32, servos, screen, and speaker are not included.
+            </p>
+            <div class="shop-jlcpcb-foot">
+              <div class="shop-jlcpcb-actions">
+                <a class="btn btn-primary" href="https://www.elecrow.com/tiny-engineer-main-board-open-source-ai-coding-companion.html" target="_blank" rel="noopener noreferrer">Elecrow Shop<svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-external"></use></svg></a>
+              </div>
+              <p class="shop-board-stock">
+                Elecrow builds this board and sells it in their shop. They make one batch at a time. If a batch sells out, you may have to wait for the next one. A rush of orders can make that a bit more likely.
+              </p>
+            </div>
+          </div>
+        </div>
         <p class="shop-board-self mono">
           Open source — change the design and order the board yourself.
           <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/order-main-control-board.md" target="_blank" rel="noopener noreferrer">Order guide</a>
         </p>
       </section>
 
-      <div id="shop-lanes" class="shop-lanes"></div>
+      <div id="shop-lanes" class="shop-lanes">
+        <section id="shop-lane-next" class="panel shop-lane" data-lane="next">
+          <div class="shop-lane-head">
+            <p class="panel-label">2 · Plug-in modules</p>
+            <span class="shop-lane-progress mono" data-lane-progress="next" hidden></span>
+          </div>
+          <p class="shop-step-lede">
+            Parts that plug into the board. Standard build uses SG90 servos — switch to compact on the servo row if you want a smaller robot.
+          </p>
+          <ul class="shop-check-list">
+            <li class="shop-item" data-item-id="esp32-c3-zero" data-qty="1">
+              <div class="shop-item-media">
+                <img class="shop-item-photo" src="../../media/shop/thumbs/esp32-c3-zero.jpg?v=r1" alt="Wi-Fi brain · Waveshare ESP32-C3-Zero" width="400" height="320" loading="lazy" decoding="async">
+                <label class="shop-item-check-hit" for="shop-check-esp32-c3-zero" title="Mark as ordered or owned">
+                  <input type="checkbox" id="shop-check-esp32-c3-zero" class="shop-item-check" aria-label="Mark Wi-Fi brain · Waveshare ESP32-C3-Zero as ordered or owned" title="Mark as ordered or owned">
+                  <span class="shop-card-check" aria-hidden="true" hidden>✓</span>
+                </label>
+              </div>
+              <div class="shop-item-body">
+                <div class="shop-item-head">
+                  <label class="shop-item-name" for="shop-check-esp32-c3-zero">Wi-Fi brain · Waveshare ESP32-C3-Zero</label>
+                  <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                </div>
+                <p class="shop-item-notes" title="Needs two 1×9 2.54 mm male pin headers (often in the box), or buy ESP32-C3-Zero-M with pins already fitted.">Tiny computer board. Pins often in the box; or get the version with pins attached (Zero-M).</p>
+                <div class="shop-item-actions">
+                  <a class="shop-item-buy" href="https://docs.waveshare.com/ESP32-C3-Zero" target="_blank" rel="noopener noreferrer">Buy<svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-external"></use></svg></a>
+                </div>
+              </div>
+            </li>
+            <li class="shop-item" data-item-id="servo" data-qty="5" data-label="Hobby micro servo">
+              <div class="shop-item-media">
+                <img class="shop-item-photo" data-servo-image src="../../media/shop/thumbs/sg90.jpg?v=r1" alt="Tower Pro SG90" width="400" height="320" loading="lazy" decoding="async">
+                <label class="shop-item-check-hit" for="shop-check-servo" title="Mark as ordered or owned">
+                  <input type="checkbox" id="shop-check-servo" class="shop-item-check" aria-label="Mark Tower Pro SG90 as ordered or owned" title="Mark as ordered or owned">
+                  <span class="shop-card-check" aria-hidden="true" hidden>✓</span>
+                </label>
+              </div>
+              <div class="shop-item-body">
+                <div class="shop-item-head">
+                  <label class="shop-item-name" for="shop-check-servo" data-servo-name>Tower Pro SG90</label>
+                  <span class="shop-item-qty mono" data-servo-qty title="Quantity: 5" aria-label="Quantity 5">×5</span>
+                </div>
+                <p class="shop-item-notes" data-servo-notes>Standard build. Robot ~13 × 15 × 12 cm. Five identical — never mix.</p>
+                <div class="shop-item-actions">
+                  <a class="shop-item-buy" data-servo-buy href="https://torqpro.com/product/sg90-analog/" target="_blank" rel="noopener noreferrer">Buy ×5<svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-external"></use></svg></a>
+                  <label class="shop-servo-model">
+                    <span class="shop-servo-model-label mono">Model</span>
+                    <select class="shop-servo-model-select" aria-label="Servo model — sets whole robot size" disabled>
+                      <option value="sg90" selected data-label="Tower Pro SG90" data-size="~13 × 15 × 12 cm" data-image="../../media/shop/thumbs/sg90.jpg?v=r1" data-url="https://torqpro.com/product/sg90-analog/" data-kind="standard">SG90 (standard)</option>
+                      <option value="fs0307" data-label="Feetech FS0307" data-size="~11 × 13 × 10 cm" data-image="../../media/shop/thumbs/fs0307.jpg?v=r1" data-url="https://www.pololu.com/product/3420" data-kind="compact">FS0307 (compact)</option>
+                      <option value="es9051" data-label="EMAX ES9051" data-size="~11 × 13 × 10 cm" data-image="../../media/shop/thumbs/es9051.jpg?v=r1" data-url="https://shop.emaxmodel.com/products/emax-es9051-4-3g-digital-mini-servo-for-rc-model" data-kind="compact">ES9051 (compact)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+            </li>
+            <li class="shop-item" data-item-id="speaker" data-qty="1">
+              <div class="shop-item-media">
+                <img class="shop-item-photo" src="../../media/shop/thumbs/speaker.jpg?v=r1" alt="Speaker · Adafruit Mini Oval 8 Ω 1 W" width="400" height="320" loading="lazy" decoding="async">
+                <label class="shop-item-check-hit" for="shop-check-speaker" title="Mark as ordered or owned">
+                  <input type="checkbox" id="shop-check-speaker" class="shop-item-check" aria-label="Mark Speaker · Adafruit Mini Oval 8 Ω 1 W as ordered or owned" title="Mark as ordered or owned">
+                  <span class="shop-card-check" aria-hidden="true" hidden>✓</span>
+                </label>
+              </div>
+              <div class="shop-item-body">
+                <div class="shop-item-head">
+                  <label class="shop-item-name" for="shop-check-speaker">Speaker · Adafruit Mini Oval 8 Ω 1 W</label>
+                  <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                </div>
+                <p class="shop-item-notes">Tiny oval speaker; fits in the head.</p>
+                <div class="shop-item-actions">
+                  <a class="shop-item-buy" href="https://www.adafruit.com/product/3923" target="_blank" rel="noopener noreferrer">Buy<svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-external"></use></svg></a>
+                </div>
+              </div>
+            </li>
+            <li class="shop-item" data-item-id="oled" data-qty="1">
+              <div class="shop-item-media">
+                <img class="shop-item-photo" src="../../media/shop/thumbs/oled-091.jpg?v=r1" alt="Face screen · Waveshare 0.91″ OLED" width="400" height="320" loading="lazy" decoding="async">
+                <label class="shop-item-check-hit" for="shop-check-oled" title="Mark as ordered or owned">
+                  <input type="checkbox" id="shop-check-oled" class="shop-item-check" aria-label="Mark Face screen · Waveshare 0.91″ OLED as ordered or owned" title="Mark as ordered or owned">
+                  <span class="shop-card-check" aria-hidden="true" hidden>✓</span>
+                </label>
+              </div>
+              <div class="shop-item-body">
+                <div class="shop-item-head">
+                  <label class="shop-item-name" for="shop-check-oled">Face screen · Waveshare 0.91″ OLED</label>
+                  <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                </div>
+                <p class="shop-item-notes" title="SSD1306 128×32 I2C module.">Small OLED for the robot face (128×32).</p>
+                <div class="shop-item-actions">
+                  <a class="shop-item-buy" href="https://www.waveshare.com/0.91inch-oled-module.htm" target="_blank" rel="noopener noreferrer">Buy<svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-external"></use></svg></a>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </section>
+        <section id="shop-lane-also" class="panel shop-lane" data-lane="also">
+          <div class="shop-lane-head">
+            <p class="panel-label">3 · Fasteners and power</p>
+            <span class="shop-lane-progress mono" data-lane-progress="also" hidden></span>
+          </div>
+          <p class="shop-step-lede">Everyday bits — a mixed screw pack is fine.</p>
+          <ul class="shop-check-list">
+            <li class="shop-item" data-item-id="m2-fasteners" data-qty="1">
+              <div class="shop-item-media">
+                <img class="shop-item-photo" src="../../media/shop/thumbs/m2-screws.jpg?v=r1" alt="Small screws + nuts (M2)" width="400" height="320" loading="lazy" decoding="async">
+                <label class="shop-item-check-hit" for="shop-check-m2-fasteners" title="Mark as ordered or owned">
+                  <input type="checkbox" id="shop-check-m2-fasteners" class="shop-item-check" aria-label="Mark Small screws + nuts (M2) as ordered or owned" title="Mark as ordered or owned">
+                  <span class="shop-card-check" aria-hidden="true" hidden>✓</span>
+                </label>
+              </div>
+              <div class="shop-item-body">
+                <div class="shop-item-head">
+                  <label class="shop-item-name" for="shop-check-m2-fasteners">Small screws + nuts (M2)</label>
+                  <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                </div>
+                <p class="shop-item-notes" title="Pan/button-head for plastic: 8× M2×4, 27× M2×8 (BottomCover heads ≤ 4.0 mm × 2.0 mm), 15× M2×16, 6× M2 nuts. Linked 1080-pc kit covers M2×4–×25 + nuts.">M2 lengths ~4 / 8 / 16 mm + nuts; assortment pack OK.</p>
+                <div class="shop-item-actions">
+                  <a class="shop-item-buy" href="https://www.amazon.com/1080PCS-Screw-Assortment-M2x4-25mm/dp/B0GKMVNG4D" target="_blank" rel="noopener noreferrer">Buy<svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-external"></use></svg></a>
+                </div>
+              </div>
+            </li>
+            <li class="shop-item" data-item-id="power-usb" data-qty="1">
+              <div class="shop-item-media">
+                <img class="shop-item-photo" src="../../media/shop/thumbs/usb-power-supply.jpg?v=r1" alt="Strong USB power + data USB-C cable" width="400" height="320" loading="lazy" decoding="async">
+                <label class="shop-item-check-hit" for="shop-check-power-usb" title="Mark as ordered or owned">
+                  <input type="checkbox" id="shop-check-power-usb" class="shop-item-check" aria-label="Mark Strong USB power + data USB-C cable as ordered or owned" title="Mark as ordered or owned">
+                  <span class="shop-card-check" aria-hidden="true" hidden>✓</span>
+                </label>
+              </div>
+              <div class="shop-item-body">
+                <div class="shop-item-head">
+                  <label class="shop-item-name" for="shop-check-power-usb">Strong USB power + data USB-C cable</label>
+                  <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                </div>
+                <p class="shop-item-notes" title="Need both: ≥2 A supply (1 A phone charger browns out) and a data USB-C cable (charge-only fails flash/serial).">≥2 A charger plus a data USB-C cable (not charge-only).</p>
+                <div class="shop-item-actions">
+                  <a class="shop-item-buy" href="https://www.adafruit.com/product/4474" target="_blank" rel="noopener noreferrer">Buy<svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-external"></use></svg></a>
+                  <button type="button" class="btn shop-item-tips-btn" aria-expanded="false" aria-controls="shop-tips-power-usb">Tips</button>
+                </div>
+                <p class="shop-item-tips" id="shop-tips-power-usb" hidden>You need both: (1) any wall charger that can supply at least 2 A at 5 V — a weak 1 A phone brick browns out the robot; (2) a USB-C cable that carries data, not charge-only. The Buy link is one known-good data cable; pick any ≥2 A supply you already trust.</p>
+              </div>
+            </li>
+            <li class="shop-item" data-item-id="jumpers-mf-10cm" data-qty="1">
+              <div class="shop-item-media">
+                <img class="shop-item-photo" src="../../media/shop/thumbs/jumpers-mf.jpg?v=r1" alt="Extension wires (male–female ~7–12 cm)" width="400" height="320" loading="lazy" decoding="async">
+                <label class="shop-item-check-hit" for="shop-check-jumpers-mf-10cm" title="Mark as ordered or owned">
+                  <input type="checkbox" id="shop-check-jumpers-mf-10cm" class="shop-item-check" aria-label="Mark Extension wires (male–female ~7–12 cm) as ordered or owned" title="Mark as ordered or owned">
+                  <span class="shop-card-check" aria-hidden="true" hidden>✓</span>
+                </label>
+              </div>
+              <div class="shop-item-body">
+                <div class="shop-item-head">
+                  <label class="shop-item-name" for="shop-check-jumpers-mf-10cm">Extension wires (male–female ~7–12 cm)</label>
+                  <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                </div>
+                <p class="shop-item-notes" title="One pack (≥10 wires). Any M–F length ~7–12 cm works. Adafruit 1953 is 3″ (~7.5 cm) — fine. Extend OLED and servo leads when stock cables are short.">Extend short screen or servo leads (~7–12 cm M–F).</p>
+                <div class="shop-item-actions">
+                  <a class="shop-item-buy" href="https://www.adafruit.com/product/1953" target="_blank" rel="noopener noreferrer">Buy<svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-external"></use></svg></a>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
 
       <section id="shop-step-continue" class="panel shop-footer-panel" aria-label="Continue to print">
         <div class="shop-footer-main">
@@ -98,10 +337,19 @@
       </section>
     </main>
 
-    <footer class="site-footer">
-      <p class="mono">Tiny Engineer build guide · Shop</p>
+    <footer class="site-footer" data-page="shop" data-root="../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../privacy/">Privacy</a>
+      </div>
     </footer>
+    <script src="../../js/site-footer.js"></script>
   </div>
-  <script type="module" src="../../js/shop-cart.js?v=board-layout"></script>
+  <script type="module" src="../../js/shop-cart.js?v=static-cart"></script>
 </body>
 </html>
