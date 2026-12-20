@@ -12,7 +12,7 @@ When a public page is added, removed, or moved, update `web/sitemap.xml` in the 
 
 Leave these out:
 
-- A stub whose HTML has `http-equiv="refresh"`.
+- A stub whose HTML has `http-equiv="refresh"`. That stub also has `<meta name="robots" content="noindex">`. The URL stays.
 - A page with `noindex`. `/pcba_test/` is one.
 
 `web/robots.txt` stays `Allow: /` plus `Sitemap: https://tinyengineer.dev/sitemap.xml`. Do not add `Disallow`.

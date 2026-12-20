@@ -2,6 +2,7 @@
 /**
  * Fails when robots.txt blocks a path or sitemap.xml drifts from public pages.
  * Content pages are web/** /index.html without a meta refresh and without noindex.
+ * A redirect stub must carry noindex and must stay out of the sitemap.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -52,6 +53,9 @@ for (const file of walk(path.join(root, "web"))) {
   const refresh = /http-equiv=["']refresh["']/i.test(html);
   const noindex = /<meta\b[^>]*\bname=["']robots["'][^>]*\bnoindex/i.test(html)
     || /<meta\b[^>]*\bcontent=["'][^"']*noindex[^"']*["'][^>]*\bname=["']robots["']/i.test(html);
+  if (refresh && !noindex) {
+    fail(`${pageUrl(file)} is a redirect stub and must be noindex`);
+  }
   if (refresh || noindex) continue;
   expected.add(pageUrl(file));
 }

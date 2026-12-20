@@ -50,7 +50,7 @@ npm run format --prefix ui   # apply Prettier
 
 The shop list visitors read is `web/build/shop/index.html`. `web/build/shop/cart.json` is the structured copy. The check fails when a label, quantity, or servo option in the HTML drifts from that JSON. CI runs the check only.
 
-`web/sitemap.xml` lists each content page: an `index.html` without a meta refresh and without `noindex`. `web/robots.txt` allows every path and points at that sitemap. The check fails when a page is missing, a stub is listed, or `Disallow` appears.
+`web/sitemap.xml` lists each content page: an `index.html` without a meta refresh and without `noindex`. `web/robots.txt` allows every path and points at that sitemap. A redirect stub keeps its URL and carries `noindex`. The check fails when a page is missing, a stub is listed, a stub lacks `noindex`, or `Disallow` appears.
 
 Canonical, Open Graph, and Twitter tags on those content pages are generated from the page `<title>` and `meta name="description"`. After editing either, regenerate the block. The check fails when it is stale. CI runs the check only.
 
