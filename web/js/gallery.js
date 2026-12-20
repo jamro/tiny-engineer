@@ -25,6 +25,8 @@
 
   img.tabIndex = -1;
 
+  mount.querySelectorAll(".photo-card-media img").forEach(armCardSpinner);
+
   const buttons = [...mount.querySelectorAll(".photo-card")];
   let index = 0;
 
@@ -61,6 +63,15 @@
       show(index - 1);
     }
   });
+
+  function armCardSpinner(img) {
+    const media = img.closest(".photo-card-media");
+    if (!media || img.complete) return;
+    const done = () => media.classList.remove("is-loading");
+    media.classList.add("is-loading");
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+  }
 
   function show(i) {
     if (!buttons.length) return;

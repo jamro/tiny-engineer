@@ -19,7 +19,10 @@
     const mode = mount.dataset.community;
     const root = mount.dataset.root || "./";
     const preview = new URLSearchParams(location.search).get("preview") === "1";
-    if (mode === "page" && !preview) return;
+    if (mode === "page" && !preview) {
+      mount.querySelectorAll(".community-card-media img").forEach(armCardSpinner);
+      return;
+    }
     let data;
     try {
       const res = await fetch(root + "community/builds.json", { cache: "no-cache" });
@@ -160,7 +163,9 @@
       media.href = root + "community/#" + build.id;
       blank(media);
     }
-    media.appendChild(coverImage(build.cover, root, index > 0));
+    const photo = coverImage(build.cover, root, index > 0);
+    media.appendChild(photo);
+    armCardSpinner(photo);
     item.appendChild(media);
 
     const body = document.createElement("div");
@@ -302,6 +307,15 @@
     row.append(explore, share);
     foot.append(note, row);
     return foot;
+  }
+
+  function armCardSpinner(img) {
+    const media = img.closest(".community-card-media");
+    if (!media || img.complete) return;
+    const done = () => media.classList.remove("is-loading");
+    media.classList.add("is-loading");
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
   }
 
   function coverImage(cover, root, lazy) {

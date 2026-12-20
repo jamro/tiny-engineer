@@ -5019,23 +5019,36 @@ esp-web-install-button .button,
   min-height: 0;
 }
 
-.print-preview-spinner {
+.print-preview-spinner,
+.photo-card-media.is-loading::before,
+.community-card-media.is-loading::before {
   width: 1.35rem;
   height: 1.35rem;
   border-radius: 50%;
   border: 2px solid rgba(255, 255, 255, 0.16);
   border-top-color: var(--accent);
-  animation: print-preview-spin 0.7s linear infinite;
+  animation: media-spin 0.7s linear infinite;
 }
 
-@keyframes print-preview-spin {
+.photo-card-media.is-loading::before,
+.community-card-media.is-loading::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  margin: auto;
+}
+
+@keyframes media-spin {
   to {
     transform: rotate(360deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .print-preview-spinner {
+  .print-preview-spinner,
+  .photo-card-media.is-loading::before,
+  .community-card-media.is-loading::before {
     animation: none;
     border-color: var(--accent);
   }
@@ -5429,6 +5442,7 @@ esp-web-install-button .button,
 }
 
 .community-card-media {
+  position: relative;
   display: block;
   width: 100%;
   margin: 0;
@@ -5463,6 +5477,8 @@ a.community-card-media:hover {
 }
 
 .community-card-media img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -5665,6 +5681,7 @@ a.community-card-media:hover {
 }
 
 .photo-card-media {
+  position: relative;
   display: block;
   width: 100%;
   aspect-ratio: 5 / 4;
@@ -5673,6 +5690,8 @@ a.community-card-media:hover {
 }
 
 .photo-card-media img {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
