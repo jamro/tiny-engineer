@@ -113,7 +113,7 @@
       "id": "ross-lo-1",
       "featured": true,
       "title": "Grey robot, fox cap",
-      "description": "Colour screen in the laptop, under a black fox cap.",
+      "description": "Grey robot under a black fox cap.",
       "author": {
         "username": "Ross-Lo",
         "profileUrl": "https://github.com/Ross-Lo"
@@ -141,6 +141,24 @@
       "cover": {
         "src": "media/community/ross-lo_2.jpg",
         "alt": "Grey Tiny Engineer wearing a red Santa hat beside a lit lamp.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
+      "id": "ross-lo-3",
+      "featured": true,
+      "title": "Working colour display",
+      "description": "Real colour screen built into the laptop.",
+      "author": {
+        "username": "Ross-Lo",
+        "profileUrl": "https://github.com/Ross-Lo"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/100#discussion-11212533",
+      "publishedAt": "2026-11-03",
+      "cover": {
+        "src": "media/community/ross-lo_3.jpg",
+        "alt": "Close-up of a dark grey laptop with round keys. The blue screen shows Classic Calc, Done, and your turn. A black hand points at the keyboard beside a blue lamp.",
         "width": 1200,
         "height": 960
       }
