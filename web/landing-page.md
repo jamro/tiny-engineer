@@ -74,7 +74,7 @@ Hero may show Build + Watch demo + GitHub. Flash remains in the site nav (and op
 
 ### Nav (canonical)
 
-One source: [`web/js/site-header.js`](../web/js/site-header.js). Mounted on `/`, `/gallery/`, `/build/flash/`, `/customise/screens/`, `/customise/eyes/`, each mod page under `/customise/`, and `/build/assembly/` via:
+One source: [`web/js/site-header.js`](../web/js/site-header.js). Mounted on `/`, `/gallery/`, `/gallery/community/`, `/build/flash/`, `/customise/screens/`, `/customise/eyes/`, each mod page under `/customise/`, and `/build/assembly/` via:
 
 ```html
 <header class="site-header" data-page="…" data-root="…"></header>
@@ -85,7 +85,6 @@ Links (same set every page; `aria-current` from `data-page`):
 
 - Brand → `/`
 - Build → `/build/` (build-stage pages shop…setup highlight Build; stage timeline owns those steps)
-- Gallery → `/gallery/` (photos of the robot; originals in `web/media/gallery/`, thumbs in `web/media/gallery-thumbs/`)
 - Customise → `/customise/` tile hub (also current on `/customise/screens/`, `/customise/eyes/`, and each mod page)
   - Magnetic hats tile → `/customise/magnetic-hats/` (build guide stays on `mods/magnetic_hats/README.md`)
   - Eye styles tile → `/customise/eyes/`
@@ -94,13 +93,14 @@ Links (same set every page; `aria-current` from `data-page`):
   - Bell button tile → `/customise/bell-button/` (build guide stays on `mods/bell_button/README.md`)
   - Halloween tile → `/customise/halloween/` (build guide stays on `mods/halloween/README.md`)
   - Screens tile → `/customise/screens/`
+- Gallery → `/gallery/` (photos of the robot; originals in `web/media/gallery/`, thumbs in `web/media/gallery-thumbs/`). Also current on `/gallery/community/`. The page switches between the robot photos and community builds.
 - GitHub → repo root, with a star-count badge on the link
 
 The bar stays one row. A `ResizeObserver` on the header measures that column. When the links do not fit, they move into a Menu panel under the bar (44px targets, Escape and a click outside close it). The GitHub star badge stays on the row. Adding a link to `LINKS` uses the same measure; there is no fixed breakpoint.
 
 The count is `stargazers_count` from `https://api.github.com/repos/jamro/tiny-engineer`, cached in `sessionStorage` for the tab session. Below 1000 it is the raw number; from 1000 it is a short form such as `1.2k`. If the request fails, the link keeps the star icon and the word GitHub, with no placeholder number.
 
-**Community** (`/community/`) is added after Customise and before GitHub only when `web/community/builds.json` has `"published": true` and `COMMUNITY_PUBLISHED` in `web/js/site-header.js` is `true`. While that flag is false, the header omits the link. `scripts/web/check-community-builds.js` fails if the flag, the hero href, and the gallery `noindex` tag disagree.
+Community builds are `/gallery/community/`, not a top-nav link. `/community/` redirects there and keeps the hash. `web/community/builds.json` `"published"` and `COMMUNITY_PUBLISHED` in `web/js/site-header.js` stay in step. While that flag is false, `/gallery/community/` is `noindex`. `scripts/web/check-community-builds.js` fails if the flag, the hero href, and that `noindex` tag disagree.
 
 Page-specific docs links stay in page body, not top nav. `/pcba_test/` stays brand-only (line tool).
 
@@ -131,7 +131,7 @@ URL conventions below use GitHub `blob/main/docs/…` for markdown and same-orig
 - Primary: `Build one` → getting-started  
 - Secondary: `Watch demo` → YouTube  
 - Secondary: `GitHub` → repo  
-- Secondary: `Community builds` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell) while the gallery is unpublished. When `published` is true, that control goes to `/community/`. **Share your build** on the community section is the Show and tell control.
+- Secondary: `Community builds` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell) while the gallery is unpublished. When `published` is true, that control goes to `/gallery/community/`. **Share your build** on the community section is the Show and tell control.
 - Optional tertiary text link: `Flash firmware` → `/build/flash/`
 
 **Media:** Prefer robot photo or GIF over PCB-only panel when implementing.
@@ -365,9 +365,9 @@ One label, one title, short sentences in body color. Bell: you also get a bell b
 
 **When `published` is true:** up to twelve featured builds from `web/community/builds.json`, in file order, skipping placeholders. On the homepage they sit in one scrolling row. Previous and next move one card. Cards show the photo, title, description, **Built by**, and one **Original post** link.
 
-**CTAs:** the homepage row is build cards only. Under it: "Want one of these on your desk?" then `Build it` → `/build/` and ", then post the photo." Beside each other: `Explore community builds` → `/community/` and `Share your build` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell). On the gallery, the first tile matches a build card and holds `Share your build` and `Build one` → `/build/`. The gallery page keeps the wrapping grid.
+**CTAs:** the homepage row is build cards only. Under it: "Want one of these on your desk?" then `Build it` → `/build/` and ", then post the photo." Beside each other: `Explore community builds` → `/gallery/community/` and `Share your build` → [Show and tell](https://github.com/jamro/tiny-engineer/discussions/categories/show-and-tell). On the community section, the first tile matches a build card and holds `Share your build` and `Build one` → `/build/`. That section keeps the wrapping grid.
 
-**Gallery page:** `/community/`. Same cards, with that tile first. The cards in `web/community/index.html` are generated from `builds.json`. After editing that JSON, run `node scripts/web/make-card-images.js`, then `node scripts/web/render-community-page.js` from the repo root and commit the HTML. The check fails if the page is stale. CI does not run the renderer. While unpublished, the page is `noindex` and says builds are not listed yet.
+**Community section:** `/gallery/community/`. Same cards, with that tile first. A switch under the Gallery heading moves between this section and the robot photos at `/gallery/`. The cards in `web/gallery/community/index.html` are generated from `builds.json`. After editing that JSON, run `node scripts/web/make-card-images.js`, then `node scripts/web/render-community-page.js` from the repo root and commit the HTML. The check fails if the page is stale. CI does not run the renderer. While unpublished, the page is `noindex` and says builds are not listed yet. `/community/` redirects here.
 
 **Preview:** `?preview=1` shows unpublished builds. Placeholder cards, when present, include a notice that they are sample content, not real community builds.
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Keeps the community gallery publish flag, hero link, nav constant, and
- * noindex tag in step, and checks placeholder metadata.
+ * Keeps the community publish flag, hero link, Gallery highlight, redirect
+ * stub, and noindex tag in step, and checks placeholder metadata.
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -47,7 +47,7 @@ function hasNoindex(html) {
 }
 
 function isCommunityHref(href) {
-  return /^(?:\.\/)?(?:\/)?community\/?$/.test(href);
+  return /^(?:\.\/)?(?:\/)?gallery\/community\/?$/.test(href);
 }
 
 const header = read("web/js/site-header.js");
@@ -61,10 +61,10 @@ const linksMatch = header.match(/const LINKS = \[([\s\S]*?)\];/);
 if (!linksMatch) {
   fail("site-header.js is missing the LINKS array");
 } else if (linksMatch[1].includes("community")) {
-  fail("LINKS must not list Community; insert it only when COMMUNITY_PUBLISHED is true");
+  fail("LINKS must not list Community; builds live under Gallery");
 }
-if (!/if\s*\(\s*COMMUNITY_PUBLISHED\s*\)/.test(header) || !/id:\s*"community"/.test(header)) {
-  fail('site-header.js must insert { id: "community" } when COMMUNITY_PUBLISHED is true');
+if (!/const GALLERY_PAGES = new Set\(\["gallery", "gallery-community"\]\)/.test(header)) {
+  fail("site-header.js must highlight Gallery on gallery and gallery-community");
 }
 
 let data;
@@ -82,25 +82,32 @@ if (data) {
   }
 
   const home = read("web/index.html");
-  const gallery = read("web/community/index.html");
+  const gallery = read("web/gallery/community/index.html");
+  const stub = read("web/community/index.html");
   const href = heroHref(home);
   const noindex = hasNoindex(gallery);
+  const stubRefresh = /http-equiv=["']refresh["']/i.test(stub);
+  const stubTarget = /gallery\/community/.test(stub);
+
+  if (!stubRefresh || !hasNoindex(stub) || !stubTarget) {
+    fail("web/community/index.html must be a noindex redirect to gallery/community/");
+  }
 
   if (data.published) {
-    if (!isCommunityHref(href)) fail("published gallery: hero Community builds must point at community/");
+    if (!isCommunityHref(href)) fail("published gallery: hero Community builds must point at gallery/community/");
     if (href.includes("show-and-tell")) fail("published gallery: hero must not open Show and tell");
-    if (noindex) fail("published gallery: remove noindex from web/community/index.html");
+    if (noindex) fail("published gallery: remove noindex from web/gallery/community/index.html");
   } else {
     if (!href.includes("discussions/categories/show-and-tell")) {
       fail("unpublished gallery: hero Community builds must open Show and tell");
     }
-    if (isCommunityHref(href)) fail("unpublished gallery: hero must not point at community/");
-    if (!noindex) fail("unpublished gallery: web/community/index.html must be noindex");
+    if (isCommunityHref(href)) fail("unpublished gallery: hero must not point at gallery/community/");
+    if (!noindex) fail("unpublished gallery: web/gallery/community/index.html must be noindex");
   }
 
   try {
     if (renderCommunityHtml(gallery, data) !== gallery) {
-      fail("community/index.html is stale; run node scripts/web/render-community-page.js");
+      fail("gallery/community/index.html is stale; run node scripts/web/render-community-page.js");
     }
   } catch (err) {
     fail(err.message);

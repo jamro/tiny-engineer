@@ -46,7 +46,7 @@ npm run format --prefix ui   # apply Prettier
 
 ## Public site
 
-`web/community/builds.json` stays in step with the homepage hero, the gallery `noindex` tag, and `COMMUNITY_PUBLISHED` in `web/js/site-header.js`. Placeholder entries must keep sample copy and SVG images. After editing `builds.json`, write the card WebP and regenerate the static list in `web/community/index.html`. Each cover card uses a WebP at most 960 px wide. A wider JPEG stays in `srcset`. The check fails when the WebP or the HTML is stale. CI runs the check only. The homepage carousel uses the same WebP.
+`web/community/builds.json` stays in step with the homepage hero, the `noindex` tag on `web/gallery/community/index.html`, and `COMMUNITY_PUBLISHED` in `web/js/site-header.js`. Placeholder entries must keep sample copy and SVG images. After editing `builds.json`, write the card WebP and regenerate the static list in `web/gallery/community/index.html`. Each cover card uses a WebP at most 960 px wide. A wider JPEG stays in `srcset`. The check fails when the WebP or the HTML is stale. CI runs the check only. The homepage carousel uses the same WebP. `/community/` redirects to `/gallery/community/` and is `noindex`.
 
 The shop list visitors read is `web/build/shop/index.html`. `web/build/shop/cart.json` is the structured copy. The check fails when a label, quantity, or servo option in the HTML drifts from that JSON. CI runs the check only.
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Writes the published community builds into web/community/index.html.
+ * Writes the published community builds into web/gallery/community/index.html.
  * builds.json stays the source. The page script leaves this list unless preview=1.
  *
  * Usage: node scripts/web/render-community-page.js
@@ -11,8 +11,9 @@ import { fileURLToPath } from "node:url";
 import { cardPicture, prefixSrcset } from "./card-image.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const pagePath = path.join(root, "web/community/index.html");
+const pagePath = path.join(root, "web/gallery/community/index.html");
 const dataPath = path.join(root, "web/community/builds.json");
+const ASSET = "../../";
 
 export const START = "<!-- community-builds:start -->";
 export const END = "<!-- community-builds:end -->";
@@ -38,7 +39,7 @@ function text(value) {
 
 function asset(src) {
   if (/^https?:\/\//.test(src)) return src;
-  return `../${String(src).replace(/^\//, "")}`;
+  return `${ASSET}${String(src).replace(/^\//, "")}`;
 }
 
 function formatDate(value) {
@@ -55,7 +56,7 @@ function formatDate(value) {
 }
 
 function icon(id) {
-  return `<svg class="icon" aria-hidden="true"><use href="../media/icons.svg#${id}"></use></svg>`;
+  return `<svg class="icon" aria-hidden="true"><use href="${ASSET}media/icons.svg#${id}"></use></svg>`;
 }
 
 export function visibleBuilds(data) {
@@ -71,7 +72,7 @@ function promptTile() {
           </div>
           <div class="cta-row">
             <a class="btn btn-primary" href="${SHOW}" target="_blank" rel="noopener noreferrer" data-umami-event="community-share" data-umami-event-source="community">${icon("i-users")}Share your build</a>
-            <a class="community-card-cta-link" href="../build/" target="_blank" rel="noopener noreferrer" data-umami-event="community-build-guide">${icon("i-wrench")}Build one</a>
+            <a class="community-card-cta-link" href="${ASSET}build/" target="_blank" rel="noopener noreferrer" data-umami-event="community-build-guide">${icon("i-wrench")}Build one</a>
           </div>
         </li>`;
 }
@@ -82,7 +83,7 @@ function coverTag(cover, eager) {
   const height = Number(cover.height) > 0 ? Number(cover.height) : 960;
   const picture = cardPicture(src, width);
   const srcset = picture.srcset
-    ? ` srcset="${esc(prefixSrcset(picture.srcset, "../"))}" sizes="${esc(picture.sizes)}"`
+    ? ` srcset="${esc(prefixSrcset(picture.srcset, ASSET))}" sizes="${esc(picture.sizes)}"`
     : "";
   const hint = eager ? ' fetchpriority="high"' : ' loading="lazy"';
   return `<img alt="${esc(text(cover.alt))}" width="${width}" height="${height}" decoding="async"${hint}${srcset} src="${esc(asset(picture.src))}">`;
@@ -156,10 +157,10 @@ function renderPreload(data) {
 
 export function renderCommunityHtml(html, data) {
   if (!html.includes(START) || !html.includes(END)) {
-    throw new Error("community/index.html is missing community-builds markers");
+    throw new Error("gallery/community/index.html is missing community-builds markers");
   }
   if (!html.includes(LCP_START) || !html.includes(LCP_END)) {
-    throw new Error("community/index.html is missing lcp-preload markers");
+    throw new Error("gallery/community/index.html is missing lcp-preload markers");
   }
   const lede = visibleBuilds(data).length ? PAGE_LEDE : QUIET;
   const withLede = html.replace(
@@ -167,7 +168,7 @@ export function renderCommunityHtml(html, data) {
     `$1${esc(lede)}$2`,
   );
   if (withLede === html && !html.includes(`>${lede}<`) && !html.includes(`>${esc(lede)}<`)) {
-    throw new Error("community/index.html is missing #community-lede");
+    throw new Error("gallery/community/index.html is missing #community-lede");
   }
   const withCards = withLede.replace(new RegExp(`${START}[\\s\\S]*?${END}`), () => renderRegion(data));
   return withCards.replace(new RegExp(`${LCP_START}[\\s\\S]*?${LCP_END}`), () => renderPreload(data));

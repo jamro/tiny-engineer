@@ -1,5 +1,5 @@
 /**
- * Community builds for the homepage section and /community/.
+ * Community builds for the homepage section and /gallery/community/.
  * Mount: <element data-community="home|page" data-root="./"></element>
  * The community page list is static HTML. This script rebuilds it only for preview=1.
  * The homepage carousel reads web/community/builds.json and uses the 960 px WebP.
@@ -160,7 +160,7 @@
     const media = document.createElement(mode === "home" ? "a" : "div");
     media.className = "community-card-media";
     if (mode === "home") {
-      media.href = root + "community/#" + build.id;
+      media.href = root + "gallery/community/#" + build.id;
       blank(media);
     }
     const photo = coverImage(build.cover, root, index > 0);
@@ -294,7 +294,7 @@
     row.className = "cta-row";
     const explore = document.createElement("a");
     explore.className = "btn btn-primary";
-    explore.href = root + "community/";
+    explore.href = root + "gallery/community/";
     blank(explore);
     explore.append(icon(root, "i-users"), document.createTextNode("Explore community builds"));
     const share = document.createElement("a");

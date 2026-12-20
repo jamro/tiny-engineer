@@ -2227,6 +2227,70 @@ body.has-umami-bar {
   border-bottom: 1px solid var(--border);
 }
 
+.gallery-switch {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  width: min(100%, 36rem);
+  margin: 0.35rem 0 1.15rem;
+}
+
+.gallery-switch a {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.2rem;
+  min-height: 3.6rem;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.gallery-switch a:hover {
+  border-color: var(--line-hover);
+  background: var(--raised);
+  text-decoration: none;
+}
+
+.gallery-switch a[aria-current="page"] {
+  background: var(--raised);
+  border-color: var(--line-hover);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.gallery-switch-label {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.gallery-switch-label .icon {
+  width: 1.15rem;
+  height: 1.15rem;
+  vertical-align: 0;
+}
+
+.gallery-switch a[aria-current="page"] .gallery-switch-label {
+  font-weight: 600;
+}
+
+.gallery-switch-hint {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: var(--muted);
+}
+
+.gallery-switch a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .page-build .build-head {
   --build-head-lede-lines: 2;
   gap: 0.85rem;
@@ -5226,7 +5290,7 @@ esp-web-install-button .button,
   color: var(--text);
 }
 
-/* Community builds (/ and /community/) */
+/* Community builds (/ and /gallery/community/) */
 .community-grid {
   list-style: none;
   margin: 0;

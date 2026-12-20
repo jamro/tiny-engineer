@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://tinyengineer.dev/</loc></url>
-  <url><loc>https://tinyengineer.dev/community/</loc></url>
   <url><loc>https://tinyengineer.dev/gallery/</loc></url>
+  <url><loc>https://tinyengineer.dev/gallery/community/</loc></url>
   <url><loc>https://tinyengineer.dev/privacy/</loc></url>
   <url><loc>https://tinyengineer.dev/build/shop/</loc></url>
   <url><loc>https://tinyengineer.dev/build/print/</loc></url>
