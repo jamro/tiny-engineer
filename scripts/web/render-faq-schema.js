@@ -34,6 +34,11 @@ function isAttrNameChar(ch) {
   return ch !== undefined && /[A-Za-z0-9_:.-]/.test(ch);
 }
 
+// ASCII only. String#toLowerCase expands U+0130, and these indexes are read on the original string.
+function asciiLower(value) {
+  return value.replace(/[A-Z]/g, (ch) => ch.toLowerCase());
+}
+
 function blockName(html, index) {
   if (html[index] !== "<") return "";
   if (html.startsWith("pre", index + 1) && !isWordChar(html[index + 4])) return "pre";
@@ -87,7 +92,7 @@ function answerText(body) {
 }
 
 function classHasToken(tag, token) {
-  const lower = tag.toLowerCase();
+  const lower = asciiLower(tag);
   let from = 0;
   while (from < lower.length) {
     const at = lower.indexOf("class", from);
@@ -107,7 +112,7 @@ function classHasToken(tag, token) {
 }
 
 function faqArticleCount(html) {
-  const lower = html.toLowerCase();
+  const lower = asciiLower(html);
   const needle = "<article";
   let count = 0;
   let from = 0;
