@@ -8,7 +8,7 @@ Physical module is a **Waveshare ESP32-C3-Zero**.
 
 Stock firmware from the browser — no toolchain install, no repo clone.
 
-1. Open **[jamro.github.io/tiny-engineer/build/flash/](https://jamro.github.io/tiny-engineer/build/flash/)** in **Chrome or Edge**.
+1. Open **[tinyengineer.dev/build/flash/](https://tinyengineer.dev/build/flash/)** in **Chrome or Edge**.
 2. Follow the on-page **Prepare the board** guide first (seat the ESP32 on the main board using the USB mark; plug the data cable into the **board** USB-C, not the module).
 3. Use a USB-C **data** cable (charge-only cables fail).
 4. Pick a release (latest is fine) → **Connect & install**.

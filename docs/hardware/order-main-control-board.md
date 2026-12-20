@@ -14,7 +14,7 @@ The fab builds the PCB and (if you choose PCBA) the parts soldered onto it. You 
 
 ## 1. Get manufacturing files (no KiCad required)
 
-The public [Shop](https://jamro.github.io/tiny-engineer/build/shop/) stage publishes a JLCPCB-oriented package generated at **GitHub Pages deploy** from the board sources on that commit (always the latest site deploy — **not** a release tag):
+The public [Shop](https://tinyengineer.dev/build/shop/) stage publishes a JLCPCB-oriented package generated at **GitHub Pages deploy** from the board sources on that commit (always the latest site deploy — **not** a release tag):
 
 | File | Role |
 | --- | --- |
@@ -24,9 +24,9 @@ The public [Shop](https://jamro.github.io/tiny-engineer/build/shop/) stage publi
 
 Download them directly:
 
-- https://jamro.github.io/tiny-engineer/build/shop/fab/main-control-board/gerbers.zip
-- https://jamro.github.io/tiny-engineer/build/shop/fab/main-control-board/bom.csv
-- https://jamro.github.io/tiny-engineer/build/shop/fab/main-control-board/positions.csv
+- https://tinyengineer.dev/build/shop/fab/main-control-board/gerbers.zip
+- https://tinyengineer.dev/build/shop/fab/main-control-board/bom.csv
+- https://tinyengineer.dev/build/shop/fab/main-control-board/positions.csv
 
 You still need a fab account (here: JLCPCB). **Review stock and orientation** in the fab UI before you pay — downloads do not replace that check.
 
