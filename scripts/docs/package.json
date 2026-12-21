@@ -2,7 +2,7 @@
   "name": "tiny-engineer-docs-scripts",
   "private": true,
   "type": "module",
-  "description": "Render REST and WebSocket API docs (markdown + public HTML) from OpenAPI / AsyncAPI and prose fragments.",
+  "description": "Render REST, WebSocket, and USB serial API docs (markdown + public HTML) from OpenAPI / AsyncAPI / protocol.yml and prose fragments.",
   "license": "MIT",
   "dependencies": {
     "marked": "^15.0.12",

@@ -1,0 +1,22 @@
+# Order of docs/api/serial.md and web/docs/api/serial/. Edit protocol.yml and
+# these fragments, then run:
+#   node scripts/docs/render-api.js
+# `title` groups the left nav on the public serial page (same title merges).
+intro: intro.md
+sections:
+  - title: Evt frames
+    file: ops/evt.md
+  - title: Protocol
+    heading: Protocol overview
+    blocks: [framing, messageTypes]
+  - title: Streams
+    heading: Streams
+    blocks: [streamHeader, streamKinds]
+  - title: Ops
+    heading: Ops
+    ops: true
+tails:
+  - file: ops/provisioning.md
+    id: provisioning
+  - file: ops/related.md
+    id: related

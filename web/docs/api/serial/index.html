@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>USB serial · Tiny Engineer</title>
-  <meta name="description" content="USB serial protocol for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <meta name="description" content="USB serial protocol for Tiny Engineer. Generated from the protocol contract.">
   <!-- social-meta:start -->
   <link rel="canonical" href="https://tinyengineer.dev/docs/api/serial/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tinyengineer.dev/docs/api/serial/">
   <meta property="og:title" content="USB serial · Tiny Engineer">
-  <meta property="og:description" content="USB serial protocol for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <meta property="og:description" content="USB serial protocol for Tiny Engineer. Generated from the protocol contract.">
   <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="USB serial · Tiny Engineer">
-  <meta name="twitter:description" content="USB serial protocol for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <meta name="twitter:description" content="USB serial protocol for Tiny Engineer. Generated from the protocol contract.">
   <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
@@ -45,47 +45,279 @@
           <a href="../websocket/">WebSocket</a>
           <a href="./" aria-current="page">USB serial</a>
         </nav>
-        <p class="lede api-lede">Framed COBS on the USB CDC port. Each link opens that section on GitHub. <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/serial.md" target="_blank" rel="noopener noreferrer">Full reference</a>.</p>
+        <p class="lede api-lede">Framed COBS on the USB CDC port. Built from the same protocol sources as the repo reference. Machine-readable contract: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/serial/protocol.yml" target="_blank" rel="noopener noreferrer">protocol.yml</a>.</p>
       </div>
-      <ul class="api-links">
-        <li>
-          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/serial.md#serial-evt-frames" target="_blank" rel="noopener noreferrer">
-            <span>
-              <span class="api-link-title">Evt frames</span>
-              <span class="api-link-desc">Same JSON as WebSocket events, with no Bearer token.</span>
-            </span>
-            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/serial.md#protocol-overview" target="_blank" rel="noopener noreferrer">
-            <span>
-              <span class="api-link-title">Protocol overview</span>
-              <span class="api-link-desc">Header, ops, streams, and what works before provisioning.</span>
-            </span>
-            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/serial.md#related" target="_blank" rel="noopener noreferrer">
-            <span>
-              <span class="api-link-title">Related</span>
-              <span class="api-link-desc">REST, WebSocket, the host CLI, and settings.</span>
-            </span>
-            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-          </a>
-        </li>
-        <li>
-          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">
-            <span>
-              <span class="api-link-title">Host CLI and daemon</span>
-              <span class="api-link-desc">Port selection and the process that holds the USB port.</span>
-            </span>
-            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-          </a>
-        </li>
-
-      </ul>
+      <!-- serial-doc:start -->
+      <div class="faq-body">
+        <nav class="faq-nav" aria-label="USB serial sections">
+          <ul class="faq-nav-groups">
+          <li>
+            <p class="faq-nav-group">Evt frames</p>
+            <ul>
+              <li><a href="#serial-evt-frames">Serial `Evt` frames</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Protocol</p>
+            <ul>
+              <li><a href="#protocol-overview">Protocol overview</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Streams</p>
+            <ul>
+              <li><a href="#streams">Streams</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Ops</p>
+            <ul>
+              <li><a href="#ops">Ops</a></li>
+              <li><a href="#ping">ping</a></li>
+              <li><a href="#sync">sync</a></li>
+              <li><a href="#servos_park">servos_park</a></li>
+              <li><a href="#anim">anim</a></li>
+              <li><a href="#factory_reset">factory_reset</a></li>
+              <li><a href="#test">test</a></li>
+              <li><a href="#servo">servo</a></li>
+              <li><a href="#settingsget">settings.get</a></li>
+              <li><a href="#settingsset">settings.set</a></li>
+              <li><a href="#ext">ext</a></li>
+              <li><a href="#health">health</a></li>
+              <li><a href="#play">play</a></li>
+              <li><a href="#play_end">play_end</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Reference</p>
+            <ul>
+              <li><a href="#provisioning-and-behaviour">Provisioning and behaviour</a></li>
+              <li><a href="#related">Related</a></li>
+            </ul>
+          </li>
+          </ul>
+        </nav>
+        <article class="api-doc">
+          <p>Part of the <a href="../">API index</a>. Host CLI, port selection, and the daemon that holds the USB port: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial.md</a>.</p>
+          <p>Tiny Engineer can be driven over USB CDC (same port used for flash) with a framed protocol. Use this when corporate Wi-Fi blocks the robot, or when the device is provisioned as <strong>USB-only</strong>.</p>
+          <h2 id="serial-evt-frames">Serial <code class="mono">Evt</code> frames</h2>
+          <p>Same JSON payload as the WebSocket text frame (<a href="../websocket/#outbound-events">Outbound events</a>), packed as a typed serial message (<code class="mono">Evt</code>). No Bearer. Best-effort: if the CDC transmit buffer cannot take the frame, that serial copy is dropped and WebSocket delivery is unaffected. Host CLI and the daemon that holds the port: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial.md</a>.</p>
+          <p>CLI: <code class="mono">tiny-engineer watch</code> (<code class="mono">http:</code> base → WebSocket; <code class="mono">--transport serial</code> → <code class="mono">Evt</code> frames).</p>
+          <h2 id="protocol-overview">Protocol overview</h2>
+          <h3 id="framing">Framing</h3>
+          <p>COBS with <code class="mono">0x00</code> delimiter (vendored nanocobs on device). Firmware raises USB
+          CDC RX/TX buffers so ~1 KB stream frames fit.</p>
+          <ul>
+          <li><strong>Codec:</strong> <code class="mono">cobs</code> with delimiter <code class="mono">0x00</code>.</li>
+          <li><strong>Header size:</strong> <strong>7</strong> bytes, then payload.</li>
+          </ul>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">type</code></td><td><code class="mono">u8</code></td><td>Message type (see Message types).</td></tr>
+          <tr><td><code class="mono">ver</code></td><td><code class="mono">u8</code></td><td>Protocol version; currently <strong>1</strong>.</td></tr>
+          <tr><td><code class="mono">id</code></td><td><code class="mono">u16 LE</code></td><td>Request correlation id. Device-push frames often use <code class="mono">0</code>.</td></tr>
+          <tr><td><code class="mono">flags</code></td><td><code class="mono">u8</code></td><td>Reserved; currently <code class="mono">0</code>.</td></tr>
+          <tr><td><code class="mono">len</code></td><td><code class="mono">u16 LE</code></td><td>Payload length in bytes after the header.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="message-types">Message types</h3>
+          <p>Control payloads (Req / Res / Sync / Log / Evt) are JSON. WAV play and mic PCM use <strong>Stream</strong> frames.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">Req</code></td><td>1</td><td>Host → device JSON control (<code class="mono">op</code> in payload).</td></tr>
+          <tr><td><code class="mono">Res</code></td><td>2</td><td>Device → host JSON reply to a Req (<code class="mono">status</code>, optional <code class="mono">error</code>, fields).</td></tr>
+          <tr><td><code class="mono">Log</code></td><td>3</td><td>Device → host log line JSON <code class="mono">{&quot;t&quot;:&quot;…&quot;}</code>.</td></tr>
+          <tr><td><code class="mono">Evt</code></td><td>4</td><td>Device → host outbound event (same JSON as WebSocket <code class="mono">/events</code>).</td></tr>
+          <tr><td><code class="mono">Stream</code></td><td>5</td><td>Binary stream frames (play WAV chunks, credits, mic PCM).</td></tr>
+          <tr><td><code class="mono">Sync</code></td><td>6</td><td>Host → device sync/ping; device replies with Sync JSON.</td></tr>
+          </tbody>
+          </table></div>
+          <h2 id="streams">Streams</h2>
+          <h3 id="stream-header">Stream header</h3>
+          <p>After the 7-byte message header, Stream payloads start with
+          <code class="mono">[stream_id:u8][kind:u8][seq:u16 LE][data…]</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Type</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">stream_id</code></td><td><code class="mono">u8</code></td><td>Session id from <code class="mono">play</code> / mic path.</td></tr>
+          <tr><td><code class="mono">kind</code></td><td><code class="mono">u8</code></td><td>Stream kind (see Stream kinds).</td></tr>
+          <tr><td><code class="mono">seq</code></td><td><code class="mono">u16 LE</code></td><td>Sequence number for that stream.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="stream-kinds">Stream kinds</h3>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">Data</code></td><td>1</td><td>Host → device WAV/PCM chunk for an active <code class="mono">play</code> session.</td></tr>
+          <tr><td><code class="mono">Credit</code></td><td>2</td><td>Device → host credit window refill during play.</td></tr>
+          <tr><td><code class="mono">End</code></td><td>3</td><td>Host → device end-of-stream (paired with JSON <code class="mono">play_end</code>).</td></tr>
+          <tr><td><code class="mono">Error</code></td><td>4</td><td>Device → host reject or cut-off. Push-to-talk during play sends text <code class="mono">preempted</code>. Rejected play chunks send a short reason instead of leaving the host blocked on credit wait.</td></tr>
+          <tr><td><code class="mono">Mic</code></td><td>5</td><td>Device → host microphone PCM. After the 4-byte stream header, the same chunk as WebSocket <code class="mono">/mic</code> (<code class="mono">uint16</code> LE sequence, then signed 16-bit LE mono samples at 22050 Hz). No credit. A full CDC TX buffer drops that frame. Kind 5 does not complete a play credit wait.</td></tr>
+          </tbody>
+          </table></div>
+          <h2 id="ops">Ops</h2>
+          <h3 id="ping"><code class="mono">ping</code></h3>
+          <p>Liveness check; same reply path as <code class="mono">sync</code>.</p>
+          <p>Allowed while unprovisioned / setup AP.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">(Sync JSON)</code></td><td>Provisioning flag and <code class="mono">link_mode</code> (same as Sync message type).</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="sync"><code class="mono">sync</code></h3>
+          <p>Protocol sync; also accepted as bare Sync message type.</p>
+          <p>Allowed while unprovisioned / setup AP.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">(Sync JSON)</code></td><td>Provisioning flag and <code class="mono">link_mode</code>.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="servos_park"><code class="mono">servos_park</code></h3>
+          <p>Park servos and hold.</p>
+          <p>Allowed while unprovisioned / setup AP.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">park</code></td><td><code class="mono">servos</code> on success.</td></tr>
+          <tr><td><code class="mono">hold</code></td><td><code class="mono">true</code> when holding.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="anim"><code class="mono">anim</code></h3>
+          <p>Request a named animation (same names as <code class="mono">POST /anim</code>).</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Request field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">name</code></td><td>Animation id (<code class="mono">typing</code>, <code class="mono">welcome</code>, …).</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">animation</code></td><td>Active animation name after apply.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="factory_reset"><code class="mono">factory_reset</code></h3>
+          <p>Factory reset NVS / reopen setup.</p>
+          <h3 id="test"><code class="mono">test</code></h3>
+          <p>Run a named hardware test (same family as HTTP <code class="mono">/test/*</code>).</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Request field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">name</code></td><td>Test id.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">test</code></td><td>Echo of the test name on success.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="servo"><code class="mono">servo</code></h3>
+          <p>Move one servo to an angle for bench / calibration.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Request field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">index</code></td><td>Servo index (int).</td></tr>
+          <tr><td><code class="mono">angle</code></td><td>Angle in degrees (float).</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">index</code></td><td>Echo.</td></tr>
+          <tr><td><code class="mono">angle</code></td><td>Echo.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="settingsget"><code class="mono">settings.get</code></h3>
+          <p>Read the serial settings slice (not full HTTP GET <code class="mono">/settings</code> parity).</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">(slice)</code></td><td>Includes <code class="mono">mic</code>, <code class="mono">mic_data_pin</code>, <code class="mono">mic_ptt_pin</code> (defaults false / 6 / 7; pins 6, 7, 20, or 21 and not equal), LCD fields (<code class="mono">lcd1602</code>, <code class="mono">lcd1602_backlight_sleep</code>, <code class="mono">lcd1602_welcome_hello</code>, <code class="mono">lcd1602_boot</code>, <code class="mono">lcd1602_line1</code>, <code class="mono">lcd1602_line2</code>), plus hostname/volume/eyes/<code class="mono">link_mode</code> and related. Wi-Fi list, actions, push_button, and some other HTTP fields may still be missing — full parity is a follow-up.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="settingsset"><code class="mono">settings.set</code></h3>
+          <p>Patch settings fields accepted on serial.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Request field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">(fields)</code></td><td>Partial patch; same validation rules as the serial slice of HTTP settings.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="ext"><code class="mono">ext</code></h3>
+          <p>Call an extension route (mirrors HTTP <code class="mono">/extensions/&lt;id&gt;/&lt;suffix&gt;</code>).</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Request field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">id</code></td><td>Extension id (e.g. <code class="mono">lcd1602</code>).</td></tr>
+          <tr><td><code class="mono">suffix</code></td><td><code class="mono">text</code></td></tr>
+          <tr><td><code class="mono">method</code></td><td><code class="mono">GET</code></td></tr>
+          <tr><td><code class="mono">(body)</code></td><td>Same body fields as the matching HTTP route.</td></tr>
+          </tbody>
+          </table></div>
+          <p>Same disabled/validation/hardware errors as HTTP. CLI:
+          <code class="mono">tiny-engineer ext lcd1602 text|brightness|color …</code>.</p>
+          <h3 id="health"><code class="mono">health</code></h3>
+          <p>Health snapshot for USB-only hosts.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">version</code></td><td>Firmware version string.</td></tr>
+          <tr><td><code class="mono">uptime_ms</code></td><td>Millis since boot.</td></tr>
+          <tr><td><code class="mono">(heap / link)</code></td><td>Heap and link/provisioning fields (see firmware <code class="mono">health</code> handler).</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="play"><code class="mono">play</code></h3>
+          <p>Start a credit-windowed WAV play session.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Request field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">name</code></td><td>Pose for the clip (default <code class="mono">talking</code>).</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">stream_id</code></td><td>Id for following Stream Data / End frames.</td></tr>
+          <tr><td><code class="mono">credits</code></td><td>Initial credit budget (bytes).</td></tr>
+          </tbody>
+          </table></div>
+          <p>Then send Stream <strong>Data</strong> frames; device returns <strong>Credit</strong>. Finish with
+          Stream <strong>End</strong> and JSON <code class="mono">play_end</code>. Busy lock shared with HTTP/WebSocket
+          play. <code class="mono">busy</code> or <code class="mono">speaker failed</code> → status <strong>503</strong>.</p>
+          <h3 id="play_end"><code class="mono">play_end</code></h3>
+          <p>Finish a play stream and report duration.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Request field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">stream_id</code></td><td>Session id from <code class="mono">play</code>.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">played_ms</code></td><td>Milliseconds played.</td></tr>
+          </tbody>
+          </table></div>
+          <h2 id="provisioning-and-behaviour">Provisioning and behaviour</h2>
+          <p>While unprovisioned or in setup AP, only <code class="mono">ping</code> / <code class="mono">sync</code> and <code class="mono">servos_park</code> are accepted. Full API after a connection mode is chosen (Wi‑Fi or USB-only). Serial does <strong>not</strong> use Bearer auth.</p>
+          <p>Long play holds a global busy lock shared with HTTP and WebSocket; a second play gets <code class="mono">busy</code>. If the speaker I2S driver failed to restart after the microphone, <code class="mono">play</code> returns <code class="mono">speaker failed</code> with status <strong>503</strong> and does not take the busy lock. HTTP <code class="mono">POST /play</code> uses the same error.</p>
+          <h2 id="related">Related</h2>
+          <ul>
+          <li>API index: <a href="../">api.md</a></li>
+          <li>REST: <a href="../rest/">rest.md</a></li>
+          <li>WebSocket events: <a href="../websocket/#outbound-events">websocket.md</a></li>
+          <li>Host CLI and daemon: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial.md</a></li>
+          <li>IDE hooks: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">integration.md</a></li>
+          <li>Settings / <code class="mono">link_mode</code>: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/settings.md" target="_blank" rel="noopener noreferrer">settings.md</a></li>
+          </ul>
+        </article>
+      </div>
+      <!-- serial-doc:end -->
     </main>
 
     <footer class="site-footer" data-page="api" data-root="../../../">
@@ -103,4 +335,3 @@
   </div>
 </body>
 </html>
-

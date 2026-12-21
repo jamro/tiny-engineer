@@ -219,7 +219,7 @@ POST /play                 →     speaks
 **Deep links (pick one primary per subsection):**
 
 - Integrations: [integration.md](https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md)  
-- API: `/docs/api/` (intro). REST (OpenAPI) and WebSocket (AsyncAPI) pages are generated with `node scripts/docs/render-api.js`. Serial still links into the markdown on GitHub.  
+- API: `/docs/api/` (intro). REST (OpenAPI), WebSocket (AsyncAPI), and USB serial (`protocol.yml`) pages are generated with `node scripts/docs/render-api.js`.  
 - FAQ: `/docs/faq/`  
 - Serial (optional footnote): [serial.md](https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md)
 

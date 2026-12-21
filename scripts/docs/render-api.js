@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Write REST and WebSocket API docs (markdown + public HTML) from OpenAPI /
-// AsyncAPI and prose fragments.
+// Write REST, WebSocket, and USB serial API docs (markdown + public HTML) from
+// OpenAPI / AsyncAPI / protocol.yml and prose fragments.
 // `node scripts/docs/render-api.js --check` fails when a committed page is stale.
 import fs from "node:fs";
 import path from "node:path";
@@ -9,6 +9,8 @@ import { loadRestDoc, renderRestMarkdown } from "./rest-doc.js";
 import { renderRestDocBlock, renderRestDocHtml } from "./rest-html.js";
 import { loadWebsocketDoc, renderWebsocketMarkdown } from "./websocket-doc.js";
 import { renderWebsocketDocBlock, renderWebsocketDocHtml } from "./websocket-html.js";
+import { loadSerialDoc, renderSerialMarkdown } from "./serial-doc.js";
+import { renderSerialDocBlock, renderSerialDocHtml } from "./serial-html.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const check = process.argv.includes("--check");
@@ -33,6 +35,16 @@ const targets = [
     load: loadWebsocketDoc,
     renderMd: renderWebsocketMarkdown,
     renderHtml: (doc) => renderWebsocketDocBlock(renderWebsocketDocHtml(doc)),
+  },
+  {
+    label: "Serial",
+    mdRel: "docs/api/serial.md",
+    htmlRel: "web/docs/api/serial/index.html",
+    start: "<!-- serial-doc:start -->",
+    end: "<!-- serial-doc:end -->",
+    load: loadSerialDoc,
+    renderMd: renderSerialMarkdown,
+    renderHtml: (doc) => renderSerialDocBlock(renderSerialDocHtml(doc)),
   },
 ];
 

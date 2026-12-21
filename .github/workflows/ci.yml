@@ -87,7 +87,7 @@ jobs:
           node scripts/expressions/test-assets.js
       - name: Check integration map copies
         run: node scripts/integrations/sync-maps.js --check
-      - name: Check API docs (REST OpenAPI + WebSocket AsyncAPI)
+      - name: Check API docs (REST + WebSocket + serial)
         run: |
           npm ci --prefix scripts/docs
           node scripts/docs/render-api.js --check
