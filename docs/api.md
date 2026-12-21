@@ -4,7 +4,7 @@ Tiny Engineer talks to a host over three APIs. This page is the map. Wire detail
 
 | API | Transport | Doc |
 | --- | --- | --- |
-| REST | JSON and WAV over HTTP, **port 80** | [REST](api/rest.md) |
+| REST | JSON and WAV over HTTP, **port 80** | [REST](api/rest.md) · [OpenAPI](api/openapi.yaml) |
 | WebSocket | JSON events and raw PCM, **port 81** | [WebSocket](api/websocket.md) |
 | USB serial | Framed COBS on the USB CDC port | [Serial protocol](api/serial.md) |
 
