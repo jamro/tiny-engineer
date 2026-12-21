@@ -1,6 +1,6 @@
 # Kawaii eye style
 
-Round eyes with big moving pupils, a small talking mouth, and dithered blush, selected with `eyes_style=kawaii`. User-facing behavior (which mood each animation shows) is documented in [docs/api.md#kawaii-eyes](../../../../../docs/api.md#kawaii-eyes).
+Round eyes with big moving pupils, a small talking mouth, and dithered blush, selected with `eyes_style=kawaii`. User-facing behavior (which mood each animation shows) is documented in [docs/api/rest.md](../../../../../docs/api/rest.md).
 
 Everything in this folder is plain C++ with no Arduino dependencies. It builds in the `native` environment and is tested in [`test/test_kawaii`](../../../../../test/test_kawaii/test_kawaii.cpp). The firmware glue is [`../kawaii.cpp`](../kawaii.cpp).
 
@@ -55,6 +55,6 @@ The ESP32-C3 has no FPU, so every float operation is a library call. Keep every 
 1. Add it to `Mood` in [`expression.h`](expression.h). Idle-family moods go before `Love`, because `isIdleMood` relies on that order.
 2. Add its name to `kMoodNames` and its preset to `expressionFor`. A `static_assert` and `-Wswitch` catch a missing name or case.
 3. Map an `EyeMode` to it in `modeMood` ([`../kawaii.cpp`](../kawaii.cpp)), or add it as an accent in the `kPersonalities` table in [`director.cpp`](director.cpp).
-4. Add a row to the kawaii table in [docs/api.md](../../../../../docs/api.md#kawaii-eyes).
+4. Add a row to the kawaii table in [docs/api/rest.md](../../../../../docs/api/rest.md).
 
 A new eye shape (`EyeKind`) needs a draw function and a `case` in `drawEye` ([`face.cpp`](face.cpp)). The animator swaps shapes behind a blink on its own.

@@ -2,12 +2,12 @@
 
 Tiny Engineer is a desk robot controlled over **Wi‑Fi HTTP** and/or **USB serial**. Prefer the unified **`tiny-engineer` CLI** for Cursor, Claude Code, and Antigravity hooks. For custom agents, other IDEs, or scripts, call the **REST API** or the serial protocol.
 
-HTTP: robot on the same network; base URL `http://tiny-engineer.local` (or OLED IP). Full HTTP reference: [`api.md`](api.md). USB serial (corporate Wi‑Fi bans, USB-only mode): [`serial.md`](serial.md).
+HTTP: robot on the same network; base URL `http://tiny-engineer.local` (or OLED IP). API map: [`api.md`](api.md). Full HTTP reference: [`api/rest.md`](api/rest.md). USB serial (corporate Wi‑Fi bans, USB-only mode): [`serial.md`](serial.md) (wire protocol: [`api/serial.md`](api/serial.md)).
 
 | Path | Best for | How |
 |---|---|---|
 | **`tiny-engineer` CLI** (default) | Cursor, Claude Code, Antigravity hooks | `tiny-engineer setup` → `hook <ide>` → anim over HTTP or serial |
-| **REST API** (advanced) | Custom agents, other IDEs, CI | `POST /anim?name=…` ([`api.md`](api.md)) |
+| **REST API** (advanced) | Custom agents, other IDEs, CI | `POST /anim?name=…` ([`api/rest.md`](api/rest.md)) |
 | **USB serial** | No Wi‑Fi / USB-only device | `--transport serial` ([`serial.md`](serial.md)) |
 
 ```mermaid
@@ -77,7 +77,7 @@ Serial commands (`anim`, `play`, `watch`, `monitor`, settings, doctor, hooks, an
 
 `tiny-engineer rules` maps a robot event to a host program. The file is `rules.json` beside the user env file. `rules add` does not run `daemon install`.
 
-The default build does not emit events. Some extensions and mods may. The `button.click` example needs a producer such as the push-button extension (off until enabled; see [`api.md`](api.md#outbound-events)). The [bell button](../mods/bell_button/README.md) mod uses that extension.
+The default build does not emit events. Some extensions and mods may. The `button.click` example needs a producer such as the push-button extension (off until enabled; see [`api/websocket.md`](api/websocket.md#outbound-events)). The [bell button](../mods/bell_button/README.md) mod uses that extension.
 
 ```bash
 tiny-engineer rules add button.click -- /usr/bin/open -a Music
@@ -139,9 +139,9 @@ tiny-engineer play /tmp/clip.wav
 tiny-engineer play /tmp/clip.wav --name thinking
 ```
 
-WAV for `/play`: 16-bit mono PCM at 22050 Hz. Details: [`api.md#post-play`](api.md#post-play).
+WAV for `/play`: 16-bit mono PCM at 22050 Hz. Details: [`api/rest.md`](api/rest.md).
 
-**Voice cues.** Agents can write cue files with the shared [`tiny-engineer-play`](../skills/tiny-engineer-play/SKILL.md) skill below (cue rules in its [`cues.md`](../skills/tiny-engineer-play/cues.md)). Put a `clip.cues` file next to `clip.wav` to time moves, eye cues and pose changes to the words, like the `.cue` files of the stock clips. `play` checks it and sends it with the audio (HTTP and serial). Grammar and actions: [`api.md#voice-cues`](api.md#voice-cues).
+**Voice cues.** Agents can write cue files with the shared [`tiny-engineer-play`](../skills/tiny-engineer-play/SKILL.md) skill below (cue rules in its [`cues.md`](../skills/tiny-engineer-play/cues.md)). Put a `clip.cues` file next to `clip.wav` to time moves, eye cues and pose changes to the words, like the `.cue` files of the stock clips. `play` checks it and sends it with the audio (HTTP and serial). Grammar and actions: [`api/rest.md`](api/rest.md).
 
 ```text
 # clip.cues
@@ -249,7 +249,7 @@ Health check (no motion):
 curl http://tiny-engineer.local/health
 ```
 
-Full route list (tests, servo, web UI, `/play`): [`api.md`](api.md).
+Full route list (tests, servo, web UI, `/play`): [`api/rest.md`](api/rest.md).
 
 ---
 

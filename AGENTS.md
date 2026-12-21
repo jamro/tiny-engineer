@@ -64,11 +64,11 @@ Significant: logic, types, APIs, headers, firmware under `src/` / `include/` / `
 When adding, removing, or changing method, path, or query params of any HTTP route, update in the **same** change:
 
 1. **Web UI API page** — [`ui/src/views/ApiReference.tsx`](ui/src/views/ApiReference.tsx): endpoint table and param lists for `/anim`, `/settings`, `/test/servo`
-2. **API reference** — [`docs/api.md`](docs/api.md)
+2. **API reference** — [`docs/api/rest.md`](docs/api/rest.md) (map: [`docs/api.md`](docs/api.md); WebSocket: [`docs/api/websocket.md`](docs/api/websocket.md); serial protocol: [`docs/api/serial.md`](docs/api/serial.md))
 3. **Summaries** — if the endpoint list, params, or boot URLs changed: [`README.md`](README.md) and [`docs/hardware/testing.md`](docs/hardware/testing.md)
 4. **Route table** — add the route to `kRoutes` in [`src/http/routes.cpp`](src/http/routes.cpp) with its access rule. 404 and 405 answers come from that table
 
-Web UI API page: one-line route descriptions only (except supported-parameter lists). Param values must match `docs/api.md` exactly.
+Web UI API page: one-line route descriptions only (except supported-parameter lists). Param values must match `docs/api/rest.md` exactly.
 
 ## Commits
 
@@ -121,7 +121,7 @@ Contribute/review process: [docs/pcb.md](docs/pcb.md). `expected-nets.yml`: [doc
 
 | Topic | Doc |
 | --- | --- |
-| HTTP API | [docs/api.md](docs/api.md) |
+| API (REST, WebSocket, serial) | [docs/api.md](docs/api.md) |
 | Drive robot from any IDE | [docs/integration.md](docs/integration.md) |
 | Settings layers | [docs/settings.md](docs/settings.md) |
 | Servo axes / ranges | [docs/robot-movement.md](docs/robot-movement.md) |

@@ -102,7 +102,7 @@ flowchart LR
   HTTP --> FW --> I2C --> PWM --> SRV
 ```
 
-1. You hit `/test/servo` or an animation (see [api.md](../api.md))
+1. You hit `/test/servo` or an animation (see [api/rest.md](../api/rest.md))
 2. Firmware clamps angle to `SERVO_SPECS` safe range for that joint
 3. I2C write to PCA9685 at address `0x40`
 4. Chip outputs 50 Hz PWM on channel 0–4

@@ -142,4 +142,4 @@ tiny-engineer rules add button.click -- /usr/bin/open -a Music
 tiny-engineer rules list
 ```
 
-More on rules and events: [docs/integration.md](../../docs/integration.md#event-rules), [docs/api.md](../../docs/api.md).
+More on rules and events: [docs/integration.md](../../docs/integration.md#event-rules), [docs/api/websocket.md](../../docs/api/websocket.md#outbound-events).

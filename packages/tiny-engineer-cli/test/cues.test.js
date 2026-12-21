@@ -16,7 +16,7 @@ import {
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..");
 const fixturePath = join(repoRoot, "test", "fixtures", "stream_cues.txt");
 const kawaiiPath = join(repoRoot, "src", "display", "eyes", "styles", "kawaii", "expression.cpp");
-const apiDocPath = join(repoRoot, "docs", "api.md");
+const apiDocPath = join(repoRoot, "docs", "api", "rest.md");
 const integrationDocPath = join(repoRoot, "docs", "integration.md");
 const cueSkillPath = join(repoRoot, "skills", "tiny-engineer-play", "cues.md");
 const skillParserPath = join(repoRoot, "skills", "tiny-engineer-play", "scripts", "cues.mjs");
@@ -112,10 +112,10 @@ test("mood list matches the firmware kawaii mood names", { skip: !existsSync(kaw
   assert.deepEqual(KAWAII_MOODS, names);
 });
 
-test("example cue file in docs/api.md is valid", { skip: !existsSync(apiDocPath) }, () => {
+test("example cue file in docs/api/rest.md is valid", { skip: !existsSync(apiDocPath) }, () => {
   const doc = readText(apiDocPath);
   const block = /```text\n(# hello\.cues[\s\S]*?)```/.exec(doc);
-  assert.ok(block, "docs/api.md has the hello.cues example");
+  assert.ok(block, "docs/api/rest.md has the hello.cues example");
   assert.equal(parseCues(block[1]).length, 5);
 });
 

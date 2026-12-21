@@ -219,7 +219,7 @@ POST /play                 →     speaks
 **Deep links (pick one primary per subsection):**
 
 - Integrations: [integration.md](https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md)  
-- HTTP API: [api.md](https://github.com/jamro/tiny-engineer/blob/main/docs/api.md)  
+- API: [api.md](https://github.com/jamro/tiny-engineer/blob/main/docs/api.md)  
 - FAQ: `/docs/faq/`  
 - Serial (optional footnote): [serial.md](https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md)
 

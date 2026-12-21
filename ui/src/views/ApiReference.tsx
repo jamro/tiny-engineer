@@ -1,4 +1,4 @@
-// Keep the routes and parameter values identical to docs/api.md.
+// Keep the routes and parameter values identical to docs/api/rest.md.
 const ROUTES = [
   ["GET", "/", "Web control panel"],
   ["GET", "/animations", "Animations page"],

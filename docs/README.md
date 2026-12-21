@@ -28,8 +28,8 @@ Pick a path. Depth lives in the linked pages.
 | You want to… | Start here |
 | --- | --- |
 | **Contribute a PCB** (KiCad) | [pcb.md](pcb.md) → [`hardware/`](../hardware/README.md) |
-| **HTTP API / settings** | [api.md](api.md); add a setting: [settings.md](settings.md) |
-| **USB serial protocol / CLI transport** | [serial.md](serial.md) |
+| **API** (REST, WebSocket, serial) | [api.md](api.md) — [REST](api/rest.md), [WebSocket](api/websocket.md), [serial protocol](api/serial.md); add a setting: [settings.md](settings.md) |
+| **USB serial CLI / daemon** | [serial.md](serial.md) |
 | **CLI setup / REST for any IDE** | [integration.md](integration.md) |
 | **Publish npm CLI** (`tiny-engineer`) | [cli-release.md](cli-release.md) |
 | **Firmware / package tests** | [testing.md](testing.md) |
@@ -41,4 +41,4 @@ Pick a path. Depth lives in the linked pages.
 
 Also: [robot-movement.md](robot-movement.md) (servo axes and safe ranges); optional [macos-lock-unlock.md](macos-lock-unlock.md) (sleep/wake on Mac screen lock); OLED eye styles / avoid I2S underrun when adding a face: [`src/display/eyes/styles/README.md`](../src/display/eyes/styles/README.md).
 
-**Source of truth:** pin constants in firmware (`include/pins.h`); electrical detail in `docs/hardware/`; HTTP shapes in [api.md](api.md). Overall build order: [getting-started.md](getting-started.md).
+**Source of truth:** pin constants in firmware (`include/pins.h`); electrical detail in `docs/hardware/`; HTTP shapes in [api/rest.md](api/rest.md). Overall build order: [getting-started.md](getting-started.md).

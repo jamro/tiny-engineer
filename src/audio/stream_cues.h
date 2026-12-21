@@ -6,7 +6,7 @@
 #include "servos.h"
 
 // Timed cues for streamed /play audio, read from the WAV `tecu` chunk.
-// Pure parser: no Arduino, no servos, no eyes. Grammar: docs/api.md
+// Pure parser: no Arduino, no servos, no eyes. Grammar: docs/api/rest.md
 // ("Voice cues"); shared test cases: test/fixtures/stream_cues.txt.
 
 enum class CueKind : uint8_t { Move, Blink, Look, Mood, Pose };

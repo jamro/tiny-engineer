@@ -164,4 +164,4 @@ curl -X POST http://tiny-engineer.local/play -H 'Content-Type: audio/wav' --data
 | `line too long` / `too many cues` / `cue chunk too big` | Over 120 bytes per line, 64 cues, or 8192 bytes |
 | HTTP `415 expected 16-bit mono PCM at 22050 Hz` | The clip format is wrong: redo step 1 |
 
-Full reference: `docs/api.md`, section "Voice cues".
+Full reference: `docs/api/rest.md`, section "Voice cues".

@@ -24,7 +24,7 @@ export async function run(argv) {
     console.log(`Usage: tiny-engineer-antigravity <HookType>
 
 Deprecated: use \`tiny-engineer hook antigravity <HookType>\` (packages/tiny-engineer-cli).
-For custom agents, call the REST API (docs/api.md / docs/integration.md).
+For custom agents, call the REST API (docs/api/rest.md / docs/integration.md).
 `);
     process.exitCode = 0;
     return;

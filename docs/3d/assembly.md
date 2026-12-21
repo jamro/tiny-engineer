@@ -266,7 +266,7 @@ The robot is built. What remains is servo calibration, Wi-Fi, and a quick check 
   4. Play the welcome clip through the speaker.
   5. Hostname and home Wi-Fi (**2.4 GHz** only), or USB-only. OLED shows join-AP steps.
 4. When the wizard is finished, **disconnect power**, then power on again.
-5. The robot should join your home network and expose the **REST API**. Prove it — [getting-started §7](../getting-started.md#7-prove-it), [api.md](../api.md).
+5. The robot should join your home network and expose the **REST API**. Prove it — [getting-started §7](../getting-started.md#7-prove-it), [api/rest.md](../api/rest.md).
 
 Wi-Fi is not editable from the normal Config page later — factory reset to change it.
 

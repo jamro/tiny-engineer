@@ -20,7 +20,7 @@ WAV clips played by animations and the setup wizard. Format: **44100 Hz, mono, 1
 | [`error.wav`](error.wav) | 2.2 s | O-oh, human! We have a problem! |
 | [`welcome.wav`](welcome.wav) | 2.7 s | Hello human! What are we building today? |
 
-Animation timing is synced to these clips. After replacing a file, check the matching pose in `src/animation/`. Playback details: [docs/api.md](../docs/api.md).
+Animation timing is synced to these clips. After replacing a file, check the matching pose in `src/animation/`. Playback details: [docs/api/rest.md](../docs/api/rest.md).
 
 ## Logo
 
