@@ -306,12 +306,12 @@ Wi-Fi networks use PUT `/settings/wifi`. Actions use PUT `/settings/actions`.
 | `lcd1602_backlight_sleep` | boolean |  |
 | `lcd1602_welcome_hello` | boolean |  |
 | `lcd1602_boot` | string | `none`, `last`, `config` |
-| `lcd1602_line1` | string | 0–64 characters |
-| `lcd1602_line2` | string | 0–64 characters |
+| `lcd1602_line1` | string | at most 64 bytes. Configured boot line 1 when `lcd1602_boot` is `config`. Length limit is in bytes; no C0 control bytes. |
+| `lcd1602_line2` | string | at most 64 bytes. Configured boot line 2 when `lcd1602_boot` is `config`. Length limit is in bytes; no C0 control bytes. |
 | `continuous_timeout` | integer | 1–1440 |
 | `loading` | string | `progress`, `sleep_inertia` |
 | `eyes_style` | string | `classic`, `kaomoji`, `cover`, `dots`, `kawaii`, `evil` |
-| `access_token` | string | 0–64 characters. Printable ASCII, no space at either end. Empty string clears the token and does not disconnect WebSocket `/events` subscribers. Setting or rotating a non-empty token disconnects them. They reconnect with the new token. |
+| `access_token` | string | at most 64 characters. Printable ASCII, no space at either end. Empty string clears the token and does not disconnect WebSocket `/events` subscribers. Setting or rotating a non-empty token disconnects them. They reconnect with the new token. |
 | `link_mode` | string | `wifi`, `usb`. `usb` selects USB-only on the setup Connection step. Wi-Fi mode is usually set by PUT `/settings/wifi`. |
 | `servo_mins` | array | 5–5 items. 0–180. `[head, neck, left, right, body]` |
 | `servo_maxs` | array | 5–5 items. 0–180. `[head, neck, left, right, body]` |
@@ -437,7 +437,7 @@ That test registers mDNS under the saved hostname, so set `hostname` with POST `
 | Param | Type | Values |
 | --- | --- | --- |
 | `ssid` | string | 1–32 characters |
-| `password` | string | 0–63 characters. Omit to keep the saved password. Required for a new SSID. Empty string is an open network. |
+| `password` | string | at most 63 characters. Omit to keep the saved password. Required for a new SSID. Empty string is an open network. |
 
 | Field | Meaning |
 | --- | --- |
@@ -547,7 +547,7 @@ Event-to-effect bindings. Requires Bearer when an access token is saved.
 | Field | Meaning |
 | --- | --- |
 | `ok` | `true` |
-| `actions` | 0–16 items |
+| `actions` | at most 16 items |
 
 ```bash
 curl http://tiny-engineer.local/settings/actions
@@ -581,12 +581,12 @@ more than 16 rows, or an invalid row is **400** and the previous list remains.
 
 | Param | Type | Values |
 | --- | --- | --- |
-| `actions` | array | 0–16 items |
+| `actions` | array | at most 16 items |
 
 | Field | Meaning |
 | --- | --- |
 | `ok` | `true` |
-| `actions` | 0–16 items |
+| `actions` | at most 16 items |
 
 ```bash
 curl -X PUT http://tiny-engineer.local/settings/actions -H 'Content-Type: application/json' -d '{"actions":[{"on":"button.click","do":"sound","sound":"bell"}]}'
@@ -618,7 +618,7 @@ Requires a provisioned robot. Missing or empty `type` is **400**.
 
 | Param | Type | Values |
 | --- | --- | --- |
-| `type` | string | 1–undefined characters. Event type to simulate, for example `button.double_click`. |
+| `type` | string | at least 1 character. Event type to simulate, for example `button.double_click`. |
 
 | Field | Meaning |
 | --- | --- |
@@ -1073,9 +1073,9 @@ Requires a provisioned robot.
 
 | Field | Meaning |
 | --- | --- |
-| `line1.text` | Empty clears the line. No C0 control bytes. |
+| `line1.text` | Empty clears the line. Length limit is in bytes; no C0 control bytes. |
 | `line1.align` | `left`, `right`, `center` |
-| `line2.text` | Empty clears the line. No C0 control bytes. |
+| `line2.text` | Empty clears the line. Length limit is in bytes; no C0 control bytes. |
 | `line2.align` | `left`, `right`, `center` |
 
 ```bash
@@ -1110,16 +1110,16 @@ default `left`). Lines longer than 16 characters ignore align and marquee left t
 
 | Param | Type | Values |
 | --- | --- | --- |
-| `line1.text` | string | 0–64 characters. Empty clears the line. No C0 control bytes. |
+| `line1.text` | string | at most 64 bytes. Empty clears the line. Length limit is in bytes; no C0 control bytes. |
 | `line1.align` | string | `left`, `right`, `center` |
-| `line2.text` | string | 0–64 characters. Empty clears the line. No C0 control bytes. |
+| `line2.text` | string | at most 64 bytes. Empty clears the line. Length limit is in bytes; no C0 control bytes. |
 | `line2.align` | string | `left`, `right`, `center` |
 
 | Field | Meaning |
 | --- | --- |
-| `line1.text` | Empty clears the line. No C0 control bytes. |
+| `line1.text` | Empty clears the line. Length limit is in bytes; no C0 control bytes. |
 | `line1.align` | `left`, `right`, `center` |
-| `line2.text` | Empty clears the line. No C0 control bytes. |
+| `line2.text` | Empty clears the line. Length limit is in bytes; no C0 control bytes. |
 | `line2.align` | `left`, `right`, `center` |
 
 ```bash
@@ -1137,9 +1137,9 @@ Clear both LCD lines. Brightness is unchanged. No ACK is **503** `lcd not found`
 
 | Field | Meaning |
 | --- | --- |
-| `line1.text` | Empty clears the line. No C0 control bytes. |
+| `line1.text` | Empty clears the line. Length limit is in bytes; no C0 control bytes. |
 | `line1.align` | `left`, `right`, `center` |
-| `line2.text` | Empty clears the line. No C0 control bytes. |
+| `line2.text` | Empty clears the line. Length limit is in bytes; no C0 control bytes. |
 | `line2.align` | `left`, `right`, `center` |
 
 ```bash

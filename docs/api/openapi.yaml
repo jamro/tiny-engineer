@@ -2037,9 +2037,11 @@ components:
         lcd1602_line1:
           type: string
           maxLength: 64
+          description: Configured boot line 1 when `lcd1602_boot` is `config`. Length limit is in bytes; no C0 control bytes.
         lcd1602_line2:
           type: string
           maxLength: 64
+          description: Configured boot line 2 when `lcd1602_boot` is `config`. Length limit is in bytes; no C0 control bytes.
         continuous_timeout:
           type: integer
           minimum: 1
@@ -2222,7 +2224,7 @@ components:
         text:
           type: string
           maxLength: 64
-          description: Empty clears the line. No C0 control bytes.
+          description: Empty clears the line. Length limit is in bytes; no C0 control bytes.
         align:
           type: string
           enum: [left, right, center]

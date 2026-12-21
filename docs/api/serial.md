@@ -163,8 +163,8 @@ Call an extension route (mirrors HTTP `/extensions/<id>/<suffix>`).
 | Request field | Meaning |
 | --- | --- |
 | `id` | Extension id (e.g. `lcd1602`). |
-| `suffix` | `text` | `brightness` | `color`. |
-| `method` | `GET` | `POST` | `DELETE`. |
+| `suffix` | `text` \| `brightness` \| `color`. |
+| `method` | `GET` \| `POST` \| `DELETE`. |
 | `(body)` | Same body fields as the matching HTTP route. |
 
 Same disabled/validation/hardware errors as HTTP. CLI:

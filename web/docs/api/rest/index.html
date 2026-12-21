@@ -388,12 +388,12 @@ curl http://tiny-engineer.local/health -H &quot;Authorization: Bearer YOUR_TOKEN
           <tr><td><code class="mono">lcd1602_backlight_sleep</code></td><td>boolean</td><td></td></tr>
           <tr><td><code class="mono">lcd1602_welcome_hello</code></td><td>boolean</td><td></td></tr>
           <tr><td><code class="mono">lcd1602_boot</code></td><td>string</td><td><code class="mono">none</code>, <code class="mono">last</code>, <code class="mono">config</code></td></tr>
-          <tr><td><code class="mono">lcd1602_line1</code></td><td>string</td><td>0–64 characters</td></tr>
-          <tr><td><code class="mono">lcd1602_line2</code></td><td>string</td><td>0–64 characters</td></tr>
+          <tr><td><code class="mono">lcd1602_line1</code></td><td>string</td><td>at most 64 bytes. Configured boot line 1 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Length limit is in bytes; no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">lcd1602_line2</code></td><td>string</td><td>at most 64 bytes. Configured boot line 2 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">continuous_timeout</code></td><td>integer</td><td>1–1440</td></tr>
           <tr><td><code class="mono">loading</code></td><td>string</td><td><code class="mono">progress</code>, <code class="mono">sleep_inertia</code></td></tr>
           <tr><td><code class="mono">eyes_style</code></td><td>string</td><td><code class="mono">classic</code>, <code class="mono">kaomoji</code>, <code class="mono">cover</code>, <code class="mono">dots</code>, <code class="mono">kawaii</code>, <code class="mono">evil</code></td></tr>
-          <tr><td><code class="mono">access_token</code></td><td>string</td><td>0–64 characters. Printable ASCII, no space at either end. Empty string clears the token and does not disconnect WebSocket <code class="mono">/events</code> subscribers. Setting or rotating a non-empty token disconnects them. They reconnect with the new token.</td></tr>
+          <tr><td><code class="mono">access_token</code></td><td>string</td><td>at most 64 characters. Printable ASCII, no space at either end. Empty string clears the token and does not disconnect WebSocket <code class="mono">/events</code> subscribers. Setting or rotating a non-empty token disconnects them. They reconnect with the new token.</td></tr>
           <tr><td><code class="mono">link_mode</code></td><td>string</td><td><code class="mono">wifi</code>, <code class="mono">usb</code>. <code class="mono">usb</code> selects USB-only on the setup Connection step. Wi-Fi mode is usually set by PUT <code class="mono">/settings/wifi</code>.</td></tr>
           <tr><td><code class="mono">servo_mins</code></td><td>array</td><td>5–5 items. 0–180. <code class="mono">[head, neck, left, right, body]</code></td></tr>
           <tr><td><code class="mono">servo_maxs</code></td><td>array</td><td>5–5 items. 0–180. <code class="mono">[head, neck, left, right, body]</code></td></tr>
@@ -516,7 +516,7 @@ curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d 
           <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">ssid</code></td><td>string</td><td>1–32 characters</td></tr>
-          <tr><td><code class="mono">password</code></td><td>string</td><td>0–63 characters. Omit to keep the saved password. Required for a new SSID. Empty string is an open network.</td></tr>
+          <tr><td><code class="mono">password</code></td><td>string</td><td>at most 63 characters. Omit to keep the saved password. Required for a new SSID. Empty string is an open network.</td></tr>
           </tbody>
           </table></div>
           <div class="table-scroll"><table class="data-table">
@@ -623,7 +623,7 @@ curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d 
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
-          <tr><td><code class="mono">actions</code></td><td>0–16 items</td></tr>
+          <tr><td><code class="mono">actions</code></td><td>at most 16 items</td></tr>
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/settings/actions</code></pre>
@@ -650,14 +650,14 @@ curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d 
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">actions</code></td><td>array</td><td>0–16 items</td></tr>
+          <tr><td><code class="mono">actions</code></td><td>array</td><td>at most 16 items</td></tr>
           </tbody>
           </table></div>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
-          <tr><td><code class="mono">actions</code></td><td>0–16 items</td></tr>
+          <tr><td><code class="mono">actions</code></td><td>at most 16 items</td></tr>
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X PUT http://tiny-engineer.local/settings/actions -H 'Content-Type: application/json' -d '{&quot;actions&quot;:[{&quot;on&quot;:&quot;button.click&quot;,&quot;do&quot;:&quot;sound&quot;,&quot;sound&quot;:&quot;bell&quot;}]}'</code></pre>
@@ -684,7 +684,7 @@ curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d 
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">type</code></td><td>string</td><td>1–undefined characters. Event type to simulate, for example <code class="mono">button.double_click</code>.</td></tr>
+          <tr><td><code class="mono">type</code></td><td>string</td><td>at least 1 character. Event type to simulate, for example <code class="mono">button.double_click</code>.</td></tr>
           </tbody>
           </table></div>
           <div class="table-scroll"><table class="data-table">
@@ -1076,9 +1076,9 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">line1.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
-          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">line2.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
           </tbody>
           </table></div>
@@ -1108,18 +1108,18 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">line1.text</code></td><td>string</td><td>0–64 characters. Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line1.text</code></td><td>string</td><td>at most 64 bytes. Empty clears the line. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">line1.align</code></td><td>string</td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
-          <tr><td><code class="mono">line2.text</code></td><td>string</td><td>0–64 characters. Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line2.text</code></td><td>string</td><td>at most 64 bytes. Empty clears the line. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">line2.align</code></td><td>string</td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
           </tbody>
           </table></div>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">line1.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
-          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">line2.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
           </tbody>
           </table></div>
@@ -1136,9 +1136,9 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">line1.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
-          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. Length limit is in bytes; no C0 control bytes.</td></tr>
           <tr><td><code class="mono">line2.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
           </tbody>
           </table></div>

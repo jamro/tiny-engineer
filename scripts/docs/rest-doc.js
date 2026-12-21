@@ -358,21 +358,44 @@ function valuesText(schema) {
   const parts = [];
   if (schema.enum) parts.push(schema.enum.map(formatEnum).join(", "));
   else if (schema.minimum != null || schema.maximum != null) {
-    parts.push(`${schema.minimum ?? ""}–${schema.maximum ?? ""}`);
+    parts.push(boundRange(schema.minimum, schema.maximum, ""));
   } else if (schema.minLength != null || schema.maxLength != null) {
-    parts.push(`${schema.minLength ?? 0}–${schema.maxLength} characters`);
+    const unit = /\bbytes?\b/i.test(schema.description || "") ? "byte" : "character";
+    parts.push(boundRange(schema.minLength, schema.maxLength, unit));
   }
   if (schema.type === "array" && schema.items) {
     const item = schema.items;
     if (schema.minItems != null || schema.maxItems != null) {
-      parts.push(`${schema.minItems ?? 0}–${schema.maxItems} items`);
+      parts.push(boundRange(schema.minItems, schema.maxItems, "item"));
     }
     if (item.enum) parts.push(item.enum.map(formatEnum).join(", "));
-    else if (item.minimum != null || item.maximum != null) parts.push(`${item.minimum ?? ""}–${item.maximum ?? ""}`);
+    else if (item.minimum != null || item.maximum != null) {
+      parts.push(boundRange(item.minimum, item.maximum, ""));
+    }
     if (item.description) parts.push(oneLine(item.description));
   }
   if (schema.description) parts.push(oneLine(schema.description));
   return parts.join(". ");
+}
+
+/** Format min/max bounds without rendering `undefined`. unit: "" | "character" | "byte" | "item". */
+function boundRange(min, max, unit) {
+  const hasMin = min != null;
+  const hasMax = max != null;
+  const plural = (n) => (n === 1 ? unit : `${unit}s`);
+  if (hasMin && hasMax) {
+    if (!unit) return `${min}–${max}`;
+    return `${min}–${max} ${plural(max)}`;
+  }
+  if (hasMin) {
+    if (!unit) return `≥${min}`;
+    return `at least ${min} ${plural(min)}`;
+  }
+  if (hasMax) {
+    if (!unit) return `≤${max}`;
+    return `at most ${max} ${plural(max)}`;
+  }
+  return "";
 }
 
 function meaningOf(schema) {

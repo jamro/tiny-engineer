@@ -42,6 +42,9 @@ export function markdownToHtml(markdown, siteApi, pageRel) {
   renderer.codespan = function codespan({ text }) {
     return `<code class="mono">${escHtml(text)}</code>`;
   };
+  renderer.html = function html({ text }) {
+    return escHtml(text);
+  };
   renderer.table = function table(token) {
     const header = token.header.map((cell) => `<th>${this.parser.parseInline(cell.tokens)}</th>`).join("");
     const body = token.rows
