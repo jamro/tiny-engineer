@@ -57,7 +57,11 @@ paths:
       tags: [Panel]
       operationId: getIndex
       summary: HTML endpoint index
-      description: Lists routes and supported parameters. Gzip-encoded HTML. Always public.
+      description: |
+        Lists routes and supported parameters for `/anim`, `/settings`, `/test/servo`,
+        `/setup/servo`, `/setup/led`, `/setup/audio`, `/setup/oled`, and `/servos/park`.
+        Always public. No hardware side effects. Returns `text/html; charset=utf-8`, gzip-encoded.
+        The page is built from [`ui/`](../../ui/) with Vite and embedded in the firmware.
       security: []
       responses:
         "200":
@@ -68,6 +72,7 @@ paths:
     get:
       tags: [Panel]
       operationId: getAnimationsPage
+      x-doc: false
       summary: Animations panel
       security: []
       responses:
@@ -79,6 +84,7 @@ paths:
     get:
       tags: [Panel]
       operationId: getServoPage
+      x-doc: false
       summary: Servo panel
       security: []
       responses:
@@ -90,6 +96,7 @@ paths:
     get:
       tags: [Panel]
       operationId: getTestsPage
+      x-doc: false
       summary: Hardware tests panel
       security: []
       responses:
@@ -101,6 +108,7 @@ paths:
     get:
       tags: [Panel]
       operationId: getExtensionsPage
+      x-doc: false
       summary: Extensions panel
       security: []
       responses:
@@ -112,6 +120,7 @@ paths:
     get:
       tags: [Panel]
       operationId: getActionsPage
+      x-doc: false
       summary: Actions panel shell
       description: HTML shell. The JSON list is `GET /settings/actions`.
       security: []
@@ -124,6 +133,7 @@ paths:
     get:
       tags: [Panel]
       operationId: getApiPage
+      x-doc: false
       summary: API reference panel
       security: []
       responses:
@@ -135,6 +145,7 @@ paths:
     get:
       tags: [Panel]
       operationId: getConfigPage
+      x-doc: false
       summary: Setup wizard panel
       security: []
       responses:
@@ -157,6 +168,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Auth"
+              example:
+                ok: true
+                version: v0.3.0
+                required: false
+                wifi_configured: true
+                link_mode: wifi
+                provisioning: false
         "405":
           $ref: "#/components/responses/MethodNotAllowed"
 
@@ -165,7 +183,23 @@ paths:
       tags: [Status]
       operationId: getHealth
       summary: Health
-      description: Uses live Wi-Fi status. No hardware side effects.
+      description: |
+        Uses live `WiFi.status()`, not the boot-time flag. Requires Bearer when an access
+        token is saved. No hardware side effects. `i2c.pca9685.ok` is the servo driver:
+        reachable, holding its setup, and its last write succeeded. It goes false at the first
+        failed servo write. `i2c.oled.ok` matches `oled` and stays false, with zero counts, when
+        the robot booted without a display.
+      parameters:
+        - name: Authorization
+          in: header
+          required: false
+          description: Required when an access token is saved. Same secret as the Bearer scheme.
+          schema:
+            type: string
+          examples:
+            bearer:
+              summary: Access token is saved
+              value: Bearer YOUR_TOKEN
       responses:
         "200":
           description: Health snapshot
@@ -173,6 +207,69 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Health"
+              examples:
+                sta:
+                  summary: Joined Wi-Fi
+                  value:
+                    ok: true
+                    version: v0.1.0-82-g7c79b83
+                    uptime_ms: 12345
+                    free_heap: 120000
+                    heap_size: 320000
+                    cpu_temp_c: 41.2
+                    wifi:
+                      connected: true
+                      ip: 192.168.1.10
+                      rssi: -42
+                      hostname: tiny-engineer.local
+                    wifi_configured: true
+                    provisioning: false
+                    setup_ap_ssid: ""
+                    setup_ap_ip: ""
+                    oled: true
+                    i2c:
+                      ok: true
+                      pca9685:
+                        ok: true
+                        faults: 0
+                        recoveries: 0
+                        last_fault_ms: 0
+                      oled:
+                        ok: true
+                        faults: 0
+                        recoveries: 0
+                        last_fault_ms: 0
+                provisioning:
+                  summary: Setup access point
+                  value:
+                    ok: true
+                    version: v0.1.0-82-g7c79b83
+                    uptime_ms: 8000
+                    free_heap: 140000
+                    heap_size: 320000
+                    cpu_temp_c: 39.5
+                    wifi:
+                      connected: false
+                      ip: ""
+                      rssi: 0
+                      hostname: tiny-engineer.local
+                    wifi_configured: false
+                    provisioning: true
+                    setup_ap_ssid: TinyEngineer-A1B2
+                    setup_ap_ip: 192.168.4.1
+                    oled: true
+                    i2c:
+                      ok: true
+                      pca9685:
+                        ok: true
+                        faults: 0
+                        recoveries: 0
+                        last_fault_ms: 0
+                      oled:
+                        ok: true
+                        faults: 0
+                        recoveries: 0
+                        last_fault_ms: 0
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -181,7 +278,9 @@ paths:
       tags: [Settings]
       operationId: getSettings
       summary: Read saved settings
-      description: Passwords and the access token are never returned. No hardware side effects.
+      description: |
+        Persistent settings from NVS. Passwords and the access token are never returned.
+        No hardware side effects. Developer guide for adding a setting: `docs/settings.md`.
       responses:
         "200":
           description: Saved settings
@@ -189,6 +288,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Settings"
+              example:
+                ok: true
+                sleep_timeout: 10
+                hostname: tiny-engineer
+                volume: 70
+                welcome: true
+                serial_log: false
+                push_button: false
+                push_button_pin: 20
+                mic: false
+                mic_data_pin: 6
+                mic_ptt_pin: 7
+                lcd1602: false
+                lcd1602_backlight_sleep: true
+                lcd1602_welcome_hello: false
+                lcd1602_boot: none
+                lcd1602_line1: ""
+                lcd1602_line2: ""
+                continuous_timeout: 5
+                loading: progress
+                eyes_style: classic
+                access_token_set: false
+                link_mode: wifi
+                wifi_configured: true
+                servo_mins: [80, 80, 80, 80, 80]
+                servo_maxs: [100, 100, 100, 100, 100]
+                rgb_order: GRB
+                oled_rotate_180: false
+                face_pose: []
+                wifi_networks: [MyNetwork, Office]
         "401":
           $ref: "#/components/responses/Unauthorized"
     post:
@@ -202,6 +331,10 @@ paths:
         is **400** `pin conflict on GP…` and nothing is saved. Outside setup AP, servo ranges,
         `rgb_order`, and `oled_rotate_180` are rejected. Any 400 saves nothing.
         `hostname`, `loading`, and the Wi-Fi list apply on the next reboot (`reboot_required`).
+        `sleep_timeout`, `volume`, `welcome`, `serial_log`, the extension switches and pins,
+        `continuous_timeout`, `eyes_style`, `access_token`, and `face_pose` apply immediately
+        (`face_pose` from the next `talking`, `listening`, or `attention`). Servo ranges,
+        `rgb_order`, and `oled_rotate_180` are setup-AP only and apply immediately there.
         Wi-Fi networks use PUT `/settings/wifi`. Actions use PUT `/settings/actions`.
       requestBody:
         required: true
@@ -209,6 +342,36 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/SettingsPatch"
+            examples:
+              volume:
+                summary: Volume, welcome, and eye style
+                value:
+                  volume: 40
+                  welcome: false
+                  eyes_style: kaomoji
+              lcd:
+                summary: LCD boot lines
+                value:
+                  lcd1602: true
+                  lcd1602_boot: config
+                  lcd1602_line1: HELLO
+                  lcd1602_line2: HUMAN
+              clearToken:
+                summary: Clear the access token
+                value:
+                  access_token: ""
+              facePose:
+                summary: Face pose
+                value:
+                  face_pose: [0.15, -0.3, 0.1]
+              servoRanges:
+                summary: Servo ranges, RGB order, and OLED rotation on the setup AP
+                x-server: http://192.168.4.1
+                value:
+                  servo_mins: [80, 80, 80, 80, 80]
+                  servo_maxs: [100, 100, 100, 100, 100]
+                  rgb_order: GRB
+                  oled_rotate_180: true
       responses:
         "200":
           description: Settings after the write
@@ -216,8 +379,48 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Settings"
+              example:
+                ok: true
+                sleep_timeout: 1
+                hostname: desk-bot
+                volume: 70
+                welcome: true
+                serial_log: false
+                push_button: false
+                push_button_pin: 20
+                mic: false
+                mic_data_pin: 6
+                mic_ptt_pin: 7
+                lcd1602: false
+                lcd1602_backlight_sleep: true
+                lcd1602_welcome_hello: false
+                lcd1602_boot: none
+                lcd1602_line1: ""
+                lcd1602_line2: ""
+                continuous_timeout: 5
+                loading: progress
+                eyes_style: classic
+                access_token_set: true
+                link_mode: wifi
+                wifi_configured: true
+                servo_mins: [80, 80, 80, 80, 80]
+                servo_maxs: [100, 100, 100, 100, 100]
+                rgb_order: GRB
+                oled_rotate_180: false
+                face_pose: [0.15, -0.3, 0.1]
+                wifi_networks: [MyNetwork]
+                reboot_required: true
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: |
+            `send at least one setting`, `unknown field <field>`, `invalid <field>`,
+            `invalid servo_mins or servo_maxs`, `invalid face_pose`,
+            `servo_mins and servo_maxs go together`, `pin conflict on GP…`,
+            `servo setup only in AP mode`, `rgb setup only in AP mode`,
+            or `oled setup only in AP mode`. Nothing is saved.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -231,8 +434,9 @@ paths:
         in one write. A network without `password` keeps its saved password. A new network needs
         a password (`""` for an open network). Order is boot priority for networks a scan misses.
         Outside setup AP the list is saved without a test and applies at the next boot.
-        In setup AP the robot tests the first network before saving. On success the reply adds
-        `wifi_connect_success`, `wifi_ip`, and `wifi_hostname`.
+        The current connection stays up. In setup AP the robot tests the first network before
+        saving. On success the reply adds `wifi_connect_success`, `wifi_ip`, and `wifi_hostname`.
+        That test registers mDNS under the saved hostname, so set `hostname` with POST `/settings` first.
       requestBody:
         required: true
         content:
@@ -243,6 +447,12 @@ paths:
               maxItems: 5
               items:
                 $ref: "#/components/schemas/WifiNetwork"
+            example:
+              - ssid: Office
+                password: secret
+              - ssid: Home
+              - ssid: Cafe
+                password: ""
       responses:
         "200":
           description: Settings after the write. Setup-AP success adds connect fields.
@@ -255,10 +465,50 @@ paths:
                     properties:
                       wifi_connect_success:
                         type: boolean
+                        description: True when the setup-AP test joined the first network.
                       wifi_ip:
                         type: string
+                        description: STA address after that test.
                       wifi_hostname:
                         type: string
+                        description: mDNS name registered during that test.
+              examples:
+                setupAp:
+                  summary: Setup AP joined the first network
+                  value:
+                    ok: true
+                    sleep_timeout: 10
+                    hostname: tiny-engineer
+                    volume: 70
+                    welcome: true
+                    serial_log: false
+                    push_button: false
+                    push_button_pin: 20
+                    mic: false
+                    mic_data_pin: 6
+                    mic_ptt_pin: 7
+                    lcd1602: false
+                    lcd1602_backlight_sleep: true
+                    lcd1602_welcome_hello: false
+                    lcd1602_boot: none
+                    lcd1602_line1: ""
+                    lcd1602_line2: ""
+                    continuous_timeout: 5
+                    loading: progress
+                    eyes_style: classic
+                    access_token_set: false
+                    link_mode: wifi
+                    wifi_configured: true
+                    servo_mins: [80, 80, 80, 80, 80]
+                    servo_maxs: [100, 100, 100, 100, 100]
+                    rgb_order: GRB
+                    oled_rotate_180: false
+                    face_pose: []
+                    wifi_networks: [Office, Home, Cafe]
+                    reboot_required: true
+                    wifi_connect_success: true
+                    wifi_ip: 192.168.1.10
+                    wifi_hostname: tiny-engineer.local
         "400":
           description: |
             `send a JSON body with Content-Type: application/json`, `body must be a JSON array`,
@@ -278,6 +528,9 @@ paths:
       tags: [Settings]
       operationId: getSettingsActions
       summary: List on-device Actions
+      description: |
+        Event-to-effect bindings. Requires Bearer when an access token is saved.
+        `GET /actions` is the HTML shell, not this JSON.
       responses:
         "200":
           description: Event-to-effect bindings
@@ -285,6 +538,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Actions"
+              example:
+                ok: true
+                actions:
+                  - on: button.double_click
+                    do: sound
+                    sound: click
+                  - on: button.*
+                    do: anim
+                    anim: welcome
         "401":
           $ref: "#/components/responses/Unauthorized"
     put:
@@ -301,6 +563,11 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ActionsPut"
+            example:
+              actions:
+                - on: button.click
+                  do: sound
+                  sound: bell
       responses:
         "200":
           description: Saved list
@@ -308,8 +575,19 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Actions"
+              example:
+                ok: true
+                actions:
+                  - on: button.click
+                    do: sound
+                    sound: bell
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: |
+            Missing `actions`, more than 16 rows, or an invalid row. The previous list remains.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -321,8 +599,10 @@ paths:
       description: |
         Clears the NVS `te` namespace, restores compile-time defaults, and clears Wi-Fi networks
         and the Actions list. Servo min/max, `face_pose`, `rgb_order`, and `oled_rotate_180` are kept.
-        No body. Power-cycle so the device reopens setup AP. NVS write failure is **400**
-        `factory reset failed`.
+        The internal last-pose blob is cleared with the defaults. No body. Power-cycle so the device
+        reopens setup AP; the servo, screen, and LED steps stay pre-filled with the saved values.
+        Until reboot the radio may still be on the previous STA network. The config page clears the
+        browser-stored Bearer token. NVS write failure is **400** `factory reset failed`.
       responses:
         "200":
           description: Defaults after the reset
@@ -330,8 +610,42 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Settings"
+              example:
+                ok: true
+                sleep_timeout: 10
+                hostname: tiny-engineer
+                volume: 70
+                welcome: true
+                serial_log: false
+                push_button: false
+                push_button_pin: 20
+                mic: false
+                mic_data_pin: 6
+                mic_ptt_pin: 7
+                lcd1602: false
+                lcd1602_backlight_sleep: true
+                lcd1602_welcome_hello: false
+                lcd1602_boot: none
+                lcd1602_line1: ""
+                lcd1602_line2: ""
+                continuous_timeout: 5
+                loading: progress
+                eyes_style: classic
+                access_token_set: false
+                wifi_configured: false
+                servo_mins: [80, 80, 80, 80, 80]
+                servo_maxs: [100, 100, 100, 100, 100]
+                rgb_order: GRB
+                oled_rotate_180: false
+                face_pose: []
+                wifi_networks: []
+                reboot_required: true
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: "`factory reset failed` when the NVS write fails"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
 
@@ -354,8 +668,10 @@ paths:
                 type:
                   type: string
                   minLength: 1
-                  example: button.click
+                  description: Event type to simulate, for example `button.double_click`.
               additionalProperties: false
+            example:
+              type: button.double_click
       responses:
         "200":
           description: The type that was simulated
@@ -370,8 +686,16 @@ paths:
                     enum: [true]
                   type:
                     type: string
+                    description: The event type that was simulated.
+              example:
+                ok: true
+                type: button.double_click
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: "`type` is missing or empty"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
@@ -390,6 +714,9 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Animation"
+              example:
+                ok: true
+                animation: none
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
@@ -401,9 +728,9 @@ paths:
       description: |
         Query parameter `name` only. Each animation holds at least 1 s. Rapid posts keep only
         the latest request. `animation` in the response is the name playing now, which may still
-        be the previous one until that hold ends. Eye, motion, and clip behaviour is in
-        `docs/api/rest.md`. Missing `name` is **400** `missing name`. An unknown name is **400**
-        `unknown animation`.
+        be the previous one until that hold ends. Hand moves use speed-limited servo wrappers.
+        Eye, motion, and clip behaviour follows this operation in `docs/api/rest.md`.
+        Missing `name` is **400** `missing name`. An unknown name is **400** `unknown animation`.
       parameters:
         - $ref: "#/components/parameters/AnimationName"
       responses:
@@ -413,8 +740,15 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Animation"
+              example:
+                ok: true
+                animation: typing
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: "`missing name` when the query parameter is absent, or `unknown animation`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
@@ -427,8 +761,9 @@ paths:
       summary: Stream a WAV while talking
       description: |
         Same contract as `POST /play/{name}` with pose `talking`. The response arrives when the
-        clip ends. See that operation for the WAV body, cue chunk, and error strings.
-        Full cue grammar is in `docs/api/rest.md`.
+        clip ends. A rejected request never moves the robot. The unified CLI sends this as
+        `tiny-engineer play clip.wav`. See `POST /play/{name}` for the WAV body and error strings.
+        Full cue grammar follows this operation in `docs/api/rest.md`.
       requestBody:
         $ref: "#/components/requestBodies/WavClip"
       responses:
@@ -454,12 +789,14 @@ paths:
         Plays the body as it arrives. The animation starts with the first accepted sample.
         After the clip, the robot returns to the continuous animation that was running before
         the request, otherwise `none`. `talking` drives motion from PCM energy. Other poses
-        ignore audio for motion.
+        ignore audio for motion. While the clip plays, the eyes, LED, and sleep timer keep
+        running, and the clip counts as activity.
 
         A `Content-Length` body is read to that length. `Transfer-Encoding: chunked` with no
         `Content-Length` plays as chunks arrive. The WAV `data` size may be `0` or `0xFFFFFFFF`.
         If both headers are present, `Content-Length` wins. An optional RIFF chunk `tecu` before
-        `data` holds voice cues. Cue grammar is in `docs/api/rest.md`.
+        `data` holds voice cues. Other RIFF chunks besides `fmt ` and `data` are skipped.
+        Cue grammar is in `docs/api/rest.md`.
 
         A press during the clip stops the speaker and the response is **409** `preempted`.
         A new play while the button is held is **503** `busy`. No further body byte for 30 seconds
@@ -472,6 +809,7 @@ paths:
           description: Pose for the clip. Animations that have their own sound are rejected.
           schema:
             $ref: "#/components/schemas/PlayName"
+          example: thinking
       requestBody:
         $ref: "#/components/requestBodies/WavClip"
       responses:
@@ -614,6 +952,9 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/ServoMove"
+            example:
+              index: 0
+              angle: 90
       responses:
         "200":
           description: Move finished
@@ -621,14 +962,26 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ServoTestResult"
+              example:
+                ok: true
+                test: servo
+                index: 0
+                angle: 90
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: "`invalid index` or `invalid angle`. No servo moves."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
           $ref: "#/components/responses/NotProvisioned"
 
   /setup/servo:
+    servers:
+      - url: http://192.168.4.1
+        description: Setup AP
     post:
       tags: [Setup]
       operationId: postSetupServo
@@ -643,6 +996,16 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/SetupServo"
+            examples:
+              all:
+                summary: Every joint to 90°
+                value:
+                  all: 90
+              one:
+                summary: One joint
+                value:
+                  index: 0
+                  angle: 90
       responses:
         "200":
           description: Move finished
@@ -658,10 +1021,30 @@ paths:
                   setup:
                     type: string
                     enum: [servo]
+                  all:
+                    type: integer
+                    enum: [90]
+                    description: Every joint moved to 90°.
                   index:
                     type: integer
+                    description: Joint that moved, `0`–`4`.
                   angle:
                     type: number
+                    description: Electrical angle that joint moved to.
+              examples:
+                all:
+                  summary: Every joint moved to 90°
+                  value:
+                    ok: true
+                    setup: servo
+                    all: 90
+                one:
+                  summary: One joint moved
+                  value:
+                    ok: true
+                    setup: servo
+                    index: 0
+                    angle: 90
         "400":
           description: |
             `setup only in AP mode`, `invalid all`, `invalid index`, or `invalid angle`.
@@ -673,6 +1056,9 @@ paths:
           $ref: "#/components/responses/Unauthorized"
 
   /setup/led:
+    servers:
+      - url: http://192.168.4.1
+        description: Setup AP
     post:
       tags: [Setup]
       operationId: postSetupLed
@@ -687,6 +1073,19 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/SetupLed"
+            examples:
+              color:
+                summary: Logical color
+                value:
+                  color: R
+                  rgb_order: GRB
+              byte:
+                summary: One wire channel
+                value:
+                  byte: 0
+              release:
+                summary: Release the hold
+                value: {}
       responses:
         "200":
           description: Hold updated
@@ -705,6 +1104,34 @@ paths:
                   color:
                     type: string
                     enum: [R, G, B]
+                    description: Logical color that was held.
+                  byte:
+                    type: integer
+                    enum: [0, 1, 2]
+                    description: Wire channel that was held.
+                  off:
+                    type: boolean
+                    enum: [true]
+                    description: Hold released and dim blue restored.
+              examples:
+                color:
+                  summary: Logical color held
+                  value:
+                    ok: true
+                    setup: led
+                    color: R
+                byte:
+                  summary: One wire channel held
+                  value:
+                    ok: true
+                    setup: led
+                    byte: 0
+                release:
+                  summary: Hold released
+                  value:
+                    ok: true
+                    setup: led
+                    off: true
         "400":
           description: |
             `setup only in AP mode`, `color and byte conflict`, `invalid color`,
@@ -717,6 +1144,9 @@ paths:
           $ref: "#/components/responses/Unauthorized"
 
   /setup/audio:
+    servers:
+      - url: http://192.168.4.1
+        description: Setup AP
     post:
       tags: [Setup]
       operationId: postSetupAudio
@@ -740,8 +1170,15 @@ paths:
                   setup:
                     type: string
                     enum: [audio]
+              example:
+                ok: true
+                setup: audio
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: "`setup only in AP mode`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "500":
@@ -752,6 +1189,9 @@ paths:
                 $ref: "#/components/schemas/Error"
 
   /setup/oled:
+    servers:
+      - url: http://192.168.4.1
+        description: Setup AP
     post:
       tags: [Setup]
       operationId: postSetupOled
@@ -770,7 +1210,16 @@ paths:
               properties:
                 rotate_180:
                   type: boolean
+                  description: True previews rotation 2. False previews rotation 0. Does not save.
               additionalProperties: false
+            examples:
+              preview:
+                summary: Preview rotation
+                value:
+                  rotate_180: true
+              restore:
+                summary: Restore the saved rotation
+                value: {}
       responses:
         "200":
           description: Preview applied or restored
@@ -788,6 +1237,24 @@ paths:
                     enum: [oled]
                   rotate_180:
                     type: boolean
+                    description: Preview that was applied.
+                  restored:
+                    type: boolean
+                    enum: [true]
+                    description: Empty body restored the saved rotation and the provisioning text.
+              examples:
+                preview:
+                  summary: Rotation preview
+                  value:
+                    ok: true
+                    setup: oled
+                    rotate_180: true
+                restored:
+                  summary: Saved rotation restored
+                  value:
+                    ok: true
+                    setup: oled
+                    restored: true
         "400":
           description: "`setup only in AP mode` or `invalid rotate_180`"
           content:
@@ -825,8 +1292,16 @@ paths:
                   hold:
                     type: boolean
                     enum: [true]
+              example:
+                ok: true
+                park: servos
+                hold: true
         "400":
-          $ref: "#/components/responses/BadRequest"
+          description: "`pose save failed`. PWM hold is still armed."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
@@ -852,6 +1327,13 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LcdText"
+              example:
+                line1:
+                  text: HELLO
+                  align: left
+                line2:
+                  text: ""
+                  align: left
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
@@ -871,6 +1353,10 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/LcdTextPatch"
+            example:
+              line1:
+                text: HELLO
+                align: center
       responses:
         "200":
           description: Text accepted
@@ -920,6 +1406,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LcdBrightness"
+              example:
+                brightness: 50
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
@@ -937,6 +1425,8 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/LcdBrightness"
+            example:
+              brightness: 50
       responses:
         "200":
           description: Brightness accepted
@@ -944,6 +1434,8 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LcdBrightness"
+              example:
+                brightness: 50
         "400":
           description: "`invalid brightness` or `unknown field …`"
           content:
@@ -967,6 +1459,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LcdColor"
+              example:
+                r: 255
+                g: 255
+                b: 255
         "400":
           description: "`rgb not supported` when the backlight is not RGB"
           content:
@@ -991,6 +1487,10 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/LcdColor"
+            example:
+              r: 255
+              g: 128
+              b: 0
       responses:
         "200":
           description: Color accepted
@@ -998,6 +1498,10 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/LcdColor"
+              example:
+                r: 255
+                g: 128
+                b: 0
         "400":
           description: "`invalid r`, `invalid g`, `invalid b`, `unknown field …`, or `rgb not supported`"
           content:
@@ -1066,12 +1570,6 @@ components:
           example:
             ok: false
             error: unauthorized
-    BadRequest:
-      description: Body or fields failed validation. Nothing from that request was applied.
-      content:
-        application/json:
-          schema:
-            $ref: "#/components/schemas/Error"
     NotProvisioned:
       description: Connection mode has not been chosen. Control routes stay closed.
       content:
@@ -1104,11 +1602,16 @@ components:
               played_ms:
                 type: integer
                 minimum: 0
+                description: How long the speaker ran, in milliseconds.
                 example: 3000
+          example:
+            ok: true
+            played_ms: 3000
     PlayBadRequest:
       description: |
         Before audio: `name must be talking, typing, reading, thinking, waiting or none`,
-        or `bad cue line <n>: <reason>`. After playback has started: `stream stalled`
+        or `bad cue line <n>: <reason>`. `<n>` is the 1-based line in the chunk, or `0` for
+        the size and count limits. After playback has started: `stream stalled`
         (no body byte for 30 seconds) or `bad chunked body`.
       content:
         application/json:
@@ -1134,6 +1637,7 @@ components:
       description: |
         `not provisioned` before a connection mode is chosen. `speaker failed` when the I2S
         speaker did not restart after the microphone (the busy lock is not taken).
+        A later successful speaker restore clears `speaker failed`.
         `busy` when another clip is playing or the microphone button is held.
       content:
         application/json:
@@ -1159,19 +1663,21 @@ components:
         ok:
           type: boolean
           enum: [true]
+          description: Always `true` on this route.
         version:
           type: string
           description: Firmware version, same string as GET `/health`.
         required:
           type: boolean
-          description: True when a non-empty access token is saved.
+          description: "`true` when a non-empty access token is configured."
         wifi_configured:
           type: boolean
+          description: "`true` when Wi-Fi credentials are saved in NVS."
         link_mode:
           $ref: "#/components/schemas/LinkMode"
         provisioning:
           type: boolean
-          description: True while the setup AP is active.
+          description: "`true` when the setup AP is active."
 
     Health:
       type: object
@@ -1180,28 +1686,35 @@ components:
         ok:
           type: boolean
           enum: [true]
+          description: Always `true` on this route.
         version:
           type: string
-          description: "`git describe` at compile time, or `unknown`."
+          description: |
+            Firmware build from `git describe` at compile time (`v0.1.0` on a tag,
+            `v0.1.0-<n>-g<sha>[-dirty]` for a dev build, or `unknown`).
         uptime_ms:
           type: integer
           minimum: 0
+          description: "`millis()` since boot."
         free_heap:
           type: integer
           minimum: 0
+          description: Bytes available for allocation (`ESP.getFreeHeap()`).
         heap_size:
           type: integer
           minimum: 0
+          description: Total heap bytes (`ESP.getHeapSize()`).
         cpu_temp_c:
           type: number
           nullable: true
-          description: On-die temperature in °C. Null when the sensor is unavailable.
+          description: On-die temperature in °C, not ambient. Null when the sensor is unavailable.
         wifi:
           type: object
           required: [connected, ip, rssi, hostname]
           properties:
             connected:
               type: boolean
+              description: "`WiFi.status() == WL_CONNECTED`."
             ip:
               type: string
               description: STA IPv4, or empty when down.
@@ -1210,22 +1723,31 @@ components:
               description: dBm, or 0 when down.
             hostname:
               type: string
+              description: mDNS name from settings (`{hostname}.local`).
         wifi_configured:
           type: boolean
+          description: "`true` when Wi-Fi credentials are saved in NVS."
         provisioning:
           type: boolean
+          description: "`true` when setup AP mode is active."
         setup_ap_ssid:
           type: string
+          description: Setup AP SSID when `provisioning` is true, otherwise empty.
         setup_ap_ip:
           type: string
+          description: Setup AP IP when `provisioning` is true, usually `192.168.4.1`, otherwise empty.
         oled:
           type: boolean
+          description: SSD1306 probed and initialized. False while an I2C fault keeps the display unreachable.
         i2c:
           type: object
           required: [ok, pca9685, oled]
           properties:
             ok:
               type: boolean
+              description: |
+                False while either chip on the shared I2C bus cannot be used. The firmware checks
+                each every 500 ms and brings a faulted chip back with a growing delay (1 s up to 30 s).
             pca9685:
               $ref: "#/components/schemas/I2cChip"
             oled:
@@ -1237,12 +1759,15 @@ components:
       properties:
         ok:
           type: boolean
+          description: Chip is usable. A bus fault that takes both chips down counts on each.
         faults:
           type: integer
           minimum: 0
+          description: Faults on this chip since boot.
         recoveries:
           type: integer
           minimum: 0
+          description: Faults on this chip the firmware recovered from since boot.
         last_fault_ms:
           type: integer
           minimum: 0
@@ -1251,11 +1776,12 @@ components:
     LinkMode:
       type: string
       enum: ["", wifi, usb]
-      description: Empty until a connection mode is chosen.
+      description: Empty (`""`) until a connection mode is chosen, then `wifi` or `usb`.
 
     ExtensionPin:
       type: integer
       enum: [6, 7, 20, 21]
+      description: GPIO on the Extension port.
 
     RgbOrder:
       type: string
@@ -1309,7 +1835,11 @@ components:
             type: number
             minimum: -1
             maximum: 1
-      description: "`[head, neck, body]` in pose units, or `[]` when unset."
+      description: |
+        Optional face-me pose `[head, neck, body]` in animation units (`-1` saved min, `0` mid,
+        `1` saved max), or `[]` when unset. When set, `talking`, `listening`, and `attention`
+        rest around it. When unset, those animations keep their stock rests. Check the pose
+        again after a servo calibration. Relative to the saved servo ranges. Survives factory reset.
 
     Settings:
       type: object
@@ -1322,71 +1852,122 @@ components:
           type: integer
           minimum: 1
           maximum: 1440
-          description: Minutes of `none` before the OLED blanks. Default 10.
+          description: |
+            Minutes of `none` before the OLED blanks. Default 10. Any other animation keeps the
+            robot awake and restarts this clock when it returns to `none`. Other routes do not change it.
         hostname:
           type: string
           minLength: 1
           maxLength: 31
           pattern: "^[A-Za-z0-9]([A-Za-z0-9-]{0,29}[A-Za-z0-9])?$"
-          description: DHCP and mDNS label without `.local`. Default `tiny-engineer`.
+          description: |
+            DHCP and mDNS label without `.local`. Letters, digits, and hyphens, not at either end.
+            Default `tiny-engineer`.
         volume:
           type: integer
           minimum: 0
           maximum: 100
+          description: Speaker gain percent for tones and WAV playback. Default 70.
         welcome:
           type: boolean
+          description: |
+            Play the welcome animation on boot when Wi-Fi connects. Default true.
+            Also enables head and neck motion during `sleep_inertia` loading.
         serial_log:
           type: boolean
+          description: USB serial debug logging. Default false. When off, diagnostic `Serial` output is suppressed.
         push_button:
           type: boolean
+          description: |
+            Extension-port push-button reader. Default false. When on, publishes `button.down`,
+            `button.up`, `button.click`, `button.double_click`, and `button.long_click`. Applies immediately.
         push_button_pin:
-          $ref: "#/components/schemas/ExtensionPin"
+          allOf:
+            - $ref: "#/components/schemas/ExtensionPin"
+          description: Push-button GPIO. Default 20. Persists when `push_button` is off. Applies immediately when the extension is on.
         mic:
           type: boolean
+          description: |
+            Extension-port I2S microphone. Default false. A push-to-talk press publishes `mic.down`
+            and `mic.up` and streams PCM. The speaker is silent for the hold. Applies immediately.
         mic_data_pin:
-          $ref: "#/components/schemas/ExtensionPin"
+          allOf:
+            - $ref: "#/components/schemas/ExtensionPin"
+          description: Microphone data GPIO. Default 6. Must differ from `mic_ptt_pin`. Applies immediately when `mic` is on.
         mic_ptt_pin:
-          $ref: "#/components/schemas/ExtensionPin"
+          allOf:
+            - $ref: "#/components/schemas/ExtensionPin"
+          description: Push-to-talk GPIO. Default 7. Must differ from `mic_data_pin`. Applies immediately when `mic` is on.
         lcd1602:
           type: boolean
+          description: Waveshare LCD1602 I2C extension. Default false. When on, serves `/extensions/lcd1602/…`. Applies immediately.
         lcd1602_backlight_sleep:
           type: boolean
+          description: |
+            Follow sleep. Default true. Dims the backlight on sleep and lights it to 100 on wake.
+            When false, sleep and wake leave brightness alone. Enabling the extension or booting
+            turns the backlight on even when the last brightness is 0.
         lcd1602_welcome_hello:
           type: boolean
+          description: |
+            Show centered HELLO / HUMAN during every `welcome` animation. Default false.
+            Text or clear during the overlay is queued and the last write wins.
+            `GET` returns that queue or the lines from before the overlay, not HELLO.
         lcd1602_boot:
           type: string
           enum: [none, last, config]
+          description: Boot content `none`, `last`, or `config`. Default `none`. Applies immediately.
         lcd1602_line1:
           type: string
           maxLength: 64
+          description: Configured boot line 1 when `lcd1602_boot` is `config`. Max 64 bytes, no C0 control bytes.
         lcd1602_line2:
           type: string
           maxLength: 64
+          description: Configured boot line 2 when `lcd1602_boot` is `config`. Max 64 bytes, no C0 control bytes.
         continuous_timeout:
           type: integer
           minimum: 1
           maximum: 1440
+          description: |
+            Minutes a continuous animation may run before the firmware switches to `attention`, then idle. Default 5.
         loading:
           type: string
           enum: [progress, sleep_inertia]
+          description: |
+            Boot loading screen. `progress` shows a bar and a large IP for 3 s. `sleep_inertia` wakes the eyes.
+            Default `progress`. Applies on the next reboot.
         eyes_style:
-          $ref: "#/components/schemas/EyesStyle"
+          allOf:
+            - $ref: "#/components/schemas/EyesStyle"
+          description: |
+            OLED eyes. `classic` rounded eyes, `kaomoji` faces, `cover` full-half bars, `dots` 12×12 circles,
+            `kawaii` round eyes with a talking mouth, or `evil` scowling silhouettes. Default `classic`. Applies immediately.
         access_token_set:
           type: boolean
           readOnly: true
+          description: "`true` when a non-empty access token is stored. The secret is never returned."
         link_mode:
           $ref: "#/components/schemas/LinkMode"
         wifi_configured:
           type: boolean
           readOnly: true
+          description: "`true` when at least one Wi-Fi network is saved."
         servo_mins:
-          $ref: "#/components/schemas/Degrees"
+          allOf:
+            - $ref: "#/components/schemas/Degrees"
+          description: Per-joint safe minimum degrees. Stock default 80, 80, 80, 80, 80.
         servo_maxs:
-          $ref: "#/components/schemas/Degrees"
+          allOf:
+            - $ref: "#/components/schemas/Degrees"
+          description: Per-joint safe maximum degrees. Stock default 100, 100, 100, 100, 100. Each max must be greater than the matching min.
         rgb_order:
-          $ref: "#/components/schemas/RgbOrder"
+          allOf:
+            - $ref: "#/components/schemas/RgbOrder"
+          description: Onboard WS2812 wire-byte order. Default `GRB`. Survives factory reset.
         oled_rotate_180:
           type: boolean
+          description: OLED 180° rotation (`true` calls `setRotation(2)`). Default false. Setup AP only. Survives factory reset.
         face_pose:
           $ref: "#/components/schemas/FacePose"
         wifi_networks:
@@ -1395,9 +1976,15 @@ components:
           readOnly: true
           items:
             type: string
+          description: |
+            Saved network names, in saved order. Passwords are never returned. At boot the robot scans
+            and tries visible saved networks strongest first. Hidden SSIDs are not in a scan, so they
+            follow, in this order. Change the list with PUT `/settings/wifi`.
         reboot_required:
           type: boolean
           readOnly: true
+          description: |
+            True once saved `hostname`, `loading`, or Wi-Fi networks differ from the values this boot started with.
 
     SettingsPatch:
       type: object
@@ -1417,6 +2004,9 @@ components:
           minLength: 1
           maxLength: 31
           pattern: "^[A-Za-z0-9]([A-Za-z0-9-]{0,29}[A-Za-z0-9])?$"
+          description: |
+            DHCP and mDNS label without `.local`. Letters, digits, and hyphens, not at either end.
+            Default `tiny-engineer`.
         volume:
           type: integer
           minimum: 0
@@ -1463,10 +2053,16 @@ components:
           type: string
           maxLength: 64
           writeOnly: true
-          description: Printable ASCII, no space at either end. Empty string clears the token.
+          description: |
+            Printable ASCII, no space at either end. Empty string clears the token and does not
+            disconnect WebSocket `/events` subscribers. Setting or rotating a non-empty token
+            disconnects them. They reconnect with the new token.
         link_mode:
           type: string
           enum: [wifi, usb]
+          description: |
+            `usb` selects USB-only on the setup Connection step. Wi-Fi mode is usually set by
+            PUT `/settings/wifi`.
         servo_mins:
           $ref: "#/components/schemas/Degrees"
         servo_maxs:
@@ -1505,9 +2101,11 @@ components:
         do:
           type: string
           enum: [sound, anim]
+          description: "`sound` plays a clip. `anim` plays a pose. The matching field is required."
         sound:
           type: string
           enum: [bell, click]
+          description: Required when `do` is `sound`.
         anim:
           $ref: "#/components/schemas/AnimationName"
 
@@ -1563,10 +2161,12 @@ components:
           type: integer
           minimum: 0
           maximum: 4
+          description: "`0` head, `1` neck, `2` left hand, `3` right hand, `4` body."
         angle:
           type: number
           minimum: 0
           maximum: 180
+          description: Degrees. On an assembled robot the firmware clamps to the saved min and max.
       additionalProperties: false
 
     ServoTestResult:
@@ -1656,6 +2256,7 @@ components:
           type: integer
           minimum: 0
           maximum: 100
+          description: Percent. 0 turns the backlight off. On PCA9633 this scales the stored base color.
       additionalProperties: false
 
     LcdColor:
@@ -1666,12 +2267,15 @@ components:
           type: integer
           minimum: 0
           maximum: 255
+          description: Red channel.
         g:
           type: integer
           minimum: 0
           maximum: 255
+          description: Green channel.
         b:
           type: integer
           minimum: 0
           maximum: 255
+          description: Blue channel.
       additionalProperties: false

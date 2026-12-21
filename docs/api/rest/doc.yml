@@ -1,0 +1,42 @@
+# Order of docs/api/rest.md. Edit the OpenAPI contract and these fragments, then run:
+#   node scripts/docs/render-rest.js
+# `before` is emitted once ahead of the operations. `after` is appended to them.
+# A fragment must not repeat a generated `### `METHOD /path`` heading.
+intro: intro.md
+sections:
+  - operations: [getIndex]
+  - operations: [getAuth]
+  - operations: [getHealth]
+  - operations: [getSettings]
+  - operations: [postSettings]
+  - operations: [putSettingsWifi]
+  - operations: [getSettingsActions]
+  - operations: [putSettingsActions]
+  - operations: [postActionsTest]
+  - operations: [postSettingsReset]
+  - operations: [postTestAudio]
+  - operations: [postTestBell]
+  - operations: [postTestScreen]
+  - operations: [postTestMovement]
+  - operations: [postTestLed]
+  - operations: [postSetupServo]
+  - operations: [postSetupLed]
+  - operations: [postSetupAudio]
+  - operations: [postSetupOled]
+  - before: ops/lcd1602.md
+    operations: [getLcdText, postLcdText, deleteLcdText, getLcdBrightness, postLcdBrightness, getLcdColor, postLcdColor]
+  - operations: [postServosPark]
+  - operations: [postTestServo]
+  - operations: [getAnim]
+  - operations: [postAnim]
+    after: ops/post-anim.md
+  - operations: [postPlay]
+    after: ops/post-play.md
+  - operations: [postPlayNamed]
+tails:
+  - file: errors.md
+    id: errors
+  - file: behaviour.md
+    id: behaviour
+  - file: rgb.md
+    id: rgb

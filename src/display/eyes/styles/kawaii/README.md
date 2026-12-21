@@ -55,6 +55,6 @@ The ESP32-C3 has no FPU, so every float operation is a library call. Keep every 
 1. Add it to `Mood` in [`expression.h`](expression.h). Idle-family moods go before `Love`, because `isIdleMood` relies on that order.
 2. Add its name to `kMoodNames` and its preset to `expressionFor`. A `static_assert` and `-Wswitch` catch a missing name or case.
 3. Map an `EyeMode` to it in `modeMood` ([`../kawaii.cpp`](../kawaii.cpp)), or add it as an accent in the `kPersonalities` table in [`director.cpp`](director.cpp).
-4. Add a row to the kawaii table in [docs/api/rest.md](../../../../../docs/api/rest.md).
+4. Add a row to the kawaii table in [docs/api/rest/ops/post-anim.md](../../../../../docs/api/rest/ops/post-anim.md), then run `node scripts/docs/render-rest.js`.
 
 A new eye shape (`EyeKind`) needs a draw function and a `case` in `drawEye` ([`face.cpp`](face.cpp)). The animator swaps shapes behind a blink on its own.

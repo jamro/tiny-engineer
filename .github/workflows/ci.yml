@@ -80,12 +80,17 @@ jobs:
           cache-dependency-path: |
             ui/package-lock.json
             packages/tiny-engineer-cli/package-lock.json
+            scripts/docs/package-lock.json
       - name: Check OLED expression assets
         run: |
           node scripts/expressions/generate.js --check
           node scripts/expressions/test-assets.js
       - name: Check integration map copies
         run: node scripts/integrations/sync-maps.js --check
+      - name: Check REST API doc
+        run: |
+          npm ci --prefix scripts/docs
+          node scripts/docs/render-rest.js --check
       - name: Check community builds
         run: node scripts/web/check-community-builds.js
       - name: Check shop cart
