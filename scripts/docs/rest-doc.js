@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Load the REST doc model (OpenAPI operations + prose fragments) and render
-// docs/api/rest.md. A later HTML renderer should call loadRestDoc and not
-// scrape the generated markdown.
+// docs/api/rest.md. The public HTML page (web/docs/api/rest/) calls loadRestDoc
+// via rest-html.js — do not scrape the generated markdown.
 import fs from "node:fs";
 import path from "node:path";
 import { parse } from "yaml";
@@ -95,9 +95,15 @@ function loadSection(root, spec, operations, entry, index) {
   if (before) chunks.push(before.trimEnd());
   for (const operation of resolved) chunks.push(renderOperation(spec, operation).trimEnd());
   if (after) chunks.push(after.trimEnd());
+  const title = optionalString(entry.title, `${where} title`);
   return {
+    title,
     operations: ids,
-    label: ids.join(", "),
+    links: resolved.map((operation) => ({
+      id: operationAnchor(operation.method, operation.path),
+      label: `${operation.method} ${operation.path}`,
+    })),
+    label: title || ids.join(", "),
     markdown: chunks.join("\n\n") + "\n\n",
   };
 }
@@ -444,7 +450,7 @@ function loadTail(root, entry, index) {
   const markdown = readFragment(root, file);
   const heading = markdown.split("\n", 1)[0];
   if (!heading.startsWith("## ")) throw new Error(`${file}: tail must start with a ## heading`);
-  return { file, id, markdown };
+  return { file, id, title: heading.slice(3).trim(), markdown };
 }
 
 function assertCoverage(operations, sections) {
@@ -473,6 +479,20 @@ function assertCoverage(operations, sections) {
 function optionalFragment(root, value, label) {
   if (value == null) return "";
   return readFragment(root, requiredString(value, label));
+}
+
+function optionalString(value, label) {
+  if (value == null) return "";
+  return requiredString(value, label);
+}
+
+/** Match GitHub / rest-html heading ids for `### \`METHOD /path\``. */
+function operationAnchor(method, pathName) {
+  return `${method} ${pathName}`
+    .toLowerCase()
+    .trim()
+    .replace(/[\u2000-\u206F\u2E00-\u2E7F\\'!"#$%&()*+,./:;<=>?@[\]^`{|}~]/g, "")
+    .replace(/\s/g, "-");
 }
 
 function readYaml(root, rel) {

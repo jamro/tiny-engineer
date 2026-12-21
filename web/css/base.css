@@ -2525,8 +2525,122 @@ body.has-umami-bar {
   max-width: 40rem;
 }
 
-.faq-body:has(.api-groups) .faq-nav a {
+.faq-body:has(.api-groups) .faq-nav a,
+.faq-body:has(.api-rest-doc) .faq-nav a {
   width: 100%;
+}
+
+.faq-nav-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 0.95rem;
+  margin: 0;
+  padding: 0.15rem 0 0.7rem;
+  list-style: none;
+}
+
+.faq-nav-groups > li {
+  margin: 0;
+  padding: 0;
+}
+
+.faq-nav-group {
+  margin: 0 0 0.35rem;
+  padding: 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.3;
+  text-transform: uppercase;
+}
+
+.faq-nav-groups ul {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.faq-body:has(.api-rest-doc) .faq-nav a {
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+}
+
+@media (min-width: 900px) {
+  .faq-nav-groups {
+    padding-bottom: 0.25rem;
+  }
+}
+
+.api-rest-doc {
+  min-width: 0;
+}
+
+.api-rest-doc > :first-child {
+  margin-top: 0.15rem;
+}
+
+.api-rest-doc h2,
+.api-rest-doc h3 {
+  scroll-margin-top: calc(var(--header-stick) + 0.75rem);
+}
+
+.api-rest-doc h2 {
+  margin: 2rem 0 0.65rem;
+  color: var(--accent);
+  font-size: clamp(1.35rem, 2vw, 1.65rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.api-rest-doc h3 {
+  margin: 1.55rem 0 0.45rem;
+  color: var(--text);
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.api-rest-doc p,
+.api-rest-doc li {
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+.api-rest-doc p {
+  margin: 0 0 0.85rem;
+}
+
+.api-rest-doc ul,
+.api-rest-doc ol {
+  margin: 0 0 0.95rem;
+  padding-left: 1.25rem;
+}
+
+.api-rest-doc li + li {
+  margin-top: 0.35rem;
+}
+
+.api-rest-doc .code-block {
+  margin: 0.85rem 0 1rem;
+}
+
+.api-rest-doc .table-scroll {
+  margin: 0.65rem 0 1.1rem;
+}
+
+.api-rest-doc a code.mono {
+  color: inherit;
+}
+
+@media (min-width: 900px) {
+  .faq-body:has(.api-rest-doc) > .api-rest-doc > :first-child {
+    margin-top: 0.15rem;
+  }
 }
 
 .api-choices {

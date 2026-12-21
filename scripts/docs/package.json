@@ -2,9 +2,10 @@
   "name": "tiny-engineer-docs-scripts",
   "private": true,
   "type": "module",
-  "description": "Render docs/api/rest.md from the OpenAPI spec and prose fragments.",
+  "description": "Render docs/api/rest.md and web/docs/api/rest/ from the OpenAPI spec and prose fragments.",
   "license": "MIT",
   "dependencies": {
+    "marked": "^15.0.12",
     "yaml": "^2.8.0"
   }
 }

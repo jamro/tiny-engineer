@@ -87,7 +87,7 @@ jobs:
           node scripts/expressions/test-assets.js
       - name: Check integration map copies
         run: node scripts/integrations/sync-maps.js --check
-      - name: Check REST API doc
+      - name: Check REST API doc (docs/api/rest.md + web/docs/api/rest/)
         run: |
           npm ci --prefix scripts/docs
           node scripts/docs/render-rest.js --check

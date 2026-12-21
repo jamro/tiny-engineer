@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>REST API · Tiny Engineer</title>
-  <meta name="description" content="REST routes for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <meta name="description" content="REST routes for Tiny Engineer. Generated from the OpenAPI contract.">
   <!-- social-meta:start -->
   <link rel="canonical" href="https://tinyengineer.dev/docs/api/rest/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tinyengineer.dev/docs/api/rest/">
   <meta property="og:title" content="REST API · Tiny Engineer">
-  <meta property="og:description" content="REST routes for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <meta property="og:description" content="REST routes for Tiny Engineer. Generated from the OpenAPI contract.">
   <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="REST API · Tiny Engineer">
-  <meta name="twitter:description" content="REST routes for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <meta name="twitter:description" content="REST routes for Tiny Engineer. Generated from the OpenAPI contract.">
   <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
@@ -45,442 +45,1562 @@
           <a href="../websocket/">WebSocket</a>
           <a href="../serial/">USB serial</a>
         </nav>
-        <p class="lede api-lede">JSON and WAV on port 80. Each link opens that section on GitHub. <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md" target="_blank" rel="noopener noreferrer">Full reference</a>. Machine-readable contract: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/openapi.yaml" target="_blank" rel="noopener noreferrer">OpenAPI</a>.</p>
+        <p class="lede api-lede">JSON and WAV on port 80. Built from the same OpenAPI sources as the repo reference. Machine-readable contract: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/openapi.yaml" target="_blank" rel="noopener noreferrer">OpenAPI</a>.</p>
       </div>
+      <!-- rest-doc:start -->
       <div class="faq-body">
         <nav class="faq-nav" aria-label="REST sections">
-          <ul>
-            <li><a href="#panel">Panel and status</a></li>
-            <li><a href="#settings">Settings</a></li>
-            <li><a href="#tests">Hardware tests</a></li>
-            <li><a href="#setup">Setup</a></li>
-            <li><a href="#lcd">LCD 1602</a></li>
-            <li><a href="#motion">Animation and sound</a></li>
-            <li><a href="#reference">Reference</a></li>
+          <ul class="faq-nav-groups">
+          <li>
+            <p class="faq-nav-group">Panel and status</p>
+            <ul>
+              <li><a href="#get-">GET /</a></li>
+              <li><a href="#get-auth">GET /auth</a></li>
+              <li><a href="#get-health">GET /health</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Settings</p>
+            <ul>
+              <li><a href="#get-settings">GET /settings</a></li>
+              <li><a href="#post-settings">POST /settings</a></li>
+              <li><a href="#put-settingswifi">PUT /settings/wifi</a></li>
+              <li><a href="#get-settingsactions">GET /settings/actions</a></li>
+              <li><a href="#put-settingsactions">PUT /settings/actions</a></li>
+              <li><a href="#post-actionstest">POST /actions/test</a></li>
+              <li><a href="#post-settingsreset">POST /settings/reset</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Hardware tests</p>
+            <ul>
+              <li><a href="#post-testaudio">POST /test/audio</a></li>
+              <li><a href="#post-testaudiobell">POST /test/audio/bell</a></li>
+              <li><a href="#post-testscreen">POST /test/screen</a></li>
+              <li><a href="#post-testmovement">POST /test/movement</a></li>
+              <li><a href="#post-testled">POST /test/led</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Setup</p>
+            <ul>
+              <li><a href="#post-setupservo">POST /setup/servo</a></li>
+              <li><a href="#post-setupled">POST /setup/led</a></li>
+              <li><a href="#post-setupaudio">POST /setup/audio</a></li>
+              <li><a href="#post-setupoled">POST /setup/oled</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">LCD 1602</p>
+            <ul>
+              <li><a href="#get-extensionslcd1602text">GET /extensions/lcd1602/text</a></li>
+              <li><a href="#post-extensionslcd1602text">POST /extensions/lcd1602/text</a></li>
+              <li><a href="#delete-extensionslcd1602text">DELETE /extensions/lcd1602/text</a></li>
+              <li><a href="#get-extensionslcd1602brightness">GET /extensions/lcd1602/brightness</a></li>
+              <li><a href="#post-extensionslcd1602brightness">POST /extensions/lcd1602/brightness</a></li>
+              <li><a href="#get-extensionslcd1602color">GET /extensions/lcd1602/color</a></li>
+              <li><a href="#post-extensionslcd1602color">POST /extensions/lcd1602/color</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Animation and sound</p>
+            <ul>
+              <li><a href="#post-servospark">POST /servos/park</a></li>
+              <li><a href="#post-testservo">POST /test/servo</a></li>
+              <li><a href="#get-anim">GET /anim</a></li>
+              <li><a href="#post-anim">POST /anim</a></li>
+              <li><a href="#post-play">POST /play</a></li>
+              <li><a href="#post-playname">POST /play/{name}</a></li>
+            </ul>
+          </li>
+          <li>
+            <p class="faq-nav-group">Reference</p>
+            <ul>
+              <li><a href="#errors">Errors</a></li>
+              <li><a href="#behaviour">Behaviour</a></li>
+              <li><a href="#rgb-led">RGB LED</a></li>
+            </ul>
+          </li>
           </ul>
         </nav>
-        <div class="api-groups">
-          <section class="api-group" aria-labelledby="panel">
-            <h2 class="api-subhead" id="panel">Panel and status</h2>
-            <ul class="api-links">
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /</code></span>
-                    <span class="api-link-desc">HTML endpoint index. Always public.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-auth" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /auth</code></span>
-                    <span class="api-link-desc">Whether a token is required. Does not reveal it.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-health" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /health</code></span>
-                    <span class="api-link-desc">Health.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          <section class="api-group" aria-labelledby="settings">
-            <h2 class="api-subhead" id="settings">Settings</h2>
-            <ul class="api-links">
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-settings" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /settings</code></span>
-                    <span class="api-link-desc">Read saved settings.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-settings" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /settings</code></span>
-                    <span class="api-link-desc">Update one or more settings.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#put-settingswifi" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">PUT /settings/wifi</code></span>
-                    <span class="api-link-desc">Replace saved Wi-Fi networks.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-settingsactions" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /settings/actions</code></span>
-                    <span class="api-link-desc">List on-device Actions.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#put-settingsactions" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">PUT /settings/actions</code></span>
-                    <span class="api-link-desc">Replace the Actions list.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-actionstest" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /actions/test</code></span>
-                    <span class="api-link-desc">Run Actions for an event type.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-settingsreset" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /settings/reset</code></span>
-                    <span class="api-link-desc">Factory reset.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          <section class="api-group" aria-labelledby="tests">
-            <h2 class="api-subhead" id="tests">Hardware tests</h2>
-            <ul class="api-links">
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testaudio" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /test/audio</code></span>
-                    <span class="api-link-desc">Play test tones.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testaudiobell" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /test/audio/bell</code></span>
-                    <span class="api-link-desc">Play the bell clip.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testscreen" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /test/screen</code></span>
-                    <span class="api-link-desc">OLED demo.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testmovement" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /test/movement</code></span>
-                    <span class="api-link-desc">Move all five servos through the saved range.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testled" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /test/led</code></span>
-                    <span class="api-link-desc">Cycle the onboard RGB LED.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testservo" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /test/servo</code></span>
-                    <span class="api-link-desc">Move one servo to an angle.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          <section class="api-group" aria-labelledby="setup">
-            <h2 class="api-subhead" id="setup">Setup</h2>
-            <ul class="api-links">
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-setupservo" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /setup/servo</code></span>
-                    <span class="api-link-desc">Move a servo in the setup AP.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-setupled" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /setup/led</code></span>
-                    <span class="api-link-desc">Hold the LED for a setup preview.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-setupaudio" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /setup/audio</code></span>
-                    <span class="api-link-desc">Play the welcome clip in the setup AP.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-setupoled" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /setup/oled</code></span>
-                    <span class="api-link-desc">Preview OLED rotation.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-servospark" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /servos/park</code></span>
-                    <span class="api-link-desc">Park servos and hold PWM.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          <section class="api-group" aria-labelledby="lcd">
-            <h2 class="api-subhead" id="lcd">LCD 1602</h2>
-            <ul class="api-links">
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#lcd-1602-extension-extensionslcd1602" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">LCD 1602 extension</span>
-                    <span class="api-link-desc">Text, brightness, and color. Off until the extension is enabled.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-extensionslcd1602text" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /extensions/lcd1602/text</code></span>
-                    <span class="api-link-desc">Read logical LCD lines.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-extensionslcd1602text" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /extensions/lcd1602/text</code></span>
-                    <span class="api-link-desc">Set one or both LCD lines.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#delete-extensionslcd1602text" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">DELETE /extensions/lcd1602/text</code></span>
-                    <span class="api-link-desc">Clear both LCD lines.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-extensionslcd1602brightness" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /extensions/lcd1602/brightness</code></span>
-                    <span class="api-link-desc">Read backlight brightness.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-extensionslcd1602brightness" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /extensions/lcd1602/brightness</code></span>
-                    <span class="api-link-desc">Set backlight brightness.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-extensionslcd1602color" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /extensions/lcd1602/color</code></span>
-                    <span class="api-link-desc">Read the base backlight color.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-extensionslcd1602color" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /extensions/lcd1602/color</code></span>
-                    <span class="api-link-desc">Set the base backlight color.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          <section class="api-group" aria-labelledby="motion">
-            <h2 class="api-subhead" id="motion">Animation and sound</h2>
-            <ul class="api-links">
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-anim" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">GET /anim</code></span>
-                    <span class="api-link-desc">Current animation name.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-anim" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /anim</code></span>
-                    <span class="api-link-desc">Request an animation.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#kaomoji-eyes" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">Kaomoji eyes</span>
-                    <span class="api-link-desc">Looping faces when the eye style is kaomoji.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#cover-eyes" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">Cover eyes</span>
-                    <span class="api-link-desc">Solid rectangles. Only the height changes.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#dots-eyes" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">Dots eyes</span>
-                    <span class="api-link-desc">Circles that scale with the blink.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#evil-eyes" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">Evil eyes</span>
-                    <span class="api-link-desc">One solid silhouette per eye, with a scowl.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#kawaii-eyes" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">Kawaii eyes</span>
-                    <span class="api-link-desc">Round eyes, a mouth, and a mood per animation.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-play" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /play</code></span>
-                    <span class="api-link-desc">Stream a WAV while the robot talks.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#voice-cues" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">Voice cues</span>
-                    <span class="api-link-desc">Timed moves, looks, and poses carried inside the WAV.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-playname" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title"><code class="mono">POST /play/{name}</code></span>
-                    <span class="api-link-desc">Stream a WAV while a named pose runs.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-            </ul>
-          </section>
-
-          <section class="api-group" aria-labelledby="reference">
-            <h2 class="api-subhead" id="reference">Reference</h2>
-            <ul class="api-links">
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#errors" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">Errors</span>
-                    <span class="api-link-desc">Status codes and JSON bodies.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#behaviour" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">Behaviour</span>
-                    <span class="api-link-desc">Blocking tests, animation hold, and one request at a time.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-              <li>
-                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#rgb-led" target="_blank" rel="noopener noreferrer">
-                  <span>
-                    <span class="api-link-title">RGB LED</span>
-                    <span class="api-link-desc">Onboard LED color for each animation.</span>
-                  </span>
-                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
-                </a>
-              </li>
-            </ul>
-          </section>
-        </div>
+        <article class="api-rest-doc">
+          <p>Part of the <a href="../">API index</a>.</p>
+          <p>JSON HTTP server on the ESP32-C3. Source: <a href="https://github.com/jamro/tiny-engineer/tree/main/src/http/" target="_blank" rel="noopener noreferrer"><code class="mono">src/http/</code></a>. Every route and its access rule is listed in <a href="https://github.com/jamro/tiny-engineer/blob/main/src/http/routes.cpp" target="_blank" rel="noopener noreferrer"><code class="mono">src/http/routes.cpp</code></a>.</p>
+          <p>Listens on <strong>port 80</strong> after STA Wi-Fi connects, or during setup AP mode at <code class="mono">http://192.168.4.1/</code>. Base URL is the board IP (OLED / serial) or <code class="mono">http://tiny-engineer.local</code> (mDNS, 2.4 GHz only).</p>
+          <p>Outbound events (device → host) use a separate WebSocket on <strong>port 81</strong> at path <code class="mono">/events</code> while this HTTP server is running, and the same JSON on USB serial as <code class="mono">Evt</code> frames. Microphone PCM uses the same port at <code class="mono">/mic</code>. A host streams speaker PCM on <code class="mono">/play</code>. See <a href="../websocket/#outbound-events">Outbound events</a>.</p>
+          <p>Optional auth: when an <code class="mono">access_token</code> is configured in settings, all JSON API routes require <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Empty token (default) means no auth. <code class="mono">GET /auth</code> is always public and reports whether auth is required. Missing/wrong token → <strong>401</strong> <code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;unauthorized&quot;}</code>. HTML panel routes stay public (the UI prompts for the token). Replies are <code class="mono">Content-Type: application/json</code>. Routes that take parameters (except <code class="mono">POST /anim</code> and <code class="mono">/play</code>) read a JSON object body sent with <code class="mono">Content-Type: application/json</code>; query parameters or form fields on those routes → <strong>400</strong> <code class="mono">send a JSON body with Content-Type: application/json</code>, and a body that is not a JSON object → <strong>400</strong> <code class="mono">body must be a JSON object</code>. CORS: requests with an <code class="mono">Origin</code> header get <code class="mono">Access-Control-Allow-Origin: *</code>, <code class="mono">Access-Control-Allow-Headers: Authorization, Content-Type</code> and <code class="mono">Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS</code>; a preflight <code class="mono">OPTIONS</code> gets <strong>200</strong>.</p>
+          <p>When the robot is not yet provisioned (no connection mode chosen), control APIs (<code class="mono">/anim</code>, <code class="mono">/test/*</code>, <code class="mono">/play</code>) return <strong>503</strong> <code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;not provisioned&quot;}</code>. Setup routes (<code class="mono">/</code>, <code class="mono">/config</code>, <code class="mono">/auth</code>, <code class="mono">/health</code>, <code class="mono">/settings</code>, <code class="mono">/setup/servo</code>, <code class="mono">/setup/led</code>, <code class="mono">/setup/audio</code>, <code class="mono">/setup/oled</code>, <code class="mono">/servos/park</code>) stay available on the setup AP. Connection mode is <code class="mono">wifi</code> or <code class="mono">usb</code> (<code class="mono">link_mode</code> in settings/auth/health). USB-only mode disables Wi‑Fi station and the HTTP API after reboot; control then uses the USB serial protocol (<a href="../serial/">serial.md</a>).</p>
+          <p>If boot WiFi credentials are missing, the device opens setup AP mode (<code class="mono">TinyEngineer-XXXX</code>) and serves a five-step setup wizard at <code class="mono">/config</code> (servo hub: guided calibration including a final &quot;face me&quot; pose, or skip / assembly centering — skip skips face me too — then OLED orientation, RGB LED, speaker test, then connection). If saved credentials fail, it reopens setup AP mode. The setup AP acts as a captive portal: DHCP sends the portal URL (option 114) and DNS answers every name with the AP IP, so a phone that joins the network opens the wizard on its own. Hardware tests: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/testing.md" target="_blank" rel="noopener noreferrer"><code class="mono">docs/hardware/testing.md</code></a>. How to wire this API into AI tools: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer"><code class="mono">integration.md</code></a>.</p>
+          <p>Firmware answers mDNS A and AAAA (IPv6 link-local) so macOS does not wait 2–3s on a missing AAAA. If a client still pauses on the hostname, force IPv4 (<code class="mono">curl -4</code>). The IP on the OLED skips DNS entirely.</p>
+          <h2 id="endpoints">Endpoints</h2>
+          <h3 id="get-"><code class="mono">GET /</code></h3>
+          <p>HTML endpoint index.</p>
+          <p>Lists routes and supported parameters for <code class="mono">/anim</code>, <code class="mono">/settings</code>, <code class="mono">/test/servo</code>,
+          <code class="mono">/setup/servo</code>, <code class="mono">/setup/led</code>, <code class="mono">/setup/audio</code>, <code class="mono">/setup/oled</code>, and <code class="mono">/servos/park</code>.
+          Always public. No hardware side effects. Returns <code class="mono">text/html; charset=utf-8</code>, gzip-encoded.
+          The page is built from <a href="https://github.com/jamro/tiny-engineer/tree/main/ui/" target="_blank" rel="noopener noreferrer"><code class="mono">ui/</code></a> with Vite and embedded in the firmware.</p>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/</code></pre>
+          <h3 id="get-auth"><code class="mono">GET /auth</code></h3>
+          <p>Whether API auth is required. Always public. Does not reveal the token. No hardware side effects.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td>Always <code class="mono">true</code> on this route.</td></tr>
+          <tr><td><code class="mono">version</code></td><td>Firmware version, same string as GET <code class="mono">/health</code>.</td></tr>
+          <tr><td><code class="mono">required</code></td><td><code class="mono">true</code> when a non-empty access token is configured.</td></tr>
+          <tr><td><code class="mono">wifi_configured</code></td><td><code class="mono">true</code> when Wi-Fi credentials are saved in NVS.</td></tr>
+          <tr><td><code class="mono">link_mode</code></td><td>Empty (<code class="mono">&quot;&quot;</code>) until a connection mode is chosen, then <code class="mono">wifi</code> or <code class="mono">usb</code>.</td></tr>
+          <tr><td><code class="mono">provisioning</code></td><td><code class="mono">true</code> when the setup AP is active.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/auth</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;version&quot;: &quot;v0.3.0&quot;,
+            &quot;required&quot;: false,
+            &quot;wifi_configured&quot;: true,
+            &quot;link_mode&quot;: &quot;wifi&quot;,
+            &quot;provisioning&quot;: false
+          }</code></pre>
+          <h3 id="get-health"><code class="mono">GET /health</code></h3>
+          <p>Health.</p>
+          <p>Uses live <code class="mono">WiFi.status()</code>, not the boot-time flag. Requires Bearer when an access
+          token is saved. No hardware side effects. <code class="mono">i2c.pca9685.ok</code> is the servo driver:
+          reachable, holding its setup, and its last write succeeded. It goes false at the first
+          failed servo write. <code class="mono">i2c.oled.ok</code> matches <code class="mono">oled</code> and stays false, with zero counts, when
+          the robot booted without a display.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td>Always <code class="mono">true</code> on this route.</td></tr>
+          <tr><td><code class="mono">version</code></td><td>Firmware build from <code class="mono">git describe</code> at compile time (<code class="mono">v0.1.0</code> on a tag, <code class="mono">v0.1.0-&lt;n&gt;-g&lt;sha&gt;[-dirty]</code> for a dev build, or <code class="mono">unknown</code>).</td></tr>
+          <tr><td><code class="mono">uptime_ms</code></td><td><code class="mono">millis()</code> since boot.</td></tr>
+          <tr><td><code class="mono">free_heap</code></td><td>Bytes available for allocation (<code class="mono">ESP.getFreeHeap()</code>).</td></tr>
+          <tr><td><code class="mono">heap_size</code></td><td>Total heap bytes (<code class="mono">ESP.getHeapSize()</code>).</td></tr>
+          <tr><td><code class="mono">cpu_temp_c</code></td><td>On-die temperature in °C, not ambient. Null when the sensor is unavailable.</td></tr>
+          <tr><td><code class="mono">wifi.connected</code></td><td><code class="mono">WiFi.status() == WL_CONNECTED</code>.</td></tr>
+          <tr><td><code class="mono">wifi.ip</code></td><td>STA IPv4, or empty when down.</td></tr>
+          <tr><td><code class="mono">wifi.rssi</code></td><td>dBm, or 0 when down.</td></tr>
+          <tr><td><code class="mono">wifi.hostname</code></td><td>mDNS name from settings (<code class="mono">{hostname}.local</code>).</td></tr>
+          <tr><td><code class="mono">wifi_configured</code></td><td><code class="mono">true</code> when Wi-Fi credentials are saved in NVS.</td></tr>
+          <tr><td><code class="mono">provisioning</code></td><td><code class="mono">true</code> when setup AP mode is active.</td></tr>
+          <tr><td><code class="mono">setup_ap_ssid</code></td><td>Setup AP SSID when <code class="mono">provisioning</code> is true, otherwise empty.</td></tr>
+          <tr><td><code class="mono">setup_ap_ip</code></td><td>Setup AP IP when <code class="mono">provisioning</code> is true, usually <code class="mono">192.168.4.1</code>, otherwise empty.</td></tr>
+          <tr><td><code class="mono">oled</code></td><td>SSD1306 probed and initialized. False while an I2C fault keeps the display unreachable.</td></tr>
+          <tr><td><code class="mono">i2c.ok</code></td><td>False while either chip on the shared I2C bus cannot be used. The firmware checks each every 500 ms and brings a faulted chip back with a growing delay (1 s up to 30 s).</td></tr>
+          <tr><td><code class="mono">i2c.pca9685.ok</code></td><td>Chip is usable. A bus fault that takes both chips down counts on each.</td></tr>
+          <tr><td><code class="mono">i2c.pca9685.faults</code></td><td>Faults on this chip since boot.</td></tr>
+          <tr><td><code class="mono">i2c.pca9685.recoveries</code></td><td>Faults on this chip the firmware recovered from since boot.</td></tr>
+          <tr><td><code class="mono">i2c.pca9685.last_fault_ms</code></td><td><code class="mono">uptime_ms</code> at the latest fault, or 0 when there has been none.</td></tr>
+          <tr><td><code class="mono">i2c.oled.ok</code></td><td>Chip is usable. A bus fault that takes both chips down counts on each.</td></tr>
+          <tr><td><code class="mono">i2c.oled.faults</code></td><td>Faults on this chip since boot.</td></tr>
+          <tr><td><code class="mono">i2c.oled.recoveries</code></td><td>Faults on this chip the firmware recovered from since boot.</td></tr>
+          <tr><td><code class="mono">i2c.oled.last_fault_ms</code></td><td><code class="mono">uptime_ms</code> at the latest fault, or 0 when there has been none.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/health
+          # Access token is saved
+          curl http://tiny-engineer.local/health -H &quot;Authorization: Bearer YOUR_TOKEN&quot;</code></pre>
+          <p>Joined Wi-Fi.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;version&quot;: &quot;v0.1.0-82-g7c79b83&quot;,
+            &quot;uptime_ms&quot;: 12345,
+            &quot;free_heap&quot;: 120000,
+            &quot;heap_size&quot;: 320000,
+            &quot;cpu_temp_c&quot;: 41.2,
+            &quot;wifi&quot;: {
+              &quot;connected&quot;: true,
+              &quot;ip&quot;: &quot;192.168.1.10&quot;,
+              &quot;rssi&quot;: -42,
+              &quot;hostname&quot;: &quot;tiny-engineer.local&quot;
+            },
+            &quot;wifi_configured&quot;: true,
+            &quot;provisioning&quot;: false,
+            &quot;setup_ap_ssid&quot;: &quot;&quot;,
+            &quot;setup_ap_ip&quot;: &quot;&quot;,
+            &quot;oled&quot;: true,
+            &quot;i2c&quot;: {
+              &quot;ok&quot;: true,
+              &quot;pca9685&quot;: {
+                &quot;ok&quot;: true,
+                &quot;faults&quot;: 0,
+                &quot;recoveries&quot;: 0,
+                &quot;last_fault_ms&quot;: 0
+              },
+              &quot;oled&quot;: {
+                &quot;ok&quot;: true,
+                &quot;faults&quot;: 0,
+                &quot;recoveries&quot;: 0,
+                &quot;last_fault_ms&quot;: 0
+              }
+            }
+          }</code></pre>
+          <p>Setup access point.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;version&quot;: &quot;v0.1.0-82-g7c79b83&quot;,
+            &quot;uptime_ms&quot;: 8000,
+            &quot;free_heap&quot;: 140000,
+            &quot;heap_size&quot;: 320000,
+            &quot;cpu_temp_c&quot;: 39.5,
+            &quot;wifi&quot;: {
+              &quot;connected&quot;: false,
+              &quot;ip&quot;: &quot;&quot;,
+              &quot;rssi&quot;: 0,
+              &quot;hostname&quot;: &quot;tiny-engineer.local&quot;
+            },
+            &quot;wifi_configured&quot;: false,
+            &quot;provisioning&quot;: true,
+            &quot;setup_ap_ssid&quot;: &quot;TinyEngineer-A1B2&quot;,
+            &quot;setup_ap_ip&quot;: &quot;192.168.4.1&quot;,
+            &quot;oled&quot;: true,
+            &quot;i2c&quot;: {
+              &quot;ok&quot;: true,
+              &quot;pca9685&quot;: {
+                &quot;ok&quot;: true,
+                &quot;faults&quot;: 0,
+                &quot;recoveries&quot;: 0,
+                &quot;last_fault_ms&quot;: 0
+              },
+              &quot;oled&quot;: {
+                &quot;ok&quot;: true,
+                &quot;faults&quot;: 0,
+                &quot;recoveries&quot;: 0,
+                &quot;last_fault_ms&quot;: 0
+              }
+            }
+          }</code></pre>
+          <h3 id="get-settings"><code class="mono">GET /settings</code></h3>
+          <p>Read saved settings.</p>
+          <p>Persistent settings from NVS. Passwords and the access token are never returned.
+          No hardware side effects. Developer guide for adding a setting: <code class="mono">docs/settings.md</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">sleep_timeout</code></td><td>Minutes of <code class="mono">none</code> before the OLED blanks. Default 10. Any other animation keeps the robot awake and restarts this clock when it returns to <code class="mono">none</code>. Other routes do not change it.</td></tr>
+          <tr><td><code class="mono">hostname</code></td><td>DHCP and mDNS label without <code class="mono">.local</code>. Letters, digits, and hyphens, not at either end. Default <code class="mono">tiny-engineer</code>.</td></tr>
+          <tr><td><code class="mono">volume</code></td><td>Speaker gain percent for tones and WAV playback. Default 70.</td></tr>
+          <tr><td><code class="mono">welcome</code></td><td>Play the welcome animation on boot when Wi-Fi connects. Default true. Also enables head and neck motion during <code class="mono">sleep_inertia</code> loading.</td></tr>
+          <tr><td><code class="mono">serial_log</code></td><td>USB serial debug logging. Default false. When off, diagnostic <code class="mono">Serial</code> output is suppressed.</td></tr>
+          <tr><td><code class="mono">push_button</code></td><td>Extension-port push-button reader. Default false. When on, publishes <code class="mono">button.down</code>, <code class="mono">button.up</code>, <code class="mono">button.click</code>, <code class="mono">button.double_click</code>, and <code class="mono">button.long_click</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">push_button_pin</code></td><td>Push-button GPIO. Default 20. Persists when <code class="mono">push_button</code> is off. Applies immediately when the extension is on.</td></tr>
+          <tr><td><code class="mono">mic</code></td><td>Extension-port I2S microphone. Default false. A push-to-talk press publishes <code class="mono">mic.down</code> and <code class="mono">mic.up</code> and streams PCM. The speaker is silent for the hold. Applies immediately.</td></tr>
+          <tr><td><code class="mono">mic_data_pin</code></td><td>Microphone data GPIO. Default 6. Must differ from <code class="mono">mic_ptt_pin</code>. Applies immediately when <code class="mono">mic</code> is on.</td></tr>
+          <tr><td><code class="mono">mic_ptt_pin</code></td><td>Push-to-talk GPIO. Default 7. Must differ from <code class="mono">mic_data_pin</code>. Applies immediately when <code class="mono">mic</code> is on.</td></tr>
+          <tr><td><code class="mono">lcd1602</code></td><td>Waveshare LCD1602 I2C extension. Default false. When on, serves <code class="mono">/extensions/lcd1602/…</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">lcd1602_backlight_sleep</code></td><td>Follow sleep. Default true. Dims the backlight on sleep and lights it to 100 on wake. When false, sleep and wake leave brightness alone. Enabling the extension or booting turns the backlight on even when the last brightness is 0.</td></tr>
+          <tr><td><code class="mono">lcd1602_welcome_hello</code></td><td>Show centered HELLO / HUMAN during every <code class="mono">welcome</code> animation. Default false. Text or clear during the overlay is queued and the last write wins. <code class="mono">GET</code> returns that queue or the lines from before the overlay, not HELLO.</td></tr>
+          <tr><td><code class="mono">lcd1602_boot</code></td><td>Boot content <code class="mono">none</code>, <code class="mono">last</code>, or <code class="mono">config</code>. Default <code class="mono">none</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">lcd1602_line1</code></td><td>Configured boot line 1 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Max 64 bytes, no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">lcd1602_line2</code></td><td>Configured boot line 2 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Max 64 bytes, no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">continuous_timeout</code></td><td>Minutes a continuous animation may run before the firmware switches to <code class="mono">attention</code>, then idle. Default 5.</td></tr>
+          <tr><td><code class="mono">loading</code></td><td>Boot loading screen. <code class="mono">progress</code> shows a bar and a large IP for 3 s. <code class="mono">sleep_inertia</code> wakes the eyes. Default <code class="mono">progress</code>. Applies on the next reboot.</td></tr>
+          <tr><td><code class="mono">eyes_style</code></td><td>OLED eyes. <code class="mono">classic</code> rounded eyes, <code class="mono">kaomoji</code> faces, <code class="mono">cover</code> full-half bars, <code class="mono">dots</code> 12×12 circles, <code class="mono">kawaii</code> round eyes with a talking mouth, or <code class="mono">evil</code> scowling silhouettes. Default <code class="mono">classic</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">access_token_set</code></td><td><code class="mono">true</code> when a non-empty access token is stored. The secret is never returned.</td></tr>
+          <tr><td><code class="mono">link_mode</code></td><td>Empty (<code class="mono">&quot;&quot;</code>) until a connection mode is chosen, then <code class="mono">wifi</code> or <code class="mono">usb</code>.</td></tr>
+          <tr><td><code class="mono">wifi_configured</code></td><td><code class="mono">true</code> when at least one Wi-Fi network is saved.</td></tr>
+          <tr><td><code class="mono">servo_mins</code></td><td>Per-joint safe minimum degrees. Stock default 80, 80, 80, 80, 80.</td></tr>
+          <tr><td><code class="mono">servo_maxs</code></td><td>Per-joint safe maximum degrees. Stock default 100, 100, 100, 100, 100. Each max must be greater than the matching min.</td></tr>
+          <tr><td><code class="mono">rgb_order</code></td><td>Onboard WS2812 wire-byte order. Default <code class="mono">GRB</code>. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">oled_rotate_180</code></td><td>OLED 180° rotation (<code class="mono">true</code> calls <code class="mono">setRotation(2)</code>). Default false. Setup AP only. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">face_pose</code></td><td>Optional face-me pose <code class="mono">[head, neck, body]</code> in animation units (<code class="mono">-1</code> saved min, <code class="mono">0</code> mid, <code class="mono">1</code> saved max), or <code class="mono">[]</code> when unset. When set, <code class="mono">talking</code>, <code class="mono">listening</code>, and <code class="mono">attention</code> rest around it. When unset, those animations keep their stock rests. Check the pose again after a servo calibration. Relative to the saved servo ranges. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">wifi_networks</code></td><td>Saved network names, in saved order. Passwords are never returned. At boot the robot scans and tries visible saved networks strongest first. Hidden SSIDs are not in a scan, so they follow, in this order. Change the list with PUT <code class="mono">/settings/wifi</code>.</td></tr>
+          <tr><td><code class="mono">reboot_required</code></td><td>True once saved <code class="mono">hostname</code>, <code class="mono">loading</code>, or Wi-Fi networks differ from the values this boot started with.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/settings</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;sleep_timeout&quot;: 10,
+            &quot;hostname&quot;: &quot;tiny-engineer&quot;,
+            &quot;volume&quot;: 70,
+            &quot;welcome&quot;: true,
+            &quot;serial_log&quot;: false,
+            &quot;push_button&quot;: false,
+            &quot;push_button_pin&quot;: 20,
+            &quot;mic&quot;: false,
+            &quot;mic_data_pin&quot;: 6,
+            &quot;mic_ptt_pin&quot;: 7,
+            &quot;lcd1602&quot;: false,
+            &quot;lcd1602_backlight_sleep&quot;: true,
+            &quot;lcd1602_welcome_hello&quot;: false,
+            &quot;lcd1602_boot&quot;: &quot;none&quot;,
+            &quot;lcd1602_line1&quot;: &quot;&quot;,
+            &quot;lcd1602_line2&quot;: &quot;&quot;,
+            &quot;continuous_timeout&quot;: 5,
+            &quot;loading&quot;: &quot;progress&quot;,
+            &quot;eyes_style&quot;: &quot;classic&quot;,
+            &quot;access_token_set&quot;: false,
+            &quot;link_mode&quot;: &quot;wifi&quot;,
+            &quot;wifi_configured&quot;: true,
+            &quot;servo_mins&quot;: [
+              80,
+              80,
+              80,
+              80,
+              80
+            ],
+            &quot;servo_maxs&quot;: [
+              100,
+              100,
+              100,
+              100,
+              100
+            ],
+            &quot;rgb_order&quot;: &quot;GRB&quot;,
+            &quot;oled_rotate_180&quot;: false,
+            &quot;face_pose&quot;: [],
+            &quot;wifi_networks&quot;: [
+              &quot;MyNetwork&quot;,
+              &quot;Office&quot;
+            ]
+          }</code></pre>
+          <h3 id="post-settings"><code class="mono">POST /settings</code></h3>
+          <p>Update one or more settings.</p>
+          <p>Omitted fields keep their saved value. An empty object is <strong>400</strong> <code class="mono">send at least one setting</code>.
+          An unknown field is <strong>400</strong> <code class="mono">unknown field &lt;field&gt;</code>. A wrong type or range is <strong>400</strong>
+          <code class="mono">invalid &lt;field&gt;</code>. Servo ranges must be sent together. Enabling extensions that share a GPIO
+          is <strong>400</strong> <code class="mono">pin conflict on GP…</code> and nothing is saved. Outside setup AP, servo ranges,
+          <code class="mono">rgb_order</code>, and <code class="mono">oled_rotate_180</code> are rejected. Any 400 saves nothing.
+          <code class="mono">hostname</code>, <code class="mono">loading</code>, and the Wi-Fi list apply on the next reboot (<code class="mono">reboot_required</code>).
+          <code class="mono">sleep_timeout</code>, <code class="mono">volume</code>, <code class="mono">welcome</code>, <code class="mono">serial_log</code>, the extension switches and pins,
+          <code class="mono">continuous_timeout</code>, <code class="mono">eyes_style</code>, <code class="mono">access_token</code>, and <code class="mono">face_pose</code> apply immediately
+          (<code class="mono">face_pose</code> from the next <code class="mono">talking</code>, <code class="mono">listening</code>, or <code class="mono">attention</code>). Servo ranges,
+          <code class="mono">rgb_order</code>, and <code class="mono">oled_rotate_180</code> are setup-AP only and apply immediately there.
+          Wi-Fi networks use PUT <code class="mono">/settings/wifi</code>. Actions use PUT <code class="mono">/settings/actions</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">sleep_timeout</code></td><td>integer</td><td>1–1440</td></tr>
+          <tr><td><code class="mono">hostname</code></td><td>string</td><td>1–31 characters. DHCP and mDNS label without <code class="mono">.local</code>. Letters, digits, and hyphens, not at either end. Default <code class="mono">tiny-engineer</code>.</td></tr>
+          <tr><td><code class="mono">volume</code></td><td>integer</td><td>0–100</td></tr>
+          <tr><td><code class="mono">welcome</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code class="mono">serial_log</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code class="mono">push_button</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code class="mono">push_button_pin</code></td><td>integer</td><td><code class="mono">6</code>, <code class="mono">7</code>, <code class="mono">20</code>, <code class="mono">21</code>. GPIO on the Extension port.</td></tr>
+          <tr><td><code class="mono">mic</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code class="mono">mic_data_pin</code></td><td>integer</td><td><code class="mono">6</code>, <code class="mono">7</code>, <code class="mono">20</code>, <code class="mono">21</code>. GPIO on the Extension port.</td></tr>
+          <tr><td><code class="mono">mic_ptt_pin</code></td><td>integer</td><td><code class="mono">6</code>, <code class="mono">7</code>, <code class="mono">20</code>, <code class="mono">21</code>. GPIO on the Extension port.</td></tr>
+          <tr><td><code class="mono">lcd1602</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code class="mono">lcd1602_backlight_sleep</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code class="mono">lcd1602_welcome_hello</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code class="mono">lcd1602_boot</code></td><td>string</td><td><code class="mono">none</code>, <code class="mono">last</code>, <code class="mono">config</code></td></tr>
+          <tr><td><code class="mono">lcd1602_line1</code></td><td>string</td><td>0–64 characters</td></tr>
+          <tr><td><code class="mono">lcd1602_line2</code></td><td>string</td><td>0–64 characters</td></tr>
+          <tr><td><code class="mono">continuous_timeout</code></td><td>integer</td><td>1–1440</td></tr>
+          <tr><td><code class="mono">loading</code></td><td>string</td><td><code class="mono">progress</code>, <code class="mono">sleep_inertia</code></td></tr>
+          <tr><td><code class="mono">eyes_style</code></td><td>string</td><td><code class="mono">classic</code>, <code class="mono">kaomoji</code>, <code class="mono">cover</code>, <code class="mono">dots</code>, <code class="mono">kawaii</code>, <code class="mono">evil</code></td></tr>
+          <tr><td><code class="mono">access_token</code></td><td>string</td><td>0–64 characters. Printable ASCII, no space at either end. Empty string clears the token and does not disconnect WebSocket <code class="mono">/events</code> subscribers. Setting or rotating a non-empty token disconnects them. They reconnect with the new token.</td></tr>
+          <tr><td><code class="mono">link_mode</code></td><td>string</td><td><code class="mono">wifi</code>, <code class="mono">usb</code>. <code class="mono">usb</code> selects USB-only on the setup Connection step. Wi-Fi mode is usually set by PUT <code class="mono">/settings/wifi</code>.</td></tr>
+          <tr><td><code class="mono">servo_mins</code></td><td>array</td><td>5–5 items. 0–180. <code class="mono">[head, neck, left, right, body]</code></td></tr>
+          <tr><td><code class="mono">servo_maxs</code></td><td>array</td><td>5–5 items. 0–180. <code class="mono">[head, neck, left, right, body]</code></td></tr>
+          <tr><td><code class="mono">rgb_order</code></td><td>string</td><td><code class="mono">RGB</code>, <code class="mono">RBG</code>, <code class="mono">GRB</code>, <code class="mono">GBR</code>, <code class="mono">BRG</code>, <code class="mono">BGR</code></td></tr>
+          <tr><td><code class="mono">oled_rotate_180</code></td><td>boolean</td><td></td></tr>
+          <tr><td><code class="mono">face_pose</code></td><td>array</td><td>Optional face-me pose <code class="mono">[head, neck, body]</code> in animation units (<code class="mono">-1</code> saved min, <code class="mono">0</code> mid, <code class="mono">1</code> saved max), or <code class="mono">[]</code> when unset. When set, <code class="mono">talking</code>, <code class="mono">listening</code>, and <code class="mono">attention</code> rest around it. When unset, those animations keep their stock rests. Check the pose again after a servo calibration. Relative to the saved servo ranges. Survives factory reset.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">sleep_timeout</code></td><td>Minutes of <code class="mono">none</code> before the OLED blanks. Default 10. Any other animation keeps the robot awake and restarts this clock when it returns to <code class="mono">none</code>. Other routes do not change it.</td></tr>
+          <tr><td><code class="mono">hostname</code></td><td>DHCP and mDNS label without <code class="mono">.local</code>. Letters, digits, and hyphens, not at either end. Default <code class="mono">tiny-engineer</code>.</td></tr>
+          <tr><td><code class="mono">volume</code></td><td>Speaker gain percent for tones and WAV playback. Default 70.</td></tr>
+          <tr><td><code class="mono">welcome</code></td><td>Play the welcome animation on boot when Wi-Fi connects. Default true. Also enables head and neck motion during <code class="mono">sleep_inertia</code> loading.</td></tr>
+          <tr><td><code class="mono">serial_log</code></td><td>USB serial debug logging. Default false. When off, diagnostic <code class="mono">Serial</code> output is suppressed.</td></tr>
+          <tr><td><code class="mono">push_button</code></td><td>Extension-port push-button reader. Default false. When on, publishes <code class="mono">button.down</code>, <code class="mono">button.up</code>, <code class="mono">button.click</code>, <code class="mono">button.double_click</code>, and <code class="mono">button.long_click</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">push_button_pin</code></td><td>Push-button GPIO. Default 20. Persists when <code class="mono">push_button</code> is off. Applies immediately when the extension is on.</td></tr>
+          <tr><td><code class="mono">mic</code></td><td>Extension-port I2S microphone. Default false. A push-to-talk press publishes <code class="mono">mic.down</code> and <code class="mono">mic.up</code> and streams PCM. The speaker is silent for the hold. Applies immediately.</td></tr>
+          <tr><td><code class="mono">mic_data_pin</code></td><td>Microphone data GPIO. Default 6. Must differ from <code class="mono">mic_ptt_pin</code>. Applies immediately when <code class="mono">mic</code> is on.</td></tr>
+          <tr><td><code class="mono">mic_ptt_pin</code></td><td>Push-to-talk GPIO. Default 7. Must differ from <code class="mono">mic_data_pin</code>. Applies immediately when <code class="mono">mic</code> is on.</td></tr>
+          <tr><td><code class="mono">lcd1602</code></td><td>Waveshare LCD1602 I2C extension. Default false. When on, serves <code class="mono">/extensions/lcd1602/…</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">lcd1602_backlight_sleep</code></td><td>Follow sleep. Default true. Dims the backlight on sleep and lights it to 100 on wake. When false, sleep and wake leave brightness alone. Enabling the extension or booting turns the backlight on even when the last brightness is 0.</td></tr>
+          <tr><td><code class="mono">lcd1602_welcome_hello</code></td><td>Show centered HELLO / HUMAN during every <code class="mono">welcome</code> animation. Default false. Text or clear during the overlay is queued and the last write wins. <code class="mono">GET</code> returns that queue or the lines from before the overlay, not HELLO.</td></tr>
+          <tr><td><code class="mono">lcd1602_boot</code></td><td>Boot content <code class="mono">none</code>, <code class="mono">last</code>, or <code class="mono">config</code>. Default <code class="mono">none</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">lcd1602_line1</code></td><td>Configured boot line 1 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Max 64 bytes, no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">lcd1602_line2</code></td><td>Configured boot line 2 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Max 64 bytes, no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">continuous_timeout</code></td><td>Minutes a continuous animation may run before the firmware switches to <code class="mono">attention</code>, then idle. Default 5.</td></tr>
+          <tr><td><code class="mono">loading</code></td><td>Boot loading screen. <code class="mono">progress</code> shows a bar and a large IP for 3 s. <code class="mono">sleep_inertia</code> wakes the eyes. Default <code class="mono">progress</code>. Applies on the next reboot.</td></tr>
+          <tr><td><code class="mono">eyes_style</code></td><td>OLED eyes. <code class="mono">classic</code> rounded eyes, <code class="mono">kaomoji</code> faces, <code class="mono">cover</code> full-half bars, <code class="mono">dots</code> 12×12 circles, <code class="mono">kawaii</code> round eyes with a talking mouth, or <code class="mono">evil</code> scowling silhouettes. Default <code class="mono">classic</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">access_token_set</code></td><td><code class="mono">true</code> when a non-empty access token is stored. The secret is never returned.</td></tr>
+          <tr><td><code class="mono">link_mode</code></td><td>Empty (<code class="mono">&quot;&quot;</code>) until a connection mode is chosen, then <code class="mono">wifi</code> or <code class="mono">usb</code>.</td></tr>
+          <tr><td><code class="mono">wifi_configured</code></td><td><code class="mono">true</code> when at least one Wi-Fi network is saved.</td></tr>
+          <tr><td><code class="mono">servo_mins</code></td><td>Per-joint safe minimum degrees. Stock default 80, 80, 80, 80, 80.</td></tr>
+          <tr><td><code class="mono">servo_maxs</code></td><td>Per-joint safe maximum degrees. Stock default 100, 100, 100, 100, 100. Each max must be greater than the matching min.</td></tr>
+          <tr><td><code class="mono">rgb_order</code></td><td>Onboard WS2812 wire-byte order. Default <code class="mono">GRB</code>. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">oled_rotate_180</code></td><td>OLED 180° rotation (<code class="mono">true</code> calls <code class="mono">setRotation(2)</code>). Default false. Setup AP only. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">face_pose</code></td><td>Optional face-me pose <code class="mono">[head, neck, body]</code> in animation units (<code class="mono">-1</code> saved min, <code class="mono">0</code> mid, <code class="mono">1</code> saved max), or <code class="mono">[]</code> when unset. When set, <code class="mono">talking</code>, <code class="mono">listening</code>, and <code class="mono">attention</code> rest around it. When unset, those animations keep their stock rests. Check the pose again after a servo calibration. Relative to the saved servo ranges. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">wifi_networks</code></td><td>Saved network names, in saved order. Passwords are never returned. At boot the robot scans and tries visible saved networks strongest first. Hidden SSIDs are not in a scan, so they follow, in this order. Change the list with PUT <code class="mono">/settings/wifi</code>.</td></tr>
+          <tr><td><code class="mono">reboot_required</code></td><td>True once saved <code class="mono">hostname</code>, <code class="mono">loading</code>, or Wi-Fi networks differ from the values this boot started with.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash"># Volume, welcome, and eye style
+          curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;volume&quot;:40,&quot;welcome&quot;:false,&quot;eyes_style&quot;:&quot;kaomoji&quot;}'
+          # LCD boot lines
+          curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;lcd1602&quot;:true,&quot;lcd1602_boot&quot;:&quot;config&quot;,&quot;lcd1602_line1&quot;:&quot;HELLO&quot;,&quot;lcd1602_line2&quot;:&quot;HUMAN&quot;}'
+          # Clear the access token
+          curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;access_token&quot;:&quot;&quot;}'
+          # Face pose
+          curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;face_pose&quot;:[0.15,-0.3,0.1]}'
+          # Servo ranges, RGB order, and OLED rotation on the setup AP
+          curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d '{&quot;servo_mins&quot;:[80,80,80,80,80],&quot;servo_maxs&quot;:[100,100,100,100,100],&quot;rgb_order&quot;:&quot;GRB&quot;,&quot;oled_rotate_180&quot;:true}'</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;sleep_timeout&quot;: 1,
+            &quot;hostname&quot;: &quot;desk-bot&quot;,
+            &quot;volume&quot;: 70,
+            &quot;welcome&quot;: true,
+            &quot;serial_log&quot;: false,
+            &quot;push_button&quot;: false,
+            &quot;push_button_pin&quot;: 20,
+            &quot;mic&quot;: false,
+            &quot;mic_data_pin&quot;: 6,
+            &quot;mic_ptt_pin&quot;: 7,
+            &quot;lcd1602&quot;: false,
+            &quot;lcd1602_backlight_sleep&quot;: true,
+            &quot;lcd1602_welcome_hello&quot;: false,
+            &quot;lcd1602_boot&quot;: &quot;none&quot;,
+            &quot;lcd1602_line1&quot;: &quot;&quot;,
+            &quot;lcd1602_line2&quot;: &quot;&quot;,
+            &quot;continuous_timeout&quot;: 5,
+            &quot;loading&quot;: &quot;progress&quot;,
+            &quot;eyes_style&quot;: &quot;classic&quot;,
+            &quot;access_token_set&quot;: true,
+            &quot;link_mode&quot;: &quot;wifi&quot;,
+            &quot;wifi_configured&quot;: true,
+            &quot;servo_mins&quot;: [
+              80,
+              80,
+              80,
+              80,
+              80
+            ],
+            &quot;servo_maxs&quot;: [
+              100,
+              100,
+              100,
+              100,
+              100
+            ],
+            &quot;rgb_order&quot;: &quot;GRB&quot;,
+            &quot;oled_rotate_180&quot;: false,
+            &quot;face_pose&quot;: [
+              0.15,
+              -0.3,
+              0.1
+            ],
+            &quot;wifi_networks&quot;: [
+              &quot;MyNetwork&quot;
+            ],
+            &quot;reboot_required&quot;: true
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">send at least one setting</code>, <code class="mono">unknown field &lt;field&gt;</code>, <code class="mono">invalid &lt;field&gt;</code>, <code class="mono">invalid servo_mins or servo_maxs</code>, <code class="mono">invalid face_pose</code>, <code class="mono">servo_mins and servo_maxs go together</code>, <code class="mono">pin conflict on GP…</code>, <code class="mono">servo setup only in AP mode</code>, <code class="mono">rgb setup only in AP mode</code>, or <code class="mono">oled setup only in AP mode</code>. Nothing is saved.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="put-settingswifi"><code class="mono">PUT /settings/wifi</code></h3>
+          <p>Replace saved Wi-Fi networks.</p>
+          <p>The body is a JSON array, not an object. The robot checks the whole list, then saves it
+          in one write. A network without <code class="mono">password</code> keeps its saved password. A new network needs
+          a password (<code class="mono">&quot;&quot;</code> for an open network). Order is boot priority for networks a scan misses.
+          Outside setup AP the list is saved without a test and applies at the next boot.
+          The current connection stays up. In setup AP the robot tests the first network before
+          saving. On success the reply adds <code class="mono">wifi_connect_success</code>, <code class="mono">wifi_ip</code>, and <code class="mono">wifi_hostname</code>.
+          That test registers mDNS under the saved hostname, so set <code class="mono">hostname</code> with POST <code class="mono">/settings</code> first.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ssid</code></td><td>string</td><td>1–32 characters</td></tr>
+          <tr><td><code class="mono">password</code></td><td>string</td><td>0–63 characters. Omit to keep the saved password. Required for a new SSID. Empty string is an open network.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">wifi_connect_success</code></td><td>True when the setup-AP test joined the first network.</td></tr>
+          <tr><td><code class="mono">wifi_ip</code></td><td>STA address after that test.</td></tr>
+          <tr><td><code class="mono">wifi_hostname</code></td><td>mDNS name registered during that test.</td></tr>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">sleep_timeout</code></td><td>Minutes of <code class="mono">none</code> before the OLED blanks. Default 10. Any other animation keeps the robot awake and restarts this clock when it returns to <code class="mono">none</code>. Other routes do not change it.</td></tr>
+          <tr><td><code class="mono">hostname</code></td><td>DHCP and mDNS label without <code class="mono">.local</code>. Letters, digits, and hyphens, not at either end. Default <code class="mono">tiny-engineer</code>.</td></tr>
+          <tr><td><code class="mono">volume</code></td><td>Speaker gain percent for tones and WAV playback. Default 70.</td></tr>
+          <tr><td><code class="mono">welcome</code></td><td>Play the welcome animation on boot when Wi-Fi connects. Default true. Also enables head and neck motion during <code class="mono">sleep_inertia</code> loading.</td></tr>
+          <tr><td><code class="mono">serial_log</code></td><td>USB serial debug logging. Default false. When off, diagnostic <code class="mono">Serial</code> output is suppressed.</td></tr>
+          <tr><td><code class="mono">push_button</code></td><td>Extension-port push-button reader. Default false. When on, publishes <code class="mono">button.down</code>, <code class="mono">button.up</code>, <code class="mono">button.click</code>, <code class="mono">button.double_click</code>, and <code class="mono">button.long_click</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">push_button_pin</code></td><td>Push-button GPIO. Default 20. Persists when <code class="mono">push_button</code> is off. Applies immediately when the extension is on.</td></tr>
+          <tr><td><code class="mono">mic</code></td><td>Extension-port I2S microphone. Default false. A push-to-talk press publishes <code class="mono">mic.down</code> and <code class="mono">mic.up</code> and streams PCM. The speaker is silent for the hold. Applies immediately.</td></tr>
+          <tr><td><code class="mono">mic_data_pin</code></td><td>Microphone data GPIO. Default 6. Must differ from <code class="mono">mic_ptt_pin</code>. Applies immediately when <code class="mono">mic</code> is on.</td></tr>
+          <tr><td><code class="mono">mic_ptt_pin</code></td><td>Push-to-talk GPIO. Default 7. Must differ from <code class="mono">mic_data_pin</code>. Applies immediately when <code class="mono">mic</code> is on.</td></tr>
+          <tr><td><code class="mono">lcd1602</code></td><td>Waveshare LCD1602 I2C extension. Default false. When on, serves <code class="mono">/extensions/lcd1602/…</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">lcd1602_backlight_sleep</code></td><td>Follow sleep. Default true. Dims the backlight on sleep and lights it to 100 on wake. When false, sleep and wake leave brightness alone. Enabling the extension or booting turns the backlight on even when the last brightness is 0.</td></tr>
+          <tr><td><code class="mono">lcd1602_welcome_hello</code></td><td>Show centered HELLO / HUMAN during every <code class="mono">welcome</code> animation. Default false. Text or clear during the overlay is queued and the last write wins. <code class="mono">GET</code> returns that queue or the lines from before the overlay, not HELLO.</td></tr>
+          <tr><td><code class="mono">lcd1602_boot</code></td><td>Boot content <code class="mono">none</code>, <code class="mono">last</code>, or <code class="mono">config</code>. Default <code class="mono">none</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">lcd1602_line1</code></td><td>Configured boot line 1 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Max 64 bytes, no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">lcd1602_line2</code></td><td>Configured boot line 2 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Max 64 bytes, no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">continuous_timeout</code></td><td>Minutes a continuous animation may run before the firmware switches to <code class="mono">attention</code>, then idle. Default 5.</td></tr>
+          <tr><td><code class="mono">loading</code></td><td>Boot loading screen. <code class="mono">progress</code> shows a bar and a large IP for 3 s. <code class="mono">sleep_inertia</code> wakes the eyes. Default <code class="mono">progress</code>. Applies on the next reboot.</td></tr>
+          <tr><td><code class="mono">eyes_style</code></td><td>OLED eyes. <code class="mono">classic</code> rounded eyes, <code class="mono">kaomoji</code> faces, <code class="mono">cover</code> full-half bars, <code class="mono">dots</code> 12×12 circles, <code class="mono">kawaii</code> round eyes with a talking mouth, or <code class="mono">evil</code> scowling silhouettes. Default <code class="mono">classic</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">access_token_set</code></td><td><code class="mono">true</code> when a non-empty access token is stored. The secret is never returned.</td></tr>
+          <tr><td><code class="mono">link_mode</code></td><td>Empty (<code class="mono">&quot;&quot;</code>) until a connection mode is chosen, then <code class="mono">wifi</code> or <code class="mono">usb</code>.</td></tr>
+          <tr><td><code class="mono">wifi_configured</code></td><td><code class="mono">true</code> when at least one Wi-Fi network is saved.</td></tr>
+          <tr><td><code class="mono">servo_mins</code></td><td>Per-joint safe minimum degrees. Stock default 80, 80, 80, 80, 80.</td></tr>
+          <tr><td><code class="mono">servo_maxs</code></td><td>Per-joint safe maximum degrees. Stock default 100, 100, 100, 100, 100. Each max must be greater than the matching min.</td></tr>
+          <tr><td><code class="mono">rgb_order</code></td><td>Onboard WS2812 wire-byte order. Default <code class="mono">GRB</code>. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">oled_rotate_180</code></td><td>OLED 180° rotation (<code class="mono">true</code> calls <code class="mono">setRotation(2)</code>). Default false. Setup AP only. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">face_pose</code></td><td>Optional face-me pose <code class="mono">[head, neck, body]</code> in animation units (<code class="mono">-1</code> saved min, <code class="mono">0</code> mid, <code class="mono">1</code> saved max), or <code class="mono">[]</code> when unset. When set, <code class="mono">talking</code>, <code class="mono">listening</code>, and <code class="mono">attention</code> rest around it. When unset, those animations keep their stock rests. Check the pose again after a servo calibration. Relative to the saved servo ranges. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">wifi_networks</code></td><td>Saved network names, in saved order. Passwords are never returned. At boot the robot scans and tries visible saved networks strongest first. Hidden SSIDs are not in a scan, so they follow, in this order. Change the list with PUT <code class="mono">/settings/wifi</code>.</td></tr>
+          <tr><td><code class="mono">reboot_required</code></td><td>True once saved <code class="mono">hostname</code>, <code class="mono">loading</code>, or Wi-Fi networks differ from the values this boot started with.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X PUT http://tiny-engineer.local/settings/wifi -H 'Content-Type: application/json' -d '[{&quot;ssid&quot;:&quot;Office&quot;,&quot;password&quot;:&quot;secret&quot;},{&quot;ssid&quot;:&quot;Home&quot;},{&quot;ssid&quot;:&quot;Cafe&quot;,&quot;password&quot;:&quot;&quot;}]'</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;sleep_timeout&quot;: 10,
+            &quot;hostname&quot;: &quot;tiny-engineer&quot;,
+            &quot;volume&quot;: 70,
+            &quot;welcome&quot;: true,
+            &quot;serial_log&quot;: false,
+            &quot;push_button&quot;: false,
+            &quot;push_button_pin&quot;: 20,
+            &quot;mic&quot;: false,
+            &quot;mic_data_pin&quot;: 6,
+            &quot;mic_ptt_pin&quot;: 7,
+            &quot;lcd1602&quot;: false,
+            &quot;lcd1602_backlight_sleep&quot;: true,
+            &quot;lcd1602_welcome_hello&quot;: false,
+            &quot;lcd1602_boot&quot;: &quot;none&quot;,
+            &quot;lcd1602_line1&quot;: &quot;&quot;,
+            &quot;lcd1602_line2&quot;: &quot;&quot;,
+            &quot;continuous_timeout&quot;: 5,
+            &quot;loading&quot;: &quot;progress&quot;,
+            &quot;eyes_style&quot;: &quot;classic&quot;,
+            &quot;access_token_set&quot;: false,
+            &quot;link_mode&quot;: &quot;wifi&quot;,
+            &quot;wifi_configured&quot;: true,
+            &quot;servo_mins&quot;: [
+              80,
+              80,
+              80,
+              80,
+              80
+            ],
+            &quot;servo_maxs&quot;: [
+              100,
+              100,
+              100,
+              100,
+              100
+            ],
+            &quot;rgb_order&quot;: &quot;GRB&quot;,
+            &quot;oled_rotate_180&quot;: false,
+            &quot;face_pose&quot;: [],
+            &quot;wifi_networks&quot;: [
+              &quot;Office&quot;,
+              &quot;Home&quot;,
+              &quot;Cafe&quot;
+            ],
+            &quot;reboot_required&quot;: true,
+            &quot;wifi_connect_success&quot;: true,
+            &quot;wifi_ip&quot;: &quot;192.168.1.10&quot;,
+            &quot;wifi_hostname&quot;: &quot;tiny-engineer.local&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">send a JSON body with Content-Type: application/json</code>, <code class="mono">body must be a JSON array</code>, <code class="mono">each network needs a string ssid and an optional string password</code>, <code class="mono">send at least one wifi network</code>, <code class="mono">password required for a new network</code>, <code class="mono">invalid ssid or password, duplicate ssid, or more than 5 networks</code>, or a setup-AP test failure such as <code class="mono">SSID not found</code>, <code class="mono">Auth failed</code>, or <code class="mono">Timeout</code>.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="get-settingsactions"><code class="mono">GET /settings/actions</code></h3>
+          <p>List on-device Actions.</p>
+          <p>Event-to-effect bindings. Requires Bearer when an access token is saved.
+          <code class="mono">GET /actions</code> is the HTML shell, not this JSON.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">actions</code></td><td>0–16 items</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/settings/actions</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;actions&quot;: [
+              {
+                &quot;on&quot;: &quot;button.double_click&quot;,
+                &quot;do&quot;: &quot;sound&quot;,
+                &quot;sound&quot;: &quot;click&quot;
+              },
+              {
+                &quot;on&quot;: &quot;button.*&quot;,
+                &quot;do&quot;: &quot;anim&quot;,
+                &quot;anim&quot;: &quot;welcome&quot;
+              }
+            ]
+          }</code></pre>
+          <h3 id="put-settingsactions"><code class="mono">PUT /settings/actions</code></h3>
+          <p>Replace the Actions list.</p>
+          <p>Body is an object with <code class="mono">actions</code> (0–16 rows). Applies immediately. When an outbound
+          event is published, every matching row runs in list order. A missing <code class="mono">actions</code> array,
+          more than 16 rows, or an invalid row is <strong>400</strong> and the previous list remains.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">actions</code></td><td>array</td><td>0–16 items</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">actions</code></td><td>0–16 items</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X PUT http://tiny-engineer.local/settings/actions -H 'Content-Type: application/json' -d '{&quot;actions&quot;:[{&quot;on&quot;:&quot;button.click&quot;,&quot;do&quot;:&quot;sound&quot;,&quot;sound&quot;:&quot;bell&quot;}]}'</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;actions&quot;: [
+              {
+                &quot;on&quot;: &quot;button.click&quot;,
+                &quot;do&quot;: &quot;sound&quot;,
+                &quot;sound&quot;: &quot;bell&quot;
+              }
+            ]
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td>Missing <code class="mono">actions</code>, more than 16 rows, or an invalid row. The previous list remains.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-actionstest"><code class="mono">POST /actions/test</code></h3>
+          <p>Run Actions for an event type.</p>
+          <p>Runs matching Actions without publishing a WebSocket or serial envelope.
+          Requires a provisioned robot. Missing or empty <code class="mono">type</code> is <strong>400</strong>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">type</code></td><td>string</td><td>1–undefined characters. Event type to simulate, for example <code class="mono">button.double_click</code>.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">type</code></td><td>The event type that was simulated.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/actions/test -H 'Content-Type: application/json' -d '{&quot;type&quot;:&quot;button.double_click&quot;}'</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;type&quot;: &quot;button.double_click&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">type</code> is missing or empty</td></tr>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-settingsreset"><code class="mono">POST /settings/reset</code></h3>
+          <p>Factory reset.</p>
+          <p>Clears the NVS <code class="mono">te</code> namespace, restores compile-time defaults, and clears Wi-Fi networks
+          and the Actions list. Servo min/max, <code class="mono">face_pose</code>, <code class="mono">rgb_order</code>, and <code class="mono">oled_rotate_180</code> are kept.
+          The internal last-pose blob is cleared with the defaults. No body. Power-cycle so the device
+          reopens setup AP; the servo, screen, and LED steps stay pre-filled with the saved values.
+          Until reboot the radio may still be on the previous STA network. The config page clears the
+          browser-stored Bearer token. NVS write failure is <strong>400</strong> <code class="mono">factory reset failed</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">sleep_timeout</code></td><td>Minutes of <code class="mono">none</code> before the OLED blanks. Default 10. Any other animation keeps the robot awake and restarts this clock when it returns to <code class="mono">none</code>. Other routes do not change it.</td></tr>
+          <tr><td><code class="mono">hostname</code></td><td>DHCP and mDNS label without <code class="mono">.local</code>. Letters, digits, and hyphens, not at either end. Default <code class="mono">tiny-engineer</code>.</td></tr>
+          <tr><td><code class="mono">volume</code></td><td>Speaker gain percent for tones and WAV playback. Default 70.</td></tr>
+          <tr><td><code class="mono">welcome</code></td><td>Play the welcome animation on boot when Wi-Fi connects. Default true. Also enables head and neck motion during <code class="mono">sleep_inertia</code> loading.</td></tr>
+          <tr><td><code class="mono">serial_log</code></td><td>USB serial debug logging. Default false. When off, diagnostic <code class="mono">Serial</code> output is suppressed.</td></tr>
+          <tr><td><code class="mono">push_button</code></td><td>Extension-port push-button reader. Default false. When on, publishes <code class="mono">button.down</code>, <code class="mono">button.up</code>, <code class="mono">button.click</code>, <code class="mono">button.double_click</code>, and <code class="mono">button.long_click</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">push_button_pin</code></td><td>Push-button GPIO. Default 20. Persists when <code class="mono">push_button</code> is off. Applies immediately when the extension is on.</td></tr>
+          <tr><td><code class="mono">mic</code></td><td>Extension-port I2S microphone. Default false. A push-to-talk press publishes <code class="mono">mic.down</code> and <code class="mono">mic.up</code> and streams PCM. The speaker is silent for the hold. Applies immediately.</td></tr>
+          <tr><td><code class="mono">mic_data_pin</code></td><td>Microphone data GPIO. Default 6. Must differ from <code class="mono">mic_ptt_pin</code>. Applies immediately when <code class="mono">mic</code> is on.</td></tr>
+          <tr><td><code class="mono">mic_ptt_pin</code></td><td>Push-to-talk GPIO. Default 7. Must differ from <code class="mono">mic_data_pin</code>. Applies immediately when <code class="mono">mic</code> is on.</td></tr>
+          <tr><td><code class="mono">lcd1602</code></td><td>Waveshare LCD1602 I2C extension. Default false. When on, serves <code class="mono">/extensions/lcd1602/…</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">lcd1602_backlight_sleep</code></td><td>Follow sleep. Default true. Dims the backlight on sleep and lights it to 100 on wake. When false, sleep and wake leave brightness alone. Enabling the extension or booting turns the backlight on even when the last brightness is 0.</td></tr>
+          <tr><td><code class="mono">lcd1602_welcome_hello</code></td><td>Show centered HELLO / HUMAN during every <code class="mono">welcome</code> animation. Default false. Text or clear during the overlay is queued and the last write wins. <code class="mono">GET</code> returns that queue or the lines from before the overlay, not HELLO.</td></tr>
+          <tr><td><code class="mono">lcd1602_boot</code></td><td>Boot content <code class="mono">none</code>, <code class="mono">last</code>, or <code class="mono">config</code>. Default <code class="mono">none</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">lcd1602_line1</code></td><td>Configured boot line 1 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Max 64 bytes, no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">lcd1602_line2</code></td><td>Configured boot line 2 when <code class="mono">lcd1602_boot</code> is <code class="mono">config</code>. Max 64 bytes, no C0 control bytes.</td></tr>
+          <tr><td><code class="mono">continuous_timeout</code></td><td>Minutes a continuous animation may run before the firmware switches to <code class="mono">attention</code>, then idle. Default 5.</td></tr>
+          <tr><td><code class="mono">loading</code></td><td>Boot loading screen. <code class="mono">progress</code> shows a bar and a large IP for 3 s. <code class="mono">sleep_inertia</code> wakes the eyes. Default <code class="mono">progress</code>. Applies on the next reboot.</td></tr>
+          <tr><td><code class="mono">eyes_style</code></td><td>OLED eyes. <code class="mono">classic</code> rounded eyes, <code class="mono">kaomoji</code> faces, <code class="mono">cover</code> full-half bars, <code class="mono">dots</code> 12×12 circles, <code class="mono">kawaii</code> round eyes with a talking mouth, or <code class="mono">evil</code> scowling silhouettes. Default <code class="mono">classic</code>. Applies immediately.</td></tr>
+          <tr><td><code class="mono">access_token_set</code></td><td><code class="mono">true</code> when a non-empty access token is stored. The secret is never returned.</td></tr>
+          <tr><td><code class="mono">link_mode</code></td><td>Empty (<code class="mono">&quot;&quot;</code>) until a connection mode is chosen, then <code class="mono">wifi</code> or <code class="mono">usb</code>.</td></tr>
+          <tr><td><code class="mono">wifi_configured</code></td><td><code class="mono">true</code> when at least one Wi-Fi network is saved.</td></tr>
+          <tr><td><code class="mono">servo_mins</code></td><td>Per-joint safe minimum degrees. Stock default 80, 80, 80, 80, 80.</td></tr>
+          <tr><td><code class="mono">servo_maxs</code></td><td>Per-joint safe maximum degrees. Stock default 100, 100, 100, 100, 100. Each max must be greater than the matching min.</td></tr>
+          <tr><td><code class="mono">rgb_order</code></td><td>Onboard WS2812 wire-byte order. Default <code class="mono">GRB</code>. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">oled_rotate_180</code></td><td>OLED 180° rotation (<code class="mono">true</code> calls <code class="mono">setRotation(2)</code>). Default false. Setup AP only. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">face_pose</code></td><td>Optional face-me pose <code class="mono">[head, neck, body]</code> in animation units (<code class="mono">-1</code> saved min, <code class="mono">0</code> mid, <code class="mono">1</code> saved max), or <code class="mono">[]</code> when unset. When set, <code class="mono">talking</code>, <code class="mono">listening</code>, and <code class="mono">attention</code> rest around it. When unset, those animations keep their stock rests. Check the pose again after a servo calibration. Relative to the saved servo ranges. Survives factory reset.</td></tr>
+          <tr><td><code class="mono">wifi_networks</code></td><td>Saved network names, in saved order. Passwords are never returned. At boot the robot scans and tries visible saved networks strongest first. Hidden SSIDs are not in a scan, so they follow, in this order. Change the list with PUT <code class="mono">/settings/wifi</code>.</td></tr>
+          <tr><td><code class="mono">reboot_required</code></td><td>True once saved <code class="mono">hostname</code>, <code class="mono">loading</code>, or Wi-Fi networks differ from the values this boot started with.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/settings/reset</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;sleep_timeout&quot;: 10,
+            &quot;hostname&quot;: &quot;tiny-engineer&quot;,
+            &quot;volume&quot;: 70,
+            &quot;welcome&quot;: true,
+            &quot;serial_log&quot;: false,
+            &quot;push_button&quot;: false,
+            &quot;push_button_pin&quot;: 20,
+            &quot;mic&quot;: false,
+            &quot;mic_data_pin&quot;: 6,
+            &quot;mic_ptt_pin&quot;: 7,
+            &quot;lcd1602&quot;: false,
+            &quot;lcd1602_backlight_sleep&quot;: true,
+            &quot;lcd1602_welcome_hello&quot;: false,
+            &quot;lcd1602_boot&quot;: &quot;none&quot;,
+            &quot;lcd1602_line1&quot;: &quot;&quot;,
+            &quot;lcd1602_line2&quot;: &quot;&quot;,
+            &quot;continuous_timeout&quot;: 5,
+            &quot;loading&quot;: &quot;progress&quot;,
+            &quot;eyes_style&quot;: &quot;classic&quot;,
+            &quot;access_token_set&quot;: false,
+            &quot;wifi_configured&quot;: false,
+            &quot;servo_mins&quot;: [
+              80,
+              80,
+              80,
+              80,
+              80
+            ],
+            &quot;servo_maxs&quot;: [
+              100,
+              100,
+              100,
+              100,
+              100
+            ],
+            &quot;rgb_order&quot;: &quot;GRB&quot;,
+            &quot;oled_rotate_180&quot;: false,
+            &quot;face_pose&quot;: [],
+            &quot;wifi_networks&quot;: [],
+            &quot;reboot_required&quot;: true
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">factory reset failed</code> when the NVS write fails</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-testaudio"><code class="mono">POST /test/audio</code></h3>
+          <p>Play test tones. 500 / 700 / 1000 Hz. Blocks until the test finishes. Requires a provisioned robot.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">test</code></td><td>string</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/audio</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;test&quot;: &quot;audio&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-testaudiobell"><code class="mono">POST /test/audio/bell</code></h3>
+          <p>Play the bell clip. Plays <code class="mono">/bell.wav</code> from LittleFS. Missing or unreadable WAV is <strong>500</strong> <code class="mono">bell playback failed</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">test</code></td><td>string</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/audio/bell</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;test&quot;: &quot;bell&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">500</code></td><td><code class="mono">bell playback failed</code></td></tr>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-testscreen"><code class="mono">POST /test/screen</code></h3>
+          <p>OLED demo. Title, HELLO, X in a box. No-op when the panel is missing.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">test</code></td><td>string</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/screen</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;test&quot;: &quot;screen&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-testmovement"><code class="mono">POST /test/movement</code></h3>
+          <p>Move all five servos. Per-joint mid, +0.5, −0.5, then mid of the saved range. Needs a strong 5 V supply.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">test</code></td><td>string</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/movement</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;test&quot;: &quot;movement&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-testled"><code class="mono">POST /test/led</code></h3>
+          <p>Cycle the onboard RGB LED. Red, green, blue, white, off, then fade back to the current animation color.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">test</code></td><td>string</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/led</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;test&quot;: &quot;led&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-setupservo"><code class="mono">POST /setup/servo</code></h3>
+          <p>Move a servo in the setup AP.</p>
+          <p>Setup AP only. Full 0–180° electrical range, about 25°/s. Body is either <code class="mono">{&quot;all&quot;: 90}</code>
+          or <code class="mono">index</code> plus <code class="mono">angle</code>. Outside provisioning the error is <strong>400</strong> <code class="mono">setup only in AP mode</code>.
+          Wrong fields do not move a servo.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">all</code></td><td>integer</td><td><code class="mono">90</code></td></tr>
+          <tr><td><code class="mono">index</code></td><td>integer</td><td>0–4</td></tr>
+          <tr><td><code class="mono">angle</code></td><td>number</td><td>0–180</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">setup</code></td><td><code class="mono">servo</code></td></tr>
+          <tr><td><code class="mono">all</code></td><td>Every joint moved to 90°.</td></tr>
+          <tr><td><code class="mono">index</code></td><td>Joint that moved, <code class="mono">0</code>–<code class="mono">4</code>.</td></tr>
+          <tr><td><code class="mono">angle</code></td><td>Electrical angle that joint moved to.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash"># Every joint to 90°
+          curl -X POST http://192.168.4.1/setup/servo -H 'Content-Type: application/json' -d '{&quot;all&quot;:90}'
+          # One joint
+          curl -X POST http://192.168.4.1/setup/servo -H 'Content-Type: application/json' -d '{&quot;index&quot;:0,&quot;angle&quot;:90}'</code></pre>
+          <p>Every joint moved to 90°.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;setup&quot;: &quot;servo&quot;,
+            &quot;all&quot;: 90
+          }</code></pre>
+          <p>One joint moved.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;setup&quot;: &quot;servo&quot;,
+            &quot;index&quot;: 0,
+            &quot;angle&quot;: 90
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">setup only in AP mode</code>, <code class="mono">invalid all</code>, <code class="mono">invalid index</code>, or <code class="mono">invalid angle</code>.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-setupled"><code class="mono">POST /setup/led</code></h3>
+          <p>Hold the LED for a setup preview.</p>
+          <p>Setup AP only. <code class="mono">color</code> lights a logical channel using the saved or supplied <code class="mono">rgb_order</code>.
+          <code class="mono">byte</code> lights one WS2812 channel directly. Do not send both. An empty body releases the
+          hold and restores dim blue. Outside provisioning the error is <strong>400</strong> <code class="mono">setup only in AP mode</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">color</code></td><td>string</td><td><code class="mono">R</code>, <code class="mono">G</code>, <code class="mono">B</code></td></tr>
+          <tr><td><code class="mono">rgb_order</code></td><td>string</td><td><code class="mono">RGB</code>, <code class="mono">RBG</code>, <code class="mono">GRB</code>, <code class="mono">GBR</code>, <code class="mono">BRG</code>, <code class="mono">BGR</code></td></tr>
+          <tr><td><code class="mono">byte</code></td><td>integer</td><td><code class="mono">0</code>, <code class="mono">1</code>, <code class="mono">2</code></td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">setup</code></td><td><code class="mono">led</code></td></tr>
+          <tr><td><code class="mono">color</code></td><td>Logical color that was held.</td></tr>
+          <tr><td><code class="mono">byte</code></td><td>Wire channel that was held.</td></tr>
+          <tr><td><code class="mono">off</code></td><td>Hold released and dim blue restored.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash"># Logical color
+          curl -X POST http://192.168.4.1/setup/led -H 'Content-Type: application/json' -d '{&quot;color&quot;:&quot;R&quot;,&quot;rgb_order&quot;:&quot;GRB&quot;}'
+          # One wire channel
+          curl -X POST http://192.168.4.1/setup/led -H 'Content-Type: application/json' -d '{&quot;byte&quot;:0}'
+          # Release the hold
+          curl -X POST http://192.168.4.1/setup/led</code></pre>
+          <p>Logical color held.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;setup&quot;: &quot;led&quot;,
+            &quot;color&quot;: &quot;R&quot;
+          }</code></pre>
+          <p>One wire channel held.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;setup&quot;: &quot;led&quot;,
+            &quot;byte&quot;: 0
+          }</code></pre>
+          <p>Hold released.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;setup&quot;: &quot;led&quot;,
+            &quot;off&quot;: true
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">setup only in AP mode</code>, <code class="mono">color and byte conflict</code>, <code class="mono">invalid color</code>, <code class="mono">invalid rgb_order</code>, or <code class="mono">invalid byte</code>.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-setupaudio"><code class="mono">POST /setup/audio</code></h3>
+          <p>Play the welcome clip in the setup AP.</p>
+          <p>Setup AP only. No body. Plays <code class="mono">welcome.wav</code> at the saved volume and blocks until it ends.
+          Missing or unreadable WAV is <strong>500</strong> <code class="mono">welcome playback failed</code>. Outside provisioning the
+          error is <strong>400</strong> <code class="mono">setup only in AP mode</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">setup</code></td><td><code class="mono">audio</code></td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://192.168.4.1/setup/audio</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;setup&quot;: &quot;audio&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">setup only in AP mode</code></td></tr>
+          <tr><td><code class="mono">500</code></td><td><code class="mono">welcome playback failed</code></td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-setupoled"><code class="mono">POST /setup/oled</code></h3>
+          <p>Preview OLED rotation.</p>
+          <p>Setup AP only. <code class="mono">rotate_180</code> true draws THIS WAY UP at rotation 2. False uses rotation 0.
+          An empty body restores the saved rotation and the provisioning text. Does not save.
+          Save with POST <code class="mono">/settings</code> <code class="mono">oled_rotate_180</code>. Outside provisioning the error is <strong>400</strong>
+          <code class="mono">setup only in AP mode</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">rotate_180</code></td><td>boolean</td><td>True previews rotation 2. False previews rotation 0. Does not save.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">setup</code></td><td><code class="mono">oled</code></td></tr>
+          <tr><td><code class="mono">rotate_180</code></td><td>Preview that was applied.</td></tr>
+          <tr><td><code class="mono">restored</code></td><td>Empty body restored the saved rotation and the provisioning text.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash"># Preview rotation
+          curl -X POST http://192.168.4.1/setup/oled -H 'Content-Type: application/json' -d '{&quot;rotate_180&quot;:true}'
+          # Restore the saved rotation
+          curl -X POST http://192.168.4.1/setup/oled</code></pre>
+          <p>Rotation preview.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;setup&quot;: &quot;oled&quot;,
+            &quot;rotate_180&quot;: true
+          }</code></pre>
+          <p>Saved rotation restored.</p>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;setup&quot;: &quot;oled&quot;,
+            &quot;restored&quot;: true
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">setup only in AP mode</code> or <code class="mono">invalid rotate_180</code></td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="lcd-1602-extension-extensionslcd1602">LCD 1602 extension (<code class="mono">/extensions/lcd1602/…</code>)</h3>
+          <p>Waveshare LCD1602 I2C (AiP31068 @ <code class="mono">0x3E</code>; controllable backlight SN3193 @ <code class="mono">0x6B</code> or PCA9633 @ <code class="mono">0x60</code>, auto-detected) on the Extension I2C port. Off until <code class="mono">lcd1602</code> is true. Same access class as <code class="mono">POST /anim</code> (<code class="mono">Configured</code>). When the extension is off → <strong>503</strong> <code class="mono">extension disabled</code>. When on but the LCD (<code class="mono">0x3E</code>) does not ACK → text <strong>POST</strong>/<code class="mono">DELETE</code> <strong>503</strong> <code class="mono">lcd not found</code> (settings stay enabled); <strong>GET</strong> text still returns the cached logical state with <strong>200</strong>. When the LCD is up but neither backlight chip ACKs → brightness <strong>POST</strong> <strong>503</strong> <code class="mono">backlight not found</code>; <strong>GET</strong> brightness still returns the cached value with <strong>200</strong>. On PCA9633, brightness scales the base RGB color (<code class="mono">PWM = channel × brightness / 100</code>); use <code class="mono">/color</code> for base R/G/B. Color on SN3193 → <strong>400</strong> <code class="mono">rgb not supported</code>. When <code class="mono">lcd1602_backlight_sleep</code> is true, entering sleep (<code class="mono">sleep</code> anim or idle <code class="mono">sleep_timeout</code>) fades backlight to <strong>0</strong> over ~2 s; wakeup / wake-from-sleep fades to <strong>100</strong> over ~2 s (persists last state). When false, sleep/wake do not change backlight. When <code class="mono">lcd1602_welcome_hello</code> is true, every <code class="mono">welcome</code> animation overlays centered <strong>HELLO</strong> / <strong>HUMAN</strong>; text/clear during that overlay queues until welcome ends; <code class="mono">GET</code> text returns logical content (pending or pre-overlay), not HELLO. No outbound events.</p>
+          <h3 id="get-extensionslcd1602text"><code class="mono">GET /extensions/lcd1602/text</code></h3>
+          <p>Read logical LCD lines.</p>
+          <p>Full logical lines, not only the 16-column viewport. Returns the cached state with
+          <strong>200</strong> even when the LCD does not ACK. Extension off is <strong>503</strong> <code class="mono">extension disabled</code>.
+          Requires a provisioned robot.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line1.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
+          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line2.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/extensions/lcd1602/text</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;line1&quot;: {
+              &quot;text&quot;: &quot;HELLO&quot;,
+              &quot;align&quot;: &quot;left&quot;
+            },
+            &quot;line2&quot;: {
+              &quot;text&quot;: &quot;&quot;,
+              &quot;align&quot;: &quot;left&quot;
+            }
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-extensionslcd1602text"><code class="mono">POST /extensions/lcd1602/text</code></h3>
+          <p>Set one or both LCD lines.</p>
+          <p>Partial body. An omitted line stays unchanged. Each present line needs <code class="mono">text</code>
+          (0–64 bytes, no C0 control bytes) and optional <code class="mono">align</code> (<code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code>,
+          default <code class="mono">left</code>). Lines longer than 16 characters ignore align and marquee left to right.
+          <strong>400</strong> does not change the display. No ACK is <strong>503</strong> <code class="mono">lcd not found</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">line1.text</code></td><td>string</td><td>0–64 characters. Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line1.align</code></td><td>string</td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
+          <tr><td><code class="mono">line2.text</code></td><td>string</td><td>0–64 characters. Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line2.align</code></td><td>string</td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line1.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
+          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line2.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/extensions/lcd1602/text -H 'Content-Type: application/json' -d '{&quot;line1&quot;:{&quot;text&quot;:&quot;HELLO&quot;,&quot;align&quot;:&quot;center&quot;}}'</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">invalid text</code>, <code class="mono">invalid align</code>, <code class="mono">invalid line</code>, <code class="mono">send at least one line</code>, or <code class="mono">unknown field …</code>.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="delete-extensionslcd1602text"><code class="mono">DELETE /extensions/lcd1602/text</code></h3>
+          <p>Clear both LCD lines. Brightness is unchanged. No ACK is <strong>503</strong> <code class="mono">lcd not found</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">line1.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line1.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
+          <tr><td><code class="mono">line2.text</code></td><td>Empty clears the line. No C0 control bytes.</td></tr>
+          <tr><td><code class="mono">line2.align</code></td><td><code class="mono">left</code>, <code class="mono">right</code>, <code class="mono">center</code></td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X DELETE http://tiny-engineer.local/extensions/lcd1602/text</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="get-extensionslcd1602brightness"><code class="mono">GET /extensions/lcd1602/brightness</code></h3>
+          <p>Read backlight brightness. Cached logical value. <strong>200</strong> even when no backlight chip ACKs.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">brightness</code></td><td>Percent. 0 turns the backlight off. On PCA9633 this scales the stored base color.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/extensions/lcd1602/brightness</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;brightness&quot;: 50
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-extensionslcd1602brightness"><code class="mono">POST /extensions/lcd1602/brightness</code></h3>
+          <p>Set backlight brightness.</p>
+          <p><code class="mono">brightness</code> is an integer 0–100. 0 turns the backlight off. On PCA9633 the value
+          scales the stored base color. Neither backlight chip ACKing is <strong>503</strong> <code class="mono">backlight not found</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">brightness</code></td><td>integer</td><td>0–100. Percent. 0 turns the backlight off. On PCA9633 this scales the stored base color.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">brightness</code></td><td>Percent. 0 turns the backlight off. On PCA9633 this scales the stored base color.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/extensions/lcd1602/brightness -H 'Content-Type: application/json' -d '{&quot;brightness&quot;:50}'</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;brightness&quot;: 50
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">invalid brightness</code> or <code class="mono">unknown field …</code></td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="get-extensionslcd1602color"><code class="mono">GET /extensions/lcd1602/color</code></h3>
+          <p>Read PCA9633 base color.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">r</code></td><td>Red channel.</td></tr>
+          <tr><td><code class="mono">g</code></td><td>Green channel.</td></tr>
+          <tr><td><code class="mono">b</code></td><td>Blue channel.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/extensions/lcd1602/color</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;r&quot;: 255,
+            &quot;g&quot;: 255,
+            &quot;b&quot;: 255
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">rgb not supported</code> when the backlight is not RGB</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-extensionslcd1602color"><code class="mono">POST /extensions/lcd1602/color</code></h3>
+          <p>Set PCA9633 base color.</p>
+          <p>PWM is the channel value scaled by the current brightness. SN3193 and other non-RGB
+          backlights return <strong>400</strong> <code class="mono">rgb not supported</code>. No backlight chip is <strong>503</strong>
+          <code class="mono">backlight not found</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">r</code></td><td>integer</td><td>0–255. Red channel.</td></tr>
+          <tr><td><code class="mono">g</code></td><td>integer</td><td>0–255. Green channel.</td></tr>
+          <tr><td><code class="mono">b</code></td><td>integer</td><td>0–255. Blue channel.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">r</code></td><td>Red channel.</td></tr>
+          <tr><td><code class="mono">g</code></td><td>Green channel.</td></tr>
+          <tr><td><code class="mono">b</code></td><td>Blue channel.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/extensions/lcd1602/color -H 'Content-Type: application/json' -d '{&quot;r&quot;:255,&quot;g&quot;:128,&quot;b&quot;:0}'</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;r&quot;: 255,
+            &quot;g&quot;: 128,
+            &quot;b&quot;: 0
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">invalid r</code>, <code class="mono">invalid g</code>, <code class="mono">invalid b</code>, <code class="mono">unknown field …</code>, or <code class="mono">rgb not supported</code></td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-servospark"><code class="mono">POST /servos/park</code></h3>
+          <p>Park servos and hold PWM.</p>
+          <p>Stops the current animation, moves every joint to its calibrated mid, saves the pose,
+          and keeps PWM on until the next reboot. No body. Available on the setup AP and after
+          provisioning. NVS write failure is <strong>400</strong> <code class="mono">pose save failed</code> (PWM hold is still armed).
+          A faulted servo driver is <strong>503</strong> <code class="mono">servo driver down</code> and the pose is not saved.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">park</code></td><td><code class="mono">servos</code></td></tr>
+          <tr><td><code class="mono">hold</code></td><td><code class="mono">true</code></td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/servos/park</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;park&quot;: &quot;servos&quot;,
+            &quot;hold&quot;: true
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">pose save failed</code>. PWM hold is still armed.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">servo driver down</code> when the PCA9685 cannot be used</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-testservo"><code class="mono">POST /test/servo</code></h3>
+          <p>Move one servo to an angle.</p>
+          <p>Smooth move at about 140°/s. Blocks until the move finishes. The body accepts 0–180.
+          On an assembled robot the firmware clamps to the saved min/max. Wrong fields are <strong>400</strong>
+          <code class="mono">invalid index</code> or <code class="mono">invalid angle</code> and no servo moves.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">index</code></td><td>integer</td><td>0–4. <code class="mono">0</code> head, <code class="mono">1</code> neck, <code class="mono">2</code> left hand, <code class="mono">3</code> right hand, <code class="mono">4</code> body.</td></tr>
+          <tr><td><code class="mono">angle</code></td><td>number</td><td>0–180. Degrees. On an assembled robot the firmware clamps to the saved min and max.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">index</code></td><td>integer</td></tr>
+          <tr><td><code class="mono">angle</code></td><td>number</td></tr>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">test</code></td><td>string</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/servo -H 'Content-Type: application/json' -d '{&quot;index&quot;:0,&quot;angle&quot;:90}'</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;test&quot;: &quot;servo&quot;,
+            &quot;index&quot;: 0,
+            &quot;angle&quot;: 90
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">invalid index</code> or <code class="mono">invalid angle</code>. No servo moves.</td></tr>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="get-anim"><code class="mono">GET /anim</code></h3>
+          <p>Current animation name. Default at boot is <code class="mono">none</code>. No hardware side effects. Requires a provisioned robot.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">animation</code></td><td><code class="mono">none</code>, <code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">talking</code>, <code class="mono">listening</code>, <code class="mono">waiting</code>, <code class="mono">ring</code>, <code class="mono">welcome</code>, <code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">abort</code>, <code class="mono">dead</code>, <code class="mono">wakeup</code>, <code class="mono">sleep</code></td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/anim</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;animation&quot;: &quot;none&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-anim"><code class="mono">POST /anim</code></h3>
+          <p>Request an animation.</p>
+          <p>Query parameter <code class="mono">name</code> only. Each animation holds at least 1 s. Rapid posts keep only
+          the latest request. <code class="mono">animation</code> in the response is the name playing now, which may still
+          be the previous one until that hold ends. Hand moves use speed-limited servo wrappers.
+          Eye, motion, and clip behaviour follows this operation in <code class="mono">docs/api/rest.md</code>.
+          Missing <code class="mono">name</code> is <strong>400</strong> <code class="mono">missing name</code>. An unknown name is <strong>400</strong> <code class="mono">unknown animation</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">name</code></td><td>string</td><td><code class="mono">none</code>, <code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">talking</code>, <code class="mono">listening</code>, <code class="mono">waiting</code>, <code class="mono">ring</code>, <code class="mono">welcome</code>, <code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">abort</code>, <code class="mono">dead</code>, <code class="mono">wakeup</code>, <code class="mono">sleep</code>. Animation to request. Behaviour of each name is in <code class="mono">docs/api/rest.md</code>.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">animation</code></td><td><code class="mono">none</code>, <code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">talking</code>, <code class="mono">listening</code>, <code class="mono">waiting</code>, <code class="mono">ring</code>, <code class="mono">welcome</code>, <code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">abort</code>, <code class="mono">dead</code>, <code class="mono">wakeup</code>, <code class="mono">sleep</code></td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST &quot;http://tiny-engineer.local/anim?name=none&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=typing&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=reading&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=thinking&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=talking&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=listening&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=waiting&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=ring&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=welcome&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=attention&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=error&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=abort&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=dead&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=wakeup&quot;
+          curl -X POST &quot;http://tiny-engineer.local/anim?name=sleep&quot;</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;animation&quot;: &quot;typing&quot;
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">missing name</code> when the query parameter is absent, or <code class="mono">unknown animation</code></td></tr>
+          <tr><td><code class="mono">503</code></td><td>Connection mode has not been chosen. Control routes stay closed.</td></tr>
+          </tbody>
+          </table></div>
+          <p>Eye detail below for <code class="mono">eyes_style=classic</code> (default). With <code class="mono">eyes_style=cover</code>, the same sequences drive full-half bars (<a href="#cover-eyes">Cover eyes</a>). With <code class="mono">eyes_style=dots</code>, the same sequences drive 12×12 circles (<a href="#dots-eyes">Dots eyes</a>). With <code class="mono">eyes_style=kawaii</code>, the same sequences move and blink a kawaii face whose expression follows the animation and whose mouth says the voice clips (<a href="#kawaii-eyes">Kawaii eyes</a>). With <code class="mono">eyes_style=evil</code>, the same sequences drive solid white scowling silhouettes (<a href="#evil-eyes">Evil eyes</a>). With <code class="mono">eyes_style=kaomoji</code>, faces follow <a href="#kaomoji-eyes">Kaomoji eyes</a> instead of procedural blinks, glances, flicker, or X eyes. Servo/audio behavior is the same for every style.</p>
+          <p>Durations and quoted lines below are the stock clips in <a href="https://github.com/jamro/tiny-engineer/tree/main/assets/" target="_blank" rel="noopener noreferrer"><code class="mono">assets/</code></a>. A filesystem built with <code class="mono">custom_audio_mod</code> can replace some of those WAVs. Phrase timing then follows that clip&#39;s <code class="mono">.cue</code> file on LittleFS (<code class="mono">/welcome.cue</code> and the same pattern for <code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">abort</code>, and <code class="mono">dead</code>). See <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/flash.md" target="_blank" rel="noopener noreferrer">flash.md</a>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th><code class="mono">name</code></th><th>Behavior</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">none</code></td><td>Head/neck/body → mid; hands down (right <code class="mono">min</code>, left <code class="mono">max</code> — inverted scales). After all joints still for 2 s, PCA9685 PWM is full-off (servos limp; head may droop). Setup AP does not release PWM.</td></tr>
+          <tr><td><code class="mono">typing</code></td><td><strong>Continuous.</strong> Alternating hands with randomness (15° band from hand limits). Head nods slowly on lowest 10° of head limits. Body sways ±5° around mid; neck counters opposite so head stays put. Runs until replaced, or until <code class="mono">continuous_timeout</code> triggers <code class="mono">attention</code>. Same-name re-<code class="mono">POST</code> refreshes that timeout without restarting motion.</td></tr>
+          <tr><td><code class="mono">reading</code></td><td><strong>Continuous.</strong> Hands/body park as in <code class="mono">none</code>. Head nods on same lowest 10° band as typing, but slower. Neck sweeps ±10° around mid; right (angle down) slower than left (angle up). Occasional right-hand down-arrow bursts (1–3 presses, same 15° band as typing). Runs until replaced, or until <code class="mono">continuous_timeout</code> triggers <code class="mono">attention</code>. Same-name re-<code class="mono">POST</code> refreshes that timeout without restarting motion.</td></tr>
+          <tr><td><code class="mono">thinking</code></td><td><strong>Continuous.</strong> Hands/body park as in <code class="mono">none</code>. Head (pitch) and neck (yaw) ease from the current pose into thinking poses (up + slight left/right). Move → pause → optional micro-adjust (sometimes chained) → pause; nearby pose drift with occasional larger shifts after ~2.2 s, more often over time. Axes stagger start/duration; no periodic sway. Runs until replaced, or until <code class="mono">continuous_timeout</code> triggers <code class="mono">attention</code>. Same-name re-<code class="mono">POST</code> refreshes that timeout without restarting motion.</td></tr>
+          <tr><td><code class="mono">talking</code></td><td><strong>Continuous.</strong> Speaking fidget with no sound of its own. Also the default pose for <a href="#post-play"><code class="mono">POST /play</code></a>. Via <code class="mono">/anim</code>, the head faces the user just above mid with soft random nods, slow neck drift, occasional small torso shifts, and occasional right-hand lifts. During <code class="mono">/play</code> with pose <code class="mono">talking</code>, motion follows speech energy from the PCM stream (no extra metadata): emphasis triggers nods, silence settles the pose, phrase starts may raise the hand or shift the torso (not both). <strong>Classic eyes:</strong> a little taller than idle; glances away when ambient or quiet, gaze locked on the listener while speech energy is high. Runs until replaced, or until <code class="mono">continuous_timeout</code> triggers <code class="mono">attention</code>. Same-name re-<code class="mono">POST</code> refreshes that timeout without restarting motion.</td></tr>
+          <tr><td><code class="mono">listening</code></td><td><strong>Continuous.</strong> Looks at the user and stays there, with no sound. Head, neck and body move to the face-me pose (when unset: head <code class="mono">1/7</code>, neck <code class="mono">0</code>, body <code class="mono">0</code>, the same rest as <code class="mono">talking</code>). Hands park down and stay down. After that pose settles, the neck holds a small cock to one side (<code class="mono">±1/6</code> around the face neck, switching side every few seconds) and the head gives an occasional small nod (<code class="mono">1/5</code> above the face head) then returns. Offsets clamp to −1..1. <strong>Classic eyes:</strong> a little taller than idle, gaze held on the user, with a rare short glance that comes straight back. Runs until replaced, or until <code class="mono">continuous_timeout</code> triggers <code class="mono">attention</code>. Same-name re-<code class="mono">POST</code> refreshes that timeout without restarting motion.</td></tr>
+          <tr><td><code class="mono">waiting</code></td><td><strong>Continuous.</strong> Impatient wait with no sound. The torso turns to the robot&#39;s left (body <code class="mono">+0.8</code>), the right hand parks at rest, and the left hand taps the desk in groups of three (each tap lifts 0.18–0.28 of its range, groups every 2.5–8 s at random). Every 3–7 s the head eases (1.4–2.3 s) to one of four wide corners, never the same one twice: down at the tapping hand (most often), up-left, up-right, or down-right. <strong>Classic eyes:</strong> glance to the same corner about 180 ms before the head gets there (±5 px sideways, 3 px up / 2 px down), a little wider looking up and a little lower looking down. The Claude Code hooks use it when Claude has waited about a minute for the user (<code class="mono">Notification</code> with <code class="mono">idle_prompt</code>). Runs until replaced, or until <code class="mono">continuous_timeout</code> triggers <code class="mono">attention</code>. Same-name re-<code class="mono">POST</code> refreshes that timeout without restarting motion.</td></tr>
+          <tr><td><code class="mono">ring</code></td><td><strong>One-shot</strong> service-bell gesture; does not loop. Wind-up (body <code class="mono">min</code>, neck mid, head mid+10°, both hands <code class="mono">max</code>) → fast right-hand strike to <code class="mono">min+5°</code> with head to <code class="mono">min</code> → plays <code class="mono">bell.wav</code> once on strike (LittleFS; same <code class="mono">uploadfs</code> requirement as <code class="mono">/test/audio/bell</code>) → slower bounce to <code class="mono">min+20°</code> → return to <code class="mono">none</code> pose and stop. After completion, <code class="mono">GET /anim</code> reports <code class="mono">none</code>.</td></tr>
+          <tr><td><code class="mono">welcome</code></td><td><strong>One-shot</strong> hello gesture synced to <code class="mono">welcome.wav</code> (~2.7 s). Right hand raises during &quot;Hello, human.&quot;, holds through the pause, wiggles during &quot;What are we building today?&quot;, then lowers. Head nods to mid+10° and returns. Plays automatically after successful Wi-Fi connect at boot; also via API. Requires <code class="mono">welcome.wav</code> on LittleFS (same <code class="mono">uploadfs</code> flow as <code class="mono">bell.wav</code>). After completion, <code class="mono">GET /anim</code> reports <code class="mono">none</code>.</td></tr>
+          <tr><td><code class="mono">attention</code></td><td>Friendly input-request gesture synced to <code class="mono">attention.wav</code> (~3.0 s, &quot;pst... human.... you might want to take a look&quot;). Moves into a calm prompt pose first (body/neck/head at the face-me pose when set, else centered body/neck and head slightly up; right hand raised partway), waits until all servos stop, then plays audio with light neck/head/hand motion during playback (whisper hold → lean toward user → glance/point on &quot;take a look&quot;). <strong>Classic eyes:</strong> phased blink/look cues during audio. After audio ends (or if audio fails to start), holds a gentle waiting loop for <strong>1 minute</strong> (soft head/neck drifts plus occasional slight right-hand waves), then returns to <code class="mono">none</code>. Requires <code class="mono">attention.wav</code> on LittleFS (same <code class="mono">uploadfs</code> flow as <code class="mono">bell.wav</code>).</td></tr>
+          <tr><td><code class="mono">error</code></td><td>Critical task-obstacle gesture synced to <code class="mono">error.wav</code> (~2.2 s, &quot;Uh-oh. Human, we have a problem.&quot;). Moves into an obstacle-presenting pose first (body/neck angled toward the task, head concerned/down, right hand presenting the blocker, left hand indicating task area), waits until the pose settles, then plays audio with small nervous head/neck glances during playback. After audio ends (or if audio fails to start), holds a subtle blocked loop for <strong>1 minute</strong>, then returns to <code class="mono">none</code>. Requires <code class="mono">error.wav</code> on LittleFS (same <code class="mono">uploadfs</code> flow as <code class="mono">bell.wav</code>).</td></tr>
+          <tr><td><code class="mono">abort</code></td><td><strong>One-shot</strong> resigned abort gesture synced to <code class="mono">abort.wav</code> (~2.5 s, &quot;Fine. I didn&#39;t want to finish it anyway.&quot;). Raises both hands, lifts the head, and twists the neck sideways before audio starts. During playback it shrugs, dips the head, and adds a dismissive side twist. <strong>Classic eyes:</strong> matching glances/squints. Requires <code class="mono">abort.wav</code> on LittleFS (same <code class="mono">uploadfs</code> flow as <code class="mono">bell.wav</code>). After completion, returns to <code class="mono">none</code> pose and <code class="mono">GET /anim</code> reports <code class="mono">none</code>.</td></tr>
+          <tr><td><code class="mono">dead</code></td><td><strong>Hold.</strong> Out-of-power: same obstacle pose as <code class="mono">error</code>, then <code class="mono">dead.wav</code> (<del>3.4 s, &quot;Insufficient resources, shutting doooooowwwwnnnn...&quot;). <strong>Classic eyes:</strong> failing-display flicker (irregular heights + brief blank pulses, denser near the end of the first line); at ~1.7 s (&quot;shutting down&quot;) eyes squeeze nearly shut (</del>300 ms) while head/hands collapse over <strong>~500 ms</strong>, hold shut briefly (~200 ms), then snap to <strong>X X</strong> while the drawn-out shutdown still plays. If audio fails to start, collapse immediately. Stays with X eyes and pulsing red until another animation is requested. <strong>Cover:</strong> same flicker and squeeze as height changes, then both halves stay black (no X). <strong>Dots:</strong> same flicker and squeeze as circle size, then X marks in 12×12 boxes. <strong>Kaomoji:</strong> Sad face (no X). <strong>Kawaii:</strong> Sad face, then <code class="mono">x x</code> eyes during the X hold. Does not auto-return to <code class="mono">none</code>. Requires <code class="mono">dead.wav</code> on LittleFS.</td></tr>
+          <tr><td><code class="mono">wakeup</code></td><td><strong>One-shot</strong> sleep-inertia wake (~5.5 s + settle), same sequence as boot <code class="mono">loading=sleep_inertia</code>. Plays only while asleep or entering sleep (<code class="mono">sleep</code> nod-off / OLED-off sleep). If already awake (or mid eye-open), request is a no-op: current animation stays, a pending <code class="mono">sleep</code> is cancelled, and the idle sleep timer resets; HTTP still returns success. <strong>Classic eyes:</strong> open over 2 s (cubic ease) from closed, two blinks at 2.4 s and 3.8 s. Head rises from chin-down with a fading neck wave. Always moves head/neck/hands when it plays (API path). After completion, <code class="mono">GET /anim</code> reports <code class="mono">none</code>. Does not play welcome audio — use <code class="mono">welcome</code> for that.</td></tr>
+          <tr><td><code class="mono">sleep</code></td><td><strong>One-shot</strong> nod-off (~2 s). Lids droop toward nearly shut (0–0.7 s) while the head barely moves, then a small resist: lids ease back toward half open as the head starts down (0.7–1.1 s). Lids then shut and the head eases to chin-down (<code class="mono">SLEEP_HEAD_DOWN</code>, same pose <code class="mono">wakeup</code> starts from) by 2.0 s. OLED blanks when the lids hit shut (<code class="mono">DISPLAYOFF</code>). <strong>Classic, cover, dots, kawaii:</strong> that lid curve. <strong>Kaomoji:</strong> Sleep face during the close window, then blank. Same path as the idle <code class="mono">sleep_timeout</code>. Holds <code class="mono">sleep</code> until the head settles; then <code class="mono">GET /anim</code> reports <code class="mono">none</code> while the device stays asleep until another non-<code class="mono">sleep</code>/<code class="mono">none</code> animation wakes it. After the sleep pose is still for 2 s, PWM is full-off (same limp as <code class="mono">none</code>).</td></tr>
+          </tbody>
+          </table></div>
+          <h4 id="kaomoji-eyes">Kaomoji eyes</h4>
+          <p>When <code class="mono">eyes_style=kaomoji</code>, the OLED shows looping faces from the expression library (3 s / 30 frames). Mapping:</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Animation / phase</th><th>Face</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">none</code> (idle), <code class="mono">waiting</code></td><td>Idle</td></tr>
+          <tr><td><code class="mono">typing</code>, <code class="mono">thinking</code></td><td>Thinking</td></tr>
+          <tr><td><code class="mono">reading</code>, <code class="mono">attention</code>, <code class="mono">listening</code></td><td>Curious</td></tr>
+          <tr><td><code class="mono">ring</code></td><td>Surprise</td></tr>
+          <tr><td><code class="mono">welcome</code>, <code class="mono">talking</code></td><td>Happy</td></tr>
+          <tr><td><code class="mono">error</code></td><td>Angry</td></tr>
+          <tr><td><code class="mono">abort</code></td><td>Panic</td></tr>
+          <tr><td><code class="mono">wakeup</code></td><td>Sleepy</td></tr>
+          <tr><td><code class="mono">sleep</code> / sleep-close</td><td>Sleep</td></tr>
+          <tr><td>sleep-open</td><td>Idle</td></tr>
+          <tr><td><code class="mono">dead</code></td><td>Sad</td></tr>
+          </tbody>
+          </table></div>
+          <h4 id="cover-eyes">Cover eyes</h4>
+          <p>When <code class="mono">eyes_style=cover</code>, each eye is a solid white rectangle filling one half of the 128×32 panel (left <code class="mono">x=0</code>, right <code class="mono">x=64</code>, width 64). Open eyes are the full 32px tall, so a mask hole of any shape over that half stays lit. Animations keep the classic pose and blink timing, but only height changes: leftover rows are black on the top and/or bottom. A blink grows both margins. A look-up leaves more black on the bottom; a look-down leaves more on the top. Horizontal glance does not move the light. The <code class="mono">dead</code> X hold paints both halves black.</p>
+          <h4 id="dots-eyes">Dots eyes</h4>
+          <p>When <code class="mono">eyes_style=dots</code>, each eye is a filled circle. At the classic open height the circle’s bounding box is 12×12 px, centered on the classic eye. Diameter scales with rendered height (<code class="mono">12 * height / 14</code>), so blinks, squints, wide looks, and the <code class="mono">dead</code> flicker shrink or grow the dots. Height 0 draws nothing (full blink or sleep close). Glance, scan, and look-up/down move the circle with the classic center. The <code class="mono">dead</code> X hold draws X marks in 12×12 boxes at those centers. Diameter is capped at the 32 px panel height.</p>
+          <h4 id="evil-eyes">Evil eyes</h4>
+          <p>When <code class="mono">eyes_style=evil</code>, each eye is one solid white filled silhouette on black (no pupil, iris, outline, or separate brow stroke). The outer corner ends in a sharp tip higher than the rest of that eye; the inner corner sits lower and stays rounded. The top edge has a concave brow notch (scowl); the bottom edge is a smooth convex curve. Left and right are horizontal mirrors. At the default open pose the gap between the inner corners is roughly half an eye width. Animations keep the classic pose and blink timing: height tracks the rendered classic eye (closed height draws nothing), glances move both silhouettes with the classic centers, and the look stays menacing for every mode. The <code class="mono">dead</code> X hold draws X marks in boxes centered on those eyes instead of open silhouettes.</p>
+          <h4 id="kawaii-eyes">Kawaii eyes</h4>
+          <p>When <code class="mono">eyes_style=kawaii</code>, each eye is a round eye about 23 px across with a big dark pupil and white catch-lights in it (one round light and two small dots). A small mouth sits between the eyes, with dithered blush under the outer corners. The classic pose still drives position, height, glances, and blinks, and the pupils look where its glances point: at the task or the human, up while thinking. Two animations lead the eyes themselves: <code class="mono">typing</code> reads code instead of following the typing jitter, and <code class="mono">ring</code> keeps the eyes full size instead of the classic small circles. Moods change pupil size (small when surprised or angry, large when sad). A pupil otherwise keeps its size: lids, smiles, and blinks cover it like eyelids, and a white rim always stays around it. A closed eye draws a <code class="mono">‿</code> lid line (<code class="mono">∩</code> while smiling). Each animation picks a mood, and the face eases into it. Eye size, happy crescents, and mouth opening use springs with a little overshoot. Shape changes that cannot morph (round eyes to <code class="mono">&gt; &lt;</code>, <code class="mono">x x</code>, or hearts) happen behind a quick blink.</p>
+          <p>While <code class="mono">welcome</code>, <code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">abort</code>, or <code class="mono">dead</code> plays its stock clip, the mouth says the words in sync (quoted below), closing on p, b, m, t, d, and k. A custom clip with its own <code class="mono">.cue</code> file says something else, so the mouth babbles through it instead.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Animation / phase</th><th>Mood</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">none</code> (idle)</td><td>Mostly a <code class="mono">ω</code> or <code class="mono">‿</code> smile. Every 4.5–10 s, a short accent: <code class="mono">^ ^</code> grin, a wink, excited (bigger eyes, hop, twinkles, open grin), or rarely heart eyes</td></tr>
+          <tr><td><code class="mono">typing</code></td><td>Mostly focused: lids slightly lowered, short mouth. The eyes read code: a few lines word by word, then a dart to another spot, and again. Now and then a pleased smile, a quick <code class="mono">^ ^</code> grin, or a wink; these come more often the longer it has been since an <code class="mono">error</code>, <code class="mono">abort</code>, or <code class="mono">dead</code> (most often after about 90 s)</td></tr>
+          <tr><td><code class="mono">reading</code></td><td>Mostly lids barely lowered, small <code class="mono">ω</code>. Now and then a pleased, happy read, an &quot;ooh&quot; (<code class="mono">o</code> mouth, wider eyes), or a grin; more often while work goes well</td></tr>
+          <tr><td><code class="mono">thinking</code></td><td>Mostly lids slightly lowered, wobbly mouth off to one side. Now and then an &quot;aha!&quot;: eyes widen and look up, star glints, a little hop, open smile; then back to thinking</td></tr>
+          <tr><td><code class="mono">ring</code></td><td>A celebration, keyed to the bell&#39;s ding. Wind-up: a deep breath that deepens until the strike (the face rises, eyes widen, pupils tighten, cheeks flush, the mouth draws in a big <code class="mono">o</code>). The ding: an excited yell (eyes pop, huge open mouth) and stars burst from the outer sides of the eyes, swirling off-screen with trails that shorten as the bell fades. Only the pupils shake, with the bell&#39;s own loudness, from the strike to the last of the ring (about 1.4 s). Then a dreamy afterglow (half-closed happy eyes, <code class="mono">ω</code>). Without a bell clip the ding comes after 1.5 s</td></tr>
+          <tr><td><code class="mono">welcome</code></td><td>Excited; says &quot;Hello, human. What are we building today?&quot;</td></tr>
+          <tr><td><code class="mono">attention</code></td><td>Curious: slightly wide eyes, small <code class="mono">o</code>; says &quot;Psst... human... you might want to take a look.&quot;</td></tr>
+          <tr><td><code class="mono">error</code></td><td>Angry: lids tilted down at the inner corners, frown; says &quot;Uh-oh. Human, we have a problem.&quot;</td></tr>
+          <tr><td><code class="mono">abort</code></td><td>Panic: <code class="mono">&gt; &lt;</code> eyes, wavy mouth; says &quot;Fine. I didn&#39;t want to finish it anyway.&quot;</td></tr>
+          <tr><td><code class="mono">wakeup</code></td><td>Sleepy: heavy lids, yawn</td></tr>
+          <tr><td><code class="mono">talking</code></td><td>The mouth talks in syllables, shaped as <code class="mono">ah</code> (tall), <code class="mono">ee</code> (wide), or <code class="mono">o</code> (round). With <code class="mono">/play</code> audio it opens with the speech loudness and changes shape on each syllable onset. Without audio it babbles in short phrases with pauses</td></tr>
+          <tr><td><code class="mono">listening</code></td><td>Curious: slightly wide eyes, small <code class="mono">o</code>. The pupils stay on the user</td></tr>
+          <tr><td><code class="mono">waiting</code></td><td>The idle smile (<code class="mono">ω</code>). The pupils follow the classic eyes to each corner the head looks at</td></tr>
+          <tr><td><code class="mono">sleep</code> / sleep-close</td><td>Lids close, small <code class="mono">ω</code></td></tr>
+          <tr><td><code class="mono">dead</code></td><td>Sad (lids tilted down at the outer corners, frown), then <code class="mono">x x</code> eyes during the X hold. Says &quot;Insufficient resources... shutting doooowwwnnn&quot;</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-play"><code class="mono">POST /play</code></h3>
+          <p>Stream a WAV while talking.</p>
+          <p>Same contract as <code class="mono">POST /play/{name}</code> with pose <code class="mono">talking</code>. The response arrives when the
+          clip ends. A rejected request never moves the robot. The unified CLI sends this as
+          <code class="mono">tiny-engineer play clip.wav</code>. See <code class="mono">POST /play/{name}</code> for the WAV body and error strings.
+          Full cue grammar follows this operation in <code class="mono">docs/api/rest.md</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">played_ms</code></td><td>How long the speaker ran, in milliseconds.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/play -H 'Content-Type: audio/wav' --data-binary @clip.wav</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;played_ms&quot;: 3000
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td>Before audio: <code class="mono">name must be talking, typing, reading, thinking, waiting or none</code>, or <code class="mono">bad cue line &lt;n&gt;: &lt;reason&gt;</code>. <code class="mono">&lt;n&gt;</code> is the 1-based line in the chunk, or <code class="mono">0</code> for the size and count limits. After playback has started: <code class="mono">stream stalled</code> (no body byte for 30 seconds) or <code class="mono">bad chunked body</code>.</td></tr>
+          <tr><td><code class="mono">409</code></td><td>Push-to-talk cut the clip. The speaker stopped. The clip does not resume.</td></tr>
+          <tr><td><code class="mono">415</code></td><td><code class="mono">expected 16-bit mono PCM at 22050 Hz</code>, <code class="mono">not a WAV file</code>, or <code class="mono">no audio data</code>.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen. <code class="mono">speaker failed</code> when the I2S speaker did not restart after the microphone (the busy lock is not taken). A later successful speaker restore clears <code class="mono">speaker failed</code>. <code class="mono">busy</code> when another clip is playing or the microphone button is held.</td></tr>
+          </tbody>
+          </table></div>
+          <h4 id="voice-cues">Voice cues</h4>
+          <p>A clip can carry timed moves, eye cues and pose changes, like the <code class="mono">.cue</code> phrase marks of the stock clips. Put the cue list (UTF-8 text) in a RIFF chunk with ID <code class="mono">tecu</code> <strong>before</strong> the <code class="mono">data</code> chunk. A <code class="mono">tecu</code> chunk after <code class="mono">data</code> is skipped. A body with no <code class="mono">tecu</code> chunk plays as before. The serial <code class="mono">play</code> op reads the same chunk. The CLI builds it from a <code class="mono">&lt;clip&gt;.cues</code> file next to the WAV.</p>
+          <p>One cue per line: <code class="mono">&lt;ms&gt;=&lt;action&gt; [key=value ...]</code>. <code class="mono">&lt;ms&gt;</code> is a whole number 0..600000: milliseconds from the first audio sample. Cues start on the audio clock, so a slow network does not move them. A cue starts with the 256-sample batch (about 12 ms) that holds its time, so it can be up to one batch plus the I2S buffer ahead of its sound. Times must not go down from one line to the next; equal times are fine. Text after <code class="mono">#</code> is a comment. Limits: 64 cues, 120 bytes per line, 8192 bytes per chunk.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Action</th><th>Arguments</th><th>Effect</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">move</code></td><td><code class="mono">&lt;joint&gt;=&lt;value&gt; ...</code> <code class="mono">ease=&lt;ms&gt;</code> <code class="mono">hold=&lt;ms&gt;</code></td><td>Joints <code class="mono">head</code>, <code class="mono">neck</code>, <code class="mono">body</code>, <code class="mono">hand_left</code>, <code class="mono">hand_right</code>; value −1..1 in pose units (<a href="https://github.com/jamro/tiny-engineer/blob/main/docs/robot-movement.md#voice-cue-moves" target="_blank" rel="noopener noreferrer">robot-movement.md</a>). <code class="mono">ease</code> 0..10000 (default <code class="mono">300</code>) is the travel time, unless the servo speed limit makes the move longer (<code class="mono">ease=0</code> = top speed); <code class="mono">hold</code> 0..60000 (default <code class="mono">500</code>) is the time at the target. Then the running animation takes the joint back</td></tr>
+          <tr><td><code class="mono">blink</code></td><td>none</td><td>One blink. It waits for a blink in progress, then for the eyes to be open 150 ms; blink cues that wait together give one blink, and one that cannot start within 1 s is dropped</td></tr>
+          <tr><td><code class="mono">look</code></td><td><code class="mono">left</code> | <code class="mono">right</code> | <code class="mono">up</code> | <code class="mono">down</code> | <code class="mono">center</code>, <code class="mono">hold=&lt;ms&gt;</code></td><td>Eyes look that way from the default pose (<code class="mono">center</code> = straight ahead), whatever glance the pose has (<code class="mono">hold</code> default <code class="mono">800</code>). Classic, dots and kawaii eyes; cover eyes show only <code class="mono">up</code> and <code class="mono">down</code>; kaomoji ignores it</td></tr>
+          <tr><td><code class="mono">mood</code></td><td>kawaii mood name or <code class="mono">auto</code>, <code class="mono">hold=&lt;ms&gt;</code></td><td>Kawaii face mood (<code class="mono">hold</code> default <code class="mono">0</code>). <code class="mono">auto</code> gives the mood back to the animation. Names: <code class="mono">content</code>, <code class="mono">smile</code>, <code class="mono">grin</code>, <code class="mono">wink_left</code>, <code class="mono">wink_right</code>, <code class="mono">excited</code>, <code class="mono">love</code>, <code class="mono">focused</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">surprised</code>, <code class="mono">curious</code>, <code class="mono">angry</code>, <code class="mono">panic</code>, <code class="mono">sleepy</code>, <code class="mono">sad</code>, <code class="mono">dizzy</code>, <code class="mono">talking</code>, <code class="mono">pleased</code>, <code class="mono">aha</code>, <code class="mono">suspense</code>, <code class="mono">yell</code>, <code class="mono">bliss</code>, <code class="mono">afterglow</code>. Other eye styles ignore it. While the pose is <code class="mono">talking</code>, the mouth still follows the audio</td></tr>
+          <tr><td><code class="mono">pose</code></td><td><code class="mono">talking</code> | <code class="mono">typing</code> | <code class="mono">reading</code> | <code class="mono">thinking</code> | <code class="mono">waiting</code> | <code class="mono">none</code></td><td>Switch the running animation. Speech-energy motion runs while the pose is <code class="mono">talking</code>. After the clip the robot still goes back to the animation from before the request</td></tr>
+          </tbody>
+          </table></div>
+          <p><code class="mono">hold=0</code> keeps a joint, look or mood until a later cue for the same joint (or a later <code class="mono">look</code> / <code class="mono">mood</code>) or the clip end. A cue moves only what it names: speech-energy motion and the pose&#39;s own motion go on for every other joint. When the clip ends, all holds end; a <code class="mono">look</code> or <code class="mono">mood</code> in the last ~70 ms may not show. A <code class="mono">blink</code> near the end still blinks after the clip. With a <code class="mono">Content-Length</code> upload the HTTP server waits inside its body read, so a network stall in the middle of the clip can make a hold last longer than <code class="mono">hold</code>.</p>
+          <pre class="code-block"><code class="language-text"># hello.cues — &quot;Hello! Let me think about that.&quot;
+          0=mood grin
+          300=move hand_right=0.7 ease=250 hold=600
+          1200=look left hold=500
+          1250=blink
+          1800=pose thinking</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Error reason</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">bad time</code></td><td><code class="mono">&lt;ms&gt;</code> is not a whole number 0..600000</td></tr>
+          <tr><td><code class="mono">expected &lt;ms&gt;=&lt;action&gt;</code></td><td>No <code class="mono">=</code> or no action</td></tr>
+          <tr><td><code class="mono">time goes back</code></td><td>Time lower than the line before</td></tr>
+          <tr><td><code class="mono">unknown action</code>, <code class="mono">unknown joint</code>, <code class="mono">unknown direction</code>, <code class="mono">unknown mood</code>, <code class="mono">unknown pose</code>, <code class="mono">unknown key</code></td><td>Name not in the table above (<code class="mono">asleep</code> is not a cue mood)</td></tr>
+          <tr><td><code class="mono">repeated joint</code>, <code class="mono">repeated key</code></td><td>Same joint or key twice on one line</td></tr>
+          <tr><td><code class="mono">bad value</code>, <code class="mono">bad ease</code>, <code class="mono">bad hold</code></td><td>Number format or range wrong (no exponents)</td></tr>
+          <tr><td><code class="mono">move needs a joint</code>, <code class="mono">missing argument</code>, <code class="mono">extra argument</code></td><td>Wrong argument count</td></tr>
+          <tr><td><code class="mono">line too long</code>, <code class="mono">too many cues</code>, <code class="mono">cue chunk too big</code></td><td>Limits above</td></tr>
+          <tr><td><code class="mono">bad character</code></td><td>A NUL byte in a line</td></tr>
+          </tbody>
+          </table></div>
+          <p>While a chunked body is open, and after playback has started:</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th><code class="mono">error</code></th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">409</code></td><td><code class="mono">preempted</code></td><td>Push-to-talk cut the clip. The speaker stopped; the clip does not resume</td></tr>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">stream stalled</code></td><td>No further body byte for 30 seconds. The speaker stops and the play busy lock is released. Other routes keep their existing read timeout. A stall before any sample does not change the animation</td></tr>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">bad chunked body</code></td><td><code class="mono">Transfer-Encoding</code> is not <code class="mono">chunked</code> and <code class="mono">Content-Length</code> is absent, or the chunked framing is invalid. Samples already accepted have played. A break before any sample does not change the animation</td></tr>
+          </tbody>
+          </table></div>
+          <h3 id="post-playname"><code class="mono">POST /play/{name}</code></h3>
+          <p>Stream a WAV while a named pose runs.</p>
+          <p>Plays the body as it arrives. The animation starts with the first accepted sample.
+          After the clip, the robot returns to the continuous animation that was running before
+          the request, otherwise <code class="mono">none</code>. <code class="mono">talking</code> drives motion from PCM energy. Other poses
+          ignore audio for motion. While the clip plays, the eyes, LED, and sleep timer keep
+          running, and the clip counts as activity.</p>
+          <p>A <code class="mono">Content-Length</code> body is read to that length. <code class="mono">Transfer-Encoding: chunked</code> with no
+          <code class="mono">Content-Length</code> plays as chunks arrive. The WAV <code class="mono">data</code> size may be <code class="mono">0</code> or <code class="mono">0xFFFFFFFF</code>.
+          If both headers are present, <code class="mono">Content-Length</code> wins. An optional RIFF chunk <code class="mono">tecu</code> before
+          <code class="mono">data</code> holds voice cues. Other RIFF chunks besides <code class="mono">fmt </code> and <code class="mono">data</code> are skipped.
+          Cue grammar is in <code class="mono">docs/api/rest.md</code>.</p>
+          <p>A press during the clip stops the speaker and the response is <strong>409</strong> <code class="mono">preempted</code>.
+          A new play while the button is held is <strong>503</strong> <code class="mono">busy</code>. No further body byte for 30 seconds
+          after playback has started is <strong>400</strong> <code class="mono">stream stalled</code>. Invalid chunked framing is <strong>400</strong>
+          <code class="mono">bad chunked body</code>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">name</code></td><td>string</td><td><code class="mono">talking</code>, <code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">waiting</code>, <code class="mono">none</code>. Pose for the clip. Animations that have their own sound are rejected.</td></tr>
+          </tbody>
+          </table></div>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
+          <tr><td><code class="mono">played_ms</code></td><td>How long the speaker ran, in milliseconds.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/play/thinking -H 'Content-Type: audio/wav' --data-binary @clip.wav</code></pre>
+          <pre class="code-block"><code class="language-json">{
+            &quot;ok&quot;: true,
+            &quot;played_ms&quot;: 3000
+          }</code></pre>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td>Before audio: <code class="mono">name must be talking, typing, reading, thinking, waiting or none</code>, or <code class="mono">bad cue line &lt;n&gt;: &lt;reason&gt;</code>. <code class="mono">&lt;n&gt;</code> is the 1-based line in the chunk, or <code class="mono">0</code> for the size and count limits. After playback has started: <code class="mono">stream stalled</code> (no body byte for 30 seconds) or <code class="mono">bad chunked body</code>.</td></tr>
+          <tr><td><code class="mono">409</code></td><td>Push-to-talk cut the clip. The speaker stopped. The clip does not resume.</td></tr>
+          <tr><td><code class="mono">415</code></td><td><code class="mono">expected 16-bit mono PCM at 22050 Hz</code>, <code class="mono">not a WAV file</code>, or <code class="mono">no audio data</code>.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen. <code class="mono">speaker failed</code> when the I2S speaker did not restart after the microphone (the busy lock is not taken). A later successful speaker restore clears <code class="mono">speaker failed</code>. <code class="mono">busy</code> when another clip is playing or the microphone button is held.</td></tr>
+          </tbody>
+          </table></div>
+          <h2 id="errors">Errors</h2>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Status</th><th>Body</th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">400</code></td><td><code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;...&quot;}</code></td><td>Bad body or fields on <code class="mono">/settings</code>, <code class="mono">/settings/wifi</code>, <code class="mono">/test/servo</code> or <code class="mono">/setup/*</code>, bad <code class="mono">/anim</code> or <code class="mono">/play</code> params, or a bad <code class="mono">/play</code> voice cue chunk (see tables above)</td></tr>
+          <tr><td><code class="mono">401</code></td><td><code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;unauthorized&quot;}</code></td><td>Access token configured and <code class="mono">Authorization: Bearer</code> missing or wrong</td></tr>
+          <tr><td><code class="mono">404</code></td><td><code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;not found&quot;}</code></td><td>Unknown path</td></tr>
+          <tr><td><code class="mono">415</code></td><td><code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;...&quot;}</code></td><td><code class="mono">/play</code> body is not a supported WAV</td></tr>
+          <tr><td><code class="mono">405</code></td><td><code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;method not allowed&quot;}</code></td><td>Wrong method on any known path, web panel pages included</td></tr>
+          </tbody>
+          </table></div>
+          <p>Test routes are <strong>POST</strong>. GET/prefetch would move hardware. <code class="mono">/anim</code> allows <strong>GET</strong> (read) and <strong>POST</strong> (set). <code class="mono">/auth</code> is <strong>GET</strong> only and always public.</p>
+          <h2 id="behaviour">Behaviour</h2>
+          <p>Test handlers <strong>block</strong> until the test finishes. The client waits. After each test, OLED returns to <code class="mono">ROBOT READY</code> plus IP (or <code class="mono">WIFI FAIL</code>).</p>
+          <p><code class="mono">/anim</code> responses return immediately; typing motion runs in the main loop via non-blocking servo updates. Animation switches may defer up to 1s so the active animation holds its minimum duration; only the latest pending request is applied. Continuous animations (<code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">talking</code>, <code class="mono">listening</code>, <code class="mono">waiting</code>) that stay active longer than <code class="mono">continuous_timeout</code> minutes switch to <code class="mono">attention</code>, which holds ~1 minute then finishes to <code class="mono">none</code>. Re-<code class="mono">POST</code>ing the same continuous animation (e.g. <code class="mono">typing</code> while already <code class="mono">typing</code>) does not restart motion, but resets the continuous-timeout clock.</p>
+          <p>The onboard RGB LED follows the active animation (see <a href="#rgb-led">RGB LED</a>).</p>
+          <p><code class="mono">POST /play</code> holds the connection until the clip ends. A long live stream uses <a href="../websocket/#websocket-wshost81play"><code class="mono">ws://&lt;host&gt;:81/play</code></a> and does not hold HTTP.</p>
+          <p>One request at a time — the Arduino <code class="mono">WebServer</code> is single-threaded. While <code class="mono">POST /play</code> streams, other HTTP requests wait. A <code class="mono">/play</code> WebSocket clip does not.</p>
+          <h2 id="rgb-led">RGB LED</h2>
+          <p>Onboard WS2812 on <strong>GPIO10</strong> (<code class="mono">RGB_LED_PIN</code>). Byte order is the saved <code class="mono">rgb_order</code> setting (default <strong>GRB</strong>). Animation-driven colors are handled in <a href="https://github.com/jamro/tiny-engineer/blob/main/src/hardware/rgb.cpp" target="_blank" rel="noopener noreferrer"><code class="mono">src/hardware/rgb.cpp</code></a> and switch when <code class="mono">POST /anim</code> applies a new state (same 1s minimum hold as servos/eyes).</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Animation</th><th>LED color</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">talking</code>, <code class="mono">listening</code>, <code class="mono">waiting</code>, <code class="mono">welcome</code>, <code class="mono">ring</code>, <code class="mono">wakeup</code></td><td>White (full intensity)</td></tr>
+          <tr><td><code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">dead</code></td><td>Red pulse: 500 ms 10%→100%, 500 ms hold 100%, 500 ms 100%→10%, repeat</td></tr>
+          <tr><td><code class="mono">abort</code></td><td>Red (full intensity, solid)</td></tr>
+          <tr><td><code class="mono">none</code>, <code class="mono">sleep</code></td><td>Off</td></tr>
+          </tbody>
+          </table></div>
+          <p>Transitions take <strong>1 s</strong> with smooth fade in/out (pulse modes start immediately, no enter fade):</p>
+          <ul>
+          <li><strong>Off ↔ color</strong> — single 1 s fade (e.g. idle → typing fades in white; ring → <code class="mono">none</code> fades out).</li>
+          <li><strong>White ↔ solid red</strong> — fade out to black (500 ms), then fade in to the new color (500 ms).</li>
+          <li><strong>Leaving pulse</strong> — 1 s fade from the current pulse brightness to the new target.</li>
+          </ul>
+          <p>Switching between animations that share the same color (e.g. <code class="mono">typing</code> → <code class="mono">reading</code>) does not restart a fade.</p>
+          <p>Boot uses dim green <code class="mono">(0, 32, 0)</code> as a status indicator during init. After <code class="mono">ROBOT READY</code>, the LED fades to white if <code class="mono">welcome</code> runs (Wi-Fi OK) or off if idle. Fatal PCA9685 / I2S errors hang and blink the LED red (1 = PCA9685 missing, 2 = I2S failed) — not animation-driven. See <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/hardware/testing.md#boot-failure-blink-codes" target="_blank" rel="noopener noreferrer">boot-failure blink codes</a>.</p>
+          <p><code class="mono">POST /test/led</code> runs a hardware colour cycle and then restores the current animation LED state.</p>
+        </article>
       </div>
+      <!-- rest-doc:end -->
     </main>
 
     <footer class="site-footer" data-page="api" data-root="../../../">
@@ -498,4 +1618,3 @@
   </div>
 </body>
 </html>
-
