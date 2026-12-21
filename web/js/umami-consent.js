@@ -159,51 +159,51 @@
     bar.setAttribute("role", "region");
     bar.setAttribute("aria-label", "Analytics");
 
-    const mark = document.createElement("div");
-    mark.className = "umami-bar-mark";
-    mark.setAttribute("aria-hidden", "true");
-    const ns = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(ns, "svg");
-    svg.setAttribute("viewBox", "0 0 24 24");
-    svg.setAttribute("fill", "none");
-    svg.setAttribute("stroke", "currentColor");
-    svg.setAttribute("stroke-width", "1.75");
-    svg.setAttribute("stroke-linecap", "round");
-    svg.setAttribute("stroke-linejoin", "round");
-    for (const d of ["M3 3v18h18", "M18 17V9", "M13 17V5", "M8 17v-3"]) {
-      const path = document.createElementNS(ns, "path");
-      path.setAttribute("d", d);
-      svg.append(path);
-    }
-    mark.append(svg);
+    const screen = document.createElement("div");
+    screen.className = "umami-screen";
+    screen.setAttribute("aria-hidden", "true");
+    const eyes = document.createElement("div");
+    eyes.className = "umami-eyes";
+    const left = document.createElement("span");
+    left.className = "umami-eye";
+    const right = document.createElement("span");
+    right.className = "umami-eye";
+    eyes.append(left, right);
+    screen.append(eyes);
 
-    const copy = document.createElement("p");
+    const copy = document.createElement("div");
+    copy.className = "umami-bar-copy";
+
+    const head = document.createElement("div");
+    head.className = "umami-bar-head";
+    const title = document.createElement("p");
+    title.className = "umami-bar-title";
     const lead = document.createElement("strong");
-    lead.textContent = "Help me count which parts of this project people use.";
-    const note = document.createElement("span");
-    note.className = "umami-bar-note";
-    note.textContent = "That shows what the community uses most, so I know what to improve.";
-    copy.append(lead, note);
+    lead.textContent = "Hey human, a tiny favor?";
+    title.append(lead);
+    head.append(screen, title);
 
-    const actions = document.createElement("div");
-    actions.className = "umami-bar-actions";
+    const ask = document.createElement("p");
+    ask.textContent =
+      "Can I see which pages you visit and what you click? It helps me make Tiny Engineer better for everyone.";
 
+    const limits = document.createElement("p");
+    limits.className = "umami-bar-note";
+    limits.textContent = "No analytics cookies. No ads. No cross-site tracking.";
+    copy.append(head, ask, limits);
+
+    const meta = document.createElement("p");
+    meta.className = "umami-bar-meta";
     const link = document.createElement("a");
     link.href = `${rootPrefix()}privacy/`;
     link.textContent = "Privacy";
+    const sep = document.createElement("span");
+    sep.setAttribute("aria-hidden", "true");
+    sep.textContent = " · ";
+    meta.append(link, sep, document.createTextNode("Change anytime."));
 
     const buttons = document.createElement("div");
     buttons.className = "umami-bar-buttons";
-
-    const glyph = (id) => {
-      const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      icon.setAttribute("class", "icon");
-      icon.setAttribute("aria-hidden", "true");
-      const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-      use.setAttribute("href", `${rootPrefix()}media/icons.svg#${id}`);
-      icon.append(use);
-      return icon;
-    };
 
     const no = document.createElement("button");
     no.type = "button";
@@ -214,15 +214,14 @@
     const yes = document.createElement("button");
     yes.type = "button";
     yes.className = "btn btn-primary";
-    yes.append(glyph("i-check"), document.createTextNode("Allow"));
+    yes.textContent = "Allow analytics";
     yes.addEventListener("click", () => choose("yes"));
 
     buttons.append(no, yes);
-    actions.append(link, buttons);
     const body = document.createElement("div");
     body.className = "umami-bar-body";
-    body.append(copy, actions);
-    bar.append(mark, body);
+    body.append(copy, buttons, meta);
+    bar.append(body);
     document.body.append(bar);
     document.body.classList.add("has-umami-bar");
   };
