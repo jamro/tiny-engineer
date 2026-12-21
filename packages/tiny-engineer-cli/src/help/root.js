@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: MIT
 import { DEFAULT_URL } from "../config/env.js";
-import { list as listIntegrations } from "../integrations/registry.js";
 
 /**
  * Main `tiny-engineer --help` text. Shared by the CLI and docs/api/cli.
- * @param {string} [integrations]
+ * Keep this module free of robot/daemon imports so docs scripts can load help
+ * without installing serialport.
+ * @param {string} [integrations] comma-separated ids (CLI passes registry.list())
  */
-export function rootHelp(integrations = listIntegrations().join(", ")) {
+export function rootHelp(integrations = "cursor, claude-code, antigravity") {
   return `Usage: tiny-engineer <command> [options]
 
 Unified CLI for the Tiny Engineer desk robot.

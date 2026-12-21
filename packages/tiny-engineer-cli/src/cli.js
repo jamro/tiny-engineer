@@ -41,7 +41,7 @@ const { version } = JSON.parse(
 );
 
 function printHelp() {
-  console.log(rootHelp());
+  console.log(rootHelp(listIntegrations().join(", ")));
 }
 
 /**
