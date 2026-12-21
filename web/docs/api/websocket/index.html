@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>WebSocket API · Tiny Engineer</title>
+  <meta name="description" content="WebSocket events, microphone, and live audio on port 81. Each section opens in the markdown on GitHub.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/docs/api/websocket/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/docs/api/websocket/">
+  <meta property="og:title" content="WebSocket API · Tiny Engineer">
+  <meta property="og:description" content="WebSocket events, microphone, and live audio on port 81. Each section opens in the markdown on GitHub.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WebSocket API · Tiny Engineer">
+  <meta name="twitter:description" content="WebSocket events, microphone, and live audio on port 81. Each section opens in the markdown on GitHub.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/base.css">
+  <script src="../../../js/umami-consent.js"></script>
+</head>
+<body class="page-docs">
+  <div class="wrap">
+    <header class="site-header" data-page="api" data-root="../../../"></header>
+    <script src="../../../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <h1>WebSocket</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../">Docs</a>
+          <span aria-hidden="true">/</span>
+          <a href="../">API</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">WebSocket</span>
+        </nav>
+        <nav class="api-switch" aria-label="API">
+          <a href="../">Overview</a>
+          <a href="../rest/">REST</a>
+          <a href="./" aria-current="page">WebSocket</a>
+          <a href="../serial/">USB serial</a>
+        </nav>
+        <p class="lede api-lede">JSON events and raw PCM on port 81. No TLS. Each link opens that section on GitHub. <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/websocket.md" target="_blank" rel="noopener noreferrer">Full reference</a>.</p>
+      </div>
+      <ul class="api-links">
+        <li>
+          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/websocket.md#outbound-events" target="_blank" rel="noopener noreferrer">
+            <span>
+              <span class="api-link-title">Outbound events</span>
+              <span class="api-link-desc">Button and microphone JSON. Quiet unless an extension is on.</span>
+            </span>
+            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/websocket.md#websocket-wshost81events" target="_blank" rel="noopener noreferrer">
+            <span>
+              <span class="api-link-title"><code class="mono">/events</code></span>
+              <span class="api-link-desc">JSON events. Up to six clients.</span>
+            </span>
+            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/websocket.md#websocket-wshost81mic" target="_blank" rel="noopener noreferrer">
+            <span>
+              <span class="api-link-title"><code class="mono">/mic</code></span>
+              <span class="api-link-desc">Microphone PCM while the button is held.</span>
+            </span>
+            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/websocket.md#websocket-wshost81play" target="_blank" rel="noopener noreferrer">
+            <span>
+              <span class="api-link-title"><code class="mono">/play</code></span>
+              <span class="api-link-desc">Live speaker PCM after a JSON name frame.</span>
+            </span>
+            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/websocket.md#play-cut-off-by-push-to-talk" target="_blank" rel="noopener noreferrer">
+            <span>
+              <span class="api-link-title">Play cut off by push-to-talk</span>
+              <span class="api-link-desc">A press stops the clip. It does not resume.</span>
+            </span>
+            <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+          </a>
+        </li>
+
+      </ul>
+    </main>
+
+    <footer class="site-footer" data-page="api" data-root="../../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../../privacy/">Privacy</a>
+      </div>
+    </footer>
+    <script src="../../../js/site-footer.js"></script>
+  </div>
+</body>
+</html>
+

@@ -5,14 +5,14 @@
  *
  * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes
  *   | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | gallery
- *   | gallery-community | docs | faq | privacy
+ *   | gallery-community | docs | api | faq | privacy
  * data-root: relative prefix to web/ root
  *   ("./" on home, "../" one level down, "../../" under /build/, /customise/<page>/,
  *   and /gallery/community/)
  *
  * Top-nav: Build · Customise · Gallery · Docs · GitHub.
  * Gallery stays current on /gallery/ and /gallery/community/.
- * Docs stays current on /docs/ and /docs/faq/.
+ * Docs stays current on /docs/, /docs/api/ (and its REST, WebSocket, and serial pages), and /docs/faq/.
  * COMMUNITY_PUBLISHED stays in step with web/community/builds.json "published".
  * It does not add a nav link. Community builds live at /gallery/community/.
  * Build-stage pages (shop…setup) are not top-nav links — use the stage timeline.
@@ -32,7 +32,7 @@
     "build", "shop", "print", "flash", "assembly", "setup",
   ]);
   const GALLERY_PAGES = new Set(["gallery", "gallery-community"]);
-  const DOCS_PAGES = new Set(["docs", "faq"]);
+  const DOCS_PAGES = new Set(["docs", "api", "faq"]);
   const CUSTOMISE_PAGES = new Set([
     "customise", "screens", "eyes",
     "bell-button", "lcd-cabinet", "magnetic-hats", "halloween", "microphone",

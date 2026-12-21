@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>REST API · Tiny Engineer</title>
+  <meta name="description" content="REST routes for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/docs/api/rest/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/docs/api/rest/">
+  <meta property="og:title" content="REST API · Tiny Engineer">
+  <meta property="og:description" content="REST routes for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="REST API · Tiny Engineer">
+  <meta name="twitter:description" content="REST routes for Tiny Engineer. Each section opens in the markdown on GitHub.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/base.css">
+  <script src="../../../js/umami-consent.js"></script>
+</head>
+<body class="page-docs">
+  <div class="wrap">
+    <header class="site-header" data-page="api" data-root="../../../"></header>
+    <script src="../../../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <h1>REST</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../">Docs</a>
+          <span aria-hidden="true">/</span>
+          <a href="../">API</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">REST</span>
+        </nav>
+        <nav class="api-switch" aria-label="API">
+          <a href="../">Overview</a>
+          <a href="./" aria-current="page">REST</a>
+          <a href="../websocket/">WebSocket</a>
+          <a href="../serial/">USB serial</a>
+        </nav>
+        <p class="lede api-lede">JSON and WAV on port 80. Each link opens that section on GitHub. <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md" target="_blank" rel="noopener noreferrer">Full reference</a>. Machine-readable contract: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/openapi.yaml" target="_blank" rel="noopener noreferrer">OpenAPI</a>.</p>
+      </div>
+      <div class="faq-body">
+        <nav class="faq-nav" aria-label="REST sections">
+          <ul>
+            <li><a href="#panel">Panel and status</a></li>
+            <li><a href="#settings">Settings</a></li>
+            <li><a href="#tests">Hardware tests</a></li>
+            <li><a href="#setup">Setup</a></li>
+            <li><a href="#lcd">LCD 1602</a></li>
+            <li><a href="#motion">Animation and sound</a></li>
+            <li><a href="#reference">Reference</a></li>
+          </ul>
+        </nav>
+        <div class="api-groups">
+          <section class="api-group" aria-labelledby="panel">
+            <h2 class="api-subhead" id="panel">Panel and status</h2>
+            <ul class="api-links">
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /</code></span>
+                    <span class="api-link-desc">HTML endpoint index. Always public.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-auth" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /auth</code></span>
+                    <span class="api-link-desc">Whether a token is required. Does not reveal it.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-health" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /health</code></span>
+                    <span class="api-link-desc">Health.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="api-group" aria-labelledby="settings">
+            <h2 class="api-subhead" id="settings">Settings</h2>
+            <ul class="api-links">
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-settings" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /settings</code></span>
+                    <span class="api-link-desc">Read saved settings.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-settings" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /settings</code></span>
+                    <span class="api-link-desc">Update one or more settings.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#put-settingswifi" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">PUT /settings/wifi</code></span>
+                    <span class="api-link-desc">Replace saved Wi-Fi networks.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-settingsactions" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /settings/actions</code></span>
+                    <span class="api-link-desc">List on-device Actions.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#put-settingsactions" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">PUT /settings/actions</code></span>
+                    <span class="api-link-desc">Replace the Actions list.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-actionstest" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /actions/test</code></span>
+                    <span class="api-link-desc">Run Actions for an event type.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-settingsreset" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /settings/reset</code></span>
+                    <span class="api-link-desc">Factory reset.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="api-group" aria-labelledby="tests">
+            <h2 class="api-subhead" id="tests">Hardware tests</h2>
+            <ul class="api-links">
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testaudio" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /test/audio</code></span>
+                    <span class="api-link-desc">Play test tones.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testaudiobell" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /test/audio/bell</code></span>
+                    <span class="api-link-desc">Play the bell clip.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testscreen" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /test/screen</code></span>
+                    <span class="api-link-desc">OLED demo.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testmovement" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /test/movement</code></span>
+                    <span class="api-link-desc">Move all five servos through the saved range.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testled" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /test/led</code></span>
+                    <span class="api-link-desc">Cycle the onboard RGB LED.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-testservo" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /test/servo</code></span>
+                    <span class="api-link-desc">Move one servo to an angle.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="api-group" aria-labelledby="setup">
+            <h2 class="api-subhead" id="setup">Setup</h2>
+            <ul class="api-links">
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-setupservo" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /setup/servo</code></span>
+                    <span class="api-link-desc">Move a servo in the setup AP.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-setupled" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /setup/led</code></span>
+                    <span class="api-link-desc">Hold the LED for a setup preview.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-setupaudio" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /setup/audio</code></span>
+                    <span class="api-link-desc">Play the welcome clip in the setup AP.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-setupoled" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /setup/oled</code></span>
+                    <span class="api-link-desc">Preview OLED rotation.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-servospark" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /servos/park</code></span>
+                    <span class="api-link-desc">Park servos and hold PWM.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="api-group" aria-labelledby="lcd">
+            <h2 class="api-subhead" id="lcd">LCD 1602</h2>
+            <ul class="api-links">
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#lcd-1602-extension-extensionslcd1602" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">LCD 1602 extension</span>
+                    <span class="api-link-desc">Text, brightness, and color. Off until the extension is enabled.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-extensionslcd1602text" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /extensions/lcd1602/text</code></span>
+                    <span class="api-link-desc">Read logical LCD lines.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-extensionslcd1602text" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /extensions/lcd1602/text</code></span>
+                    <span class="api-link-desc">Set one or both LCD lines.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#delete-extensionslcd1602text" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">DELETE /extensions/lcd1602/text</code></span>
+                    <span class="api-link-desc">Clear both LCD lines.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-extensionslcd1602brightness" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /extensions/lcd1602/brightness</code></span>
+                    <span class="api-link-desc">Read backlight brightness.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-extensionslcd1602brightness" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /extensions/lcd1602/brightness</code></span>
+                    <span class="api-link-desc">Set backlight brightness.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-extensionslcd1602color" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /extensions/lcd1602/color</code></span>
+                    <span class="api-link-desc">Read the base backlight color.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-extensionslcd1602color" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /extensions/lcd1602/color</code></span>
+                    <span class="api-link-desc">Set the base backlight color.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="api-group" aria-labelledby="motion">
+            <h2 class="api-subhead" id="motion">Animation and sound</h2>
+            <ul class="api-links">
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#get-anim" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">GET /anim</code></span>
+                    <span class="api-link-desc">Current animation name.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-anim" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /anim</code></span>
+                    <span class="api-link-desc">Request an animation.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#kaomoji-eyes" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">Kaomoji eyes</span>
+                    <span class="api-link-desc">Looping faces when the eye style is kaomoji.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#cover-eyes" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">Cover eyes</span>
+                    <span class="api-link-desc">Solid rectangles. Only the height changes.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#dots-eyes" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">Dots eyes</span>
+                    <span class="api-link-desc">Circles that scale with the blink.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#evil-eyes" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">Evil eyes</span>
+                    <span class="api-link-desc">One solid silhouette per eye, with a scowl.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#kawaii-eyes" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">Kawaii eyes</span>
+                    <span class="api-link-desc">Round eyes, a mouth, and a mood per animation.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-play" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /play</code></span>
+                    <span class="api-link-desc">Stream a WAV while the robot talks.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#voice-cues" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">Voice cues</span>
+                    <span class="api-link-desc">Timed moves, looks, and poses carried inside the WAV.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-playname" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title"><code class="mono">POST /play/{name}</code></span>
+                    <span class="api-link-desc">Stream a WAV while a named pose runs.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+            </ul>
+          </section>
+
+          <section class="api-group" aria-labelledby="reference">
+            <h2 class="api-subhead" id="reference">Reference</h2>
+            <ul class="api-links">
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#errors" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">Errors</span>
+                    <span class="api-link-desc">Status codes and JSON bodies.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#behaviour" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">Behaviour</span>
+                    <span class="api-link-desc">Blocking tests, animation hold, and one request at a time.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+              <li>
+                <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#rgb-led" target="_blank" rel="noopener noreferrer">
+                  <span>
+                    <span class="api-link-title">RGB LED</span>
+                    <span class="api-link-desc">Onboard LED color for each animation.</span>
+                  </span>
+                  <svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-external"></use></svg>
+                </a>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-page="api" data-root="../../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../../privacy/">Privacy</a>
+      </div>
+    </footer>
+    <script src="../../../js/site-footer.js"></script>
+  </div>
+</body>
+</html>
+
