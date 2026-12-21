@@ -40,7 +40,7 @@
           <span aria-current="page">REST</span>
         </nav>
         <nav class="api-switch" aria-label="API">
-          <a href="../">Overview</a>
+          <a href="../" aria-label="API overview" title="API overview"><svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-home"></use></svg></a>
           <a href="./" aria-current="page">REST</a>
           <a href="../websocket/">WebSocket</a>
           <a href="../serial/">USB serial</a>
@@ -123,7 +123,7 @@
           </li>
           </ul>
         </nav>
-        <article class="api-rest-doc">
+        <article class="api-doc">
           <p>Part of the <a href="../">API index</a>.</p>
           <p>JSON HTTP server on the ESP32-C3. Source: <a href="https://github.com/jamro/tiny-engineer/tree/main/src/http/" target="_blank" rel="noopener noreferrer"><code class="mono">src/http/</code></a>. Every route and its access rule is listed in <a href="https://github.com/jamro/tiny-engineer/blob/main/src/http/routes.cpp" target="_blank" rel="noopener noreferrer"><code class="mono">src/http/routes.cpp</code></a>.</p>
           <p>Listens on <strong>port 80</strong> after STA Wi-Fi connects, or during setup AP mode at <code class="mono">http://192.168.4.1/</code>. Base URL is the board IP (OLED / serial) or <code class="mono">http://tiny-engineer.local</code> (mDNS, 2.4 GHz only).</p>
@@ -155,13 +155,13 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/auth</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;version&quot;: &quot;v0.3.0&quot;,
-            &quot;required&quot;: false,
-            &quot;wifi_configured&quot;: true,
-            &quot;link_mode&quot;: &quot;wifi&quot;,
-            &quot;provisioning&quot;: false
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;version&quot;: &quot;v0.3.0&quot;,
+  &quot;required&quot;: false,
+  &quot;wifi_configured&quot;: true,
+  &quot;link_mode&quot;: &quot;wifi&quot;,
+  &quot;provisioning&quot;: false
+}</code></pre>
           <h3 id="get-health"><code class="mono">GET /health</code></h3>
           <p>Health.</p>
           <p>Uses live <code class="mono">WiFi.status()</code>, not the boot-time flag. Requires Bearer when an access
@@ -199,78 +199,78 @@
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/health
-          # Access token is saved
-          curl http://tiny-engineer.local/health -H &quot;Authorization: Bearer YOUR_TOKEN&quot;</code></pre>
+# Access token is saved
+curl http://tiny-engineer.local/health -H &quot;Authorization: Bearer YOUR_TOKEN&quot;</code></pre>
           <p>Joined Wi-Fi.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;version&quot;: &quot;v0.1.0-82-g7c79b83&quot;,
-            &quot;uptime_ms&quot;: 12345,
-            &quot;free_heap&quot;: 120000,
-            &quot;heap_size&quot;: 320000,
-            &quot;cpu_temp_c&quot;: 41.2,
-            &quot;wifi&quot;: {
-              &quot;connected&quot;: true,
-              &quot;ip&quot;: &quot;192.168.1.10&quot;,
-              &quot;rssi&quot;: -42,
-              &quot;hostname&quot;: &quot;tiny-engineer.local&quot;
-            },
-            &quot;wifi_configured&quot;: true,
-            &quot;provisioning&quot;: false,
-            &quot;setup_ap_ssid&quot;: &quot;&quot;,
-            &quot;setup_ap_ip&quot;: &quot;&quot;,
-            &quot;oled&quot;: true,
-            &quot;i2c&quot;: {
-              &quot;ok&quot;: true,
-              &quot;pca9685&quot;: {
-                &quot;ok&quot;: true,
-                &quot;faults&quot;: 0,
-                &quot;recoveries&quot;: 0,
-                &quot;last_fault_ms&quot;: 0
-              },
-              &quot;oled&quot;: {
-                &quot;ok&quot;: true,
-                &quot;faults&quot;: 0,
-                &quot;recoveries&quot;: 0,
-                &quot;last_fault_ms&quot;: 0
-              }
-            }
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;version&quot;: &quot;v0.1.0-82-g7c79b83&quot;,
+  &quot;uptime_ms&quot;: 12345,
+  &quot;free_heap&quot;: 120000,
+  &quot;heap_size&quot;: 320000,
+  &quot;cpu_temp_c&quot;: 41.2,
+  &quot;wifi&quot;: {
+    &quot;connected&quot;: true,
+    &quot;ip&quot;: &quot;192.168.1.10&quot;,
+    &quot;rssi&quot;: -42,
+    &quot;hostname&quot;: &quot;tiny-engineer.local&quot;
+  },
+  &quot;wifi_configured&quot;: true,
+  &quot;provisioning&quot;: false,
+  &quot;setup_ap_ssid&quot;: &quot;&quot;,
+  &quot;setup_ap_ip&quot;: &quot;&quot;,
+  &quot;oled&quot;: true,
+  &quot;i2c&quot;: {
+    &quot;ok&quot;: true,
+    &quot;pca9685&quot;: {
+      &quot;ok&quot;: true,
+      &quot;faults&quot;: 0,
+      &quot;recoveries&quot;: 0,
+      &quot;last_fault_ms&quot;: 0
+    },
+    &quot;oled&quot;: {
+      &quot;ok&quot;: true,
+      &quot;faults&quot;: 0,
+      &quot;recoveries&quot;: 0,
+      &quot;last_fault_ms&quot;: 0
+    }
+  }
+}</code></pre>
           <p>Setup access point.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;version&quot;: &quot;v0.1.0-82-g7c79b83&quot;,
-            &quot;uptime_ms&quot;: 8000,
-            &quot;free_heap&quot;: 140000,
-            &quot;heap_size&quot;: 320000,
-            &quot;cpu_temp_c&quot;: 39.5,
-            &quot;wifi&quot;: {
-              &quot;connected&quot;: false,
-              &quot;ip&quot;: &quot;&quot;,
-              &quot;rssi&quot;: 0,
-              &quot;hostname&quot;: &quot;tiny-engineer.local&quot;
-            },
-            &quot;wifi_configured&quot;: false,
-            &quot;provisioning&quot;: true,
-            &quot;setup_ap_ssid&quot;: &quot;TinyEngineer-A1B2&quot;,
-            &quot;setup_ap_ip&quot;: &quot;192.168.4.1&quot;,
-            &quot;oled&quot;: true,
-            &quot;i2c&quot;: {
-              &quot;ok&quot;: true,
-              &quot;pca9685&quot;: {
-                &quot;ok&quot;: true,
-                &quot;faults&quot;: 0,
-                &quot;recoveries&quot;: 0,
-                &quot;last_fault_ms&quot;: 0
-              },
-              &quot;oled&quot;: {
-                &quot;ok&quot;: true,
-                &quot;faults&quot;: 0,
-                &quot;recoveries&quot;: 0,
-                &quot;last_fault_ms&quot;: 0
-              }
-            }
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;version&quot;: &quot;v0.1.0-82-g7c79b83&quot;,
+  &quot;uptime_ms&quot;: 8000,
+  &quot;free_heap&quot;: 140000,
+  &quot;heap_size&quot;: 320000,
+  &quot;cpu_temp_c&quot;: 39.5,
+  &quot;wifi&quot;: {
+    &quot;connected&quot;: false,
+    &quot;ip&quot;: &quot;&quot;,
+    &quot;rssi&quot;: 0,
+    &quot;hostname&quot;: &quot;tiny-engineer.local&quot;
+  },
+  &quot;wifi_configured&quot;: false,
+  &quot;provisioning&quot;: true,
+  &quot;setup_ap_ssid&quot;: &quot;TinyEngineer-A1B2&quot;,
+  &quot;setup_ap_ip&quot;: &quot;192.168.4.1&quot;,
+  &quot;oled&quot;: true,
+  &quot;i2c&quot;: {
+    &quot;ok&quot;: true,
+    &quot;pca9685&quot;: {
+      &quot;ok&quot;: true,
+      &quot;faults&quot;: 0,
+      &quot;recoveries&quot;: 0,
+      &quot;last_fault_ms&quot;: 0
+    },
+    &quot;oled&quot;: {
+      &quot;ok&quot;: true,
+      &quot;faults&quot;: 0,
+      &quot;recoveries&quot;: 0,
+      &quot;last_fault_ms&quot;: 0
+    }
+  }
+}</code></pre>
           <h3 id="get-settings"><code class="mono">GET /settings</code></h3>
           <p>Read saved settings.</p>
           <p>Persistent settings from NVS. Passwords and the access token are never returned.
@@ -312,51 +312,51 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/settings</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;sleep_timeout&quot;: 10,
-            &quot;hostname&quot;: &quot;tiny-engineer&quot;,
-            &quot;volume&quot;: 70,
-            &quot;welcome&quot;: true,
-            &quot;serial_log&quot;: false,
-            &quot;push_button&quot;: false,
-            &quot;push_button_pin&quot;: 20,
-            &quot;mic&quot;: false,
-            &quot;mic_data_pin&quot;: 6,
-            &quot;mic_ptt_pin&quot;: 7,
-            &quot;lcd1602&quot;: false,
-            &quot;lcd1602_backlight_sleep&quot;: true,
-            &quot;lcd1602_welcome_hello&quot;: false,
-            &quot;lcd1602_boot&quot;: &quot;none&quot;,
-            &quot;lcd1602_line1&quot;: &quot;&quot;,
-            &quot;lcd1602_line2&quot;: &quot;&quot;,
-            &quot;continuous_timeout&quot;: 5,
-            &quot;loading&quot;: &quot;progress&quot;,
-            &quot;eyes_style&quot;: &quot;classic&quot;,
-            &quot;access_token_set&quot;: false,
-            &quot;link_mode&quot;: &quot;wifi&quot;,
-            &quot;wifi_configured&quot;: true,
-            &quot;servo_mins&quot;: [
-              80,
-              80,
-              80,
-              80,
-              80
-            ],
-            &quot;servo_maxs&quot;: [
-              100,
-              100,
-              100,
-              100,
-              100
-            ],
-            &quot;rgb_order&quot;: &quot;GRB&quot;,
-            &quot;oled_rotate_180&quot;: false,
-            &quot;face_pose&quot;: [],
-            &quot;wifi_networks&quot;: [
-              &quot;MyNetwork&quot;,
-              &quot;Office&quot;
-            ]
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;sleep_timeout&quot;: 10,
+  &quot;hostname&quot;: &quot;tiny-engineer&quot;,
+  &quot;volume&quot;: 70,
+  &quot;welcome&quot;: true,
+  &quot;serial_log&quot;: false,
+  &quot;push_button&quot;: false,
+  &quot;push_button_pin&quot;: 20,
+  &quot;mic&quot;: false,
+  &quot;mic_data_pin&quot;: 6,
+  &quot;mic_ptt_pin&quot;: 7,
+  &quot;lcd1602&quot;: false,
+  &quot;lcd1602_backlight_sleep&quot;: true,
+  &quot;lcd1602_welcome_hello&quot;: false,
+  &quot;lcd1602_boot&quot;: &quot;none&quot;,
+  &quot;lcd1602_line1&quot;: &quot;&quot;,
+  &quot;lcd1602_line2&quot;: &quot;&quot;,
+  &quot;continuous_timeout&quot;: 5,
+  &quot;loading&quot;: &quot;progress&quot;,
+  &quot;eyes_style&quot;: &quot;classic&quot;,
+  &quot;access_token_set&quot;: false,
+  &quot;link_mode&quot;: &quot;wifi&quot;,
+  &quot;wifi_configured&quot;: true,
+  &quot;servo_mins&quot;: [
+    80,
+    80,
+    80,
+    80,
+    80
+  ],
+  &quot;servo_maxs&quot;: [
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  &quot;rgb_order&quot;: &quot;GRB&quot;,
+  &quot;oled_rotate_180&quot;: false,
+  &quot;face_pose&quot;: [],
+  &quot;wifi_networks&quot;: [
+    &quot;MyNetwork&quot;,
+    &quot;Office&quot;
+  ]
+}</code></pre>
           <h3 id="post-settings"><code class="mono">POST /settings</code></h3>
           <p>Update one or more settings.</p>
           <p>Omitted fields keep their saved value. An empty object is <strong>400</strong> <code class="mono">send at least one setting</code>.
@@ -437,65 +437,65 @@
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash"># Volume, welcome, and eye style
-          curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;volume&quot;:40,&quot;welcome&quot;:false,&quot;eyes_style&quot;:&quot;kaomoji&quot;}'
-          # LCD boot lines
-          curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;lcd1602&quot;:true,&quot;lcd1602_boot&quot;:&quot;config&quot;,&quot;lcd1602_line1&quot;:&quot;HELLO&quot;,&quot;lcd1602_line2&quot;:&quot;HUMAN&quot;}'
-          # Clear the access token
-          curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;access_token&quot;:&quot;&quot;}'
-          # Face pose
-          curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;face_pose&quot;:[0.15,-0.3,0.1]}'
-          # Servo ranges, RGB order, and OLED rotation on the setup AP
-          curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d '{&quot;servo_mins&quot;:[80,80,80,80,80],&quot;servo_maxs&quot;:[100,100,100,100,100],&quot;rgb_order&quot;:&quot;GRB&quot;,&quot;oled_rotate_180&quot;:true}'</code></pre>
+curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;volume&quot;:40,&quot;welcome&quot;:false,&quot;eyes_style&quot;:&quot;kaomoji&quot;}'
+# LCD boot lines
+curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;lcd1602&quot;:true,&quot;lcd1602_boot&quot;:&quot;config&quot;,&quot;lcd1602_line1&quot;:&quot;HELLO&quot;,&quot;lcd1602_line2&quot;:&quot;HUMAN&quot;}'
+# Clear the access token
+curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;access_token&quot;:&quot;&quot;}'
+# Face pose
+curl -X POST http://tiny-engineer.local/settings -H 'Content-Type: application/json' -d '{&quot;face_pose&quot;:[0.15,-0.3,0.1]}'
+# Servo ranges, RGB order, and OLED rotation on the setup AP
+curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d '{&quot;servo_mins&quot;:[80,80,80,80,80],&quot;servo_maxs&quot;:[100,100,100,100,100],&quot;rgb_order&quot;:&quot;GRB&quot;,&quot;oled_rotate_180&quot;:true}'</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;sleep_timeout&quot;: 1,
-            &quot;hostname&quot;: &quot;desk-bot&quot;,
-            &quot;volume&quot;: 70,
-            &quot;welcome&quot;: true,
-            &quot;serial_log&quot;: false,
-            &quot;push_button&quot;: false,
-            &quot;push_button_pin&quot;: 20,
-            &quot;mic&quot;: false,
-            &quot;mic_data_pin&quot;: 6,
-            &quot;mic_ptt_pin&quot;: 7,
-            &quot;lcd1602&quot;: false,
-            &quot;lcd1602_backlight_sleep&quot;: true,
-            &quot;lcd1602_welcome_hello&quot;: false,
-            &quot;lcd1602_boot&quot;: &quot;none&quot;,
-            &quot;lcd1602_line1&quot;: &quot;&quot;,
-            &quot;lcd1602_line2&quot;: &quot;&quot;,
-            &quot;continuous_timeout&quot;: 5,
-            &quot;loading&quot;: &quot;progress&quot;,
-            &quot;eyes_style&quot;: &quot;classic&quot;,
-            &quot;access_token_set&quot;: true,
-            &quot;link_mode&quot;: &quot;wifi&quot;,
-            &quot;wifi_configured&quot;: true,
-            &quot;servo_mins&quot;: [
-              80,
-              80,
-              80,
-              80,
-              80
-            ],
-            &quot;servo_maxs&quot;: [
-              100,
-              100,
-              100,
-              100,
-              100
-            ],
-            &quot;rgb_order&quot;: &quot;GRB&quot;,
-            &quot;oled_rotate_180&quot;: false,
-            &quot;face_pose&quot;: [
-              0.15,
-              -0.3,
-              0.1
-            ],
-            &quot;wifi_networks&quot;: [
-              &quot;MyNetwork&quot;
-            ],
-            &quot;reboot_required&quot;: true
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;sleep_timeout&quot;: 1,
+  &quot;hostname&quot;: &quot;desk-bot&quot;,
+  &quot;volume&quot;: 70,
+  &quot;welcome&quot;: true,
+  &quot;serial_log&quot;: false,
+  &quot;push_button&quot;: false,
+  &quot;push_button_pin&quot;: 20,
+  &quot;mic&quot;: false,
+  &quot;mic_data_pin&quot;: 6,
+  &quot;mic_ptt_pin&quot;: 7,
+  &quot;lcd1602&quot;: false,
+  &quot;lcd1602_backlight_sleep&quot;: true,
+  &quot;lcd1602_welcome_hello&quot;: false,
+  &quot;lcd1602_boot&quot;: &quot;none&quot;,
+  &quot;lcd1602_line1&quot;: &quot;&quot;,
+  &quot;lcd1602_line2&quot;: &quot;&quot;,
+  &quot;continuous_timeout&quot;: 5,
+  &quot;loading&quot;: &quot;progress&quot;,
+  &quot;eyes_style&quot;: &quot;classic&quot;,
+  &quot;access_token_set&quot;: true,
+  &quot;link_mode&quot;: &quot;wifi&quot;,
+  &quot;wifi_configured&quot;: true,
+  &quot;servo_mins&quot;: [
+    80,
+    80,
+    80,
+    80,
+    80
+  ],
+  &quot;servo_maxs&quot;: [
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  &quot;rgb_order&quot;: &quot;GRB&quot;,
+  &quot;oled_rotate_180&quot;: false,
+  &quot;face_pose&quot;: [
+    0.15,
+    -0.3,
+    0.1
+  ],
+  &quot;wifi_networks&quot;: [
+    &quot;MyNetwork&quot;
+  ],
+  &quot;reboot_required&quot;: true
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -558,56 +558,56 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X PUT http://tiny-engineer.local/settings/wifi -H 'Content-Type: application/json' -d '[{&quot;ssid&quot;:&quot;Office&quot;,&quot;password&quot;:&quot;secret&quot;},{&quot;ssid&quot;:&quot;Home&quot;},{&quot;ssid&quot;:&quot;Cafe&quot;,&quot;password&quot;:&quot;&quot;}]'</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;sleep_timeout&quot;: 10,
-            &quot;hostname&quot;: &quot;tiny-engineer&quot;,
-            &quot;volume&quot;: 70,
-            &quot;welcome&quot;: true,
-            &quot;serial_log&quot;: false,
-            &quot;push_button&quot;: false,
-            &quot;push_button_pin&quot;: 20,
-            &quot;mic&quot;: false,
-            &quot;mic_data_pin&quot;: 6,
-            &quot;mic_ptt_pin&quot;: 7,
-            &quot;lcd1602&quot;: false,
-            &quot;lcd1602_backlight_sleep&quot;: true,
-            &quot;lcd1602_welcome_hello&quot;: false,
-            &quot;lcd1602_boot&quot;: &quot;none&quot;,
-            &quot;lcd1602_line1&quot;: &quot;&quot;,
-            &quot;lcd1602_line2&quot;: &quot;&quot;,
-            &quot;continuous_timeout&quot;: 5,
-            &quot;loading&quot;: &quot;progress&quot;,
-            &quot;eyes_style&quot;: &quot;classic&quot;,
-            &quot;access_token_set&quot;: false,
-            &quot;link_mode&quot;: &quot;wifi&quot;,
-            &quot;wifi_configured&quot;: true,
-            &quot;servo_mins&quot;: [
-              80,
-              80,
-              80,
-              80,
-              80
-            ],
-            &quot;servo_maxs&quot;: [
-              100,
-              100,
-              100,
-              100,
-              100
-            ],
-            &quot;rgb_order&quot;: &quot;GRB&quot;,
-            &quot;oled_rotate_180&quot;: false,
-            &quot;face_pose&quot;: [],
-            &quot;wifi_networks&quot;: [
-              &quot;Office&quot;,
-              &quot;Home&quot;,
-              &quot;Cafe&quot;
-            ],
-            &quot;reboot_required&quot;: true,
-            &quot;wifi_connect_success&quot;: true,
-            &quot;wifi_ip&quot;: &quot;192.168.1.10&quot;,
-            &quot;wifi_hostname&quot;: &quot;tiny-engineer.local&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;sleep_timeout&quot;: 10,
+  &quot;hostname&quot;: &quot;tiny-engineer&quot;,
+  &quot;volume&quot;: 70,
+  &quot;welcome&quot;: true,
+  &quot;serial_log&quot;: false,
+  &quot;push_button&quot;: false,
+  &quot;push_button_pin&quot;: 20,
+  &quot;mic&quot;: false,
+  &quot;mic_data_pin&quot;: 6,
+  &quot;mic_ptt_pin&quot;: 7,
+  &quot;lcd1602&quot;: false,
+  &quot;lcd1602_backlight_sleep&quot;: true,
+  &quot;lcd1602_welcome_hello&quot;: false,
+  &quot;lcd1602_boot&quot;: &quot;none&quot;,
+  &quot;lcd1602_line1&quot;: &quot;&quot;,
+  &quot;lcd1602_line2&quot;: &quot;&quot;,
+  &quot;continuous_timeout&quot;: 5,
+  &quot;loading&quot;: &quot;progress&quot;,
+  &quot;eyes_style&quot;: &quot;classic&quot;,
+  &quot;access_token_set&quot;: false,
+  &quot;link_mode&quot;: &quot;wifi&quot;,
+  &quot;wifi_configured&quot;: true,
+  &quot;servo_mins&quot;: [
+    80,
+    80,
+    80,
+    80,
+    80
+  ],
+  &quot;servo_maxs&quot;: [
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  &quot;rgb_order&quot;: &quot;GRB&quot;,
+  &quot;oled_rotate_180&quot;: false,
+  &quot;face_pose&quot;: [],
+  &quot;wifi_networks&quot;: [
+    &quot;Office&quot;,
+    &quot;Home&quot;,
+    &quot;Cafe&quot;
+  ],
+  &quot;reboot_required&quot;: true,
+  &quot;wifi_connect_success&quot;: true,
+  &quot;wifi_ip&quot;: &quot;192.168.1.10&quot;,
+  &quot;wifi_hostname&quot;: &quot;tiny-engineer.local&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -627,20 +627,20 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/settings/actions</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;actions&quot;: [
-              {
-                &quot;on&quot;: &quot;button.double_click&quot;,
-                &quot;do&quot;: &quot;sound&quot;,
-                &quot;sound&quot;: &quot;click&quot;
-              },
-              {
-                &quot;on&quot;: &quot;button.*&quot;,
-                &quot;do&quot;: &quot;anim&quot;,
-                &quot;anim&quot;: &quot;welcome&quot;
-              }
-            ]
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;actions&quot;: [
+    {
+      &quot;on&quot;: &quot;button.double_click&quot;,
+      &quot;do&quot;: &quot;sound&quot;,
+      &quot;sound&quot;: &quot;click&quot;
+    },
+    {
+      &quot;on&quot;: &quot;button.*&quot;,
+      &quot;do&quot;: &quot;anim&quot;,
+      &quot;anim&quot;: &quot;welcome&quot;
+    }
+  ]
+}</code></pre>
           <h3 id="put-settingsactions"><code class="mono">PUT /settings/actions</code></h3>
           <p>Replace the Actions list.</p>
           <p>Body is an object with <code class="mono">actions</code> (0–16 rows). Applies immediately. When an outbound
@@ -661,15 +661,15 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X PUT http://tiny-engineer.local/settings/actions -H 'Content-Type: application/json' -d '{&quot;actions&quot;:[{&quot;on&quot;:&quot;button.click&quot;,&quot;do&quot;:&quot;sound&quot;,&quot;sound&quot;:&quot;bell&quot;}]}'</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;actions&quot;: [
-              {
-                &quot;on&quot;: &quot;button.click&quot;,
-                &quot;do&quot;: &quot;sound&quot;,
-                &quot;sound&quot;: &quot;bell&quot;
-              }
-            ]
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;actions&quot;: [
+    {
+      &quot;on&quot;: &quot;button.click&quot;,
+      &quot;do&quot;: &quot;sound&quot;,
+      &quot;sound&quot;: &quot;bell&quot;
+    }
+  ]
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -695,9 +695,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/actions/test -H 'Content-Type: application/json' -d '{&quot;type&quot;:&quot;button.double_click&quot;}'</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;type&quot;: &quot;button.double_click&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;type&quot;: &quot;button.double_click&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -750,48 +750,48 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/settings/reset</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;sleep_timeout&quot;: 10,
-            &quot;hostname&quot;: &quot;tiny-engineer&quot;,
-            &quot;volume&quot;: 70,
-            &quot;welcome&quot;: true,
-            &quot;serial_log&quot;: false,
-            &quot;push_button&quot;: false,
-            &quot;push_button_pin&quot;: 20,
-            &quot;mic&quot;: false,
-            &quot;mic_data_pin&quot;: 6,
-            &quot;mic_ptt_pin&quot;: 7,
-            &quot;lcd1602&quot;: false,
-            &quot;lcd1602_backlight_sleep&quot;: true,
-            &quot;lcd1602_welcome_hello&quot;: false,
-            &quot;lcd1602_boot&quot;: &quot;none&quot;,
-            &quot;lcd1602_line1&quot;: &quot;&quot;,
-            &quot;lcd1602_line2&quot;: &quot;&quot;,
-            &quot;continuous_timeout&quot;: 5,
-            &quot;loading&quot;: &quot;progress&quot;,
-            &quot;eyes_style&quot;: &quot;classic&quot;,
-            &quot;access_token_set&quot;: false,
-            &quot;wifi_configured&quot;: false,
-            &quot;servo_mins&quot;: [
-              80,
-              80,
-              80,
-              80,
-              80
-            ],
-            &quot;servo_maxs&quot;: [
-              100,
-              100,
-              100,
-              100,
-              100
-            ],
-            &quot;rgb_order&quot;: &quot;GRB&quot;,
-            &quot;oled_rotate_180&quot;: false,
-            &quot;face_pose&quot;: [],
-            &quot;wifi_networks&quot;: [],
-            &quot;reboot_required&quot;: true
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;sleep_timeout&quot;: 10,
+  &quot;hostname&quot;: &quot;tiny-engineer&quot;,
+  &quot;volume&quot;: 70,
+  &quot;welcome&quot;: true,
+  &quot;serial_log&quot;: false,
+  &quot;push_button&quot;: false,
+  &quot;push_button_pin&quot;: 20,
+  &quot;mic&quot;: false,
+  &quot;mic_data_pin&quot;: 6,
+  &quot;mic_ptt_pin&quot;: 7,
+  &quot;lcd1602&quot;: false,
+  &quot;lcd1602_backlight_sleep&quot;: true,
+  &quot;lcd1602_welcome_hello&quot;: false,
+  &quot;lcd1602_boot&quot;: &quot;none&quot;,
+  &quot;lcd1602_line1&quot;: &quot;&quot;,
+  &quot;lcd1602_line2&quot;: &quot;&quot;,
+  &quot;continuous_timeout&quot;: 5,
+  &quot;loading&quot;: &quot;progress&quot;,
+  &quot;eyes_style&quot;: &quot;classic&quot;,
+  &quot;access_token_set&quot;: false,
+  &quot;wifi_configured&quot;: false,
+  &quot;servo_mins&quot;: [
+    80,
+    80,
+    80,
+    80,
+    80
+  ],
+  &quot;servo_maxs&quot;: [
+    100,
+    100,
+    100,
+    100,
+    100
+  ],
+  &quot;rgb_order&quot;: &quot;GRB&quot;,
+  &quot;oled_rotate_180&quot;: false,
+  &quot;face_pose&quot;: [],
+  &quot;wifi_networks&quot;: [],
+  &quot;reboot_required&quot;: true
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -809,9 +809,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/audio</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;test&quot;: &quot;audio&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;test&quot;: &quot;audio&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -829,9 +829,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/audio/bell</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;test&quot;: &quot;bell&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;test&quot;: &quot;bell&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -850,9 +850,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/screen</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;test&quot;: &quot;screen&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;test&quot;: &quot;screen&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -870,9 +870,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/movement</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;test&quot;: &quot;movement&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;test&quot;: &quot;movement&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -890,9 +890,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/led</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;test&quot;: &quot;led&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;test&quot;: &quot;led&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -923,22 +923,22 @@
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash"># Every joint to 90°
-          curl -X POST http://192.168.4.1/setup/servo -H 'Content-Type: application/json' -d '{&quot;all&quot;:90}'
-          # One joint
-          curl -X POST http://192.168.4.1/setup/servo -H 'Content-Type: application/json' -d '{&quot;index&quot;:0,&quot;angle&quot;:90}'</code></pre>
+curl -X POST http://192.168.4.1/setup/servo -H 'Content-Type: application/json' -d '{&quot;all&quot;:90}'
+# One joint
+curl -X POST http://192.168.4.1/setup/servo -H 'Content-Type: application/json' -d '{&quot;index&quot;:0,&quot;angle&quot;:90}'</code></pre>
           <p>Every joint moved to 90°.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;setup&quot;: &quot;servo&quot;,
-            &quot;all&quot;: 90
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;setup&quot;: &quot;servo&quot;,
+  &quot;all&quot;: 90
+}</code></pre>
           <p>One joint moved.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;setup&quot;: &quot;servo&quot;,
-            &quot;index&quot;: 0,
-            &quot;angle&quot;: 90
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;setup&quot;: &quot;servo&quot;,
+  &quot;index&quot;: 0,
+  &quot;angle&quot;: 90
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -969,29 +969,29 @@
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash"># Logical color
-          curl -X POST http://192.168.4.1/setup/led -H 'Content-Type: application/json' -d '{&quot;color&quot;:&quot;R&quot;,&quot;rgb_order&quot;:&quot;GRB&quot;}'
-          # One wire channel
-          curl -X POST http://192.168.4.1/setup/led -H 'Content-Type: application/json' -d '{&quot;byte&quot;:0}'
-          # Release the hold
-          curl -X POST http://192.168.4.1/setup/led</code></pre>
+curl -X POST http://192.168.4.1/setup/led -H 'Content-Type: application/json' -d '{&quot;color&quot;:&quot;R&quot;,&quot;rgb_order&quot;:&quot;GRB&quot;}'
+# One wire channel
+curl -X POST http://192.168.4.1/setup/led -H 'Content-Type: application/json' -d '{&quot;byte&quot;:0}'
+# Release the hold
+curl -X POST http://192.168.4.1/setup/led</code></pre>
           <p>Logical color held.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;setup&quot;: &quot;led&quot;,
-            &quot;color&quot;: &quot;R&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;setup&quot;: &quot;led&quot;,
+  &quot;color&quot;: &quot;R&quot;
+}</code></pre>
           <p>One wire channel held.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;setup&quot;: &quot;led&quot;,
-            &quot;byte&quot;: 0
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;setup&quot;: &quot;led&quot;,
+  &quot;byte&quot;: 0
+}</code></pre>
           <p>Hold released.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;setup&quot;: &quot;led&quot;,
-            &quot;off&quot;: true
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;setup&quot;: &quot;led&quot;,
+  &quot;off&quot;: true
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1012,9 +1012,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://192.168.4.1/setup/audio</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;setup&quot;: &quot;audio&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;setup&quot;: &quot;audio&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1044,21 +1044,21 @@
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash"># Preview rotation
-          curl -X POST http://192.168.4.1/setup/oled -H 'Content-Type: application/json' -d '{&quot;rotate_180&quot;:true}'
-          # Restore the saved rotation
-          curl -X POST http://192.168.4.1/setup/oled</code></pre>
+curl -X POST http://192.168.4.1/setup/oled -H 'Content-Type: application/json' -d '{&quot;rotate_180&quot;:true}'
+# Restore the saved rotation
+curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <p>Rotation preview.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;setup&quot;: &quot;oled&quot;,
-            &quot;rotate_180&quot;: true
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;setup&quot;: &quot;oled&quot;,
+  &quot;rotate_180&quot;: true
+}</code></pre>
           <p>Saved rotation restored.</p>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;setup&quot;: &quot;oled&quot;,
-            &quot;restored&quot;: true
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;setup&quot;: &quot;oled&quot;,
+  &quot;restored&quot;: true
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1083,15 +1083,15 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/extensions/lcd1602/text</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;line1&quot;: {
-              &quot;text&quot;: &quot;HELLO&quot;,
-              &quot;align&quot;: &quot;left&quot;
-            },
-            &quot;line2&quot;: {
-              &quot;text&quot;: &quot;&quot;,
-              &quot;align&quot;: &quot;left&quot;
-            }
-          }</code></pre>
+  &quot;line1&quot;: {
+    &quot;text&quot;: &quot;HELLO&quot;,
+    &quot;align&quot;: &quot;left&quot;
+  },
+  &quot;line2&quot;: {
+    &quot;text&quot;: &quot;&quot;,
+    &quot;align&quot;: &quot;left&quot;
+  }
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1158,8 +1158,8 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/extensions/lcd1602/brightness</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;brightness&quot;: 50
-          }</code></pre>
+  &quot;brightness&quot;: 50
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1184,8 +1184,8 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/extensions/lcd1602/brightness -H 'Content-Type: application/json' -d '{&quot;brightness&quot;:50}'</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;brightness&quot;: 50
-          }</code></pre>
+  &quot;brightness&quot;: 50
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1205,10 +1205,10 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/extensions/lcd1602/color</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;r&quot;: 255,
-            &quot;g&quot;: 255,
-            &quot;b&quot;: 255
-          }</code></pre>
+  &quot;r&quot;: 255,
+  &quot;g&quot;: 255,
+  &quot;b&quot;: 255
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1239,10 +1239,10 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/extensions/lcd1602/color -H 'Content-Type: application/json' -d '{&quot;r&quot;:255,&quot;g&quot;:128,&quot;b&quot;:0}'</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;r&quot;: 255,
-            &quot;g&quot;: 128,
-            &quot;b&quot;: 0
-          }</code></pre>
+  &quot;r&quot;: 255,
+  &quot;g&quot;: 128,
+  &quot;b&quot;: 0
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1266,10 +1266,10 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/servos/park</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;park&quot;: &quot;servos&quot;,
-            &quot;hold&quot;: true
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;park&quot;: &quot;servos&quot;,
+  &quot;hold&quot;: true
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1300,11 +1300,11 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/test/servo -H 'Content-Type: application/json' -d '{&quot;index&quot;:0,&quot;angle&quot;:90}'</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;test&quot;: &quot;servo&quot;,
-            &quot;index&quot;: 0,
-            &quot;angle&quot;: 90
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;test&quot;: &quot;servo&quot;,
+  &quot;index&quot;: 0,
+  &quot;angle&quot;: 90
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1323,9 +1323,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/anim</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;animation&quot;: &quot;none&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;animation&quot;: &quot;none&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1353,24 +1353,24 @@
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST &quot;http://tiny-engineer.local/anim?name=none&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=typing&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=reading&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=thinking&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=talking&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=listening&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=waiting&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=ring&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=welcome&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=attention&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=error&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=abort&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=dead&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=wakeup&quot;
-          curl -X POST &quot;http://tiny-engineer.local/anim?name=sleep&quot;</code></pre>
+curl -X POST &quot;http://tiny-engineer.local/anim?name=typing&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=reading&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=thinking&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=talking&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=listening&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=waiting&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=ring&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=welcome&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=attention&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=error&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=abort&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=dead&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=wakeup&quot;
+curl -X POST &quot;http://tiny-engineer.local/anim?name=sleep&quot;</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;animation&quot;: &quot;typing&quot;
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;animation&quot;: &quot;typing&quot;
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1462,9 +1462,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/play -H 'Content-Type: audio/wav' --data-binary @clip.wav</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;played_ms&quot;: 3000
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;played_ms&quot;: 3000
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
@@ -1489,11 +1489,11 @@
           </table></div>
           <p><code class="mono">hold=0</code> keeps a joint, look or mood until a later cue for the same joint (or a later <code class="mono">look</code> / <code class="mono">mood</code>) or the clip end. A cue moves only what it names: speech-energy motion and the pose&#39;s own motion go on for every other joint. When the clip ends, all holds end; a <code class="mono">look</code> or <code class="mono">mood</code> in the last ~70 ms may not show. A <code class="mono">blink</code> near the end still blinks after the clip. With a <code class="mono">Content-Length</code> upload the HTTP server waits inside its body read, so a network stall in the middle of the clip can make a hold last longer than <code class="mono">hold</code>.</p>
           <pre class="code-block"><code class="language-text"># hello.cues — &quot;Hello! Let me think about that.&quot;
-          0=mood grin
-          300=move hand_right=0.7 ease=250 hold=600
-          1200=look left hold=500
-          1250=blink
-          1800=pose thinking</code></pre>
+0=mood grin
+300=move hand_right=0.7 ease=250 hold=600
+1200=look left hold=500
+1250=blink
+1800=pose thinking</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Error reason</th><th>When</th></tr></thead>
           <tbody>
@@ -1548,9 +1548,9 @@
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X POST http://tiny-engineer.local/play/thinking -H 'Content-Type: audio/wav' --data-binary @clip.wav</code></pre>
           <pre class="code-block"><code class="language-json">{
-            &quot;ok&quot;: true,
-            &quot;played_ms&quot;: 3000
-          }</code></pre>
+  &quot;ok&quot;: true,
+  &quot;played_ms&quot;: 3000
+}</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>

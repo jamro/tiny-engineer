@@ -2526,7 +2526,7 @@ body.has-umami-bar {
 }
 
 .faq-body:has(.api-groups) .faq-nav a,
-.faq-body:has(.api-rest-doc) .faq-nav a {
+.faq-body:has(.api-doc) .faq-nav a {
   width: 100%;
 }
 
@@ -2564,7 +2564,7 @@ body.has-umami-bar {
   list-style: none;
 }
 
-.faq-body:has(.api-rest-doc) .faq-nav a {
+.faq-body:has(.api-doc) .faq-nav a {
   font-family: var(--font-mono);
   font-size: 0.84rem;
 }
@@ -2575,20 +2575,22 @@ body.has-umami-bar {
   }
 }
 
-.api-rest-doc {
+.api-doc {
   min-width: 0;
 }
 
-.api-rest-doc > :first-child {
+.api-doc > :first-child {
   margin-top: 0.15rem;
 }
 
-.api-rest-doc h2,
-.api-rest-doc h3 {
+.api-doc h2,
+.api-doc h3,
+.api-doc h4,
+.api-doc h5 {
   scroll-margin-top: calc(var(--header-stick) + 0.75rem);
 }
 
-.api-rest-doc h2 {
+.api-doc h2 {
   margin: 2rem 0 0.65rem;
   color: var(--accent);
   font-size: clamp(1.35rem, 2vw, 1.65rem);
@@ -2597,7 +2599,7 @@ body.has-umami-bar {
   line-height: 1.2;
 }
 
-.api-rest-doc h3 {
+.api-doc h3 {
   margin: 1.55rem 0 0.45rem;
   color: var(--text);
   font-size: 1.05rem;
@@ -2605,40 +2607,56 @@ body.has-umami-bar {
   line-height: 1.35;
 }
 
-.api-rest-doc p,
-.api-rest-doc li {
+.api-doc h4 {
+  margin: 1.2rem 0 0.4rem;
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.api-doc h5 {
+  margin: 1rem 0 0.35rem;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.api-doc p,
+.api-doc li {
   color: var(--muted);
   line-height: 1.55;
 }
 
-.api-rest-doc p {
+.api-doc p {
   margin: 0 0 0.85rem;
 }
 
-.api-rest-doc ul,
-.api-rest-doc ol {
+.api-doc ul,
+.api-doc ol {
   margin: 0 0 0.95rem;
   padding-left: 1.25rem;
 }
 
-.api-rest-doc li + li {
+.api-doc li + li {
   margin-top: 0.35rem;
 }
 
-.api-rest-doc .code-block {
+.api-doc .code-block {
   margin: 0.85rem 0 1rem;
 }
 
-.api-rest-doc .table-scroll {
+.api-doc .table-scroll {
   margin: 0.65rem 0 1.1rem;
 }
 
-.api-rest-doc a code.mono {
+.api-doc a code.mono {
   color: inherit;
 }
 
 @media (min-width: 900px) {
-  .faq-body:has(.api-rest-doc) > .api-rest-doc > :first-child {
+  .faq-body:has(.api-doc) > .api-doc > :first-child {
     margin-top: 0.15rem;
   }
 }
@@ -2668,6 +2686,7 @@ body.has-umami-bar {
 .api-switch a {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   min-height: 2rem;
   padding: 0.2rem 0.7rem;
   border: 1px solid var(--line);
@@ -2675,6 +2694,11 @@ body.has-umami-bar {
   background: var(--panel);
   color: var(--text);
   text-decoration: none;
+}
+
+.api-switch a .icon {
+  width: 1.05rem;
+  height: 1.05rem;
 }
 
 .api-switch a:hover {

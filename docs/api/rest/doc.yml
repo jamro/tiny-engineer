@@ -1,6 +1,6 @@
 # Order of docs/api/rest.md and web/docs/api/rest/. Edit the OpenAPI contract and
 # these fragments, then run:
-#   node scripts/docs/render-rest.js
+#   node scripts/docs/render-api.js
 # `before` is emitted once ahead of the operations. `after` is appended to them.
 # A fragment must not repeat a generated `### `METHOD /path`` heading.
 # `title` groups the left nav on the public REST page (same title merges).

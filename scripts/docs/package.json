@@ -2,7 +2,7 @@
   "name": "tiny-engineer-docs-scripts",
   "private": true,
   "type": "module",
-  "description": "Render docs/api/rest.md and web/docs/api/rest/ from the OpenAPI spec and prose fragments.",
+  "description": "Render REST and WebSocket API docs (markdown + public HTML) from OpenAPI / AsyncAPI and prose fragments.",
   "license": "MIT",
   "dependencies": {
     "marked": "^15.0.12",
