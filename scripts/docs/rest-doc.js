@@ -266,7 +266,7 @@ function curlLines(spec, op) {
   const query = params.filter((param) => param.in === "query");
   if (!body && query.length === 1) {
     const schema = mergeSchema(spec, query[0].schema || {});
-    if (schema.enum && schema.enum.length) {
+    if (query[0].example === undefined && schema.example === undefined && schema.enum?.length) {
       return schema.enum.map((value) => curlCommand(op.method, route, [[query[0].name, value]], null, origin));
     }
   }

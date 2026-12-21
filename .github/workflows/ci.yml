@@ -87,9 +87,10 @@ jobs:
           node scripts/expressions/test-assets.js
       - name: Check integration map copies
         run: node scripts/integrations/sync-maps.js --check
-      - name: Check API docs (REST + WebSocket + serial)
+      - name: Check API docs (REST, WebSocket, serial, CLI)
         run: |
           npm ci --prefix scripts/docs
+          node --test scripts/docs/cli-doc.test.js
           node scripts/docs/render-api.js --check
       - name: Check community builds
         run: node scripts/web/check-community-builds.js

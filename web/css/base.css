@@ -2525,6 +2525,37 @@ body.has-umami-bar {
   max-width: 40rem;
 }
 
+.api-layout .api-toc {
+  margin-bottom: 1.15rem;
+  border-bottom: 0;
+}
+
+.api-toc > summary,
+.api-cli-help > summary {
+  min-height: 2rem;
+  padding: 0.45rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.api-toc > summary:focus-visible,
+.api-cli-help > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.api-toc nav {
+  margin-top: 0.65rem;
+}
+
+.api-cli-help {
+  margin: 0.85rem 0 1.2rem;
+}
+
 .faq-body:has(.api-groups) .faq-nav a,
 .faq-body:has(.api-doc) .faq-nav a {
   width: 100%;
@@ -2572,6 +2603,16 @@ body.has-umami-bar {
 @media (min-width: 900px) {
   .faq-nav-groups {
     padding-bottom: 0.25rem;
+  }
+
+  .api-layout .api-toc {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+
+  .api-layout .api-quick-start,
+  .api-layout .api-reference {
+    grid-column: 2;
   }
 }
 
@@ -3124,6 +3165,26 @@ body.has-umami-bar {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.api-curl-field {
+  height: auto;
+  min-height: 2.5rem;
+  padding: 0.55rem 0.65rem;
+  resize: none;
+  white-space: pre-wrap;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.api-curl-field + .setup-copy {
+  align-self: flex-start;
+}
+
+@supports (field-sizing: content) {
+  .api-curl-field {
+    field-sizing: content;
+  }
 }
 
 .setup-copy {

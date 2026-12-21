@@ -75,9 +75,15 @@ channels:
       Live speaker PCM from the host. Same port, token rule, lifetime, and client cap as
       `/events`. USB-only mode does not listen.
 
-      A clip starts with one JSON text frame (`PlayStart`). Later frames are raw PCM
-      (`PlayPcm`). `PlayEnd` finishes samples already accepted. Status replies are JSON text
-      (`PlayStatus`); the device sends no binary frames on `/play`.
+      Send one clip in this order:
+
+      1. **Start:** Send a JSON text frame, such as `{"name":"talking"}` (`PlayStart`).
+      2. **Stream:** Send binary frames with raw 22050 Hz, mono, signed 16-bit little-endian PCM
+         (`PlayPcm`). Do not send a WAV header.
+      3. **Finish:** Send the JSON text frame `{"end":true}` (`PlayEnd`).
+      4. **Read the result:** After the accepted samples play, the robot replies with JSON
+         such as `{"ok":true,"played_ms":1200}` (`PlayStatus`). Watch for errors throughout the
+         clip. The device never sends binary frames on `/play`.
 
       The clip uses the same busy lock as `POST /play` and serial play. HTTP keeps answering
       during a socket clip. `talking` drives motion from PCM energy the same way `POST /play`

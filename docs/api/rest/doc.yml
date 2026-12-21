@@ -7,7 +7,14 @@
 intro: intro.md
 sections:
   - title: Panel and status
-    operations: [getIndex, getAuth, getHealth]
+    operations: [getAuth, getHealth, getIndex]
+  - title: Animation and sound
+    operations: [getAnim, postAnim]
+  - title: Animation and sound
+    operations: [postPlay]
+    after: ops/post-play.md
+  - title: Animation and sound
+    operations: [postPlayNamed]
   - title: Settings
     operations:
       - getSettings
@@ -19,6 +26,8 @@ sections:
       - postSettingsReset
   - title: Hardware tests
     operations:
+      - postServosPark
+      - postTestServo
       - postTestAudio
       - postTestBell
       - postTestScreen
@@ -36,17 +45,11 @@ sections:
       - postLcdBrightness
       - getLcdColor
       - postLcdColor
-  - title: Animation and sound
-    operations: [postServosPark, postTestServo, getAnim]
-  - title: Animation and sound
-    operations: [postAnim]
-    after: ops/post-anim.md
-  - title: Animation and sound
-    operations: [postPlay]
-    after: ops/post-play.md
-  - title: Animation and sound
-    operations: [postPlayNamed]
 tails:
+  - file: connection.md
+    id: connection-and-request-rules
+  - file: ops/post-anim.md
+    id: animation-behaviour
   - file: errors.md
     id: errors
   - file: behaviour.md

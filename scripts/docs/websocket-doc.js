@@ -116,13 +116,11 @@ function renderChannel(spec, ch) {
   const lead = typeof item.description === "string" ? item.description.trim() : "";
   if (lead) lines.push(lead, "");
 
-  const subscribe = item.subscribe;
-  const publish = item.publish;
-  if (subscribe) {
-    lines.push(...renderOperation(spec, "Subscribe (device → host)", subscribe));
+  if (item.publish) {
+    lines.push(...renderOperation(spec, "Publish (host → device)", item.publish));
   }
-  if (publish) {
-    lines.push(...renderOperation(spec, "Publish (host → device)", publish));
+  if (item.subscribe) {
+    lines.push(...renderOperation(spec, "Subscribe (device → host)", item.subscribe));
   }
 
   lines.push("```bash", ...websocatLines(ch.path), "```", "");

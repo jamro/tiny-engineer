@@ -40,66 +40,53 @@
         <p class="lede api-lede">Talk to the robot from a script, an agent, or your own app. Most builders start with REST over Wi‑Fi.</p>
       </div>
 
-      <div class="docs-intro">
-        <p class="docs-intro-label">Try one call</p>
-        <p>Open the address on the OLED, or use <span class="mono">tiny-engineer.local</span> on 2.4&nbsp;GHz Wi‑Fi. Then ask for a pose:</p>
+      <section class="docs-intro" aria-labelledby="first-call">
+        <h2 class="docs-intro-label" id="first-call">Make the robot type</h2>
+        <p>Finish <a href="../../build/setup/">robot setup</a> in Wi‑Fi mode and put your computer on the same local network. If <code class="mono">tiny-engineer.local</code> does not resolve, replace it with the IP address on the robot’s OLED.</p>
         <div class="setup-curl">
-          <label class="field-label" for="api-curl-anim">curl anim</label>
+          <label class="field-label" for="api-curl-anim">Run in your terminal</label>
           <div class="setup-curl-row">
-            <input id="api-curl-anim" class="setup-curl-field mono" type="text" readonly spellcheck="false" value="curl -X POST &quot;http://tiny-engineer.local/anim?name=welcome&quot;">
-            <button class="btn setup-copy" type="button" data-copy-target="api-curl-anim" data-umami-event="api-copy" data-umami-event-id="anim" aria-label="Copy curl anim">
+            <textarea id="api-curl-anim" class="setup-curl-field api-curl-field mono" rows="3" readonly spellcheck="false">curl -X POST "http://tiny-engineer.local/anim?name=typing"</textarea>
+            <button class="btn setup-copy" type="button" data-copy-target="api-curl-anim" data-umami-event="api-copy" data-umami-event-id="anim" aria-label="Copy typing command">
               <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-copy"></use></svg>
             </button>
           </div>
         </div>
-        <p>Prefer a CLI or Cursor / Claude Code / Antigravity hooks? Use the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">integration guide</a> first. Come back here for the raw contracts.</p>
+        <p>Expect <code class="mono">"ok":true</code> and alternating hand movements. If you set an access token, add <code class="mono">-H "Authorization: Bearer YOUR_TOKEN"</code> to the command. No movement? See <a href="rest/#quick-start">REST quick start and troubleshooting</a>.</p>
+      </section>
 
-        <p class="docs-intro-label">Pick a transport</p>
-        <ul>
-          <li><a href="rest/">REST</a> — poses, settings, WAV playback. Default path on port&nbsp;80.</li>
-          <li><a href="websocket/">WebSocket</a> — live events, microphone stream, and live speaker PCM on port&nbsp;81.</li>
-          <li><a href="serial/">USB serial</a> — same control over the USB cable when Wi‑Fi is blocked or you chose USB-only mode.</li>
-          <li><a href="cli/">CLI</a> — host commands (<span class="mono">npx -y tiny-engineer</span>), setup, daemon, and serial transport.</li>
-        </ul>
-
-        <p class="docs-intro-label">Before you go deeper</p>
-        <ul>
-          <li>Finish setup first. Until a connection mode is chosen, control calls fail; the setup network still answers.</li>
-          <li>Auth is off by default. If you set an access token, REST needs <code class="mono">Authorization: Bearer …</code> and WebSocket needs <code class="mono">?token=…</code>. Serial has no Bearer.</li>
-          <li>Audio is one shared lock: only one play at a time across REST, WebSocket, and serial. Details live on each transport page.</li>
-        </ul>
-      </div>
-
-      <ul class="api-choices" aria-label="API">
+      <h2 class="docs-intro-label" id="choose-api">Choose what you want to do</h2>
+      <ul class="api-choices" aria-labelledby="choose-api">
         <li>
           <a class="docs-tile" href="rest/" data-umami-event="api-tile" data-umami-event-id="rest">
             <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-code"></use></svg></span>
-            <span class="docs-tile-title">REST</span>
-            <span class="docs-tile-desc">Poses, settings, and WAV on port 80.</span>
+            <span class="docs-tile-title">REST API</span>
+            <span class="docs-tile-desc">Use HTTP from your code to trigger poses, manage settings, or play WAV files.</span>
           </a>
         </li>
         <li>
           <a class="docs-tile" href="websocket/" data-umami-event="api-tile" data-umami-event-id="websocket">
             <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-wifi"></use></svg></span>
-            <span class="docs-tile-title">WebSocket</span>
-            <span class="docs-tile-desc">Events, mic, and live audio on port 81.</span>
+            <span class="docs-tile-title">WebSockets</span>
+            <span class="docs-tile-desc">Receive button events, listen to the microphone, or stream audio to the speaker.</span>
           </a>
         </li>
         <li>
           <a class="docs-tile" href="serial/" data-umami-event="api-tile" data-umami-event-id="serial">
             <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-usb"></use></svg></span>
-            <span class="docs-tile-title">USB serial</span>
-            <span class="docs-tile-desc">Control over USB when Wi‑Fi is locked down.</span>
+            <span class="docs-tile-title">USB Serial</span>
+            <span class="docs-tile-desc">Use the serial protocol to build your own client that controls the robot over USB.</span>
           </a>
         </li>
         <li>
           <a class="docs-tile" href="cli/" data-umami-event="api-tile" data-umami-event-id="cli">
             <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-terminal"></use></svg></span>
-            <span class="docs-tile-title">CLI</span>
-            <span class="docs-tile-desc">Host setup, poses, daemon, and serial transport.</span>
+            <span class="docs-tile-title">Command Line</span>
+            <span class="docs-tile-desc">Run commands from your terminal over Wi‑Fi or USB without writing a client.</span>
           </a>
         </li>
       </ul>
+      <p class="docs-intro">Connecting Cursor, Claude Code, or Antigravity? Start with the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">IDE integration guide</a>.</p>
     </main>
 
     <footer class="site-footer" data-page="api" data-root="../../">

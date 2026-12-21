@@ -26,24 +26,22 @@ export { githubSlug };
  * }} doc
  */
 export function renderRestDocHtml(doc) {
-  const introMd = stripLeadingH1(doc.intro);
+  const introHtml = markdownToHtml(stripLeadingH1(doc.intro), SITE_API, "rest.md");
   const bodyMd =
-    introMd +
     "## Endpoints\n\n" +
     doc.sections.map((section) => section.markdown).join("") +
     doc.tails.map((tail) => tail.markdown).join("");
 
   const html = markdownToHtml(bodyMd, SITE_API, "rest.md");
   const nav = navGroupsFromDoc(doc);
-  return { html, nav };
+  return { introHtml, html, nav };
 }
 
 /**
- * @param {{ html: string, nav: { title: string, items: { id: string, label: string }[] }[] }} rendered
+ * @param {{ introHtml: string, html: string, nav: { title: string, items: { id: string, label: string }[] }[] }} rendered
  */
 export function renderRestDocBlock(rendered) {
   return renderApiDocBlock(rendered, {
     ariaLabel: "REST sections",
-    articleClass: "api-doc",
   });
 }

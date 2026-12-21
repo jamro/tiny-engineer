@@ -62,11 +62,10 @@ export function markdownToHtml(markdown, siteApi, pageRel) {
 
 /**
  * Sticky nav + article block for a generated API page.
- * @param {{ html: string, nav: { title: string, items: { id: string, label: string }[] }[] }} rendered
- * @param {{ ariaLabel: string, articleClass?: string }} opts
+ * @param {{ introHtml: string, html: string, nav: { title: string, items: { id: string, label: string }[] }[] }} rendered
+ * @param {{ ariaLabel: string }} opts
  */
 export function renderApiDocBlock(rendered, opts) {
-  const articleClass = opts.articleClass || "api-doc";
   const groups = rendered.nav
     .map((group) => {
       const items = group.items
@@ -80,13 +79,19 @@ ${items}
           </li>`;
     })
     .join("\n");
-  return `      <div class="faq-body">
-        <nav class="faq-nav" aria-label="${escAttr(opts.ariaLabel)}">
-          <ul class="faq-nav-groups">
-${groups}
-          </ul>
-        </nav>
-        <article class="${escAttr(articleClass)}">
+  return `      <div class="faq-body api-layout">
+        <section class="api-doc api-quick-start" aria-labelledby="quick-start">
+${indent(rendered.introHtml.trim(), 10)}
+        </section>
+        <details class="faq-nav api-toc">
+          <summary>On this page</summary>
+          <nav aria-label="${escAttr(opts.ariaLabel)}">
+            <ul class="faq-nav-groups">
+${indent(groups, 2)}
+            </ul>
+          </nav>
+        </details>
+        <article class="api-doc api-reference">
 ${indent(rendered.html.trim(), 10)}
         </article>
       </div>`;

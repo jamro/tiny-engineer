@@ -729,7 +729,7 @@ paths:
         Query parameter `name` only. Each animation holds at least 1 s. Rapid posts keep only
         the latest request. `animation` in the response is the name playing now, which may still
         be the previous one until that hold ends. Hand moves use speed-limited servo wrappers.
-        Eye, motion, and clip behaviour follows this operation in `docs/api/rest.md`.
+        See [Animation behaviour](#animation-behaviour) for motion, eyes, and sound for each name.
         Missing `name` is **400** `missing name`. An unknown name is **400** `unknown animation`.
       parameters:
         - $ref: "#/components/parameters/AnimationName"
@@ -1529,7 +1529,8 @@ components:
       name: name
       in: query
       required: true
-      description: Animation to request. Behaviour of each name is in `docs/api/rest.md`.
+      description: Animation to request.
+      example: typing
       schema:
         $ref: "#/components/schemas/AnimationName"
 

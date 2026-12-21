@@ -23,21 +23,20 @@ const SITE_API = {
  * }} doc
  */
 export function renderSerialDocHtml(doc) {
-  const introMd = stripLeadingH1(doc.intro);
+  const introHtml = markdownToHtml(stripLeadingH1(doc.intro), SITE_API, "serial.md");
   const bodyMd =
-    introMd + doc.sections.map((section) => section.markdown).join("") + doc.tails.map((tail) => tail.markdown).join("");
+    doc.sections.map((section) => section.markdown).join("") + doc.tails.map((tail) => tail.markdown).join("");
 
   const html = markdownToHtml(bodyMd, SITE_API, "serial.md");
   const nav = navGroupsFromDoc(doc);
-  return { html, nav };
+  return { introHtml, html, nav };
 }
 
 /**
- * @param {{ html: string, nav: { title: string, items: { id: string, label: string }[] }[] }} rendered
+ * @param {{ introHtml: string, html: string, nav: { title: string, items: { id: string, label: string }[] }[] }} rendered
  */
 export function renderSerialDocBlock(rendered) {
   return renderApiDocBlock(rendered, {
     ariaLabel: "USB serial sections",
-    articleClass: "api-doc",
   });
 }

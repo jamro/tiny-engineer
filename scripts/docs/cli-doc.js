@@ -29,13 +29,15 @@ export async function loadCliDoc(root) {
 }
 
 /**
- * @param {{ intro: string, sections: { markdown: string }[], tails: { markdown: string }[] }} doc
+ * @param {{ intro: string, sections: { helpText: string, title: string, flagsMarkdown: string, essayMarkdown: string }[], tails: { markdown: string }[] }} doc
  */
 export function renderCliMarkdown(doc) {
   const intro = doc.intro.endsWith("\n\n") ? doc.intro : `${doc.intro.trimEnd()}\n\n`;
   const body =
     intro +
-    doc.sections.map((section) => section.markdown).join("") +
+    doc.sections.map(({ helpText, title, flagsMarkdown, essayMarkdown }) =>
+      (helpText ? `## ${title}\n\n\`\`\`text\n${helpText}\n\`\`\`\n\n` : "") + flagsMarkdown + essayMarkdown,
+    ).join("") +
     doc.tails.map((tail) => tail.markdown).join("");
   return GENERATED_BANNER + body;
 }
@@ -73,26 +75,23 @@ function loadSection(root, help, entry, index) {
   const title = requiredString(entry.title, `${where} title`);
   /** @type {{ id: string, label: string }[]} */
   const links = [];
-  const chunks = [];
+  let helpText = "";
+  let flagsMarkdown = "";
+  let essayMarkdown = "";
 
   if (entry.help) {
     const helpKey = requiredString(entry.help, `${where} help`);
     if (!HELP_KEYS.has(helpKey)) {
       throw new Error(`${where}: unknown help ${helpKey} (expected ${[...HELP_KEYS].join("|")})`);
     }
-    const text = help[helpKey]().replace(/\r\n/g, "\n").replace(/\s+$/, "");
-    chunks.push(`## ${title}`, "");
+    helpText = help[helpKey]().replace(/\r\n/g, "\n").trimEnd();
     links.push({ id: githubSlug(title), label: title });
-    chunks.push("```text", text, "```", "");
-    const flagRows = parseFlagRows(text);
+    const flagRows = parseFlagRows(helpText);
     if (flagRows.length) {
-      chunks.push(
-        markdownTable(
-          ["Flag", "Description"],
-          flagRows.map(([flags, desc]) => [backtick(flags), oneLine(desc)]),
-        ),
-        "",
-      );
+      flagsMarkdown = markdownTable(
+        ["Flag", "Description"],
+        flagRows.map(([flags, desc]) => [backtick(flags.replaceAll("|", "\\|")), oneLine(desc)]),
+      ) + "\n\n";
     }
   }
 
@@ -100,7 +99,7 @@ function loadSection(root, help, entry, index) {
     const essay = readFragment(root, requiredString(entry.essay, `${where} essay`));
     const heading = firstH2(essay);
     if (!heading) throw new Error(`${entry.essay}: essay must contain a ## heading`);
-    chunks.push(essay.trimEnd(), "");
+    essayMarkdown = essay.trimEnd() + "\n\n";
     const essaySlug = githubSlug(heading);
     if (!links.some((link) => link.id === essaySlug)) {
       links.push({ id: essaySlug, label: heading });
@@ -111,13 +110,14 @@ function loadSection(root, help, entry, index) {
     throw new Error(`${where}: need help and/or essay`);
   }
 
-  if (chunks.length === 0) throw new Error(`${where} produced no markdown`);
   return {
     id,
     title,
     links,
     label: title,
-    markdown: chunks.join("\n").trimEnd() + "\n\n",
+    helpText,
+    flagsMarkdown,
+    essayMarkdown,
   };
 }
 
@@ -129,13 +129,21 @@ function loadSection(root, help, entry, index) {
 export function parseFlagRows(helpText) {
   /** @type {[string, string][]} */
   const rows = [];
-  for (const line of helpText.split("\n")) {
-    const match = line.match(/^ {2}(-[^\s].*?) {2,}(.+)$/);
-    if (!match) continue;
-    const flags = match[1].trim();
-    if (!/^(-[a-zA-Z0-9]|--[a-zA-Z])/.test(flags)) continue;
-    rows.push([flags, match[2].trim()]);
+  /** @type {[string, string] | undefined} */
+  let current;
+  for (const raw of helpText.split("\n")) {
+    const line = raw.trimEnd();
+    const continuation = line.match(/^ {4,}(\S.*)$/);
+    if (current && continuation) {
+      current[1] = `${current[1]} ${continuation[1]}`.trimStart();
+      continue;
+    }
+
+    if (current?.[1]) rows.push(current);
+    const flag = line.match(/^ {2}((?:--[a-zA-Z]|-[a-zA-Z0-9]).*?)(?: {2,}(\S.*))?$/);
+    current = flag ? [flag[1], flag[2] ?? ""] : undefined;
   }
+  if (current?.[1]) rows.push(current);
   return rows;
 }
 

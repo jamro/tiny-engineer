@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="../../../css/tokens.css">
   <link rel="stylesheet" href="../../../css/base.css">
   <script src="../../../js/umami-consent.js"></script>
+  <script src="../../../js/api-toc.js" defer></script>
 </head>
 <body class="page-docs">
   <div class="wrap">
@@ -46,64 +47,70 @@
           <a href="./" aria-current="page">USB serial</a>
           <a href="../cli/">CLI</a>
         </nav>
-        <p class="lede api-lede">Framed COBS on the USB CDC port. Built from the same protocol sources as the repo reference. Machine-readable contract: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/serial/protocol.yml" target="_blank" rel="noopener noreferrer">protocol.yml</a>.</p>
+        <p class="lede api-lede">Use a USB data cable for control or build your own client. Machine-readable contract: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/serial/protocol.yml" target="_blank" rel="noopener noreferrer">protocol.yml</a>.</p>
       </div>
       <!-- serial-doc:start -->
-      <div class="faq-body">
-        <nav class="faq-nav" aria-label="USB serial sections">
-          <ul class="faq-nav-groups">
-          <li>
-            <p class="faq-nav-group">Evt frames</p>
-            <ul>
-              <li><a href="#serial-evt-frames">Serial `Evt` frames</a></li>
+      <div class="faq-body api-layout">
+        <section class="api-doc api-quick-start" aria-labelledby="quick-start">
+          <p>Control Tiny Engineer through a USB data cable, even if the robot is in USB-only mode or cannot join your Wi‑Fi.</p>
+          <h2 id="quick-start">Quick start</h2>
+          <p>Finish <a href="https://tinyengineer.dev/build/setup/" target="_blank" rel="noopener noreferrer">robot setup</a>, connect the data cable, and run this with Node.js 18 or later:</p>
+          <pre class="code-block"><code class="language-bash">npx -y tiny-engineer health --transport serial</code></pre>
+          <p>Expect a health summary with the robot’s firmware version. If the CLI cannot find or open the port, see <a href="../cli/#host-transport-and-ports">Host transport and ports</a>. The <a href="../cli/">CLI</a> handles framing and port access for scripts and terminal commands. Read on if you’re building a client that opens the USB serial port itself.</p>
+        </section>
+        <details class="faq-nav api-toc">
+          <summary>On this page</summary>
+          <nav aria-label="USB serial sections">
+            <ul class="faq-nav-groups">
+            <li>
+              <p class="faq-nav-group">Protocol</p>
+              <ul>
+                <li><a href="#protocol-overview">Protocol overview</a></li>
+                <li><a href="#send-a-request-and-read-its-response">Send a request and read its response</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Streams</p>
+              <ul>
+                <li><a href="#streams">Streams</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Events</p>
+              <ul>
+                <li><a href="#serial-evt-frames">Serial `Evt` frames</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Ops</p>
+              <ul>
+                <li><a href="#ops">Ops</a></li>
+                <li><a href="#ping">ping</a></li>
+                <li><a href="#sync">sync</a></li>
+                <li><a href="#servos_park">servos_park</a></li>
+                <li><a href="#anim">anim</a></li>
+                <li><a href="#factory_reset">factory_reset</a></li>
+                <li><a href="#test">test</a></li>
+                <li><a href="#servo">servo</a></li>
+                <li><a href="#settingsget">settings.get</a></li>
+                <li><a href="#settingsset">settings.set</a></li>
+                <li><a href="#ext">ext</a></li>
+                <li><a href="#health">health</a></li>
+                <li><a href="#play">play</a></li>
+                <li><a href="#play_end">play_end</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Reference</p>
+              <ul>
+                <li><a href="#provisioning-and-behaviour">Provisioning and behaviour</a></li>
+                <li><a href="#related">Related</a></li>
+              </ul>
+            </li>
             </ul>
-          </li>
-          <li>
-            <p class="faq-nav-group">Protocol</p>
-            <ul>
-              <li><a href="#protocol-overview">Protocol overview</a></li>
-            </ul>
-          </li>
-          <li>
-            <p class="faq-nav-group">Streams</p>
-            <ul>
-              <li><a href="#streams">Streams</a></li>
-            </ul>
-          </li>
-          <li>
-            <p class="faq-nav-group">Ops</p>
-            <ul>
-              <li><a href="#ops">Ops</a></li>
-              <li><a href="#ping">ping</a></li>
-              <li><a href="#sync">sync</a></li>
-              <li><a href="#servos_park">servos_park</a></li>
-              <li><a href="#anim">anim</a></li>
-              <li><a href="#factory_reset">factory_reset</a></li>
-              <li><a href="#test">test</a></li>
-              <li><a href="#servo">servo</a></li>
-              <li><a href="#settingsget">settings.get</a></li>
-              <li><a href="#settingsset">settings.set</a></li>
-              <li><a href="#ext">ext</a></li>
-              <li><a href="#health">health</a></li>
-              <li><a href="#play">play</a></li>
-              <li><a href="#play_end">play_end</a></li>
-            </ul>
-          </li>
-          <li>
-            <p class="faq-nav-group">Reference</p>
-            <ul>
-              <li><a href="#provisioning-and-behaviour">Provisioning and behaviour</a></li>
-              <li><a href="#related">Related</a></li>
-            </ul>
-          </li>
-          </ul>
-        </nav>
-        <article class="api-doc">
-          <p>Part of the <a href="../">API index</a>. Host CLI, port selection, and the daemon that holds the USB port: <a href="../cli/">cli.md</a>.</p>
-          <p>Tiny Engineer can be driven over USB CDC (same port used for flash) with a framed protocol. Use this when corporate Wi-Fi blocks the robot, or when the device is provisioned as <strong>USB-only</strong>.</p>
-          <h2 id="serial-evt-frames">Serial <code class="mono">Evt</code> frames</h2>
-          <p>Same JSON payload as the WebSocket text frame (<a href="../websocket/#outbound-events">Outbound events</a>), packed as a typed serial message (<code class="mono">Evt</code>). No Bearer. Best-effort: if the CDC transmit buffer cannot take the frame, that serial copy is dropped and WebSocket delivery is unaffected. Host CLI and the daemon that holds the port: <a href="../cli/">cli.md</a>.</p>
-          <p>CLI: <code class="mono">tiny-engineer watch</code> (<code class="mono">http:</code> base → WebSocket; <code class="mono">--transport serial</code> → <code class="mono">Evt</code> frames).</p>
+          </nav>
+        </details>
+        <article class="api-doc api-reference">
           <h2 id="protocol-overview">Protocol overview</h2>
           <h3 id="framing">Framing</h3>
           <p>COBS with <code class="mono">0x00</code> delimiter (vendored nanocobs on device). Firmware raises USB
@@ -135,6 +142,18 @@
           <tr><td><code class="mono">Sync</code></td><td>6</td><td>Host → device sync/ping; device replies with Sync JSON.</td></tr>
           </tbody>
           </table></div>
+          <h2 id="send-a-request-and-read-its-response">Send a request and read its response</h2>
+          <p>This example asks a configured robot to start <a href="#anim"><code class="mono">anim</code></a>. USB serial uses the robot’s USB CDC port, the same data port used for flashing. Do not send the JSON as a line of text.</p>
+          <ol>
+          <li><p><strong>Host → robot:</strong> Build a <code class="mono">Req</code> frame (<code class="mono">type=1</code>) with <code class="mono">ver=1</code>, request ID <code class="mono">42</code>, <code class="mono">flags=0</code>, and <code class="mono">len</code> set to the byte count of the JSON payload:</p>
+          <pre class="code-block"><code class="language-json">{&quot;op&quot;:&quot;anim&quot;,&quot;name&quot;:&quot;typing&quot;}</code></pre>
+          <p>Join the <a href="#framing">7-byte header</a> and payload, COBS-encode them together, then append the <code class="mono">0x00</code> delimiter.</p>
+          </li>
+          <li><p><strong>Robot → host:</strong> Read through the delimiter and COBS-decode the bytes before it. Find a <code class="mono">Res</code> frame (<code class="mono">type=2</code>) with the same request ID <code class="mono">42</code>; logs, events, or streams can arrive on the same connection. Read <code class="mono">len</code> bytes after the header. A successful response is:</p>
+          <pre class="code-block"><code class="language-json">{&quot;ok&quot;:true,&quot;code&quot;:200,&quot;animation&quot;:&quot;typing&quot;}</code></pre>
+          <p><code class="mono">animation</code> reports the pose playing at reply time, so it may still be the previous one. On failure, the reply includes <code class="mono">&quot;ok&quot;:false</code>, a numeric <code class="mono">code</code>, and an <code class="mono">error</code> string.</p>
+          </li>
+          </ol>
           <h2 id="streams">Streams</h2>
           <h3 id="stream-header">Stream header</h3>
           <p>After the 7-byte message header, Stream payloads start with
@@ -158,6 +177,9 @@
           <tr><td><code class="mono">Mic</code></td><td>5</td><td>Device → host microphone PCM. After the 4-byte stream header, the same chunk as WebSocket <code class="mono">/mic</code> (<code class="mono">uint16</code> LE sequence, then signed 16-bit LE mono samples at 22050 Hz). No credit. A full CDC TX buffer drops that frame. Kind 5 does not complete a play credit wait.</td></tr>
           </tbody>
           </table></div>
+          <h2 id="serial-evt-frames">Serial <code class="mono">Evt</code> frames</h2>
+          <p>Same JSON payload as the WebSocket text frame (<a href="../websocket/#outbound-events">Outbound events</a>), packed as a typed serial message (<code class="mono">Evt</code>). No Bearer. Best-effort: if the CDC transmit buffer cannot take the frame, that serial copy is dropped and WebSocket delivery is unaffected. Host CLI and the daemon that holds the port: <a href="../cli/">cli.md</a>.</p>
+          <p>CLI: <code class="mono">tiny-engineer watch</code> (<code class="mono">http:</code> base → WebSocket; <code class="mono">--transport serial</code> → <code class="mono">Evt</code> frames).</p>
           <h2 id="ops">Ops</h2>
           <h3 id="ping"><code class="mono">ping</code></h3>
           <p>Liveness check; same reply path as <code class="mono">sync</code>.</p>
