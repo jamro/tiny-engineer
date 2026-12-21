@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>API · Tiny Engineer</title>
-  <meta name="description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket or USB serial when you need them.">
+  <meta name="description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket, USB serial, or the host CLI when you need them.">
   <!-- social-meta:start -->
   <link rel="canonical" href="https://tinyengineer.dev/docs/api/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tinyengineer.dev/docs/api/">
   <meta property="og:title" content="API · Tiny Engineer">
-  <meta property="og:description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket or USB serial when you need them.">
+  <meta property="og:description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket, USB serial, or the host CLI when you need them.">
   <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="API · Tiny Engineer">
-  <meta name="twitter:description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket or USB serial when you need them.">
+  <meta name="twitter:description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket, USB serial, or the host CLI when you need them.">
   <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
@@ -59,6 +59,7 @@
           <li><a href="rest/">REST</a> — poses, settings, WAV playback. Default path on port&nbsp;80.</li>
           <li><a href="websocket/">WebSocket</a> — live events, microphone stream, and live speaker PCM on port&nbsp;81.</li>
           <li><a href="serial/">USB serial</a> — same control over the USB cable when Wi‑Fi is blocked or you chose USB-only mode.</li>
+          <li><a href="cli/">CLI</a> — host commands (<span class="mono">npx -y tiny-engineer</span>), setup, daemon, and serial transport.</li>
         </ul>
 
         <p class="docs-intro-label">Before you go deeper</p>
@@ -89,6 +90,13 @@
             <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-usb"></use></svg></span>
             <span class="docs-tile-title">USB serial</span>
             <span class="docs-tile-desc">Control over USB when Wi‑Fi is locked down.</span>
+          </a>
+        </li>
+        <li>
+          <a class="docs-tile" href="cli/" data-umami-event="api-tile" data-umami-event-id="cli">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-terminal"></use></svg></span>
+            <span class="docs-tile-title">CLI</span>
+            <span class="docs-tile-desc">Host setup, poses, daemon, and serial transport.</span>
           </a>
         </li>
       </ul>

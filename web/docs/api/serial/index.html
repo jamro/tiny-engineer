@@ -44,6 +44,7 @@
           <a href="../rest/">REST</a>
           <a href="../websocket/">WebSocket</a>
           <a href="./" aria-current="page">USB serial</a>
+          <a href="../cli/">CLI</a>
         </nav>
         <p class="lede api-lede">Framed COBS on the USB CDC port. Built from the same protocol sources as the repo reference. Machine-readable contract: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/serial/protocol.yml" target="_blank" rel="noopener noreferrer">protocol.yml</a>.</p>
       </div>
@@ -98,10 +99,10 @@
           </ul>
         </nav>
         <article class="api-doc">
-          <p>Part of the <a href="../">API index</a>. Host CLI, port selection, and the daemon that holds the USB port: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial.md</a>.</p>
+          <p>Part of the <a href="../">API index</a>. Host CLI, port selection, and the daemon that holds the USB port: <a href="../cli/">cli.md</a>.</p>
           <p>Tiny Engineer can be driven over USB CDC (same port used for flash) with a framed protocol. Use this when corporate Wi-Fi blocks the robot, or when the device is provisioned as <strong>USB-only</strong>.</p>
           <h2 id="serial-evt-frames">Serial <code class="mono">Evt</code> frames</h2>
-          <p>Same JSON payload as the WebSocket text frame (<a href="../websocket/#outbound-events">Outbound events</a>), packed as a typed serial message (<code class="mono">Evt</code>). No Bearer. Best-effort: if the CDC transmit buffer cannot take the frame, that serial copy is dropped and WebSocket delivery is unaffected. Host CLI and the daemon that holds the port: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial.md</a>.</p>
+          <p>Same JSON payload as the WebSocket text frame (<a href="../websocket/#outbound-events">Outbound events</a>), packed as a typed serial message (<code class="mono">Evt</code>). No Bearer. Best-effort: if the CDC transmit buffer cannot take the frame, that serial copy is dropped and WebSocket delivery is unaffected. Host CLI and the daemon that holds the port: <a href="../cli/">cli.md</a>.</p>
           <p>CLI: <code class="mono">tiny-engineer watch</code> (<code class="mono">http:</code> base → WebSocket; <code class="mono">--transport serial</code> → <code class="mono">Evt</code> frames).</p>
           <h2 id="protocol-overview">Protocol overview</h2>
           <h3 id="framing">Framing</h3>
@@ -311,9 +312,10 @@
           <li>API index: <a href="../">api.md</a></li>
           <li>REST: <a href="../rest/">rest.md</a></li>
           <li>WebSocket events: <a href="../websocket/#outbound-events">websocket.md</a></li>
-          <li>Host CLI and daemon: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial.md</a></li>
+          <li>Host CLI and daemon: <a href="../cli/">cli.md</a></li>
           <li>IDE hooks: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">integration.md</a></li>
           <li>Settings / <code class="mono">link_mode</code>: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/settings.md" target="_blank" rel="noopener noreferrer">settings.md</a></li>
+          <li>Legacy serial map: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial.md</a></li>
           </ul>
         </article>
       </div>

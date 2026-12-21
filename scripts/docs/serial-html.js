@@ -11,6 +11,7 @@ const SITE_API = {
   "websocket.md": "../websocket/",
   "serial.md": "./",
   "rest.md": "../rest/",
+  "cli.md": "../cli/",
   "../api.md": "../",
 };
 

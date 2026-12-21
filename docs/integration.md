@@ -2,13 +2,13 @@
 
 Tiny Engineer is a desk robot controlled over **Wi‑Fi HTTP** and/or **USB serial**. Prefer the unified **`tiny-engineer` CLI** for Cursor, Claude Code, and Antigravity hooks. For custom agents, other IDEs, or scripts, call the **REST API** or the serial protocol.
 
-HTTP: robot on the same network; base URL `http://tiny-engineer.local` (or OLED IP). API map: [`api.md`](api.md). Full HTTP reference: [`api/rest.md`](api/rest.md). USB serial (corporate Wi‑Fi bans, USB-only mode): [`serial.md`](serial.md) (wire protocol: [`api/serial.md`](api/serial.md)).
+HTTP: robot on the same network; base URL `http://tiny-engineer.local` (or OLED IP). API map: [`api.md`](api.md). Full HTTP reference: [`api/rest.md`](api/rest.md). Host CLI: [`api/cli.md`](api/cli.md). USB serial wire protocol: [`api/serial.md`](api/serial.md) (legacy map: [`serial.md`](serial.md)).
 
 | Path | Best for | How |
 |---|---|---|
-| **`tiny-engineer` CLI** (default) | Cursor, Claude Code, Antigravity hooks | `tiny-engineer setup` → `hook <ide>` → anim over HTTP or serial |
+| **`tiny-engineer` CLI** (default) | Cursor, Claude Code, Antigravity hooks | `tiny-engineer setup` → `hook <ide>` → anim over HTTP or serial ([`api/cli.md`](api/cli.md)) |
 | **REST API** (advanced) | Custom agents, other IDEs, CI | `POST /anim?name=…` ([`api/rest.md`](api/rest.md)) |
-| **USB serial** | No Wi‑Fi / USB-only device | `--transport serial` ([`serial.md`](serial.md)) |
+| **USB serial** | No Wi‑Fi / USB-only device | `--transport serial` ([`api/cli.md`](api/cli.md); protocol [`api/serial.md`](api/serial.md)) |
 
 ```mermaid
 flowchart TB
@@ -71,7 +71,7 @@ Serial commands (`anim`, `play`, `watch`, `monitor`, settings, doctor, hooks, an
 
 `tiny-engineer daemon status` prints whether `daemon install` is on, whether the login wrapper is up, the host serial ports, which port the daemon has open, plus the channel and package root. Registry installs (`npx -y tiny-engineer`, or a global install) are `npm`. `node packages/tiny-engineer-cli/bin/tiny-engineer.js` from this repo is `dev`. A dev checkout replaces a running npm daemon. An npm command leaves a dev daemon running. `daemon restart` from the tree you want replaces a different checkout.
 
-`tiny-engineer daemon release` frees the USB port and leaves the process running. It suspends serial reaction auto-open until `daemon start`, `daemon restart`, or a serial command. HTTP reactions stay connected. `tiny-engineer daemon disable` exits and stays down until `tiny-engineer daemon start`. `tiny-engineer daemon release --yield` keeps the process, refuses auto-start for 180 seconds, and does not reopen the port when that window ends (PlatformIO `pio run -t upload` clears that yield afterward via `daemon start`). `daemon stop` / `stop --yield` are deprecated aliases of `release` / `release --yield`. When serial reactions are armed (`rules.json` has a rule and the user transport is `serial`), `daemon start` and `daemon restart` open the USB port. Otherwise they leave it closed. `tiny-engineer daemon install` registers a per-user login wrapper (not a system-boot service) that restarts the process after a crash. `start --port` and `restart --port` are ignored while that wrapper is installed. The next open uses the command port, the cache, or autodetect. HTTP `anim` and hooks do not go through the daemon. Details: [`serial.md`](serial.md).
+`tiny-engineer daemon release` frees the USB port and leaves the process running. It suspends serial reaction auto-open until `daemon start`, `daemon restart`, or a serial command. HTTP reactions stay connected. `tiny-engineer daemon disable` exits and stays down until `tiny-engineer daemon start`. `tiny-engineer daemon release --yield` keeps the process, refuses auto-start for 180 seconds, and does not reopen the port when that window ends (PlatformIO `pio run -t upload` clears that yield afterward via `daemon start`). `daemon stop` / `stop --yield` are deprecated aliases of `release` / `release --yield`. When serial reactions are armed (`rules.json` has a rule and the user transport is `serial`), `daemon start` and `daemon restart` open the USB port. Otherwise they leave it closed. `tiny-engineer daemon install` registers a per-user login wrapper (not a system-boot service) that restarts the process after a crash. `start --port` and `restart --port` are ignored while that wrapper is installed. The next open uses the command port, the cache, or autodetect. HTTP `anim` and hooks do not go through the daemon. Details: [`api/cli.md`](api/cli.md).
 
 ### Event rules
 

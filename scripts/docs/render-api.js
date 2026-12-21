@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
-// Write REST, WebSocket, and USB serial API docs (markdown + public HTML) from
-// OpenAPI / AsyncAPI / protocol.yml and prose fragments.
+// Write REST, WebSocket, USB serial, and CLI API docs (markdown + public HTML) from
+// OpenAPI / AsyncAPI / protocol.yml / CLI help modules and prose fragments.
 // `node scripts/docs/render-api.js --check` fails when a committed page is stale.
 import fs from "node:fs";
 import path from "node:path";
@@ -11,6 +11,8 @@ import { loadWebsocketDoc, renderWebsocketMarkdown } from "./websocket-doc.js";
 import { renderWebsocketDocBlock, renderWebsocketDocHtml } from "./websocket-html.js";
 import { loadSerialDoc, renderSerialMarkdown } from "./serial-doc.js";
 import { renderSerialDocBlock, renderSerialDocHtml } from "./serial-html.js";
+import { loadCliDoc, renderCliMarkdown } from "./cli-doc.js";
+import { renderCliDocBlock, renderCliDocHtml } from "./cli-html.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const check = process.argv.includes("--check");
@@ -46,6 +48,16 @@ const targets = [
     renderMd: renderSerialMarkdown,
     renderHtml: (doc) => renderSerialDocBlock(renderSerialDocHtml(doc)),
   },
+  {
+    label: "CLI",
+    mdRel: "docs/api/cli.md",
+    htmlRel: "web/docs/api/cli/index.html",
+    start: "<!-- cli-doc:start -->",
+    end: "<!-- cli-doc:end -->",
+    load: loadCliDoc,
+    renderMd: renderCliMarkdown,
+    renderHtml: (doc) => renderCliDocBlock(renderCliDocHtml(doc)),
+  },
 ];
 
 function injectHtml(page, start, end, block, htmlRel) {
@@ -71,8 +83,8 @@ function firstDiff(label, actual, expected) {
   return false;
 }
 
-function renderTarget(target) {
-  const doc = target.load(root);
+async function renderTarget(target) {
+  const doc = await target.load(root);
   const mdRendered = target.renderMd(doc);
   const htmlBlock = target.renderHtml(doc);
   return { mdRendered, htmlBlock };
@@ -83,7 +95,7 @@ let failed = false;
 for (const target of targets) {
   let rendered;
   try {
-    rendered = renderTarget(target);
+    rendered = await renderTarget(target);
   } catch (err) {
     console.error(err instanceof Error ? err.message : err);
     process.exit(1);

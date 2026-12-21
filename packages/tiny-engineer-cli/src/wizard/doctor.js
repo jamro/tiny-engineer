@@ -11,6 +11,7 @@ import {
   resolveTransport,
 } from "../config/env.js";
 import { userEnvPath } from "../config/paths.js";
+import { doctorHelp } from "../help/doctor.js";
 import { all as allIntegrations } from "../integrations/registry.js";
 import { robotHealth } from "../robot/transport.js";
 import { parseCommonArgs } from "../util/args.js";
@@ -77,10 +78,7 @@ export async function runDoctor(out, argv, { projectRoot = process.cwd(), home =
     return;
   }
   if (args.help) {
-    console.log(`Usage: tiny-engineer doctor [--transport http|serial] [--url] [--port]
-
-Report robot transport/URL/token, user config path, project overrides, IDE hooks, Cursor and Claude Code user hooks, and health.
-`);
+    console.log(doctorHelp());
     return;
   }
   if (args.rest.length > 0) {

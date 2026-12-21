@@ -219,9 +219,9 @@ POST /play                 →     speaks
 **Deep links (pick one primary per subsection):**
 
 - Integrations: [integration.md](https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md)  
-- API: `/docs/api/` (intro). REST (OpenAPI), WebSocket (AsyncAPI), and USB serial (`protocol.yml`) pages are generated with `node scripts/docs/render-api.js`.  
+- API: `/docs/api/` (intro). REST (OpenAPI), WebSocket (AsyncAPI), USB serial (`protocol.yml`), and CLI (help modules) pages are generated with `node scripts/docs/render-api.js`.  
 - FAQ: `/docs/faq/`  
-- Serial (optional footnote): [serial.md](https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md)
+- Serial map (optional footnote): [serial.md](https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md) → protocol + [CLI](https://github.com/jamro/tiny-engineer/blob/main/docs/api/cli.md)
 
 **Reuse:** README “Works with” + integration.md install block.
 

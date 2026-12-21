@@ -64,7 +64,7 @@ Significant: logic, types, APIs, headers, firmware under `src/` / `include/` / `
 When adding, removing, or changing method, path, or query params of any HTTP route, update in the **same** change:
 
 1. **Web UI API page** — [`ui/src/views/ApiReference.tsx`](ui/src/views/ApiReference.tsx): endpoint table and param lists for `/anim`, `/settings`, `/test/servo`
-2. **API reference** — REST fields/params/statuses live in [`docs/api/openapi.yaml`](docs/api/openapi.yaml); WebSocket channels/messages in [`docs/api/asyncapi.yaml`](docs/api/asyncapi.yaml); USB serial framing/ops in [`docs/api/serial/protocol.yml`](docs/api/serial/protocol.yml). Fragments under [`docs/api/rest/ops/`](docs/api/rest/ops/), [`docs/api/websocket/`](docs/api/websocket/), and [`docs/api/serial/`](docs/api/serial/) are essays only. [`docs/api/rest.md`](docs/api/rest.md), [`docs/api/websocket.md`](docs/api/websocket.md), [`docs/api/serial.md`](docs/api/serial.md), and the matching [`web/docs/api/`](web/docs/api/) pages are generated; run `node scripts/docs/render-api.js` and do not edit them by hand (map: [`docs/api.md`](docs/api.md); host serial CLI: [`docs/serial.md`](docs/serial.md))
+2. **API reference** — REST fields/params/statuses live in [`docs/api/openapi.yaml`](docs/api/openapi.yaml); WebSocket channels/messages in [`docs/api/asyncapi.yaml`](docs/api/asyncapi.yaml); USB serial framing/ops in [`docs/api/serial/protocol.yml`](docs/api/serial/protocol.yml); CLI help in [`packages/tiny-engineer-cli/src/help/`](packages/tiny-engineer-cli/src/help/) with essays under [`docs/api/cli/`](docs/api/cli/). Fragments under [`docs/api/rest/ops/`](docs/api/rest/ops/), [`docs/api/websocket/`](docs/api/websocket/), [`docs/api/serial/`](docs/api/serial/), and [`docs/api/cli/`](docs/api/cli/) are essays only (CLI flags come from the help modules). [`docs/api/rest.md`](docs/api/rest.md), [`docs/api/websocket.md`](docs/api/websocket.md), [`docs/api/serial.md`](docs/api/serial.md), [`docs/api/cli.md`](docs/api/cli.md), and the matching [`web/docs/api/`](web/docs/api/) pages are generated; run `node scripts/docs/render-api.js` and do not edit them by hand (map: [`docs/api.md`](docs/api.md); legacy serial map: [`docs/serial.md`](docs/serial.md))
 3. **Summaries** — if the endpoint list, params, or boot URLs changed: [`README.md`](README.md) and [`docs/hardware/testing.md`](docs/hardware/testing.md)
 4. **Route table** — add the route to `kRoutes` in [`src/http/routes.cpp`](src/http/routes.cpp) with its access rule. 404 and 405 answers come from that table
 
@@ -121,7 +121,7 @@ Contribute/review process: [docs/pcb.md](docs/pcb.md). `expected-nets.yml`: [doc
 
 | Topic | Doc |
 | --- | --- |
-| API (REST, WebSocket, serial) | [docs/api.md](docs/api.md) |
+| API (REST, WebSocket, serial, CLI) | [docs/api.md](docs/api.md) |
 | Drive robot from any IDE | [docs/integration.md](docs/integration.md) |
 | Settings layers | [docs/settings.md](docs/settings.md) |
 | Servo axes / ranges | [docs/robot-movement.md](docs/robot-movement.md) |

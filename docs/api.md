@@ -1,14 +1,15 @@
 # API
 
-Tiny Engineer talks to a host over three APIs. This page is the map. Wire details live in the linked docs.
+Tiny Engineer talks to a host over four APIs. This page is the map. Wire details live in the linked docs.
 
 | API | Transport | Doc |
 | --- | --- | --- |
 | REST | JSON and WAV over HTTP, **port 80** | [REST](api/rest.md) · [OpenAPI](api/openapi.yaml) |
 | WebSocket | JSON events and raw PCM, **port 81** | [WebSocket](api/websocket.md) · [AsyncAPI](api/asyncapi.yaml) |
 | USB serial | Framed COBS on the USB CDC port | [Serial protocol](api/serial.md) · [protocol.yml](api/serial/protocol.yml) |
+| CLI | Host commands (`npx -y tiny-engineer`) | [CLI](api/cli.md) |
 
-HTTP and WebSocket listen after STA Wi-Fi connects, and during setup AP mode at `http://192.168.4.1/`. Base URL is the board IP (OLED / serial) or `http://tiny-engineer.local` (mDNS, 2.4 GHz only). USB-only mode (`link_mode` `usb`) disables Wi-Fi station and both sockets after reboot; control then uses the [serial protocol](api/serial.md). Host CLI and the daemon that holds the port: [serial.md](serial.md).
+HTTP and WebSocket listen after STA Wi-Fi connects, and during setup AP mode at `http://192.168.4.1/`. Base URL is the board IP (OLED / serial) or `http://tiny-engineer.local` (mDNS, 2.4 GHz only). USB-only mode (`link_mode` `usb`) disables Wi-Fi station and both sockets after reboot; control then uses the [serial protocol](api/serial.md). Host CLI, transport, and the daemon that holds the port: [CLI](api/cli.md) (legacy map: [serial.md](serial.md)).
 
 When the robot is not yet provisioned, control calls fail until a connection mode is chosen. Setup routes stay available on the setup AP. Full rules: [REST](api/rest.md).
 

@@ -21,15 +21,15 @@ Pick a path. Depth lives in the linked pages.
 | **Add a new CAD / printable part** | [3d/adding-parts.md](3d/adding-parts.md) |
 | **3D assembly model** (browser viewer data, built by CI) | [3d/assembly-viewer.md](3d/assembly-viewer.md) |
 | **Optional mods** | [../mods/README.md](../mods/README.md) |
-| **Use with an agent** (Wi‑Fi or USB serial) | [integration.md](integration.md) (`tiny-engineer` CLI or REST) · [serial.md](serial.md) · Cursor: [hooks.md](hooks.md) |
+| **Use with an agent** (Wi‑Fi or USB serial) | [integration.md](integration.md) (`tiny-engineer` CLI or REST) · [api/cli.md](api/cli.md) · Cursor: [hooks.md](hooks.md) |
 
 ### Reference and contribute
 
 | You want to… | Start here |
 | --- | --- |
 | **Contribute a PCB** (KiCad) | [pcb.md](pcb.md) → [`hardware/`](../hardware/README.md) |
-| **API** (REST, WebSocket, serial) | [api.md](api.md) — [REST](api/rest.md), [WebSocket](api/websocket.md), [serial protocol](api/serial.md); add a setting: [settings.md](settings.md) |
-| **USB serial CLI / daemon** | [serial.md](serial.md) |
+| **API** (REST, WebSocket, serial, CLI) | [api.md](api.md) — [REST](api/rest.md), [WebSocket](api/websocket.md), [serial protocol](api/serial.md), [CLI](api/cli.md); add a setting: [settings.md](settings.md) |
+| **USB serial map** (legacy path) | [serial.md](serial.md) → protocol + CLI |
 | **CLI setup / REST for any IDE** | [integration.md](integration.md) |
 | **Publish npm CLI** (`tiny-engineer`) | [cli-release.md](cli-release.md) |
 | **Firmware / package tests** | [testing.md](testing.md) |
