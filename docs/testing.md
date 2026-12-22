@@ -76,6 +76,17 @@ node scripts/web/check-site-footer.js
 
 `web/gallery/photos.json` lists originals under `web/media/gallery/` and a JPEG thumb under `web/media/gallery-thumbs/`. Each `src` is a jpeg, png, or webp in that folder. `width` and `height`, when set, match the original. `thumb`, `thumbWidth`, and `thumbHeight` are required and match the thumb, which is 5:4 and no larger than 1200×960 or the original. The grid in `web/gallery/index.html` is generated from that JSON. Each card also has a WebP at most 960 px wide, written by `node scripts/web/make-card-images.js`. The grid `src` is that WebP. A wider JPEG stays in `srcset`. After editing the JSON, regenerate the WebP and the page. The check fails when either is stale. CI runs the check only. The lightbox serves the original as stored.
 
+## API docs
+
+The REST, WebSocket, serial, and CLI references are generated. `scripts/docs` needs `marked` and `yaml`. Install once, then regenerate or check that the committed pages match the sources. CI runs the check only.
+
+```bash
+npm ci --prefix scripts/docs
+node scripts/docs/render-api.js
+node scripts/docs/render-api.js --check
+node --test scripts/docs/cli-doc.test.js scripts/docs/rest-doc.test.js
+```
+
 ## Packages
 
 Node 18+. No robot.

@@ -52,7 +52,7 @@ Call the getter wherever the value affects behavior (e.g. `settingsVolume()` in 
 
 Per [`.cursor/rules/sync-api-endpoints.mdc`](../.cursor/rules/sync-api-endpoints.mdc):
 
-1. [`docs/api/openapi.yaml`](api/openapi.yaml) — field description, example, and range. Then `node scripts/docs/render-api.js`. Do not edit [`docs/api/rest.md`](api/rest.md) or [`web/docs/api/rest/`](../web/docs/api/rest/) by hand.
+1. [`docs/api/openapi.yaml`](api/openapi.yaml) — field description, example, and range. Then `npm ci --prefix scripts/docs` once and `node scripts/docs/render-api.js`. Do not edit [`docs/api/rest.md`](api/rest.md) or [`web/docs/api/rest/`](../web/docs/api/rest/) by hand.
 2. [`README.md`](../README.md) — short mention if the Config/settings summary lists settings.
 3. [`docs/hardware/testing.md`](hardware/testing.md) — settings rows in the route table if present.
 
@@ -72,7 +72,7 @@ Flash only when you want to try it on hardware (`pio run -t upload`).
 | Audio | Tone amplitude and WAV PCM scaled by `settingsVolume() / 100` |
 | API | `"volume":70` on GET; `POST /settings` `{"volume":40}` |
 | UI | Slider + number on Config; live `N%` label |
-| Docs | `openapi.yaml`, then `node scripts/docs/render-api.js`, plus README |
+| Docs | `openapi.yaml`, then `npm ci --prefix scripts/docs` once and `node scripts/docs/render-api.js`, plus README |
 
 ## Pitfalls
 
