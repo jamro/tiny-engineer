@@ -8,7 +8,7 @@ HTTP: robot on the same network; base URL `http://tiny-engineer.local` (or OLED 
 |---|---|---|
 | **`tiny-engineer` CLI** (default) | Cursor, Claude Code, Antigravity hooks | `tiny-engineer setup` → `hook <ide>` → anim over HTTP or serial |
 | **REST API** (advanced) | Custom agents, other IDEs, CI | `POST /anim?name=…` ([`api.md`](api.md)) |
-| **USB serial** | No Wi‑Fi / USB-only device | `--transport serial` ([`serial.md`](serial.md)) |
+| **USB serial** | No Wi‑Fi / USB-only device | `--transport serial` ([`serial.md`](serial.md)); `tiny-engineer ui` opens the web control panel over USB |
 
 ```mermaid
 flowchart TB

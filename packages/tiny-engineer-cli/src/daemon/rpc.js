@@ -5,15 +5,24 @@ import { delay } from "./proc.js";
 /**
  * @param {string} op
  * @param {Record<string, unknown>} fields
- * @param {{ port?: string | null, configDir?: string, timeoutMs?: number }} [opts]
+ * @param {{ port?: string | null, configDir?: string, timeoutMs?: number, robotTimeoutMs?: number }} [opts]
+ *   `timeoutMs` bounds the whole call. `robotTimeoutMs` is how long the robot
+ *   may take to answer the op (the daemon's default is 3 s); it also stretches
+ *   the call so the daemon can report the robot's timeout itself.
  */
 export async function daemonRobotRequest(op, fields = {}, opts = {}) {
   const conn = await ensureDaemon({ configDir: opts.configDir, port: opts.port ?? null });
+  const robotTimeoutMs = opts.robotTimeoutMs;
   try {
     const res = await conn.peer.request(
       "robot.request",
-      { op, fields, port: opts.port ?? null },
-      opts.timeoutMs ?? 15_000,
+      {
+        op,
+        fields,
+        port: opts.port ?? null,
+        ...(robotTimeoutMs ? { timeoutMs: robotTimeoutMs } : {}),
+      },
+      opts.timeoutMs ?? Math.max(15_000, (robotTimeoutMs ?? 0) + 5000),
     );
     if (typeof res.error === "string") throw new Error(res.error);
     return /** @type {Record<string, unknown>} */ (res.result && /** @type {{ body?: Record<string, unknown> }} */ (res.result).body) ?? {};

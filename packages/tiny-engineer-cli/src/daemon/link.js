@@ -128,11 +128,12 @@ export function createSerialLink({ connect, preferredPort = null }) {
      * @param {string} op
      * @param {Record<string, unknown>} fields
      * @param {string | null | undefined} port
+     * @param {number} [timeoutMs] how long the robot may take to answer
      */
-    async request(op, fields, port) {
+    async request(op, fields, port, timeoutMs) {
       const current = await ensure(port);
       try {
-        return await current.client.request(op, fields);
+        return await current.client.request(op, fields, timeoutMs ? { timeoutMs } : undefined);
       } catch (err) {
         const message = err instanceof Error ? err.message : String(err);
         if (/serial port closed|port is not open/i.test(message)) markDown();

@@ -191,10 +191,13 @@ export async function serveDaemon(opts) {
       if (method === "robot.request") {
         assertPortAllowed();
         const port = typeof params.port === "string" ? params.port : null;
+        const timeoutMs =
+          typeof params.timeoutMs === "number" && params.timeoutMs > 0 ? params.timeoutMs : undefined;
         const body = await link.request(
           String(params.op ?? ""),
           /** @type {Record<string, unknown>} */ (params.fields ?? {}),
           port,
+          timeoutMs,
         );
         reactions.onPortOpened();
         writeState();

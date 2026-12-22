@@ -53,7 +53,9 @@ Deprecated per-IDE packages (`tiny-engineer-cursor`, etc.) are **not** published
    npm publish --dry-run
    ```
 
-   Expect a small tarball (`bin/`, `src/`, `LICENSE`, `README.md`, `package.json`) — no `test/`, no firmware/CAD.
+   Expect a small tarball (`bin/`, `src/`, `ui/index.html`, `LICENSE`, `README.md`, `package.json`) — no `test/`, no firmware/CAD.
+
+   `npm pack` and `npm publish` first build the web control panel (`prepack` runs `scripts/pack-ui.js`: `npm ci` and `npm run build` in the repo's [`ui/`](../ui), then a copy to `ui/index.html` for `tiny-engineer ui`). That needs the Node version `ui/` asks for (20.19+ on 20.x, or 22.12+). `postpack` removes the copy.
 
 5. **Publish**:
 

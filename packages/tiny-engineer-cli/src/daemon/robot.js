@@ -5,13 +5,16 @@ import { daemonPlay, daemonProbe, daemonRobotRequest } from "./client.js";
  * SerialRobotClient runs only inside that process.
  * @param {string} op
  * @param {Record<string, unknown>} [fields]
- * @param {{ port?: string | null, timeoutMs?: number }} [opts]
+ * @param {{ port?: string | null, timeoutMs?: number, robotTimeoutMs?: number }} [opts]
+ *   `robotTimeoutMs`: how long the robot may take to answer (slow ops such as
+ *   a hardware test)
  * @returns {Promise<Record<string, unknown>>}
  */
 export function serialRequest(op, fields = {}, opts = {}) {
-  /** @type {{ port: string | null, timeoutMs?: number }} */
+  /** @type {{ port: string | null, timeoutMs?: number, robotTimeoutMs?: number }} */
   const rpcOpts = { port: opts.port ?? null };
   if (opts.timeoutMs != null) rpcOpts.timeoutMs = opts.timeoutMs;
+  if (opts.robotTimeoutMs != null) rpcOpts.robotTimeoutMs = opts.robotTimeoutMs;
   return daemonRobotRequest(op, fields, rpcOpts);
 }
 

@@ -7,11 +7,14 @@
     "tiny-engineer": "bin/tiny-engineer.js"
   },
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "prepack": "node scripts/pack-ui.js",
+    "postpack": "node scripts/pack-ui.js --clean"
   },
   "files": [
     "bin",
     "src",
+    "ui",
     "LICENSE",
     "README.md"
   ],

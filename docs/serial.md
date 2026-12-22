@@ -9,7 +9,7 @@ Tiny Engineer can be driven over USB CDC (same port used for flash) with a frame
 | Device AP wizard (web UI) **Connection** step | `link_mode`: `wifi` \| `usb` | NVS on the robot |
 | `tiny-engineer setup` | host transport: `http` \| `serial` | user config `env` (`TINY_ENGINEER_TRANSPORT`) |
 
-- Device `link_mode=usb` skips STA and does not start HTTP. Completing USB-only in the setup wizard **stops the setup AP in-session** and unlocks full serial without a power-cycle. Escape USB-only only via **factory reset** (reopens setup AP).
+- Device `link_mode=usb` skips STA and does not start HTTP. Completing USB-only in the setup wizard **stops the setup AP in-session** and unlocks full serial without a power-cycle. Escape USB-only only via **factory reset** (reopens setup AP). The web control panel stays available through [`tiny-engineer ui`](#web-control-panel-over-usb).
 - Host transport is how the CLI/hooks talk to the robot. Default is `http`. Serial is opt-in via setup or env/flags.
 
 ## CLI transport
@@ -25,9 +25,46 @@ tiny-engineer doctor --transport serial
 tiny-engineer monitor          # prints LOG frames from the host daemon
 tiny-engineer port             # serial ports and which one auto-detect would open
 tiny-engineer reset --yes      # factory reset; confirm or --yes
+tiny-engineer ui               # web control panel at http://localhost:8317
 ```
 
 Serial port: `--port` / `TINY_ENGINEER_PORT`, else the cache, else autodetect (Espressif VID `303A` preferred). `tiny-engineer port` prints that choice and every host port's score. `tiny-engineer port --probe` asks the host daemon to `sync` candidates (same order: env, else cache then other scored paths). The CLI process does not open the tty for probe. Probe does not write the port cache. A successful probe may leave the daemon holding the winning port. If the daemon already holds a path, probe syncs that path only and skips the others. Disable and yield refuse probe like other serial commands. A successful serial open for normal robot ops still writes `serial-port.json` and drops it when open or `sync` fails.
+
+## Web control panel over USB
+
+A USB-only robot runs no HTTP server, so it cannot serve its web control panel. `tiny-engineer ui` serves the same panel from the host and passes each request to the robot over serial:
+
+```bash
+tiny-engineer ui                    # http://localhost:8317, Ctrl+C to stop
+tiny-engineer ui --listen 9000      # another TCP port (0 picks a free one)
+tiny-engineer ui --port /dev/ttyACM0
+```
+
+- The command always uses serial, whatever `TINY_ENGINEER_TRANSPORT` says. Requests go through the host daemon, so hooks and event rules keep the USB port while the panel is open.
+- It listens on `127.0.0.1` only and takes no token: serial has no Bearer auth. It refuses a request whose `Host` is not `localhost` / `127.0.0.1`, and one whose `Origin` is another site, so a web page open in the same browser cannot drive the robot.
+- The same address answers the HTTP API of [api.md](api.md) (`curl -X POST 'http://localhost:8317/anim?name=ring'`), mapped as in the table below. `/events` and `/mic` are not served; use `tiny-engineer watch` and `tiny-engineer record`.
+- While the robot is in setup mode, or no robot answers on USB, the page says so and checks again every few seconds.
+- The `/setup/*` routes answer **400** `setup only in AP mode`, as they do outside the setup AP. Servo ranges, screen rotation and RGB mapping are still set in the setup wizard on the robot's own Wi‑Fi (after a factory reset).
+
+| HTTP route | Serial op |
+| --- | --- |
+| `GET /auth` | `sync` + `health` (`required` is always `false`) |
+| `GET /health` | `health` |
+| `GET /anim`, `POST /anim` | `anim.get`, `anim` |
+| `GET /settings`, `POST /settings` | `settings.get`, `settings.set` |
+| `POST /settings/reset` | `factory_reset` |
+| `PUT /settings/wifi` | `settings.wifi` |
+| `GET /settings/actions`, `PUT /settings/actions` | `actions.get`, `actions.set` |
+| `POST /actions/test` | `actions.test` |
+| `POST /test/audio`, `/test/audio/bell`, `/test/screen`, `/test/movement`, `/test/led` | `test` |
+| `POST /test/servo` | `servo` |
+| `POST /servos/park` | `servos_park` |
+| `/extensions/<id>/<suffix>` | `ext` |
+| `POST /play`, `POST /play/<name>` | `play` (WAV stream) |
+
+**Older firmware.** `anim.get`, `settings.wifi`, the `actions.*` ops and the full `settings.get` / `settings.set` / `health` fields came with the panel. On firmware without them the panel still sets animations, moves servos, runs tests and saves the settings that firmware accepts over serial. Anything else answers **501** with a message to update the firmware, and `tiny-engineer ui` prints a warning at start.
+
+The page is the `ui/` build. A repo checkout serves `ui/dist/index.html` (built by `pio run`, or `npm ci --prefix ui && npm run build --prefix ui`). The npm package ships its own copy.
 
 ## Host daemon
 
@@ -51,9 +88,24 @@ Before another program opens the USB serial device, run `tiny-engineer daemon re
 - **Busy:** long play holds a global busy lock; a second play (HTTP or serial) gets `busy`.
 - **Speaker:** if the speaker I2S driver failed to restart after the microphone, `play` returns `speaker failed` with status **503** and does not take the busy lock. HTTP `POST /play` uses the same error.
 
-Ops (JSON `op`): `ping`/`sync`, `servos_park`, `anim`, `settings.get`/`settings.set`, `ext`, `test`, `servo`, `health`, `factory_reset`, `play` / `play_end`, plus stream data/credit/error frames.
+Ops (JSON `op`): `ping`/`sync`, `servos_park`, `anim`, `anim.get`, `settings.get`/`settings.set`, `settings.wifi`, `actions.get`/`actions.set`/`actions.test`, `ext`, `test`, `servo`, `health`, `factory_reset`, `play` / `play_end`, plus stream data/credit/error frames.
 
-`settings.get` / `settings.set` over serial include `mic`, `mic_data_pin`, and `mic_ptt_pin` (defaults false / 6 / 7; pins 6, 7, 20, or 21 and not equal) and a **LCD slice** (`lcd1602`, `lcd1602_backlight_sleep`, `lcd1602_welcome_hello`, `lcd1602_boot`, `lcd1602_line1`, `lcd1602_line2`) so USB-only hosts can enable those extensions. Other HTTP settings fields (wifi list, actions, push_button, …) may still be missing on serial — full GET `/settings` parity is a follow-up.
+These ops share their fields, checks and error text with the HTTP routes of [api.md](api.md); a reply adds `ok` and the HTTP status as `code`:
+
+| Op | Request fields | Reply | Same as |
+| --- | --- | --- | --- |
+| `anim.get` | none | `animation` | `GET /anim` |
+| `settings.get` | none | every settings field | `GET /settings` |
+| `settings.set` | any settings fields | every settings field | `POST /settings` |
+| `settings.wifi` | `networks`: `[{ssid, password?}]` | every settings field | `PUT /settings/wifi` |
+| `actions.get` | none | `actions` | `GET /settings/actions` |
+| `actions.set` | `actions` | `actions` | `PUT /settings/actions` |
+| `actions.test` | `type` | `type` | `POST /actions/test` |
+| `health` | none | every health field | `GET /health` |
+
+`settings.set` refuses an unknown field (`unknown field <name>`) and, like HTTP outside the setup AP, the setup-only fields: `servo_mins` / `servo_maxs`, `rgb_order`, `oled_rotate_180` and a `link_mode` change. `settings.wifi` saves the list untested; it applies after a reboot and only matters in Wi‑Fi mode. The access token is write-only here as well: replies carry `access_token_set`.
+
+One reply fits one frame (2048 bytes of JSON). A reply that does not fit answers `response too large` with code **500**.
 
 `ext` mirrors HTTP `/extensions/<id>/<suffix>`: `{ "op":"ext", "id":"lcd1602", "suffix":"text"|"brightness"|"color", "method":"GET"|"POST"|"DELETE", ...body }`. Same disabled/validation/hardware errors as HTTP. CLI: `tiny-engineer ext lcd1602 text|brightness|color …`.
 

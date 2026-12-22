@@ -17,6 +17,7 @@ import { runMonitor } from "./commands/monitor.js";
 import { runPort } from "./commands/port.js";
 import { runRules } from "./commands/rules.js";
 import { runRecord } from "./commands/record.js";
+import { runUi } from "./commands/ui.js";
 import { runWatch } from "./commands/watch.js";
 import { get as getIntegration, list as listIntegrations } from "./integrations/registry.js";
 import { validateAnimName, validatePlayAnimName } from "./robot/client.js";
@@ -62,6 +63,8 @@ Commands:
   park                    Center servos and hold PWM (flash-safe)
   health                  Fetch health JSON/summary
   reset [--yes]           Factory-reset device (confirm or --yes)
+  ui [--listen <port>]    Serve the web control panel over USB serial
+                          (http://localhost:8317; for a USB-only robot)
   monitor                 Print serial LOG frames (via the host daemon)
   watch                   Print outbound events (WebSocket or serial Evt)
   record <file|->         Save microphone PCM (WAV, or raw s16le on -)
@@ -129,6 +132,7 @@ Examples:
   tiny-engineer settings set --lcd1602=true
   tiny-engineer ext lcd1602 text set --line1=HELLO --align=center
   tiny-engineer reset --yes
+  tiny-engineer ui
   echo '{"hook_event_name":"stop"}' | tiny-engineer hook cursor
 `);
 }
@@ -384,6 +388,9 @@ export async function run(argv) {
       return;
     case "reset":
       await runReset(out, rest, global.quiet);
+      return;
+    case "ui":
+      await runUi(out, rest);
       return;
     case "monitor":
       await runMonitor(out, rest);

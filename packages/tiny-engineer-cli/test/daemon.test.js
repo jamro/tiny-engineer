@@ -232,6 +232,29 @@ test("stop without yield keeps the pid and the next request reopens the port", a
   }
 });
 
+test("a request's robot timeout reaches the serial client, the default stays unset", async () => {
+  const dir = tempConfig();
+  /** @type {unknown[]} */
+  const seen = [];
+  const serving = startServer(dir, async () => {
+    const session = fakeSession("/dev/fake");
+    session.client.request = async (op, fields, opts) => {
+      seen.push(opts);
+      return { ok: true };
+    };
+    return session;
+  });
+  try {
+    await daemonRobotRequest("health", {}, { configDir: dir });
+    await daemonRobotRequest("test", { name: "movement" }, { configDir: dir, robotTimeoutMs: 60_000 });
+    assert.deepEqual(seen, [undefined, { timeoutMs: 60_000 }]);
+  } finally {
+    await disableDaemon({ configDir: dir });
+    await serving;
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("release during play leaves the port open", async () => {
   const dir = tempConfig();
   const wav = join(dir, "clip.wav");
