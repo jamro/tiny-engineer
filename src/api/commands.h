@@ -14,6 +14,9 @@ struct ApiResult {
 ApiResult apiSetAnimation(const char* name);
 ApiResult apiGetAnimation(AnimationId& out);
 ApiResult apiFactoryReset();
+// Checks the patch, saves it and applies what changed (extension pins, LCD,
+// screen rotation, event sockets after a new token). The error text of a
+// refusal stays valid until the next call.
 ApiResult apiSaveSettings(const SettingsPatch& patch);
 
 // name: audio | bell | screen | movement | led

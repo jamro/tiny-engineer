@@ -6,6 +6,7 @@
 #include "animation.h"
 #include "audio/audio.h"
 #include "display/oled.h"
+#include "events/hub.h"
 #include "extensions/ext_pins.h"
 #include "extensions/lcd1602/lcd1602.h"
 #include "hardware/i2c_health.h"
@@ -45,17 +46,24 @@ ApiResult apiFactoryReset() {
 }
 
 ApiResult apiSaveSettings(const SettingsPatch& patch) {
-  if (patch.invalidField() != nullptr) {
-    return {false, 400, "invalid settings"};
+  // Holds the message past the return; one request is handled at a time.
+  static char message[96];
+
+  const char* invalid = patch.invalidField();
+  if (invalid == nullptr) {
+    invalid = settingsMicPinPatchError(patch, settingsMicDataPin(), settingsMicPttPin());
   }
-  if (const char* micPin = settingsMicPinPatchError(
-        patch,
-        settingsMicDataPin(),
-        settingsMicPttPin()
-      );
-      micPin != nullptr) {
-    return {false, 400, "invalid settings"};
+  if (invalid != nullptr) {
+    snprintf(message, sizeof(message), "invalid %s", invalid);
+    return {false, 400, message};
   }
+
+  if (const char* setupStep = patch.setupOnlyStep();
+      setupStep != nullptr && !wifiProvisioningMode()) {
+    snprintf(message, sizeof(message), "%s setup only in AP mode", setupStep);
+    return {false, 400, message};
+  }
+
   if (const char* linkErr = settingsLinkModePatchDenied(
         patch.linkMode,
         settingsLinkMode(),
@@ -65,22 +73,39 @@ ApiResult apiSaveSettings(const SettingsPatch& patch) {
       linkErr != nullptr) {
     return {false, 400, linkErr};
   }
-  static char pinConflict[96];
-  if (settingsWouldPinConflict(patch, pinConflict, sizeof(pinConflict))) {
-    return {false, 400, pinConflict};
-  }
-  // Compare before save — saveSettings updates in-memory values.
+
+  // Compare before save — saveSettings updates the in-memory values.
+  const bool tokenRotated = patch.accessToken != nullptr &&
+                            patch.accessToken[0] != '\0' &&
+                            strcmp(patch.accessToken, settingsAccessToken()) != 0;
   const bool lcdNeedsApply = lcd1602PatchNeedsApply(patch);
-  if (!saveSettings(patch)) {
-    return {false, 500, "save failed"};
+
+  if (settingsWouldPinConflict(patch, message, sizeof(message))) {
+    return {false, 400, message};
   }
+
+  if (!saveSettings(patch)) {
+    return {false, 400, "save failed"};
+  }
+
+  if (tokenRotated) {
+    eventsHubDisconnectAll();
+  }
+
   if (patch.pushButton.has_value() || patch.pushButtonPin.has_value() ||
       patch.mic.has_value() || patch.micDataPin.has_value() || patch.micPttPin.has_value()) {
     extensionPinsApplyFromSettings();
   }
+
   if (lcdNeedsApply) {
     lcd1602ApplyFromSettings(&patch);
   }
+
+  if (patch.oledRotate180) {
+    applyOledRotation();
+    restoreProvisioningOled();
+  }
+
   return {true, 200, nullptr};
 }
 

@@ -12,9 +12,11 @@
 #endif
 
 #include "animation.h"
+#include "api/actions_json.h"
 #include "api/commands.h"
+#include "api/health_json.h"
+#include "api/settings_json.h"
 #include "extensions/http_registry.h"
-#include "firmware_version.h"
 #include "network/wifi_connect.h"
 #include "serial/frame.h"
 #include "serial/play.h"
@@ -103,7 +105,18 @@ void sendJsonRes(uint16_t id, int code, const char* error, JsonDocument& body) {
   }
   body["code"] = code;
 
-  char json[1024];
+  // Static keeps ~2 KB off the Arduino loop-task stack.
+  static char json[kSerialMaxPayload];
+
+  // A reply that does not fit one frame becomes an error the host can show,
+  // not a silent timeout.
+  if (measureJson(body) >= sizeof(json)) {
+    body.clear();
+    body["ok"] = false;
+    body["error"] = "response too large";
+    body["code"] = 500;
+  }
+
   const size_t len = serializeJson(body, json, sizeof(json));
   if (len == 0 || len >= sizeof(json)) {
     return;
@@ -181,6 +194,12 @@ void handleReq(uint16_t id, uint8_t ver, const uint8_t* payload, size_t payloadL
     return;
   }
 
+  if (strcmp(op, "anim.get") == 0) {
+    body["animation"] = animationName(getAnimation());
+    sendJsonRes(id, 200, nullptr, body);
+    return;
+  }
+
   if (strcmp(op, "anim") == 0) {
     const char* name = req["name"] | static_cast<const char*>(nullptr);
     const ApiResult result = apiSetAnimation(name);
@@ -228,183 +247,78 @@ void handleReq(uint16_t id, uint8_t ver, const uint8_t* payload, size_t payloadL
   }
 
   if (strcmp(op, "settings.get") == 0) {
-    body["sleep_timeout"] = settingsSleepTimeoutMin();
-    body["hostname"] = settingsHostname();
-    body["volume"] = settingsVolume();
-    body["welcome"] = settingsWelcomeEnabled();
-    body["serial_log"] = settingsSerialLogEnabled();
-    body["mic"] = settingsMic();
-    body["mic_data_pin"] = settingsMicDataPin();
-    body["mic_ptt_pin"] = settingsMicPttPin();
-    body["lcd1602"] = settingsLcd1602();
-    body["lcd1602_backlight_sleep"] = settingsLcd1602BacklightSleep();
-    body["lcd1602_welcome_hello"] = settingsLcd1602WelcomeHello();
-    body["lcd1602_boot"] = settingsLcd1602Boot();
-    body["lcd1602_line1"] = settingsLcd1602Line1();
-    body["lcd1602_line2"] = settingsLcd1602Line2();
-    body["continuous_timeout"] = settingsContinuousTimeoutMin();
-    body["loading"] = settingsLoading();
-    body["eyes_style"] = settingsEyesStyle();
-    body["access_token_set"] = settingsAccessTokenSet();
-    body["link_mode"] = settingsLinkMode();
-    body["wifi_configured"] = settingsWifiConfigured();
-
-    JsonArray servoMins = body["servo_mins"].to<JsonArray>();
-    JsonArray servoMaxs = body["servo_maxs"].to<JsonArray>();
-    for (size_t i = 0; i < SETTINGS_SERVO_COUNT; i++) {
-      servoMins.add(static_cast<unsigned>(settingsServoMin(i)));
-      servoMaxs.add(static_cast<unsigned>(settingsServoMax(i)));
-    }
-
-    body["rgb_order"] = settingsRgbOrder();
-    body["oled_rotate_180"] = settingsOledRotate180();
-    body["reboot_required"] = settingsRebootRequired();
+    apiSettingsJson(body);
     sendJsonRes(id, 200, nullptr, body);
     return;
   }
 
   if (strcmp(op, "settings.set") == 0) {
-    SettingsPatch patch;
-    bool any = false;
+    // `op` points into `req`; it is not read again after this.
+    req.remove("op");
 
-    if (!req["volume"].isUnbound()) {
-      if (!req["volume"].is<uint8_t>()) {
-        sendJsonRes(id, 400, "invalid volume", body);
-        return;
-      }
-      patch.volume = req["volume"].as<uint8_t>();
-      any = true;
-    }
-    if (!req["serial_log"].isUnbound()) {
-      if (!req["serial_log"].is<bool>()) {
-        sendJsonRes(id, 400, "invalid serial_log", body);
-        return;
-      }
-      patch.serialLog = req["serial_log"].as<bool>();
-      any = true;
-    }
-    if (!req["welcome"].isUnbound()) {
-      if (!req["welcome"].is<bool>()) {
-        sendJsonRes(id, 400, "invalid welcome", body);
-        return;
-      }
-      patch.welcome = req["welcome"].as<bool>();
-      any = true;
-    }
-    if (!req["mic"].isUnbound()) {
-      if (!req["mic"].is<bool>()) {
-        sendJsonRes(id, 400, "invalid mic", body);
-        return;
-      }
-      patch.mic = req["mic"].as<bool>();
-      any = true;
-    }
-    if (!req["mic_data_pin"].isUnbound()) {
-      if (!req["mic_data_pin"].is<uint8_t>()) {
-        sendJsonRes(id, 400, "invalid mic_data_pin", body);
-        return;
-      }
-      patch.micDataPin = req["mic_data_pin"].as<uint8_t>();
-      any = true;
-    }
-    if (!req["mic_ptt_pin"].isUnbound()) {
-      if (!req["mic_ptt_pin"].is<uint8_t>()) {
-        sendJsonRes(id, 400, "invalid mic_ptt_pin", body);
-        return;
-      }
-      patch.micPttPin = req["mic_ptt_pin"].as<uint8_t>();
-      any = true;
-    }
-    if (!req["link_mode"].isUnbound()) {
-      if (!req["link_mode"].is<const char*>()) {
-        sendJsonRes(id, 400, "invalid link_mode", body);
-        return;
-      }
-      patch.linkMode = req["link_mode"].as<const char*>();
-      any = true;
-    }
-    if (!req["eyes_style"].isUnbound()) {
-      if (!req["eyes_style"].is<const char*>()) {
-        sendJsonRes(id, 400, "invalid eyes_style", body);
-        return;
-      }
-      patch.eyesStyle = req["eyes_style"].as<const char*>();
-      any = true;
-    }
-    if (!req["hostname"].isUnbound()) {
-      if (!req["hostname"].is<const char*>()) {
-        sendJsonRes(id, 400, "invalid hostname", body);
-        return;
-      }
-      patch.hostname = req["hostname"].as<const char*>();
-      any = true;
-    }
-    if (!req["lcd1602"].isUnbound()) {
-      if (!req["lcd1602"].is<bool>()) {
-        sendJsonRes(id, 400, "invalid lcd1602", body);
-        return;
-      }
-      patch.lcd1602 = req["lcd1602"].as<bool>();
-      any = true;
-    }
-    if (!req["lcd1602_backlight_sleep"].isUnbound()) {
-      if (!req["lcd1602_backlight_sleep"].is<bool>()) {
-        sendJsonRes(id, 400, "invalid lcd1602_backlight_sleep", body);
-        return;
-      }
-      patch.lcd1602BacklightSleep = req["lcd1602_backlight_sleep"].as<bool>();
-      any = true;
-    }
-    if (!req["lcd1602_welcome_hello"].isUnbound()) {
-      if (!req["lcd1602_welcome_hello"].is<bool>()) {
-        sendJsonRes(id, 400, "invalid lcd1602_welcome_hello", body);
-        return;
-      }
-      patch.lcd1602WelcomeHello = req["lcd1602_welcome_hello"].as<bool>();
-      any = true;
-    }
-    if (!req["lcd1602_boot"].isUnbound()) {
-      if (!req["lcd1602_boot"].is<const char*>()) {
-        sendJsonRes(id, 400, "invalid lcd1602_boot", body);
-        return;
-      }
-      patch.lcd1602Boot = req["lcd1602_boot"].as<const char*>();
-      any = true;
-    }
-    if (!req["lcd1602_line1"].isUnbound()) {
-      if (!req["lcd1602_line1"].is<JsonString>()) {
-        sendJsonRes(id, 400, "invalid lcd1602_line1", body);
-        return;
-      }
-      const JsonString line1 = req["lcd1602_line1"].as<JsonString>();
-      if (line1.isNull() || !settingsValidateLcd1602Line(line1.c_str(), line1.size())) {
-        sendJsonRes(id, 400, "invalid lcd1602_line1", body);
-        return;
-      }
-      patch.lcd1602Line1 = line1.c_str();
-      any = true;
-    }
-    if (!req["lcd1602_line2"].isUnbound()) {
-      if (!req["lcd1602_line2"].is<JsonString>()) {
-        sendJsonRes(id, 400, "invalid lcd1602_line2", body);
-        return;
-      }
-      const JsonString line2 = req["lcd1602_line2"].as<JsonString>();
-      if (line2.isNull() || !settingsValidateLcd1602Line(line2.c_str(), line2.size())) {
-        sendJsonRes(id, 400, "invalid lcd1602_line2", body);
-        return;
-      }
-      patch.lcd1602Line2 = line2.c_str();
-      any = true;
-    }
-
-    if (!any) {
+    if (req.size() == 0) {
       sendJsonRes(id, 400, "send at least one setting", body);
       return;
     }
 
+    SettingsPatch patch;
+    const String error = apiReadSettingsPatch(req.as<JsonObjectConst>(), patch);
+    if (!error.isEmpty()) {
+      sendJsonRes(id, 400, error.c_str(), body);
+      return;
+    }
+
     const ApiResult result = apiSaveSettings(patch);
-    sendJsonRes(id, result.code, result.error, body);
+    if (!result.ok) {
+      sendJsonRes(id, result.code, result.error, body);
+      return;
+    }
+
+    apiSettingsJson(body);
+    sendJsonRes(id, 200, nullptr, body);
+    return;
+  }
+
+  if (strcmp(op, "settings.wifi") == 0) {
+    bool tested = false;
+    const ApiResult result = apiSaveWifiNetworks(req["networks"], tested);
+    if (!result.ok) {
+      sendJsonRes(id, result.code, result.error, body);
+      return;
+    }
+
+    apiSettingsJson(body);
+    sendJsonRes(id, 200, nullptr, body);
+    return;
+  }
+
+  if (strcmp(op, "actions.get") == 0) {
+    apiActionsJson(body);
+    sendJsonRes(id, 200, nullptr, body);
+    return;
+  }
+
+  if (strcmp(op, "actions.set") == 0) {
+    const ApiResult result = apiSaveActions(req["actions"]);
+    if (!result.ok) {
+      sendJsonRes(id, result.code, result.error, body);
+      return;
+    }
+
+    apiActionsJson(body);
+    sendJsonRes(id, 200, nullptr, body);
+    return;
+  }
+
+  if (strcmp(op, "actions.test") == 0) {
+    const ApiResult result = apiTestActions(req["type"]);
+    if (!result.ok) {
+      sendJsonRes(id, result.code, result.error, body);
+      return;
+    }
+
+    body["type"] = req["type"];
+    sendJsonRes(id, 200, nullptr, body);
     return;
   }
 
@@ -444,12 +358,7 @@ void handleReq(uint16_t id, uint8_t ver, const uint8_t* payload, size_t payloadL
   }
 
   if (strcmp(op, "health") == 0) {
-    body["version"] = FW_VERSION;
-    body["uptime_ms"] = millis();
-    body["free_heap"] = ESP.getFreeHeap();
-    body["link_mode"] = settingsLinkMode();
-    body["wifi_configured"] = settingsWifiConfigured();
-    body["provisioning"] = wifiProvisioningMode();
+    apiHealthJson(body);
     sendJsonRes(id, 200, nullptr, body);
     return;
   }
