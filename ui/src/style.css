@@ -914,16 +914,16 @@ footer {
   margin: 0;
 }
 
-.footer-links a {
+footer .footer-links a {
   color: var(--muted);
   font-weight: 500;
 }
 
-.footer-links a:hover {
+footer .footer-links a:hover {
   color: var(--accent);
 }
 
-.footer-links a + a::before {
+footer .footer-links a + a::before {
   content: "·";
   margin-right: 0.85rem;
   color: var(--muted);
