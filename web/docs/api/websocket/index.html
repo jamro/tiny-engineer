@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>WebSocket API · Tiny Engineer</title>
+  <meta name="description" content="WebSocket events, microphone, and live audio on port 81. Generated from the AsyncAPI contract.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/docs/api/websocket/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/docs/api/websocket/">
+  <meta property="og:title" content="WebSocket API · Tiny Engineer">
+  <meta property="og:description" content="WebSocket events, microphone, and live audio on port 81. Generated from the AsyncAPI contract.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="WebSocket API · Tiny Engineer">
+  <meta name="twitter:description" content="WebSocket events, microphone, and live audio on port 81. Generated from the AsyncAPI contract.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/base.css">
+  <script src="../../../js/umami-consent.js"></script>
+  <script src="../../../js/api-toc.js" defer></script>
+</head>
+<body class="page-docs">
+  <div class="wrap">
+    <header class="site-header" data-page="api" data-root="../../../"></header>
+    <script src="../../../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <h1>WebSocket</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../">Docs</a>
+          <span aria-hidden="true">/</span>
+          <a href="../">API</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">WebSocket</span>
+        </nav>
+        <nav class="api-switch" aria-label="API">
+          <a href="../" aria-label="API overview" title="API overview"><svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-home"></use></svg></a>
+          <a href="../rest/">REST</a>
+          <a href="./" aria-current="page">WebSocket</a>
+          <a href="../serial/">USB serial</a>
+          <a href="../cli/">CLI</a>
+        </nav>
+        <p class="lede api-lede">Receive robot events or stream live audio. Machine-readable contract: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/asyncapi.yaml" target="_blank" rel="noopener noreferrer">AsyncAPI</a>.</p>
+      </div>
+      <!-- websocket-doc:start -->
+      <div class="faq-body api-layout">
+        <section class="api-doc api-quick-start" aria-labelledby="quick-start">
+          <p>Use WebSocket for live events and audio. Connect on <strong>port 81</strong> while the robot’s HTTP server is running (Wi‑Fi or the setup network). Use <code class="mono">ws://</code>, not <code class="mono">wss://</code>: the device does not offer TLS. The robot accepts <strong>6</strong> WebSocket clients in total across <code class="mono">/events</code>, <code class="mono">/mic</code>, and <code class="mono">/play</code>. In USB-only mode, use <a href="../serial/">USB serial</a>.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Channel</th><th>Direction</th><th>What it carries</th></tr></thead>
+          <tbody>
+          <tr><td><a href="#websocket-wshost81events"><code class="mono">/events</code></a></td><td>Robot → your app</td><td>JSON events, such as a button press</td></tr>
+          <tr><td><a href="#websocket-wshost81mic"><code class="mono">/mic</code></a></td><td>Robot → your app</td><td>Binary microphone samples while push-to-talk is held</td></tr>
+          <tr><td><a href="#websocket-wshost81play"><code class="mono">/play</code></a></td><td>Your app → robot</td><td>Live binary speaker audio with JSON control and status replies</td></tr>
+          </tbody>
+          </table></div>
+          <h2 id="quick-start">Quick start</h2>
+          <p>Connect a <a href="https://tinyengineer.dev/customise/bell-button/" target="_blank" rel="noopener noreferrer">push button</a>, then open the robot’s web panel and turn on <strong>Extensions → Push button → Enable extension</strong> (<code class="mono">push_button</code>). With <code class="mono">websocat</code> installed, open <code class="mono">/events</code> and press the button. A connection alone does not produce events: extensions that send events are off by default, and past events are not replayed.</p>
+          <pre class="code-block"><code class="language-bash">websocat &quot;ws://tiny-engineer.local:81/events&quot;</code></pre>
+          <p>If you set an access token, use <code class="mono">ws://tiny-engineer.local:81/events?token=YOUR_TOKEN</code> instead. If the hostname does not resolve, replace it with the robot’s OLED IP and keep port <code class="mono">81</code>.</p>
+          <p>Expect a JSON message like this when you press the button:</p>
+          <pre class="code-block"><code class="language-json">{&quot;v&quot;:1,&quot;type&quot;:&quot;button.down&quot;,&quot;source&quot;:&quot;push-button&quot;,&quot;ms&quot;:123456}</code></pre>
+          <p><code class="mono">ms</code> is the number of milliseconds since boot. See <a href="#outbound-events">Outbound events</a> for the other button and microphone events.</p>
+        </section>
+        <details class="faq-nav api-toc">
+          <summary>On this page</summary>
+          <nav aria-label="WebSocket sections">
+            <ul class="faq-nav-groups">
+            <li>
+              <p class="faq-nav-group">Outbound events</p>
+              <ul>
+                <li><a href="#outbound-events">Outbound events</a></li>
+                <li><a href="#websocket-wshost81events">/events</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Channels</p>
+              <ul>
+                <li><a href="#websocket-wshost81mic">/mic</a></li>
+                <li><a href="#websocket-wshost81play">/play</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Reference</p>
+              <ul>
+                <li><a href="#play-cut-off-by-push-to-talk">Play cut off by push-to-talk</a></li>
+              </ul>
+            </li>
+            </ul>
+          </nav>
+        </details>
+        <article class="api-doc api-reference">
+          <h2 id="outbound-events">Outbound events</h2>
+          <p>The default build does not emit events. The WebSocket and serial paths stay up so an extension or a mod can publish. Built-in producers are the push-button extension (<code class="mono">push_button</code>) and the microphone extension (<code class="mono">mic</code>), each off until enabled. Mods such as the <a href="https://github.com/jamro/tiny-engineer/blob/main/mods/bell_button/README.md" target="_blank" rel="noopener noreferrer">bell button</a> use the push-button extension.</p>
+          <p>Producers publish a versioned JSON envelope to <code class="mono">/events</code> clients and as one serial <code class="mono">Evt</code> frame. REST stays inbound-only. Client payloads on <code class="mono">/events</code> are ignored. There is no replay of past events. Microphone PCM is binary on <code class="mono">/mic</code> only, never on <code class="mono">/events</code>. Speaker PCM from the host is binary on <code class="mono">/play</code>.</p>
+          <p>Push-button producer (<code class="mono">source</code> <code class="mono">push-button</code>) publishes:</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th><code class="mono">type</code></th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">button.down</code> / <code class="mono">button.up</code></td><td>Immediate on debounced press / release</td></tr>
+          <tr><td><code class="mono">button.click</code></td><td><strong>350 ms</strong> after a short release if no second press in that window</td></tr>
+          <tr><td><code class="mono">button.double_click</code></td><td>Second short press whose down falls within 350 ms of the first short up (no <code class="mono">button.click</code> for that pair)</td></tr>
+          <tr><td><code class="mono">button.long_click</code></td><td>Still held after <strong>800 ms</strong>; later release is <code class="mono">button.up</code> only (no click / double_click)</td></tr>
+          </tbody>
+          </table></div>
+          <p>Microphone producer (<code class="mono">source</code> <code class="mono">mic</code>) publishes only:</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th><code class="mono">type</code></th><th>When</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">mic.down</code> / <code class="mono">mic.up</code></td><td>Debounced press / release. No click, double-click, or long-click</td></tr>
+          </tbody>
+          </table></div>
+          <p>PCM for that hold is a separate binary stream (below), not a JSON event.</p>
+          <h3 id="websocket-wshost81events">WebSocket <code class="mono">ws://&lt;host&gt;:81/events</code></h3>
+          <p>Outbound JSON events. Starts and stops with the HTTP server (Wi‑Fi or setup AP).
+          USB-only mode does not listen. Client payloads are ignored. There is no replay of past
+          events. The same JSON is a serial <code class="mono">Evt</code> frame — framing and drop behavior:
+          <a href="../serial/#serial-evt-frames">Serial <code class="mono">Evt</code> frames</a>.</p>
+          <p><strong>Event envelope from the device.</strong></p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">v</code></td><td>Envelope version; currently <strong>1</strong>.</td></tr>
+          <tr><td><code class="mono">type</code></td><td>Event name (e.g. <code class="mono">button.down</code>, <code class="mono">button.up</code>, <code class="mono">button.click</code>, <code class="mono">mic.down</code>).</td></tr>
+          <tr><td><code class="mono">source</code></td><td>Producer id (e.g. <code class="mono">push-button</code>, <code class="mono">mic</code>).</td></tr>
+          <tr><td><code class="mono">ms</code></td><td><code class="mono">millis()</code> since boot.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-json">{
+  &quot;v&quot;: 1,
+  &quot;type&quot;: &quot;button.down&quot;,
+  &quot;source&quot;: &quot;push-button&quot;,
+  &quot;ms&quot;: 123456
+}</code></pre>
+          <pre class="code-block"><code class="language-bash">websocat &quot;ws://tiny-engineer.local:81/events&quot;
+# with auth:
+websocat &quot;ws://tiny-engineer.local:81/events?token=YOUR_TOKEN&quot;</code></pre>
+          <h3 id="websocket-wshost81mic">WebSocket <code class="mono">ws://&lt;host&gt;:81/mic</code></h3>
+          <p>Microphone PCM while the PTT button is held. Same port, token rule, and lifetime as
+          <code class="mono">/events</code>. USB-only mode does not listen. Client payloads are ignored.
+          <code class="mono">tiny-engineer record &lt;file&gt;</code> writes a WAV from this socket plus <code class="mono">mic.down</code> / <code class="mono">mic.up</code>
+          on <code class="mono">/events</code>. Serial carries the same chunk as stream kind <strong>5</strong> (no credit); a full
+          transmit buffer drops that copy.</p>
+          <p><strong>Microphone PCM frame.</strong></p>
+          <p>Content-Type: <code class="mono">application/octet-stream</code>.</p>
+          <p>Binary WebSocket frame: <code class="mono">uint16</code> little-endian sequence, then signed 16-bit
+          little-endian mono samples at 22050 Hz. Sequence starts at 0 on each press.</p>
+          <pre class="code-block"><code class="language-bash">websocat -b &quot;ws://tiny-engineer.local:81/mic&quot;
+# with auth:
+websocat -b &quot;ws://tiny-engineer.local:81/mic?token=YOUR_TOKEN&quot;</code></pre>
+          <h3 id="websocket-wshost81play">WebSocket <code class="mono">ws://&lt;host&gt;:81/play</code></h3>
+          <p>Live speaker PCM from the host. Same port, token rule, lifetime, and client cap as
+          <code class="mono">/events</code>. USB-only mode does not listen.</p>
+          <p>Send one clip in this order:</p>
+          <ol>
+          <li><strong>Start:</strong> Send a JSON text frame, such as <code class="mono">{&quot;name&quot;:&quot;talking&quot;}</code> (<code class="mono">PlayStart</code>).</li>
+          <li><strong>Stream:</strong> Send binary frames with raw 22050 Hz, mono, signed 16-bit little-endian PCM
+          (<code class="mono">PlayPcm</code>). Do not send a WAV header.</li>
+          <li><strong>Finish:</strong> Send the JSON text frame <code class="mono">{&quot;end&quot;:true}</code> (<code class="mono">PlayEnd</code>).</li>
+          <li><strong>Read the result:</strong> After the accepted samples play, the robot replies with JSON
+          such as <code class="mono">{&quot;ok&quot;:true,&quot;played_ms&quot;:1200}</code> (<code class="mono">PlayStatus</code>). Watch for errors throughout the
+          clip. The device never sends binary frames on <code class="mono">/play</code>.</li>
+          </ol>
+          <p>The clip uses the same busy lock as <code class="mono">POST /play</code> and serial play. HTTP keeps answering
+          during a socket clip. <code class="mono">talking</code> drives motion from PCM energy the same way <code class="mono">POST /play</code>
+          does; the pose starts when the first PCM frame is played.</p>
+          <p><strong>Host → device control and PCM.</strong></p>
+          <h4 id="publish-host-→-device">Publish (host → device)</h4>
+          <h5 id="start-clip">Start clip</h5>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">name</code></td><td>Pose for the clip. Default <code class="mono">talking</code> when omitted. An unknown name, or a pose that has its own sound, answers with <code class="mono">PlayStatus</code> error <code class="mono">name must be talking, typing, reading, thinking, waiting or none</code> and does not move the robot.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-json">{
+  &quot;name&quot;: &quot;talking&quot;
+}</code></pre>
+          <h5 id="speaker-pcm">Speaker PCM</h5>
+          <p>Content-Type: <code class="mono">application/octet-stream</code>.</p>
+          <p>Raw PCM: 22050 Hz, mono, signed 16-bit little-endian. Not a WAV. One binary frame
+          must be at most 15 KiB; a larger frame drops the socket. The device holds 8192
+          samples (about 370 ms). Send only a little ahead of playback. An odd number of
+          bytes stops the clip with <code class="mono">bad audio</code>. Binary frames before the start text frame
+          are ignored.</p>
+          <h5 id="end-clip">End clip</h5>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">end</code></td><td>Finishes samples already accepted, restores the pose, and answers <code class="mono">{&quot;ok&quot;:true,&quot;played_ms&quot;:N}</code>. The socket stays open so a later name frame can start another clip. Closing the socket mid-clip stops the speaker and does not resume.</td></tr>
+          </tbody>
+          </table></div>
+          <pre class="code-block"><code class="language-json">{
+  &quot;end&quot;: true
+}</code></pre>
+          <p><strong>Device → host status.</strong></p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">ok</code></td><td>boolean</td></tr>
+          <tr><td><code class="mono">played_ms</code></td><td>Present when <code class="mono">ok</code> is true after <code class="mono">{&quot;end&quot;:true}</code>.</td></tr>
+          <tr><td><code class="mono">error</code></td><td>When <code class="mono">ok</code> is false: <code class="mono">busy</code>, <code class="mono">preempted</code>, <code class="mono">bad audio</code>, <code class="mono">stream stalled</code>, or <code class="mono">name must be talking, typing, reading, thinking, waiting or none</code>.</td></tr>
+          </tbody>
+          </table></div>
+          <p>ok.</p>
+          <pre class="code-block"><code class="language-json">{
+  &quot;ok&quot;: true,
+  &quot;played_ms&quot;: 1200
+}</code></pre>
+          <p>busy.</p>
+          <pre class="code-block"><code class="language-json">{
+  &quot;ok&quot;: false,
+  &quot;error&quot;: &quot;busy&quot;
+}</code></pre>
+          <pre class="code-block"><code class="language-bash">websocat &quot;ws://tiny-engineer.local:81/play&quot;
+# with auth:
+websocat &quot;ws://tiny-engineer.local:81/play?token=YOUR_TOKEN&quot;</code></pre>
+          <h2 id="play-cut-off-by-push-to-talk">Play cut off by push-to-talk</h2>
+          <p>A press during <code class="mono">POST /play</code> stops the speaker immediately. The play response is <strong>409</strong> <code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;preempted&quot;}</code>. A press during a <code class="mono">/play</code> socket clip sends <code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;preempted&quot;}</code> on that socket. The cut clip does not resume. A new play while the button is held is <strong>503</strong> <code class="mono">busy</code> on HTTP, or <code class="mono">{&quot;ok&quot;:false,&quot;error&quot;:&quot;busy&quot;}</code> on the socket. <code class="mono">GET /health</code> still answers once an HTTP play handler has returned, and it answers during a socket clip without waiting for the clip to end.</p>
+        </article>
+      </div>
+      <!-- websocket-doc:end -->
+    </main>
+
+    <footer class="site-footer" data-page="api" data-root="../../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../../privacy/">Privacy</a>
+      </div>
+    </footer>
+    <script src="../../../js/site-footer.js"></script>
+  </div>
+</body>
+</html>

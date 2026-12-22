@@ -31,12 +31,12 @@
   </symbol>
   <symbol id="i-usb" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="10" cy="7" r="1"/>
-    <circle cx="14" cy="7" r="1"/>
-    <path d="M7.5 7h9"/>
-    <path d="M12 7v10"/>
-    <path d="M8 17h8"/>
-    <path d="M12 17v3"/>
-    <path d="M9 21h6"/>
+    <circle cx="4" cy="20" r="1"/>
+    <path d="M4.7 19.3 19 5"/>
+    <path d="m21 3-3 1 2 2Z"/>
+    <path d="M9.26 7.68 5 12l2 5"/>
+    <path d="m10 14 5 2 3.5-3.5"/>
+    <path d="m18 12 1-1 1 1-1 1Z"/>
   </symbol>
   <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
@@ -236,6 +236,10 @@
     <circle cx="8" cy="21" r="1"/>
     <circle cx="19" cy="21" r="1"/>
     <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+  </symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+    <polyline points="9 22 9 12 15 12 15 22"/>
   </symbol>
 </svg>
 

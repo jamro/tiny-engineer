@@ -1,0 +1,240 @@
+# USB serial wire protocol. Numbers must match src/serial/protocol.h, play.h,
+# and packages/tiny-engineer-cli/src/robot/serial/protocol.js.
+# Edit fragments under docs/api/serial/, then: node scripts/docs/render-api.js
+
+version: 1
+framing:
+  codec: cobs
+  delimiter: "0x00"
+  description: |
+    COBS with `0x00` delimiter (vendored nanocobs on device). Firmware raises USB
+    CDC RX/TX buffers so ~1 KB stream frames fit.
+  headerSize: 7
+  header:
+    - name: type
+      type: u8
+      description: Message type (see Message types).
+    - name: ver
+      type: u8
+      description: Protocol version; currently **1**.
+    - name: id
+      type: u16 LE
+      description: Request correlation id. Device-push frames often use `0`.
+    - name: flags
+      type: u8
+      description: Reserved; currently `0`.
+    - name: len
+      type: u16 LE
+      description: Payload length in bytes after the header.
+
+messageTypes:
+  - name: Req
+    value: 1
+    description: Host → device JSON control (`op` in payload).
+  - name: Res
+    value: 2
+    description: Device → host JSON reply to a Req (`ok`, `code`, optional `error`, plus op fields).
+  - name: Log
+    value: 3
+    description: Device → host log line JSON `{"t":"…"}`.
+  - name: Evt
+    value: 4
+    description: Device → host outbound event (same JSON as WebSocket `/events`).
+  - name: Stream
+    value: 5
+    description: Binary stream frames (play WAV chunks, credits, mic PCM).
+  - name: Sync
+    value: 6
+    description: Host → device sync/ping; device replies with Sync JSON.
+
+streamHeader:
+  size: 4
+  description: |
+    After the 7-byte message header, Stream payloads start with
+    `[stream_id:u8][kind:u8][seq:u16 LE][data…]`.
+  fields:
+    - name: stream_id
+      type: u8
+      description: Session id from `play` / mic path.
+    - name: kind
+      type: u8
+      description: Stream kind (see Stream kinds).
+    - name: seq
+      type: u16 LE
+      description: Sequence number for that stream.
+
+streamKinds:
+  - name: Data
+    value: 1
+    description: |
+      Host → device consecutive bytes of one WAV file for an active `play`
+      session. Not raw PCM. The parser accumulates the WAV header across chunks.
+  - name: Credit
+    value: 2
+    description: |
+      Device → host credit window refill during play. After the 4-byte stream
+      header, payload is a `u16 LE` byte budget. Header `seq` echoes the Data
+      chunk this credit answers.
+  - name: End
+    value: 3
+    description: |
+      Host → device end-of-stream. Finishes the session with no JSON result.
+      Do not also send JSON `play_end`.
+  - name: Error
+    value: 4
+    description: |
+      Device → host reject or cut-off. Push-to-talk during play sends text
+      `preempted`. Rejected play chunks send a short reason instead of leaving
+      the host blocked on credit wait.
+  - name: Mic
+    value: 5
+    description: |
+      Device → host microphone PCM. After the 4-byte stream header, the same
+      chunk as WebSocket `/mic` (`uint16` LE sequence, then signed 16-bit LE
+      mono samples at 22050 Hz). No credit. A full CDC TX buffer drops that
+      frame. Kind 5 does not complete a play credit wait.
+
+ops:
+  - id: ping
+    summary: Liveness check; same reply path as `sync`.
+    provisioning: true
+    request: []
+    response:
+      - name: (Sync JSON)
+        meaning: Provisioning flag and `link_mode` (same as Sync message type).
+
+  - id: sync
+    summary: Protocol sync; also accepted as bare Sync message type.
+    provisioning: true
+    request: []
+    response:
+      - name: (Sync JSON)
+        meaning: Provisioning flag and `link_mode`.
+
+  - id: servos_park
+    summary: Park servos and hold.
+    provisioning: true
+    request: []
+    response:
+      - name: park
+        meaning: "`servos` on success."
+      - name: hold
+        meaning: "`true` when holding."
+
+  - id: anim
+    summary: Request a named animation (same names as `POST /anim`).
+    provisioning: false
+    request:
+      - name: name
+        meaning: Animation id (`typing`, `welcome`, …).
+    response:
+      - name: animation
+        meaning: Active animation name after apply.
+
+  - id: factory_reset
+    summary: Factory reset NVS / reopen setup.
+    provisioning: false
+    request: []
+    response: []
+
+  - id: test
+    summary: Run a named hardware test (same family as HTTP `/test/*`).
+    provisioning: false
+    request:
+      - name: name
+        meaning: Test id.
+    response:
+      - name: test
+        meaning: Echo of the test name on success.
+
+  - id: servo
+    summary: Move one servo to an angle for bench / calibration.
+    provisioning: false
+    request:
+      - name: index
+        meaning: Servo index (int).
+      - name: angle
+        meaning: Angle in degrees (float).
+    response:
+      - name: index
+        meaning: Echo.
+      - name: angle
+        meaning: Echo.
+
+  - id: settings.get
+    summary: Read the serial settings slice (not full HTTP GET `/settings` parity).
+    provisioning: false
+    request: []
+    response:
+      - name: (slice)
+        meaning: |
+          Includes `mic`, `mic_data_pin`, `mic_ptt_pin` (defaults false / 6 / 7;
+          pins 6, 7, 20, or 21 and not equal), LCD fields (`lcd1602`,
+          `lcd1602_backlight_sleep`, `lcd1602_welcome_hello`, `lcd1602_boot`,
+          `lcd1602_line1`, `lcd1602_line2`), plus hostname/volume/eyes/`link_mode`
+          and related. Wi-Fi list, actions, push_button, and some other HTTP
+          fields may still be missing — full parity is a follow-up.
+
+  - id: settings.set
+    summary: Patch settings fields accepted on serial.
+    provisioning: false
+    request:
+      - name: (fields)
+        meaning: Partial patch; same validation rules as the serial slice of HTTP settings.
+    response: []
+
+  - id: ext
+    summary: Call an extension route (mirrors HTTP `/extensions/<id>/<suffix>`).
+    provisioning: false
+    request:
+      - name: id
+        meaning: Extension id (e.g. `lcd1602`).
+      - name: suffix
+        meaning: "`text` | `brightness` | `color`."
+      - name: method
+        meaning: "`GET` | `POST` | `DELETE`."
+      - name: (body)
+        meaning: Same body fields as the matching HTTP route.
+    response: []
+    notes: |
+      Same disabled/validation/hardware errors as HTTP. CLI:
+      `tiny-engineer ext lcd1602 text|brightness|color …`.
+
+  - id: health
+    summary: Health snapshot for USB-only hosts.
+    provisioning: false
+    request: []
+    response:
+      - name: version
+        meaning: Firmware version string.
+      - name: uptime_ms
+        meaning: Millis since boot.
+      - name: (heap / link)
+        meaning: Heap and link/provisioning fields (see firmware `health` handler).
+
+  - id: play
+    summary: Start a credit-windowed WAV play session.
+    provisioning: false
+    request:
+      - name: name
+        meaning: Pose for the clip (default `talking`).
+    response:
+      - name: stream_id
+        meaning: Id for following Stream Data frames and for finishing with Stream End or JSON `play_end`.
+      - name: credits
+        meaning: Initial credit budget (bytes).
+    notes: |
+      Then send Stream **Data** frames; device returns **Credit**. Finish with
+      either JSON `play_end` (returns `played_ms`; the CLI does this) or Stream
+      **End** (no JSON result). Do not send both. Busy lock shared with
+      HTTP/WebSocket play. `busy` or `speaker failed` → `code` **503**.
+
+  - id: play_end
+    summary: Finish a play stream and report duration.
+    provisioning: false
+    request:
+      - name: stream_id
+        meaning: Session id from `play`.
+    response:
+      - name: played_ms
+        meaning: Milliseconds played.

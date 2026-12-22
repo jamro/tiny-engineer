@@ -23,7 +23,7 @@ J3 is a 1×06 female socket; the cable uses a male 1×06 plug. Main board **J4**
 | 5 | `/BCLK` | 9 | `I2S BCLK` |
 | 6 | `/LRC` | 11 | `I2S LRC` |
 
-Do not wire J4 pins 1 (`SERVO_5V`), 2, 4, 6, or 8 for this board. PTT is active-low to `GND` via SWe1. It works only after [`mic`](../../../docs/api.md#get-settings) is enabled (default **false**); the firmware then enables the internal pull-up on `mic_ptt_pin`.
+Do not wire J4 pins 1 (`SERVO_5V`), 2, 4, 6, or 8 for this board. PTT is active-low to `GND` via SWe1. It works only after [`mic`](../../../docs/api/rest.md#get-settings) is enabled (default **false**); the firmware then enables the internal pull-up on `mic_ptt_pin`.
 
 ## Pin map — DFRobot I2S mic on J1 / J2
 

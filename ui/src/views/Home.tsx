@@ -10,7 +10,6 @@ const CARDS = [
     "Config",
     "Device name, timeouts, volume, eyes style, boot behavior, serial logging, API token, and saved WiFi networks. Servo ranges, screen orientation, and RGB mapping are retuned in setup mode after factory reset.",
   ],
-  ["/api", "API reference", "Full endpoint list, parameters, and curl-friendly docs."],
 ] as const;
 
 export function Home() {

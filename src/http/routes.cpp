@@ -25,7 +25,6 @@ constexpr Route kRoutes[] = {
   {"/tests", HTTP_GET, handleIndex, Access::Public},
   {"/extensions", HTTP_GET, handleIndex, Access::Public},
   {"/actions", HTTP_GET, handleIndex, Access::Public},
-  {"/api", HTTP_GET, handleIndex, Access::Public},
   {"/config", HTTP_GET, handleIndex, Access::Public},
   {"/auth", HTTP_GET, handleAuth, Access::Public},
   {"/health", HTTP_GET, handleHealth, Access::Token},

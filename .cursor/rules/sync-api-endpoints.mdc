@@ -1,5 +1,5 @@
 ---
-description: When HTTP routes change, update the web UI API page and API docs together.
+description: When HTTP routes change, update the API docs together.
 globs: src/http/**/*
 alwaysApply: false
 ---
@@ -8,11 +8,6 @@ alwaysApply: false
 
 When adding, removing, or changing the method, path, or parameters of any HTTP route, update all of the following in the same change:
 
-1. **Web UI API page** — [`ui/src/views/ApiReference.tsx`](ui/src/views/ApiReference.tsx): main endpoint table matches all routes; parameter sections for `/anim`, `/settings`, and `/test/servo` list every supported value and range
-2. **API reference** — [`docs/api.md`](docs/api.md): full section per endpoint (curl, JSON, params, errors)
-3. **Summaries** — if the endpoint list, params, or boot URLs changed, also update [`README.md`](README.md) and [`docs/hardware/testing.md`](docs/hardware/testing.md)
-4. **Route table** — add the route to `kRoutes` in [`src/http/routes.cpp`](src/http/routes.cpp) with its access rule. 404 and 405 answers come from that table
-
-Do not duplicate long behavioral docs (animation behavior tables, RGB LED) in the web UI API page — one-line route descriptions only, except the supported-parameter lists for `/anim`, `/settings`, and `/test/servo`.
-
-Parameter values in the web UI API page must match [`docs/api.md`](docs/api.md) exactly.
+1. **API reference** — REST fields/params/statuses live in [`docs/api/openapi.yaml`](docs/api/openapi.yaml); WebSocket channels/messages in [`docs/api/asyncapi.yaml`](docs/api/asyncapi.yaml); USB serial framing/ops in [`docs/api/serial/protocol.yml`](docs/api/serial/protocol.yml); CLI help in [`packages/tiny-engineer-cli/src/help/`](packages/tiny-engineer-cli/src/help/) with essays under [`docs/api/cli/`](docs/api/cli/). Fragments under [`docs/api/rest/ops/`](docs/api/rest/ops/), [`docs/api/websocket/`](docs/api/websocket/), [`docs/api/serial/`](docs/api/serial/), and [`docs/api/cli/`](docs/api/cli/) are essays only (CLI flags come from the help modules). List each documented REST `operationId` in a section of [`docs/api/rest/doc.yml`](docs/api/rest/doc.yml); rendering fails when one is missing. Operations with `x-doc: false` stay off that list. [`docs/api/rest.md`](docs/api/rest.md), [`docs/api/websocket.md`](docs/api/websocket.md), [`docs/api/serial.md`](docs/api/serial.md), [`docs/api/cli.md`](docs/api/cli.md), and the matching [`web/docs/api/`](web/docs/api/) pages are generated; run `npm ci --prefix scripts/docs` once, then `node scripts/docs/render-api.js`, and do not edit them by hand. The map is [`docs/api.md`](docs/api.md). Legacy serial map: [`docs/serial.md`](docs/serial.md).
+2. **Summaries** — if the endpoint list, params, or boot URLs changed, also update [`README.md`](README.md) and [`docs/hardware/testing.md`](docs/hardware/testing.md)
+3. **Route table** — add the route to `kRoutes` in [`src/http/routes.cpp`](src/http/routes.cpp) with its access rule. 404 and 405 answers come from that table

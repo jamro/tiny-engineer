@@ -897,25 +897,6 @@ input[type="range"].servo-slider {
   padding: 0.25rem 0.4rem;
 }
 
-table {
-  border-collapse: collapse;
-  width: 100%;
-  margin-bottom: 1rem;
-  font-size: 0.85rem;
-}
-
-th,
-td {
-  border: 1px solid var(--border);
-  padding: 0.35rem 0.5rem;
-  text-align: left;
-  vertical-align: top;
-}
-
-th {
-  background: #f4f4f4;
-}
-
 footer {
   margin-top: 2.5rem;
   padding-top: 1rem;
@@ -923,6 +904,30 @@ footer {
   font-size: 0.85rem;
   color: var(--muted);
   text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 0.85rem;
+  margin: 0;
+}
+
+footer .footer-links a {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+footer .footer-links a:hover {
+  color: var(--accent);
+}
+
+footer .footer-links a + a::before {
+  content: "·";
+  margin-right: 0.85rem;
+  color: var(--muted);
+  text-decoration: none;
 }
 
 .gate {

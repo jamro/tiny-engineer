@@ -2,13 +2,13 @@
 
 Tiny Engineer is a desk robot controlled over **Wi‑Fi HTTP** and/or **USB serial**. Prefer the unified **`tiny-engineer` CLI** for Cursor, Claude Code, and Antigravity hooks. For custom agents, other IDEs, or scripts, call the **REST API** or the serial protocol.
 
-HTTP: robot on the same network; base URL `http://tiny-engineer.local` (or OLED IP). Full HTTP reference: [`api.md`](api.md). USB serial (corporate Wi‑Fi bans, USB-only mode): [`serial.md`](serial.md).
+HTTP: robot on the same network; base URL `http://tiny-engineer.local` (or OLED IP). API map: [`api.md`](api.md). Full HTTP reference: [`api/rest.md`](api/rest.md). Host CLI: [`api/cli.md`](api/cli.md). USB serial wire protocol: [`api/serial.md`](api/serial.md) (legacy map: [`serial.md`](serial.md)).
 
 | Path | Best for | How |
 |---|---|---|
-| **`tiny-engineer` CLI** (default) | Cursor, Claude Code, Antigravity hooks | `tiny-engineer setup` → `hook <ide>` → anim over HTTP or serial |
-| **REST API** (advanced) | Custom agents, other IDEs, CI | `POST /anim?name=…` ([`api.md`](api.md)) |
-| **USB serial** | No Wi‑Fi / USB-only device | `--transport serial` ([`serial.md`](serial.md)) |
+| **`tiny-engineer` CLI** (default) | Cursor, Claude Code, Antigravity hooks | `tiny-engineer setup` → `hook <ide>` → anim over HTTP or serial ([`api/cli.md`](api/cli.md)) |
+| **REST API** (advanced) | Custom agents, other IDEs, CI | `POST /anim?name=…` ([`api/rest.md`](api/rest.md)) |
+| **USB serial** | No Wi‑Fi / USB-only device | `--transport serial` ([`api/cli.md`](api/cli.md); protocol [`api/serial.md`](api/serial.md)) |
 
 ```mermaid
 flowchart TB
@@ -71,13 +71,13 @@ Serial commands (`anim`, `play`, `watch`, `monitor`, settings, doctor, hooks, an
 
 `tiny-engineer daemon status` prints whether `daemon install` is on, whether the login wrapper is up, the host serial ports, which port the daemon has open, plus the channel and package root. Registry installs (`npx -y tiny-engineer`, or a global install) are `npm`. `node packages/tiny-engineer-cli/bin/tiny-engineer.js` from this repo is `dev`. A dev checkout replaces a running npm daemon. An npm command leaves a dev daemon running. `daemon restart` from the tree you want replaces a different checkout.
 
-`tiny-engineer daemon release` frees the USB port and leaves the process running. It suspends serial reaction auto-open until `daemon start`, `daemon restart`, or a serial command. HTTP reactions stay connected. `tiny-engineer daemon disable` exits and stays down until `tiny-engineer daemon start`. `tiny-engineer daemon release --yield` keeps the process, refuses auto-start for 180 seconds, and does not reopen the port when that window ends (PlatformIO `pio run -t upload` clears that yield afterward via `daemon start`). `daemon stop` / `stop --yield` are deprecated aliases of `release` / `release --yield`. When serial reactions are armed (`rules.json` has a rule and the user transport is `serial`), `daemon start` and `daemon restart` open the USB port. Otherwise they leave it closed. `tiny-engineer daemon install` registers a per-user login wrapper (not a system-boot service) that restarts the process after a crash. `start --port` and `restart --port` are ignored while that wrapper is installed. The next open uses the command port, the cache, or autodetect. HTTP `anim` and hooks do not go through the daemon. Details: [`serial.md`](serial.md).
+`tiny-engineer daemon release` frees the USB port and leaves the process running. It suspends serial reaction auto-open until `daemon start`, `daemon restart`, or a serial command. HTTP reactions stay connected. `tiny-engineer daemon disable` exits and stays down until `tiny-engineer daemon start`. `tiny-engineer daemon release --yield` keeps the process, refuses auto-start for 180 seconds, and does not reopen the port when that window ends (PlatformIO `pio run -t upload` clears that yield afterward via `daemon start`). `daemon stop` / `stop --yield` are deprecated aliases of `release` / `release --yield`. When serial reactions are armed (`rules.json` has a rule and the user transport is `serial`), `daemon start` and `daemon restart` open the USB port. Otherwise they leave it closed. `tiny-engineer daemon install` registers a per-user login wrapper (not a system-boot service) that restarts the process after a crash. `start --port` and `restart --port` are ignored while that wrapper is installed. The next open uses the command port, the cache, or autodetect. HTTP `anim` and hooks do not go through the daemon. Details: [`api/cli.md`](api/cli.md).
 
 ### Event rules
 
 `tiny-engineer rules` maps a robot event to a host program. The file is `rules.json` beside the user env file. `rules add` does not run `daemon install`.
 
-The default build does not emit events. Some extensions and mods may. The `button.click` example needs a producer such as the push-button extension (off until enabled; see [`api.md`](api.md#outbound-events)). The [bell button](../mods/bell_button/README.md) mod uses that extension.
+The default build does not emit events. Some extensions and mods may. The `button.click` example needs a producer such as the push-button extension (off until enabled; see [`api/websocket.md`](api/websocket.md#outbound-events)). The [bell button](../mods/bell_button/README.md) mod uses that extension.
 
 ```bash
 tiny-engineer rules add button.click -- /usr/bin/open -a Music
@@ -139,9 +139,9 @@ tiny-engineer play /tmp/clip.wav
 tiny-engineer play /tmp/clip.wav --name thinking
 ```
 
-WAV for `/play`: 16-bit mono PCM at 22050 Hz. Details: [`api.md#post-play`](api.md#post-play).
+WAV for `/play`: 16-bit mono PCM at 22050 Hz. Details: [`api/rest.md`](api/rest.md#post-play).
 
-**Voice cues.** Agents can write cue files with the shared [`tiny-engineer-play`](../skills/tiny-engineer-play/SKILL.md) skill below (cue rules in its [`cues.md`](../skills/tiny-engineer-play/cues.md)). Put a `clip.cues` file next to `clip.wav` to time moves, eye cues and pose changes to the words, like the `.cue` files of the stock clips. `play` checks it and sends it with the audio (HTTP and serial). Grammar and actions: [`api.md#voice-cues`](api.md#voice-cues).
+**Voice cues.** Agents can write cue files with the shared [`tiny-engineer-play`](../skills/tiny-engineer-play/SKILL.md) skill below (cue rules in its [`cues.md`](../skills/tiny-engineer-play/cues.md)). Put a `clip.cues` file next to `clip.wav` to time moves, eye cues and pose changes to the words, like the `.cue` files of the stock clips. `play` checks it and sends it with the audio (HTTP and serial). Grammar and actions: [`api/rest.md`](api/rest.md#voice-cues).
 
 ```text
 # clip.cues
@@ -249,7 +249,7 @@ Health check (no motion):
 curl http://tiny-engineer.local/health
 ```
 
-Full route list (tests, servo, web UI, `/play`): [`api.md`](api.md).
+Full route list (tests, servo, web UI, `/play`): [`api/rest.md`](api/rest.md).
 
 ---
 

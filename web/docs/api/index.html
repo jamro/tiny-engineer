@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>API · Tiny Engineer</title>
+  <meta name="description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket, USB serial, or the host CLI when you need them.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/docs/api/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/docs/api/">
+  <meta property="og:title" content="API · Tiny Engineer">
+  <meta property="og:description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket, USB serial, or the host CLI when you need them.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="API · Tiny Engineer">
+  <meta name="twitter:description" content="Control Tiny Engineer from your code. Start with REST, then WebSocket, USB serial, or the host CLI when you need them.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <script src="../../js/umami-consent.js"></script>
+</head>
+<body class="page-docs">
+  <div class="wrap">
+    <header class="site-header" data-page="api" data-root="../../"></header>
+    <script src="../../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <h1>API</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../">Docs</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">API</span>
+        </nav>
+        <p class="lede api-lede">Talk to the robot from a script, an agent, or your own app. Most builders start with REST over Wi‑Fi.</p>
+      </div>
+
+      <section class="docs-intro" aria-labelledby="first-call">
+        <h2 class="docs-intro-label" id="first-call">Make the robot type</h2>
+        <p>Finish <a href="../../build/setup/">robot setup</a> in Wi‑Fi mode and put your computer on the same local network. If <code class="mono">tiny-engineer.local</code> does not resolve, replace it with the IP address on the robot’s OLED.</p>
+        <div class="setup-curl">
+          <label class="field-label" for="api-curl-anim">Run in your terminal</label>
+          <div class="setup-curl-row">
+            <textarea id="api-curl-anim" class="setup-curl-field api-curl-field mono" rows="3" readonly spellcheck="false">curl -X POST "http://tiny-engineer.local/anim?name=typing"</textarea>
+            <button class="btn setup-copy" type="button" data-copy-target="api-curl-anim" data-umami-event="api-copy" data-umami-event-id="anim" aria-label="Copy typing command">
+              <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-copy"></use></svg>
+            </button>
+          </div>
+        </div>
+        <p>Expect <code class="mono">"ok":true</code> and alternating hand movements. If you set an access token, add <code class="mono">-H "Authorization: Bearer YOUR_TOKEN"</code> to the command. No movement? See <a href="rest/#quick-start">REST quick start and troubleshooting</a>.</p>
+      </section>
+
+      <h2 class="docs-intro-label" id="choose-api">Choose what you want to do</h2>
+      <ul class="api-choices" aria-labelledby="choose-api">
+        <li>
+          <a class="docs-tile" href="rest/" data-umami-event="api-tile" data-umami-event-id="rest">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-code"></use></svg></span>
+            <span class="docs-tile-title">REST API</span>
+            <span class="docs-tile-desc">Use HTTP from your code to trigger poses, manage settings, or play WAV files.</span>
+          </a>
+        </li>
+        <li>
+          <a class="docs-tile" href="websocket/" data-umami-event="api-tile" data-umami-event-id="websocket">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-wifi"></use></svg></span>
+            <span class="docs-tile-title">WebSockets</span>
+            <span class="docs-tile-desc">Receive button events, listen to the microphone, or stream audio to the speaker.</span>
+          </a>
+        </li>
+        <li>
+          <a class="docs-tile" href="serial/" data-umami-event="api-tile" data-umami-event-id="serial">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-usb"></use></svg></span>
+            <span class="docs-tile-title">USB Serial</span>
+            <span class="docs-tile-desc">Use the serial protocol to build your own client that controls the robot over USB.</span>
+          </a>
+        </li>
+        <li>
+          <a class="docs-tile" href="cli/" data-umami-event="api-tile" data-umami-event-id="cli">
+            <span class="docs-tile-icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-terminal"></use></svg></span>
+            <span class="docs-tile-title">Command Line</span>
+            <span class="docs-tile-desc">Run commands from your terminal over Wi‑Fi or USB without writing a client.</span>
+          </a>
+        </li>
+      </ul>
+      <p class="docs-intro">Connecting Cursor, Claude Code, or Antigravity? Start with the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">IDE integration guide</a>.</p>
+    </main>
+
+    <footer class="site-footer" data-page="api" data-root="../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../privacy/">Privacy</a>
+      </div>
+    </footer>
+    <script src="../../js/site-footer.js"></script>
+    <script src="../../js/copy-button.js"></script>
+  </div>
+</body>
+</html>

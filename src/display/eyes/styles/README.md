@@ -16,7 +16,7 @@ Extensible eye renderers selected by Config / `POST /settings` `{"eyes_style":"â
 1. Implement an `EyeStyleRenderer` in a new `styles/*.cpp` (export `const EyeStyleRenderer kFooEyeStyle`).
 2. Register it in [`registry.cpp`](registry.cpp).
 3. Add the string id to [`eye_style_ids.cpp`](eye_style_ids.cpp) (keeps native validate in sync).
-4. Add a Config `<select>` option and document `eyes_style` in `docs/api.md` / HTML param table.
+4. Add the id to `EYES_STYLES` in [`ui/src/config/ConfigForm.tsx`](../../../../ui/src/config/ConfigForm.tsx), the id on `EyesStyle` in [`docs/api/openapi.yaml`](../../../../docs/api/openapi.yaml), and the same id in the `Settings.eyes_style` description. That GET field text is separate from the enum; POST values come from `EyesStyle`. Add any behavior essay in [`docs/api/rest/ops/post-anim.md`](../../../../docs/api/rest/ops/post-anim.md). Then run `npm ci --prefix scripts/docs` once and `node scripts/docs/render-api.js`.
 
 The animation registry stays unchanged; styles map `EyeMode` (and sleep phase / `AnimationId::Sleep`) to pixels.
 

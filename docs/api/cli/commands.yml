@@ -1,0 +1,30 @@
+# Order of docs/api/cli.md and web/docs/api/cli/. Help text comes from
+# packages/tiny-engineer-cli/src/help/ — this file is nav/grouping only.
+# Edit help modules + fragments, then run:
+#   node scripts/docs/render-api.js
+intro: intro.md
+sections:
+  - id: config
+    title: Config
+    essay: config.md
+  - id: commands
+    title: Commands
+    help: root
+  - id: setup
+    title: Setup
+    help: setup
+  - id: uninstall
+    title: Uninstall
+    help: uninstall
+  - id: doctor
+    title: Doctor
+    help: doctor
+  - id: daemon
+    title: Daemon
+    help: daemon
+    essay: daemon.md
+tails:
+  - file: transport.md
+    id: transport
+  - file: related.md
+    id: related

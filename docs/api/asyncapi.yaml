@@ -1,0 +1,249 @@
+asyncapi: "2.6.0"
+info:
+  title: Tiny Engineer WebSocket API
+  version: "1.0.0"
+  description: |
+    JSON events and raw PCM on **port 81** while the HTTP server is running (STA Wi-Fi or
+    setup AP). USB-only mode does not listen. The device has **no TLS** on this port — use
+    `ws://` from an `http:` robot base URL only.
+
+    When an `access_token` is set, append `?token=<access_token>` (same secret as Bearer).
+    When no token is configured, connect without a query. The device does not log the token.
+    Setting or rotating a non-empty token disconnects current WebSocket subscribers; they must
+    reconnect with the new `?token=…`. Clearing the token does not disconnect.
+
+    Cap is **6** clients total across `/events`, `/mic`, and `/play`. Prose for producers, button timing, and push-to-talk cut-off
+    lives in `docs/api/websocket.md`. REST and USB serial are separate documents.
+  license:
+    name: MIT
+    url: https://github.com/jamro/tiny-engineer/blob/main/LICENSE
+
+servers:
+  robot:
+    url: ws://tiny-engineer.local:81
+    protocol: ws
+    description: mDNS name after the robot joins Wi-Fi (2.4 GHz). No TLS.
+  setupAp:
+    url: ws://192.168.4.1:81
+    protocol: ws
+    description: Setup AP while provisioning.
+
+defaultContentType: application/json
+
+channels:
+  /events:
+    description: |
+      Outbound JSON events. Starts and stops with the HTTP server (Wi‑Fi or setup AP).
+      USB-only mode does not listen. Client payloads are ignored. There is no replay of past
+      events. The same JSON is a serial `Evt` frame — framing and drop behavior:
+      [Serial `Evt` frames](serial.md#serial-evt-frames).
+    subscribe:
+      summary: Event envelope from the device
+      message:
+        $ref: "#/components/messages/EventEnvelope"
+    bindings:
+      ws:
+        query:
+          type: object
+          properties:
+            token:
+              type: string
+              description: Access token when configured; omit when auth is off.
+
+  /mic:
+    description: |
+      Microphone PCM while the PTT button is held. Same port, token rule, and lifetime as
+      `/events`. USB-only mode does not listen. Client payloads are ignored.
+      `tiny-engineer record <file>` writes a WAV from this socket plus `mic.down` / `mic.up`
+      on `/events`. Serial carries the same chunk as stream kind **5** (no credit); a full
+      transmit buffer drops that copy.
+    subscribe:
+      summary: Microphone PCM frame
+      message:
+        $ref: "#/components/messages/MicPcmFrame"
+    bindings:
+      ws:
+        query:
+          type: object
+          properties:
+            token:
+              type: string
+              description: Access token when configured; omit when auth is off.
+
+  /play:
+    description: |
+      Live speaker PCM from the host. Same port, token rule, lifetime, and client cap as
+      `/events`. USB-only mode does not listen.
+
+      Send one clip in this order:
+
+      1. **Start:** Send a JSON text frame, such as `{"name":"talking"}` (`PlayStart`).
+      2. **Stream:** Send binary frames with raw 22050 Hz, mono, signed 16-bit little-endian PCM
+         (`PlayPcm`). Do not send a WAV header.
+      3. **Finish:** Send the JSON text frame `{"end":true}` (`PlayEnd`).
+      4. **Read the result:** After the accepted samples play, the robot replies with JSON
+         such as `{"ok":true,"played_ms":1200}` (`PlayStatus`). Watch for errors throughout the
+         clip. The device never sends binary frames on `/play`.
+
+      The clip uses the same busy lock as `POST /play` and serial play. HTTP keeps answering
+      during a socket clip. `talking` drives motion from PCM energy the same way `POST /play`
+      does; the pose starts when the first PCM frame is played.
+    publish:
+      summary: Host → device control and PCM
+      message:
+        oneOf:
+          - $ref: "#/components/messages/PlayStart"
+          - $ref: "#/components/messages/PlayPcm"
+          - $ref: "#/components/messages/PlayEnd"
+    subscribe:
+      summary: Device → host status
+      message:
+        $ref: "#/components/messages/PlayStatus"
+    bindings:
+      ws:
+        query:
+          type: object
+          properties:
+            token:
+              type: string
+              description: Access token when configured; omit when auth is off.
+
+components:
+  messages:
+    EventEnvelope:
+      name: EventEnvelope
+      title: Outbound event
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/EventEnvelope"
+      examples:
+        - name: buttonDown
+          payload:
+            v: 1
+            type: button.down
+            source: push-button
+            ms: 123456
+
+    MicPcmFrame:
+      name: MicPcmFrame
+      title: Microphone PCM frame
+      contentType: application/octet-stream
+      payload:
+        type: string
+        format: binary
+        description: |
+          Binary WebSocket frame: `uint16` little-endian sequence, then signed 16-bit
+          little-endian mono samples at 22050 Hz. Sequence starts at 0 on each press.
+
+    PlayStart:
+      name: PlayStart
+      title: Start clip
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/PlayStart"
+      examples:
+        - name: talking
+          payload:
+            name: talking
+
+    PlayPcm:
+      name: PlayPcm
+      title: Speaker PCM
+      contentType: application/octet-stream
+      payload:
+        type: string
+        format: binary
+        description: |
+          Raw PCM: 22050 Hz, mono, signed 16-bit little-endian. Not a WAV. One binary frame
+          must be at most 15 KiB; a larger frame drops the socket. The device holds 8192
+          samples (about 370 ms). Send only a little ahead of playback. An odd number of
+          bytes stops the clip with `bad audio`. Binary frames before the start text frame
+          are ignored.
+
+    PlayEnd:
+      name: PlayEnd
+      title: End clip
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/PlayEnd"
+      examples:
+        - name: end
+          payload:
+            end: true
+
+    PlayStatus:
+      name: PlayStatus
+      title: Play status
+      contentType: application/json
+      payload:
+        $ref: "#/components/schemas/PlayStatus"
+      examples:
+        - name: ok
+          payload:
+            ok: true
+            played_ms: 1200
+        - name: busy
+          payload:
+            ok: false
+            error: busy
+
+  schemas:
+    EventEnvelope:
+      type: object
+      required: [v, type, source, ms]
+      properties:
+        v:
+          type: integer
+          const: 1
+          description: Envelope version; currently **1**.
+        type:
+          type: string
+          description: |
+            Event name (e.g. `button.down`, `button.up`, `button.click`, `mic.down`).
+        source:
+          type: string
+          description: Producer id (e.g. `push-button`, `mic`).
+        ms:
+          type: integer
+          description: "`millis()` since boot."
+
+    PlayStart:
+      type: object
+      properties:
+        name:
+          type: string
+          enum: [talking, typing, reading, thinking, waiting, none]
+          default: talking
+          description: |
+            Pose for the clip. Default `talking` when omitted. An unknown name, or a pose
+            that has its own sound, answers with `PlayStatus` error
+            `name must be talking, typing, reading, thinking, waiting or none` and does not
+            move the robot.
+
+    PlayEnd:
+      type: object
+      required: [end]
+      properties:
+        end:
+          type: boolean
+          const: true
+          description: |
+            Finishes samples already accepted, restores the pose, and answers
+            `{"ok":true,"played_ms":N}`. The socket stays open so a later name frame can
+            start another clip. Closing the socket mid-clip stops the speaker and does not
+            resume.
+
+    PlayStatus:
+      type: object
+      required: [ok]
+      properties:
+        ok:
+          type: boolean
+        played_ms:
+          type: integer
+          description: Present when `ok` is true after `{"end":true}`.
+        error:
+          type: string
+          description: |
+            When `ok` is false: `busy`, `preempted`, `bad audio`, `stream stalled`, or
+            `name must be talking, typing, reading, thinking, waiting or none`.

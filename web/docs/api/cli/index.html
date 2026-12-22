@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>CLI · Tiny Engineer</title>
+  <meta name="description" content="Host CLI for Tiny Engineer. Generated from the same --help text the binary prints.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/docs/api/cli/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/docs/api/cli/">
+  <meta property="og:title" content="CLI · Tiny Engineer">
+  <meta property="og:description" content="Host CLI for Tiny Engineer. Generated from the same --help text the binary prints.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CLI · Tiny Engineer">
+  <meta name="twitter:description" content="Host CLI for Tiny Engineer. Generated from the same --help text the binary prints.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../../../css/tokens.css">
+  <link rel="stylesheet" href="../../../css/base.css">
+  <script src="../../../js/umami-consent.js"></script>
+  <script src="../../../js/api-toc.js" defer></script>
+</head>
+<body class="page-docs">
+  <div class="wrap">
+    <header class="site-header" data-page="api" data-root="../../../"></header>
+    <script src="../../../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <h1>CLI</h1>
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../../">Docs</a>
+          <span aria-hidden="true">/</span>
+          <a href="../">API</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">CLI</span>
+        </nav>
+        <nav class="api-switch" aria-label="API">
+          <a href="../" aria-label="API overview" title="API overview"><svg class="icon" aria-hidden="true"><use href="../../../media/icons.svg#i-home"></use></svg></a>
+          <a href="../rest/">REST</a>
+          <a href="../websocket/">WebSocket</a>
+          <a href="../serial/">USB serial</a>
+          <a href="./" aria-current="page">CLI</a>
+        </nav>
+        <p class="lede api-lede">Use <code class="mono">npx -y tiny-engineer</code> to control the robot over Wi‑Fi or USB.</p>
+      </div>
+      <!-- cli-doc:start -->
+      <div class="faq-body api-layout">
+        <section class="api-doc api-quick-start" aria-labelledby="quick-start">
+          <p>Control the robot from your terminal without writing an HTTP or USB client. Run with Node.js 18 or later; no global installation is needed.</p>
+          <h2 id="quick-start">Quick start</h2>
+          <p>Finish <a href="https://tinyengineer.dev/build/setup/" target="_blank" rel="noopener noreferrer">robot setup</a> first. For Wi‑Fi, run the commands below from a computer on the same local network; the default URL is <code class="mono">http://tiny-engineer.local</code>. If the name does not resolve, add <code class="mono">--url http://ROBOT_IP</code> using the IP on the OLED. If you set an access token, configure <a href="#config-and-auth"><code class="mono">TINY_ENGINEER_TOKEN</code></a>.</p>
+          <ol>
+          <li><strong>Check the connection:</strong> <code class="mono">npx -y tiny-engineer doctor</code> reports the chosen transport, configuration, and device health.</li>
+          <li><strong>Make the robot type:</strong> <code class="mono">npx -y tiny-engineer anim typing</code> starts alternating hand movements.</li>
+          <li><strong>Play a file:</strong> <code class="mono">npx -y tiny-engineer play clip.wav</code> plays a local WAV file on the robot. Use a 22050 Hz, 16-bit mono PCM WAV.</li>
+          </ol>
+          <p><strong>Using a USB cable?</strong> Connect a USB data cable and add <code class="mono">--transport serial</code>, for example <code class="mono">npx -y tiny-engineer doctor --transport serial</code>. The robot’s <strong>Connection</strong> setting controls whether it joins Wi‑Fi; <code class="mono">--transport</code> controls how this CLI invocation reaches it. The CLI defaults to HTTP and does not fall back to USB automatically. See <a href="#host-transport-and-ports">Host transport and ports</a> for persistent settings and port selection.</p>
+          <p><a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">IDE integration guide</a> · <a href="../serial/">USB wire protocol</a> · <a href="#commands">Command reference</a></p>
+        </section>
+        <details class="faq-nav api-toc">
+          <summary>On this page</summary>
+          <nav aria-label="CLI sections">
+            <ul class="faq-nav-groups">
+            <li>
+              <p class="faq-nav-group">Config</p>
+              <ul>
+                <li><a href="#config-and-auth">Config and auth</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Commands</p>
+              <ul>
+                <li><a href="#commands">Commands</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Setup</p>
+              <ul>
+                <li><a href="#setup">Setup</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Uninstall</p>
+              <ul>
+                <li><a href="#uninstall">Uninstall</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Doctor</p>
+              <ul>
+                <li><a href="#doctor">Doctor</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Daemon</p>
+              <ul>
+                <li><a href="#daemon">Daemon</a></li>
+                <li><a href="#daemon-lifecycle">Daemon lifecycle</a></li>
+              </ul>
+            </li>
+            <li>
+              <p class="faq-nav-group">Reference</p>
+              <ul>
+                <li><a href="#host-transport-and-ports">Host transport and ports</a></li>
+                <li><a href="#related">Related</a></li>
+              </ul>
+            </li>
+            </ul>
+          </nav>
+        </details>
+        <article class="api-doc api-reference">
+          <h2 id="config-and-auth">Config and auth</h2>
+          <p>Connection prefs live in the user config env (<code class="mono">~/.config/tiny-engineer/env</code> on macOS/Linux; <code class="mono">%APPDATA%\tiny-engineer\env</code> on Windows). Project <code class="mono">.env</code> can override. Load order: flag → process env → project <code class="mono">.env</code> → user env → defaults.</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Variable</th><th>Role</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">TINY_ENGINEER_URL</code></td><td>HTTP base URL</td></tr>
+          <tr><td><code class="mono">TINY_ENGINEER_TRANSPORT</code></td><td><code class="mono">http</code> (default) or <code class="mono">serial</code></td></tr>
+          <tr><td><code class="mono">TINY_ENGINEER_PORT</code></td><td>Serial port path when transport is serial</td></tr>
+          <tr><td><code class="mono">TINY_ENGINEER_TOKEN</code></td><td>Optional HTTP Bearer token</td></tr>
+          <tr><td><code class="mono">TINY_ENGINEER_AI_USAGE_LCD</code></td><td><code class="mono">1</code> shows remaining Cursor or Claude Code plan budget on LCD1602 after a completed turn</td></tr>
+          </tbody>
+          </table></div>
+          <p>When <code class="mono">TINY_ENGINEER_TOKEN</code> is set, HTTP sends <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Bearer is skipped when the URL came only from project <code class="mono">.env</code> and the token from user/process (request continues without Bearer; stderr warns). Serial transport never sends Bearer.</p>
+          <p><code class="mono">setup</code> / <code class="mono">uninstall --global</code> write Cursor (<code class="mono">~/.cursor/hooks.json</code>) and Claude Code (<code class="mono">~/.claude/settings.json</code>) user hooks. Antigravity and <code class="mono">--all</code> are not supported for <code class="mono">--global</code>. Interactive <code class="mono">setup</code> asks for hook scope and defaults to global; answer <code class="mono">project</code> to keep hooks in the project. <code class="mono">setup --yes</code> without <code class="mono">--global</code> writes project hooks. <code class="mono">uninstall</code> without <code class="mono">--global</code> removes only project hooks.</p>
+          <p><code class="mono">rules add &lt;type&gt; -- &lt;program&gt; [args...]</code> stores an absolute program path. A relative program path is resolved from the current directory. The daemon does not search <code class="mono">PATH</code>. <code class="mono">sh -c</code> scripts see the login agent&#39;s PATH (<code class="mono">/usr/bin:/bin</code> on macOS and Linux), so call programs by absolute path there too. HTTP <code class="mono">anim</code> and hooks do not go through the daemon.</p>
+          <h2 id="commands">Commands</h2>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">--url &lt;base&gt;</code></td><td>Robot base URL (default: TINY_ENGINEER_URL, else <a href="http://tiny-engineer.local" target="_blank" rel="noopener noreferrer">http://tiny-engineer.local</a>)</td></tr>
+          <tr><td><code class="mono">--transport &lt;http|serial&gt;</code></td><td>Host transport (flag &gt; TINY_ENGINEER_TRANSPORT &gt; http)</td></tr>
+          <tr><td><code class="mono">--port &lt;path&gt;</code></td><td>Serial port when transport is serial</td></tr>
+          <tr><td><code class="mono">-q, --quiet, --silent</code></td><td>Suppress success/info lines; errors still print</td></tr>
+          <tr><td><code class="mono">-h, --help</code></td><td>Show this help</td></tr>
+          <tr><td><code class="mono">-v, --version</code></td><td>Print version and exit</td></tr>
+          <tr><td><code class="mono">--name &lt;pose&gt;</code></td><td>talking (default), typing, reading, thinking, waiting, none</td></tr>
+          <tr><td><code class="mono">--cues &lt;file&gt;</code></td><td>Voice cue file (default: &lt;clip&gt;.cues next to the WAV, if present)</td></tr>
+          <tr><td><code class="mono">--no-cues</code></td><td>Do not add a cue file (send the WAV as it is)</td></tr>
+          </tbody>
+          </table></div>
+          <details class="api-cli-help">
+          <summary>Show full CLI help</summary>
+          <pre class="code-block"><code class="language-text">Usage: tiny-engineer &lt;command&gt; [options]
+
+Unified CLI for the Tiny Engineer desk robot.
+
+Commands:
+  setup [ide...]          Project hooks + user config (URL/transport/token).
+                          --global writes Cursor hooks to ~/.cursor/hooks.json
+                          and Claude Code hooks to ~/.claude/settings.json
+  uninstall [ide...]      Remove Tiny Engineer hook entries (keeps other hooks).
+                          --global removes those user-hook entries
+  doctor                  Check transport, URL/token, user config, hooks, health
+  hook &lt;ide&gt;              Read hook JSON from stdin, map to a pose, set anim
+  anim &lt;name&gt;             Set animation pose
+  play &lt;clip.wav&gt; [opts]  Stream WAV play (HTTP or serial credits)
+  settings [get|set]      Read or write settings
+  ext &lt;id&gt; …              Extension APIs (lcd1602 text/brightness)
+  test &lt;name&gt;             Run hardware test (audio|bell|screen|movement|led)
+  servo &lt;index&gt; &lt;angle&gt;   Move one servo (degrees)
+  park                    Center servos and hold PWM (flash-safe)
+  health                  Fetch health JSON/summary
+  reset [--yes]           Factory-reset device (confirm or --yes)
+  monitor                 Print serial LOG frames (via the host daemon)
+  watch                   Print outbound events (WebSocket or serial Evt)
+  record &lt;file|-&gt;         Save microphone PCM (WAV, or raw s16le on -)
+  rules list|add|remove   Run a host program when the robot emits an event
+  port [--probe]          List serial ports and the auto-detect choice
+  daemon start|release|disable|status|restart|install|uninstall|stop
+                          Host session. release closes USB and stays up.
+                          release --yield refuses serial open for 180s.
+                          disable exits and refuses auto-start until start.
+                          stop is a deprecated alias of release.
+
+Options (most commands):
+  --url &lt;base&gt;            Robot base URL (default: TINY_ENGINEER_URL, else http://tiny-engineer.local)
+  --transport &lt;http|serial&gt;
+                          Host transport (flag &gt; TINY_ENGINEER_TRANSPORT &gt; http)
+  --port &lt;path&gt;           Serial port when transport is serial
+  -q, --quiet, --silent   Suppress success/info lines; errors still print
+  -h, --help              Show this help
+  -v, --version           Print version and exit
+
+Play options:
+  --name &lt;pose&gt;           talking (default), typing, reading, thinking, waiting, none
+  --cues &lt;file&gt;           Voice cue file (default: &lt;clip&gt;.cues next to the WAV, if present)
+  --no-cues               Do not add a cue file (send the WAV as it is)
+
+Config / auth:
+  Connection prefs: user config env (~/.config/tiny-engineer/env; Windows %APPDATA%).
+  TINY_ENGINEER_AI_USAGE_LCD=1 shows remaining Cursor or Claude Code plan budget
+  on LCD1602 after a completed turn. setup asks only for those IDEs and prints
+  their sign-in steps. Antigravity has no budget monitor. Needs lcd1602 and lcd_cabinet.
+  setup/uninstall --global writes Cursor (~/.cursor/hooks.json) and Claude Code
+  (~/.claude/settings.json) user hooks. Antigravity and --all error (not supported).
+  Interactive setup asks hook scope (default global). setup --yes without --global
+  writes project hooks. uninstall without --global removes project hooks.
+  Load: flag &gt; process env &gt; project .env &gt; user env &gt; defaults.
+  If TINY_ENGINEER_TOKEN is set, HTTP sends Authorization: Bearer &lt;token&gt;
+  (not sent when URL came only from project .env and token from user/process —
+  request continues without Bearer; stderr warns).
+  Serial transport skips Bearer auth.
+  rules add &lt;type&gt; -- &lt;program&gt; [args...] stores an absolute program path.
+  A relative program path is resolved from the current directory.
+  The daemon does not search PATH. sh -c scripts see the login agent's PATH
+  (/usr/bin:/bin on macOS and Linux), so call programs by absolute path there too.
+  HTTP anim and hooks do not go through the daemon.
+
+Output:
+  Colors/icons when stdout/stderr is a TTY (disabled by NO_COLOR or TERM=dumb).
+  hook                    File touches on stderr; robot errors swallowed (exit 0).
+                          Antigravity always prints decision JSON on stdout.
+  anim / play             Friendly one-line success; exit 1 on errors.
+
+Integrations (hook &lt;ide&gt;):
+  cursor, claude-code, antigravity
+
+Examples:
+  tiny-engineer setup cursor --yes
+  tiny-engineer setup cursor --yes --global
+  tiny-engineer setup claude-code --yes --global
+  tiny-engineer setup cursor --yes --transport serial
+  tiny-engineer uninstall cursor --yes
+  tiny-engineer uninstall cursor --yes --global
+  tiny-engineer uninstall claude-code --yes --global
+  tiny-engineer doctor
+  tiny-engineer anim ring
+  tiny-engineer settings get --transport serial
+  tiny-engineer settings set --lcd1602=true
+  tiny-engineer ext lcd1602 text set --line1=HELLO --align=center
+  tiny-engineer reset --yes
+  echo '{&quot;hook_event_name&quot;:&quot;stop&quot;}' | tiny-engineer hook cursor</code></pre>
+          </details>
+          <h2 id="setup">Setup</h2>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">--all</code></td><td>Install all integrations (cursor, claude-code, antigravity)</td></tr>
+          <tr><td><code class="mono">--yes, -y</code></td><td>Non-interactive (requires --all or ide args); keeps existing user config on conflict</td></tr>
+          <tr><td><code class="mono">--global</code></td><td>Cursor ~/.cursor/hooks.json and Claude Code ~/.claude/settings.json. Antigravity and --all are not supported</td></tr>
+          <tr><td><code class="mono">--dry-run</code></td><td>Print plan without writing files</td></tr>
+          <tr><td><code class="mono">--transport &lt;http|serial&gt;</code></td><td>Host transport for user config (default: http)</td></tr>
+          <tr><td><code class="mono">--url &lt;base&gt;</code></td><td>Robot URL when transport is http (user config)</td></tr>
+          <tr><td><code class="mono">--port &lt;path&gt;</code></td><td>Optional serial port when transport is serial (user config)</td></tr>
+          <tr><td><code class="mono">--token &lt;value&gt;</code></td><td>Optional HTTP access token (user config; omit to skip)</td></tr>
+          <tr><td><code class="mono">--ai-usage-lcd</code></td><td>Cursor or Claude Code only. Enable LCD AI budget and print sign-in steps</td></tr>
+          <tr><td><code class="mono">--no-ai-usage-lcd</code></td><td>Cursor or Claude Code only. Disable LCD AI budget</td></tr>
+          <tr><td><code class="mono">--command &lt;prefix&gt;</code></td><td>Override CLI launcher (default: npx -y tiny-engineer)</td></tr>
+          <tr><td><code class="mono">-h, --help</code></td><td>Show this help</td></tr>
+          </tbody>
+          </table></div>
+          <details class="api-cli-help">
+          <summary>Show full setup help</summary>
+          <pre class="code-block"><code class="language-text">Usage: tiny-engineer setup [ide...] [options]
+
+Merge Tiny Engineer hook commands into the current project (project-local).
+Interactive setup asks which IDE, then hook scope (global or project, default global).
+--yes skips that question. --global skips it and writes user hooks:
+Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json
+(antigravity and --all: not supported).
+Connection prefs (transport, URL, port, token, optional LCD AI budget) go to user config (global).
+LCD AI budget (TINY_ENGINEER_AI_USAGE_LCD) is offered only for Cursor and Claude Code.
+Antigravity skips the question and ignores --ai-usage-lcd / --no-ai-usage-lcd.
+Enabling prints the sign-in steps for the IDE you picked. Cursor uses the account
+already signed in on this machine. Claude Code needs /login (a subscription login,
+not an API key). Both need the lcd1602 extension and the lcd_cabinet mod.
+
+Options:
+  --all                   Install all integrations (cursor, claude-code, antigravity)
+  --yes, -y               Non-interactive (requires --all or ide args); keeps existing user config on conflict
+  --global                Cursor ~/.cursor/hooks.json and Claude Code ~/.claude/settings.json.
+                          Antigravity and --all are not supported
+  --dry-run               Print plan without writing files
+  --transport &lt;http|serial&gt;
+                          Host transport for user config (default: http)
+  --url &lt;base&gt;            Robot URL when transport is http (user config)
+  --port &lt;path&gt;           Optional serial port when transport is serial (user config)
+  --token &lt;value&gt;         Optional HTTP access token (user config; omit to skip)
+  --ai-usage-lcd          Cursor or Claude Code only. Enable LCD AI budget and print sign-in steps
+  --no-ai-usage-lcd       Cursor or Claude Code only. Disable LCD AI budget
+  --command &lt;prefix&gt;      Override CLI launcher (default: npx -y tiny-engineer)
+  -h, --help              Show this help
+
+Examples:
+  npx -y tiny-engineer setup
+  npx -y tiny-engineer setup cursor --yes
+  npx -y tiny-engineer setup cursor --yes --global
+  npx -y tiny-engineer setup claude-code --yes --global
+  npx -y tiny-engineer setup --all --yes --url http://192.168.1.10
+  npx -y tiny-engineer setup cursor --yes --transport serial
+  npx -y tiny-engineer setup cursor --yes --ai-usage-lcd
+  tiny-engineer setup --dry-run
+  tiny-engineer setup cursor --yes --command 'node packages/tiny-engineer-cli/bin/tiny-engineer.js'</code></pre>
+          </details>
+          <h2 id="uninstall">Uninstall</h2>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Flag</th><th>Description</th></tr></thead>
+          <tbody>
+          <tr><td><code class="mono">--all</code></td><td>Target all integrations</td></tr>
+          <tr><td><code class="mono">--yes, -y</code></td><td>Non-interactive (requires --all or ide args)</td></tr>
+          <tr><td><code class="mono">--global</code></td><td>Cursor ~/.cursor/hooks.json and Claude Code ~/.claude/settings.json. Antigravity and --all are not supported</td></tr>
+          <tr><td><code class="mono">--dry-run</code></td><td>Print plan without writing files</td></tr>
+          <tr><td><code class="mono">-h, --help</code></td><td>Show this help</td></tr>
+          </tbody>
+          </table></div>
+          <details class="api-cli-help">
+          <summary>Show full uninstall help</summary>
+          <pre class="code-block"><code class="language-text">Usage: tiny-engineer uninstall [ide...] [options]
+
+Remove Tiny Engineer hook entries from the current project.
+--global removes Cursor entries from ~/.cursor/hooks.json and Claude Code
+entries from ~/.claude/settings.json (antigravity and --all: not supported).
+Only commands matching Tiny Engineer markers are removed; other hooks stay.
+Config files are never deleted. Connection prefs (user config / .env) are not touched.
+
+Options:
+  --all              Target all integrations
+  --yes, -y          Non-interactive (requires --all or ide args)
+  --global           Cursor ~/.cursor/hooks.json and Claude Code ~/.claude/settings.json.
+                     Antigravity and --all are not supported
+  --dry-run          Print plan without writing files
+  -h, --help         Show this help
+
+Examples:
+  tiny-engineer uninstall
+  tiny-engineer uninstall cursor --yes
+  tiny-engineer uninstall cursor --yes --global
+  tiny-engineer uninstall claude-code --yes --global
+  tiny-engineer uninstall --all --yes --dry-run</code></pre>
+          </details>
+          <h2 id="doctor">Doctor</h2>
+          <details class="api-cli-help">
+          <summary>Show full doctor help</summary>
+          <pre class="code-block"><code class="language-text">Usage: tiny-engineer doctor [--transport http|serial] [--url] [--port]
+
+Report robot transport/URL/token, user config path, project overrides, IDE hooks, Cursor and Claude Code user hooks, and health.</code></pre>
+          </details>
+          <h2 id="daemon">Daemon</h2>
+          <details class="api-cli-help">
+          <summary>Show full daemon help</summary>
+          <pre class="code-block"><code class="language-text">Usage: tiny-engineer daemon &lt;start|release|disable|status|restart|install|uninstall|stop&gt; [options]
+
+Host session for this machine. Serial commands auto-start it unless disabled.
+release closes the USB port and leaves the process up. disable exits.
+The port stays closed until the next serial command.
+
+  start [--port &lt;path&gt;]   Start unless already running. Clears disable and yield.
+                          Opens the USB port when serial reactions are armed
+                          (a rule in rules.json and user transport serial).
+                          Otherwise the port stays closed.
+                          --port is ignored while daemon install is on.
+  release [--yield]       Close the USB port. Process stays up.
+                          --yield refuses serial open for 180s (firmware upload).
+                          Suspends serial reaction auto-open until start,
+                          restart, or a serial command. HTTP reactions stay up.
+  disable                 Exit and refuse auto-start until start.
+  status                  Print pid, version, channel, package root, proto, and port.
+  restart [--port &lt;path&gt;] Clear disable and yield, then start a fresh process.
+                          Opens the USB port when serial reactions are armed.
+                          --port is the port the new process opens next.
+                          --port is ignored while daemon install is on.
+  install                 Start the login wrapper for this user. Not a boot service.
+  uninstall               Remove the login wrapper. Does not disable auto-start.
+  stop [--yield]          Deprecated alias of release / release --yield.</code></pre>
+          </details>
+          <h2 id="daemon-lifecycle">Daemon lifecycle</h2>
+          <p>Serial commands share one host process, <code class="mono">tiny-engineer daemon</code>. The first serial command auto-starts it, unless the daemon is disabled or the port is yielded. Closing the terminal does not stop it. <code class="mono">watch</code> and <code class="mono">monitor</code> subscribe to that process. Ctrl+C on either one leaves the daemon running. A live process is assured only after <code class="mono">tiny-engineer daemon install</code> (login wrapper + crash restart). Without that, a crash stays down until the next serial command. USB unplug drops the port and the daemon reopens it when the device returns; it should not kill the process.</p>
+          <p><code class="mono">tiny-engineer daemon release</code> closes the USB port and leaves the process running. The next serial command may open the port again. It also suspends serial reaction auto-open: the daemon does not take the port back for <code class="mono">rules.json</code> until <code class="mono">tiny-engineer daemon start</code>, <code class="mono">tiny-engineer daemon restart</code>, or a serial command opens it. <code class="mono">tiny-engineer daemon release --yield</code> leaves the process running, refuses serial open for 180 seconds, and does not reopen the port when that window ends. <code class="mono">tiny-engineer daemon start</code> clears a yield. When serial reactions are armed (at least one rule in <code class="mono">rules.json</code> and user transport <code class="mono">serial</code>), <code class="mono">start</code> and <code class="mono">restart</code> open the USB port. With no rules, or with transport <code class="mono">http</code>, they leave the port closed. HTTP reactions stay connected across <code class="mono">release</code> and <code class="mono">release --yield</code>. <code class="mono">tiny-engineer daemon disable</code> exits the process and refuses auto-start until <code class="mono">tiny-engineer daemon start</code>, which ends reactions until the next start. <code class="mono">daemon stop</code> / <code class="mono">stop --yield</code> remain deprecated aliases of <code class="mono">release</code> / <code class="mono">release --yield</code> (they print a one-line notice). HTTP <code class="mono">anim</code> and hooks do not go through the daemon.</p>
+          <p><code class="mono">tiny-engineer daemon install</code> registers a per-user login wrapper. It is not a system-boot service. The wrapper restarts <code class="mono">daemon --serve</code> after a crash; launchd/systemd also bring the wrapper back after a non-zero exit (not after a clean <code class="mono">disable</code> / <code class="mono">uninstall</code>). Re-run <code class="mono">daemon install</code> after upgrading the CLI so the login unit picks up those restart flags. <code class="mono">tiny-engineer daemon uninstall</code> removes that wrapper and does not disable auto-start.</p>
+          <p><code class="mono">tiny-engineer daemon status</code> prints whether <code class="mono">daemon install</code> is on, whether the login wrapper lock is up, the yield timer when a yield is active, plus pid, version, channel (<code class="mono">npm</code> or <code class="mono">dev</code>), package root, protocol, a short <code class="mono">source</code> prefix of the checkout content hash when channel is <code class="mono">dev</code>, port, reaction link, rule count, and the last reaction. It also lists the host serial ports and marks the one the daemon has open. The install / wrapper lines and the port list are there even when the process is down. <code class="mono">install: on</code> with <code class="mono">wrapper: down</code> means the supervisor died — run <code class="mono">tiny-engineer daemon start</code> (or <code class="mono">daemon install</code> again) to revive reactions. A registry install (<code class="mono">npx -y tiny-engineer</code> or a global install) is channel <code class="mono">npm</code>. Running <code class="mono">node packages/tiny-engineer-cli/bin/tiny-engineer.js</code> from this repo is channel <code class="mono">dev</code>. A dev checkout replaces a running npm daemon. A published npm command does not replace a dev daemon. The same npm version keeps the process that is already running. <code class="mono">daemon status</code> shows which one you have. <code class="mono">daemon restart</code> from the checkout you want replaces a different dev tree. A replace (and <code class="mono">daemon install</code> that replaces a live process) aborts an in-flight serial <code class="mono">play</code> so the new daemon can take the port; plain <code class="mono">daemon release</code> without <code class="mono">--yield</code> still refuses while play is active.</p>
+          <p>Before another program opens the USB serial device, run <code class="mono">tiny-engineer daemon release</code>. Firmware upload parks servos, then runs <code class="mono">tiny-engineer daemon release --yield</code> so auto-start stays off while the flash tool has the port. After a successful <code class="mono">pio run -t upload</code> (firmware and the LittleFS post-step), a post-script runs <code class="mono">tiny-engineer daemon start</code> to clear the yield and re-arm serial reactions. <code class="mono">tiny-engineer daemon start</code> also clears a yield by hand.</p>
+          <h2 id="host-transport-and-ports">Host transport and ports</h2>
+          <p>Two setup surfaces (do not conflate):</p>
+          <div class="table-scroll"><table class="data-table">
+          <thead><tr><th>Surface</th><th>Choice</th><th>Persists</th></tr></thead>
+          <tbody>
+          <tr><td>Device AP wizard (web UI) <strong>Connection</strong> step</td><td><code class="mono">link_mode</code>: <code class="mono">wifi</code> | <code class="mono">usb</code></td><td>NVS on the robot</td></tr>
+          <tr><td><code class="mono">tiny-engineer setup</code></td><td>host transport: <code class="mono">http</code> | <code class="mono">serial</code></td><td>user config <code class="mono">env</code> (<code class="mono">TINY_ENGINEER_TRANSPORT</code>)</td></tr>
+          </tbody>
+          </table></div>
+          <ul>
+          <li>Device <code class="mono">link_mode=usb</code> skips STA and does not start HTTP. Completing USB-only in the setup wizard <strong>stops the setup AP in-session</strong> and unlocks full serial without a power-cycle. Escape USB-only only via <strong>factory reset</strong> (reopens setup AP).</li>
+          <li>Host transport is how the CLI/hooks talk to the robot. Default is <code class="mono">http</code>. Serial is opt-in via setup or env/flags.</li>
+          </ul>
+          <p>Resolution order: <code class="mono">--transport</code> → process/project/user <code class="mono">TINY_ENGINEER_TRANSPORT</code> → default <code class="mono">http</code>. No auto-probe between HTTP and serial. Project <code class="mono">.env</code> overrides user config when present.</p>
+          <pre class="code-block"><code class="language-bash">tiny-engineer setup cursor --yes --transport serial
+tiny-engineer anim ring --transport serial
+tiny-engineer doctor --transport serial
+tiny-engineer monitor
+tiny-engineer port
+tiny-engineer reset --yes</code></pre>
+          <p>Serial port: <code class="mono">--port</code> / <code class="mono">TINY_ENGINEER_PORT</code>, else the cache, else autodetect (Espressif VID <code class="mono">303A</code> preferred). <code class="mono">tiny-engineer port</code> prints that choice and every host port&#39;s score. <code class="mono">tiny-engineer port --probe</code> asks the host daemon to <code class="mono">sync</code> candidates (same order: env, else cache then other scored paths). The CLI process does not open the tty for probe. Probe does not write the port cache. A successful probe may leave the daemon holding the winning port. If the daemon already holds a path, probe syncs that path only and skips the others. Disable and yield refuse probe like other serial commands. A successful serial open for normal robot ops still writes <code class="mono">serial-port.json</code> and drops it when open or <code class="mono">sync</code> fails.</p>
+          <p>Stock PlatformIO serial monitor expects text. Framed COBS sessions look like noise. Prefer <code class="mono">tiny-engineer monitor</code> for LOG lines. The pre-upload step parks servos, then runs <code class="mono">daemon release --yield</code> so the host daemon releases the port for the flash tool. The post-upload step runs <code class="mono">daemon start</code> after LittleFS so event rules keep working. Close any other serial program before <code class="mono">pio run -t upload</code>.</p>
+          <h2 id="related">Related</h2>
+          <ul>
+          <li>API index: <a href="../">api.md</a></li>
+          <li>REST: <a href="../rest/">rest.md</a></li>
+          <li>WebSocket: <a href="../websocket/">websocket.md</a></li>
+          <li>USB serial protocol: <a href="../serial/">serial.md</a></li>
+          <li>IDE hooks / agents: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">integration.md</a></li>
+          <li>Settings / <code class="mono">link_mode</code>: <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/settings.md" target="_blank" rel="noopener noreferrer">settings.md</a></li>
+          <li>Host serial map (legacy path): <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/serial.md" target="_blank" rel="noopener noreferrer">serial.md</a></li>
+          </ul>
+        </article>
+      </div>
+      <!-- cli-doc:end -->
+    </main>
+
+    <footer class="site-footer" data-page="api" data-root="../../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../../privacy/">Privacy</a>
+      </div>
+    </footer>
+    <script src="../../../js/site-footer.js"></script>
+  </div>
+</body>
+</html>

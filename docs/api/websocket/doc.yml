@@ -1,0 +1,18 @@
+# Order of docs/api/websocket.md and web/docs/api/websocket/. Edit the AsyncAPI
+# contract and these fragments, then run:
+#   node scripts/docs/render-api.js
+# `before` is emitted once ahead of the channels. `after` is appended to them.
+# A fragment must not repeat a generated `### WebSocket` channel heading.
+# `title` groups the left nav on the public WebSocket page (same title merges).
+intro: intro.md
+sections:
+  - title: Outbound events
+    before: ops/outbound-events.md
+    channels: [/events]
+  - title: Channels
+    channels: [/mic]
+  - title: Channels
+    channels: [/play]
+tails:
+  - file: ops/play-ptt.md
+    id: play-ptt

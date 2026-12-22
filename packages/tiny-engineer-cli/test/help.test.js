@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+
+import { daemonHelp, doctorHelp, rootHelp, setupHelp, uninstallHelp } from "../src/help/index.js";
+
+test("rootHelp includes known global flags", () => {
+  const text = rootHelp();
+  assert.match(text, /--url <base>/);
+  assert.match(text, /--transport <http\|serial>/);
+  assert.match(text, /-h, --help/);
+  assert.match(text, /tiny-engineer anim ring/);
+  assert.match(text, /Interactive setup asks hook scope \(default global\)/);
+  assert.doesNotMatch(text, /Without --global, IDE hooks stay in the project/);
+});
+
+test("daemonHelp includes release --yield", () => {
+  const text = daemonHelp();
+  assert.match(text, /release \[--yield\]/);
+  assert.match(text, /daemon <start\|release\|disable\|status\|restart\|install\|uninstall\|stop>/);
+});
+
+test("setupHelp and uninstallHelp include --global", () => {
+  assert.match(setupHelp(), /--global/);
+  assert.match(uninstallHelp(), /--global/);
+});
+
+test("doctorHelp mentions transport", () => {
+  assert.match(doctorHelp(), /--transport http\|serial/);
+});

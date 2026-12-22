@@ -17,7 +17,7 @@ A small robot on your desk. It moves, changes its face, and rings a bell as your
 
 Open source. Print the body, plug the ESP32, servos, OLED, and speaker into the main control board, flash it, and it joins your Wi-Fi.
 
-**Works with** Claude Code · Cursor · Antigravity — via [`npx -y tiny-engineer setup`](docs/integration.md) — or Codex, Windsurf, and any script that can POST ([integration guide](docs/integration.md) · [HTTP API](docs/api.md)), including speech with timed gestures through [`POST /play`](docs/api.md#post-play) ([voice cues](docs/api.md#voice-cues)).
+**Works with** Claude Code · Cursor · Antigravity — via [`npx -y tiny-engineer setup`](docs/integration.md) — or Codex, Windsurf, and any script that can POST ([integration guide](docs/integration.md) · [HTTP API](docs/api.md)), including speech with timed gestures through [`POST /play`](docs/api/rest.md#post-play) ([voice cues](docs/api/rest.md#voice-cues)).
 
 ## Build your own
 
@@ -65,7 +65,7 @@ Your agent (or a hook script) sends poses over **Wi‑Fi HTTP** or **USB serial*
 **Clients**
 
 - **Default** — [`npx -y tiny-engineer`](https://www.npmjs.com/package/tiny-engineer) (`setup` / `hook`) for Cursor, Claude Code, Antigravity (HTTP or `--transport serial`)
-- **Advanced** — `POST /anim` ([HTTP API](docs/api.md)) or framed USB serial ([serial.md](docs/serial.md))
+- **Advanced** — `POST /anim` ([HTTP API](docs/api/rest.md)) or framed USB serial ([serial.md](docs/serial.md))
 
 Details: [Integrations](docs/integration.md) · [HTTP API](docs/api.md) · [USB serial](docs/serial.md) · [Cursor hooks](docs/hooks.md)
 
