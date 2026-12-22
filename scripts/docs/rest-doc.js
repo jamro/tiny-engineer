@@ -205,6 +205,11 @@ function collectFields(spec, schema, prefix, rows) {
       collectFields(spec, prop, label, rows);
       continue;
     }
+    if (prop.type === "array" && prop.items && prop.items.properties) {
+      rows.push([backtick(label), meaningOf(prop)]);
+      collectFields(spec, prop.items, `${label}[]`, rows);
+      continue;
+    }
     rows.push([backtick(label), meaningOf(prop)]);
   }
 }
@@ -449,7 +454,11 @@ function resolveRef(spec, node) {
 
 function mergeSchema(spec, schema) {
   const resolved = resolveRef(spec, schema) || {};
-  if (!resolved.allOf && !resolved.oneOf) return { ...resolved };
+  if (!resolved.allOf && !resolved.oneOf) {
+    const merged = { ...resolved };
+    if (merged.items) merged.items = mergeSchema(spec, merged.items);
+    return merged;
+  }
   const merged = { ...resolved };
   delete merged.allOf;
   for (const part of resolved.allOf || []) {

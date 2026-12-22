@@ -33,7 +33,7 @@ messageTypes:
     description: Host → device JSON control (`op` in payload).
   - name: Res
     value: 2
-    description: Device → host JSON reply to a Req (`status`, optional `error`, fields).
+    description: Device → host JSON reply to a Req (`ok`, `code`, optional `error`, plus op fields).
   - name: Log
     value: 3
     description: Device → host log line JSON `{"t":"…"}`.
@@ -66,13 +66,20 @@ streamHeader:
 streamKinds:
   - name: Data
     value: 1
-    description: Host → device WAV/PCM chunk for an active `play` session.
+    description: |
+      Host → device consecutive bytes of one WAV file for an active `play`
+      session. Not raw PCM. The parser accumulates the WAV header across chunks.
   - name: Credit
     value: 2
-    description: Device → host credit window refill during play.
+    description: |
+      Device → host credit window refill during play. After the 4-byte stream
+      header, payload is a `u16 LE` byte budget. Header `seq` echoes the Data
+      chunk this credit answers.
   - name: End
     value: 3
-    description: Host → device end-of-stream (paired with JSON `play_end`).
+    description: |
+      Host → device end-of-stream. Finishes the session with no JSON result.
+      Do not also send JSON `play_end`.
   - name: Error
     value: 4
     description: |
@@ -213,13 +220,14 @@ ops:
         meaning: Pose for the clip (default `talking`).
     response:
       - name: stream_id
-        meaning: Id for following Stream Data / End frames.
+        meaning: Id for following Stream Data frames and for finishing with Stream End or JSON `play_end`.
       - name: credits
         meaning: Initial credit budget (bytes).
     notes: |
       Then send Stream **Data** frames; device returns **Credit**. Finish with
-      Stream **End** and JSON `play_end`. Busy lock shared with HTTP/WebSocket
-      play. `busy` or `speaker failed` → status **503**.
+      either JSON `play_end` (returns `played_ms`; the CLI does this) or Stream
+      **End** (no JSON result). Do not send both. Busy lock shared with
+      HTTP/WebSocket play. `busy` or `speaker failed` → `code` **503**.
 
   - id: play_end
     summary: Finish a play stream and report duration.

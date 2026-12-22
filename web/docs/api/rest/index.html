@@ -803,7 +803,11 @@ curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d 
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
-          <tr><td><code class="mono">actions</code></td><td>at most 16 items</td></tr>
+          <tr><td><code class="mono">actions</code></td><td>at most 16 items. Extra fields are ignored. <code class="mono">sound</code> is required when <code class="mono">do</code> is <code class="mono">sound</code>. <code class="mono">anim</code> is required when <code class="mono">do</code> is <code class="mono">anim</code>.</td></tr>
+          <tr><td><code class="mono">actions[].on</code></td><td>Event type. <code class="mono">*</code> matches any sequence.</td></tr>
+          <tr><td><code class="mono">actions[].do</code></td><td><code class="mono">sound</code> plays a clip. <code class="mono">anim</code> plays a pose. The matching field is required.</td></tr>
+          <tr><td><code class="mono">actions[].sound</code></td><td>Required when <code class="mono">do</code> is <code class="mono">sound</code>.</td></tr>
+          <tr><td><code class="mono">actions[].anim</code></td><td><code class="mono">none</code>, <code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">talking</code>, <code class="mono">listening</code>, <code class="mono">waiting</code>, <code class="mono">ring</code>, <code class="mono">welcome</code>, <code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">abort</code>, <code class="mono">dead</code>, <code class="mono">wakeup</code>, <code class="mono">sleep</code></td></tr>
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/settings/actions</code></pre>
@@ -830,14 +834,22 @@ curl -X POST http://192.168.4.1/settings -H 'Content-Type: application/json' -d 
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Param</th><th>Type</th><th>Values</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">actions</code></td><td>array</td><td>at most 16 items</td></tr>
+          <tr><td><code class="mono">actions</code></td><td>array</td><td>at most 16 items. Extra fields are ignored. <code class="mono">sound</code> is required when <code class="mono">do</code> is <code class="mono">sound</code>. <code class="mono">anim</code> is required when <code class="mono">do</code> is <code class="mono">anim</code>.</td></tr>
+          <tr><td><code class="mono">actions[].on</code></td><td>string</td><td>1–47 characters. Event type. <code class="mono">*</code> matches any sequence.</td></tr>
+          <tr><td><code class="mono">actions[].do</code></td><td>string</td><td><code class="mono">sound</code>, <code class="mono">anim</code>. <code class="mono">sound</code> plays a clip. <code class="mono">anim</code> plays a pose. The matching field is required.</td></tr>
+          <tr><td><code class="mono">actions[].sound</code></td><td>string</td><td><code class="mono">bell</code>, <code class="mono">click</code>. Required when <code class="mono">do</code> is <code class="mono">sound</code>.</td></tr>
+          <tr><td><code class="mono">actions[].anim</code></td><td>string</td><td><code class="mono">none</code>, <code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">talking</code>, <code class="mono">listening</code>, <code class="mono">waiting</code>, <code class="mono">ring</code>, <code class="mono">welcome</code>, <code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">abort</code>, <code class="mono">dead</code>, <code class="mono">wakeup</code>, <code class="mono">sleep</code></td></tr>
           </tbody>
           </table></div>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">ok</code></td><td><code class="mono">true</code></td></tr>
-          <tr><td><code class="mono">actions</code></td><td>at most 16 items</td></tr>
+          <tr><td><code class="mono">actions</code></td><td>at most 16 items. Extra fields are ignored. <code class="mono">sound</code> is required when <code class="mono">do</code> is <code class="mono">sound</code>. <code class="mono">anim</code> is required when <code class="mono">do</code> is <code class="mono">anim</code>.</td></tr>
+          <tr><td><code class="mono">actions[].on</code></td><td>Event type. <code class="mono">*</code> matches any sequence.</td></tr>
+          <tr><td><code class="mono">actions[].do</code></td><td><code class="mono">sound</code> plays a clip. <code class="mono">anim</code> plays a pose. The matching field is required.</td></tr>
+          <tr><td><code class="mono">actions[].sound</code></td><td>Required when <code class="mono">do</code> is <code class="mono">sound</code>.</td></tr>
+          <tr><td><code class="mono">actions[].anim</code></td><td><code class="mono">none</code>, <code class="mono">typing</code>, <code class="mono">reading</code>, <code class="mono">thinking</code>, <code class="mono">talking</code>, <code class="mono">listening</code>, <code class="mono">waiting</code>, <code class="mono">ring</code>, <code class="mono">welcome</code>, <code class="mono">attention</code>, <code class="mono">error</code>, <code class="mono">abort</code>, <code class="mono">dead</code>, <code class="mono">wakeup</code>, <code class="mono">sleep</code></td></tr>
           </tbody>
           </table></div>
           <pre class="code-block"><code class="language-bash">curl -X PUT http://tiny-engineer.local/settings/actions -H 'Content-Type: application/json' -d '{&quot;actions&quot;:[{&quot;on&quot;:&quot;button.click&quot;,&quot;do&quot;:&quot;sound&quot;,&quot;sound&quot;:&quot;bell&quot;}]}'</code></pre>

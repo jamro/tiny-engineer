@@ -743,7 +743,11 @@ Event-to-effect bindings. Requires Bearer when an access token is saved.
 | Field | Meaning |
 | --- | --- |
 | `ok` | `true` |
-| `actions` | at most 16 items |
+| `actions` | at most 16 items. Extra fields are ignored. `sound` is required when `do` is `sound`. `anim` is required when `do` is `anim`. |
+| `actions[].on` | Event type. `*` matches any sequence. |
+| `actions[].do` | `sound` plays a clip. `anim` plays a pose. The matching field is required. |
+| `actions[].sound` | Required when `do` is `sound`. |
+| `actions[].anim` | `none`, `typing`, `reading`, `thinking`, `talking`, `listening`, `waiting`, `ring`, `welcome`, `attention`, `error`, `abort`, `dead`, `wakeup`, `sleep` |
 
 ```bash
 curl http://tiny-engineer.local/settings/actions
@@ -777,12 +781,20 @@ more than 16 rows, or an invalid row is **400** and the previous list remains.
 
 | Param | Type | Values |
 | --- | --- | --- |
-| `actions` | array | at most 16 items |
+| `actions` | array | at most 16 items. Extra fields are ignored. `sound` is required when `do` is `sound`. `anim` is required when `do` is `anim`. |
+| `actions[].on` | string | 1–47 characters. Event type. `*` matches any sequence. |
+| `actions[].do` | string | `sound`, `anim`. `sound` plays a clip. `anim` plays a pose. The matching field is required. |
+| `actions[].sound` | string | `bell`, `click`. Required when `do` is `sound`. |
+| `actions[].anim` | string | `none`, `typing`, `reading`, `thinking`, `talking`, `listening`, `waiting`, `ring`, `welcome`, `attention`, `error`, `abort`, `dead`, `wakeup`, `sleep` |
 
 | Field | Meaning |
 | --- | --- |
 | `ok` | `true` |
-| `actions` | at most 16 items |
+| `actions` | at most 16 items. Extra fields are ignored. `sound` is required when `do` is `sound`. `anim` is required when `do` is `anim`. |
+| `actions[].on` | Event type. `*` matches any sequence. |
+| `actions[].do` | `sound` plays a clip. `anim` plays a pose. The matching field is required. |
+| `actions[].sound` | Required when `do` is `sound`. |
+| `actions[].anim` | `none`, `typing`, `reading`, `thinking`, `talking`, `listening`, `waiting`, `ring`, `welcome`, `attention`, `error`, `abort`, `dead`, `wakeup`, `sleep` |
 
 ```bash
 curl -X PUT http://tiny-engineer.local/settings/actions -H 'Content-Type: application/json' -d '{"actions":[{"on":"button.click","do":"sound","sound":"bell"}]}'

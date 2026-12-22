@@ -38,7 +38,7 @@ Control payloads (Req / Res / Sync / Log / Evt) are JSON. WAV play and mic PCM u
 | Name | Value | Meaning |
 | --- | --- | --- |
 | `Req` | 1 | Host → device JSON control (`op` in payload). |
-| `Res` | 2 | Device → host JSON reply to a Req (`status`, optional `error`, fields). |
+| `Res` | 2 | Device → host JSON reply to a Req (`ok`, `code`, optional `error`, plus op fields). |
 | `Log` | 3 | Device → host log line JSON `{"t":"…"}`. |
 | `Evt` | 4 | Device → host outbound event (same JSON as WebSocket `/events`). |
 | `Stream` | 5 | Binary stream frames (play WAV chunks, credits, mic PCM). |
@@ -62,7 +62,7 @@ This example asks a configured robot to start [`anim`](#anim). USB serial uses t
    {"ok":true,"code":200,"animation":"typing"}
    ```
 
-   `animation` reports the pose playing at reply time, so it may still be the previous one. On failure, the reply includes `"ok":false`, a numeric `code`, and an `error` string.
+   `animation` reports the pose playing at reply time, so it may still be the previous one. On failure, the reply includes `"ok":false`, a numeric `code`, and an `error` string. `ping` and `sync` as `Req` reply with a Sync frame (`type=6`) and the same request ID; other ops reply with `Res`.
 
 ## Streams
 
@@ -81,9 +81,9 @@ After the 7-byte message header, Stream payloads start with
 
 | Name | Value | Meaning |
 | --- | --- | --- |
-| `Data` | 1 | Host → device WAV/PCM chunk for an active `play` session. |
-| `Credit` | 2 | Device → host credit window refill during play. |
-| `End` | 3 | Host → device end-of-stream (paired with JSON `play_end`). |
+| `Data` | 1 | Host → device consecutive bytes of one WAV file for an active `play` session. Not raw PCM. The parser accumulates the WAV header across chunks. |
+| `Credit` | 2 | Device → host credit window refill during play. After the 4-byte stream header, payload is a `u16 LE` byte budget. Header `seq` echoes the Data chunk this credit answers. |
+| `End` | 3 | Host → device end-of-stream. Finishes the session with no JSON result. Do not also send JSON `play_end`. |
 | `Error` | 4 | Device → host reject or cut-off. Push-to-talk during play sends text `preempted`. Rejected play chunks send a short reason instead of leaving the host blocked on credit wait. |
 | `Mic` | 5 | Device → host microphone PCM. After the 4-byte stream header, the same chunk as WebSocket `/mic` (`uint16` LE sequence, then signed 16-bit LE mono samples at 22050 Hz). No credit. A full CDC TX buffer drops that frame. Kind 5 does not complete a play credit wait. |
 
@@ -218,12 +218,13 @@ Start a credit-windowed WAV play session.
 
 | Response field | Meaning |
 | --- | --- |
-| `stream_id` | Id for following Stream Data / End frames. |
+| `stream_id` | Id for following Stream Data frames and for finishing with Stream End or JSON `play_end`. |
 | `credits` | Initial credit budget (bytes). |
 
 Then send Stream **Data** frames; device returns **Credit**. Finish with
-Stream **End** and JSON `play_end`. Busy lock shared with HTTP/WebSocket
-play. `busy` or `speaker failed` → status **503**.
+either JSON `play_end` (returns `played_ms`; the CLI does this) or Stream
+**End** (no JSON result). Do not send both. Busy lock shared with
+HTTP/WebSocket play. `busy` or `speaker failed` → `code` **503**.
 
 ### `play_end`
 
@@ -241,7 +242,7 @@ Finish a play stream and report duration.
 
 While unprovisioned or in setup AP, only `ping` / `sync` and `servos_park` are accepted. Full API after a connection mode is chosen (Wi‑Fi or USB-only). Serial does **not** use Bearer auth.
 
-Long play holds a global busy lock shared with HTTP and WebSocket; a second play gets `busy`. If the speaker I2S driver failed to restart after the microphone, `play` returns `speaker failed` with status **503** and does not take the busy lock. HTTP `POST /play` uses the same error.
+Long play holds a global busy lock shared with HTTP and WebSocket; a second play gets `busy`. If the speaker I2S driver failed to restart after the microphone, `play` returns `speaker failed` with `code` **503** and does not take the busy lock. HTTP `POST /play` uses the same error.
 
 ## Related
 

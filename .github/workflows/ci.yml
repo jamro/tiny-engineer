@@ -90,7 +90,7 @@ jobs:
       - name: Check API docs (REST, WebSocket, serial, CLI)
         run: |
           npm ci --prefix scripts/docs
-          node --test scripts/docs/cli-doc.test.js
+          node --test scripts/docs/cli-doc.test.js scripts/docs/rest-doc.test.js
           node scripts/docs/render-api.js --check
       - name: Check community builds
         run: node scripts/web/check-community-builds.js

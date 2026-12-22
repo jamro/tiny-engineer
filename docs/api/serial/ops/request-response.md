@@ -16,4 +16,4 @@ This example asks a configured robot to start [`anim`](#anim). USB serial uses t
    {"ok":true,"code":200,"animation":"typing"}
    ```
 
-   `animation` reports the pose playing at reply time, so it may still be the previous one. On failure, the reply includes `"ok":false`, a numeric `code`, and an `error` string.
+   `animation` reports the pose playing at reply time, so it may still be the previous one. On failure, the reply includes `"ok":false`, a numeric `code`, and an `error` string. `ping` and `sync` as `Req` reply with a Sync frame (`type=6`) and the same request ID; other ops reply with `Res`.

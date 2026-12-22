@@ -135,7 +135,7 @@
           <thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">Req</code></td><td>1</td><td>Host → device JSON control (<code class="mono">op</code> in payload).</td></tr>
-          <tr><td><code class="mono">Res</code></td><td>2</td><td>Device → host JSON reply to a Req (<code class="mono">status</code>, optional <code class="mono">error</code>, fields).</td></tr>
+          <tr><td><code class="mono">Res</code></td><td>2</td><td>Device → host JSON reply to a Req (<code class="mono">ok</code>, <code class="mono">code</code>, optional <code class="mono">error</code>, plus op fields).</td></tr>
           <tr><td><code class="mono">Log</code></td><td>3</td><td>Device → host log line JSON <code class="mono">{&quot;t&quot;:&quot;…&quot;}</code>.</td></tr>
           <tr><td><code class="mono">Evt</code></td><td>4</td><td>Device → host outbound event (same JSON as WebSocket <code class="mono">/events</code>).</td></tr>
           <tr><td><code class="mono">Stream</code></td><td>5</td><td>Binary stream frames (play WAV chunks, credits, mic PCM).</td></tr>
@@ -151,7 +151,7 @@
           </li>
           <li><p><strong>Robot → host:</strong> Read through the delimiter and COBS-decode the bytes before it. Find a <code class="mono">Res</code> frame (<code class="mono">type=2</code>) with the same request ID <code class="mono">42</code>; logs, events, or streams can arrive on the same connection. Read <code class="mono">len</code> bytes after the header. A successful response is:</p>
           <pre class="code-block"><code class="language-json">{&quot;ok&quot;:true,&quot;code&quot;:200,&quot;animation&quot;:&quot;typing&quot;}</code></pre>
-          <p><code class="mono">animation</code> reports the pose playing at reply time, so it may still be the previous one. On failure, the reply includes <code class="mono">&quot;ok&quot;:false</code>, a numeric <code class="mono">code</code>, and an <code class="mono">error</code> string.</p>
+          <p><code class="mono">animation</code> reports the pose playing at reply time, so it may still be the previous one. On failure, the reply includes <code class="mono">&quot;ok&quot;:false</code>, a numeric <code class="mono">code</code>, and an <code class="mono">error</code> string. <code class="mono">ping</code> and <code class="mono">sync</code> as <code class="mono">Req</code> reply with a Sync frame (<code class="mono">type=6</code>) and the same request ID; other ops reply with <code class="mono">Res</code>.</p>
           </li>
           </ol>
           <h2 id="streams">Streams</h2>
@@ -170,9 +170,9 @@
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Name</th><th>Value</th><th>Meaning</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">Data</code></td><td>1</td><td>Host → device WAV/PCM chunk for an active <code class="mono">play</code> session.</td></tr>
-          <tr><td><code class="mono">Credit</code></td><td>2</td><td>Device → host credit window refill during play.</td></tr>
-          <tr><td><code class="mono">End</code></td><td>3</td><td>Host → device end-of-stream (paired with JSON <code class="mono">play_end</code>).</td></tr>
+          <tr><td><code class="mono">Data</code></td><td>1</td><td>Host → device consecutive bytes of one WAV file for an active <code class="mono">play</code> session. Not raw PCM. The parser accumulates the WAV header across chunks.</td></tr>
+          <tr><td><code class="mono">Credit</code></td><td>2</td><td>Device → host credit window refill during play. After the 4-byte stream header, payload is a <code class="mono">u16 LE</code> byte budget. Header <code class="mono">seq</code> echoes the Data chunk this credit answers.</td></tr>
+          <tr><td><code class="mono">End</code></td><td>3</td><td>Host → device end-of-stream. Finishes the session with no JSON result. Do not also send JSON <code class="mono">play_end</code>.</td></tr>
           <tr><td><code class="mono">Error</code></td><td>4</td><td>Device → host reject or cut-off. Push-to-talk during play sends text <code class="mono">preempted</code>. Rejected play chunks send a short reason instead of leaving the host blocked on credit wait.</td></tr>
           <tr><td><code class="mono">Mic</code></td><td>5</td><td>Device → host microphone PCM. After the 4-byte stream header, the same chunk as WebSocket <code class="mono">/mic</code> (<code class="mono">uint16</code> LE sequence, then signed 16-bit LE mono samples at 22050 Hz). No credit. A full CDC TX buffer drops that frame. Kind 5 does not complete a play credit wait.</td></tr>
           </tbody>
@@ -305,13 +305,14 @@
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Response field</th><th>Meaning</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">stream_id</code></td><td>Id for following Stream Data / End frames.</td></tr>
+          <tr><td><code class="mono">stream_id</code></td><td>Id for following Stream Data frames and for finishing with Stream End or JSON <code class="mono">play_end</code>.</td></tr>
           <tr><td><code class="mono">credits</code></td><td>Initial credit budget (bytes).</td></tr>
           </tbody>
           </table></div>
           <p>Then send Stream <strong>Data</strong> frames; device returns <strong>Credit</strong>. Finish with
-          Stream <strong>End</strong> and JSON <code class="mono">play_end</code>. Busy lock shared with HTTP/WebSocket
-          play. <code class="mono">busy</code> or <code class="mono">speaker failed</code> → status <strong>503</strong>.</p>
+          either JSON <code class="mono">play_end</code> (returns <code class="mono">played_ms</code>; the CLI does this) or Stream
+          <strong>End</strong> (no JSON result). Do not send both. Busy lock shared with
+          HTTP/WebSocket play. <code class="mono">busy</code> or <code class="mono">speaker failed</code> → <code class="mono">code</code> <strong>503</strong>.</p>
           <h3 id="play_end"><code class="mono">play_end</code></h3>
           <p>Finish a play stream and report duration.</p>
           <div class="table-scroll"><table class="data-table">
@@ -328,7 +329,7 @@
           </table></div>
           <h2 id="provisioning-and-behaviour">Provisioning and behaviour</h2>
           <p>While unprovisioned or in setup AP, only <code class="mono">ping</code> / <code class="mono">sync</code> and <code class="mono">servos_park</code> are accepted. Full API after a connection mode is chosen (Wi‑Fi or USB-only). Serial does <strong>not</strong> use Bearer auth.</p>
-          <p>Long play holds a global busy lock shared with HTTP and WebSocket; a second play gets <code class="mono">busy</code>. If the speaker I2S driver failed to restart after the microphone, <code class="mono">play</code> returns <code class="mono">speaker failed</code> with status <strong>503</strong> and does not take the busy lock. HTTP <code class="mono">POST /play</code> uses the same error.</p>
+          <p>Long play holds a global busy lock shared with HTTP and WebSocket; a second play gets <code class="mono">busy</code>. If the speaker I2S driver failed to restart after the microphone, <code class="mono">play</code> returns <code class="mono">speaker failed</code> with <code class="mono">code</code> <strong>503</strong> and does not take the busy lock. HTTP <code class="mono">POST /play</code> uses the same error.</p>
           <h2 id="related">Related</h2>
           <ul>
           <li>API index: <a href="../">api.md</a></li>
