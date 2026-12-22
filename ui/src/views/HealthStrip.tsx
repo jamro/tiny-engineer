@@ -8,8 +8,14 @@ function describeHealth(health: Health) {
     ? Math.round((1 - health.free_heap / health.heap_size) * 100)
     : 0;
 
+  // A USB-only robot has no address: this page then comes from `tiny-engineer ui` on the host.
+  const link =
+    health.link_mode === "usb"
+      ? "Link: USB"
+      : `IP: ${health.wifi.connected ? health.wifi.ip : "offline"}`;
+
   return [
-    `IP: ${health.wifi.connected ? health.wifi.ip : "offline"}`,
+    link,
     `Uptime: ${formatDuration(health.uptime_ms)}`,
     `Heap: ${heapUsed}% used (${formatBytes(health.free_heap)} free)`,
     typeof health.cpu_temp_c === "number" && `Temp: ${health.cpu_temp_c.toFixed(1)} °C`,

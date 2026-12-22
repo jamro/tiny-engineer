@@ -40,7 +40,7 @@ export function NetworkStep({ settings }: { settings: Settings }) {
     applySettings(result.data);
     leaveSetup();
     setStatus(
-      "USB-only mode saved. Setup Wi‑Fi is off — control the robot with the CLI over USB serial (TINY_ENGINEER_TRANSPORT=serial).",
+      "USB-only mode saved. Setup Wi‑Fi is off — control the robot with the CLI over USB serial (TINY_ENGINEER_TRANSPORT=serial). Run tiny-engineer ui to open this panel over USB.",
       "ok",
     );
   }
@@ -107,7 +107,8 @@ export function NetworkStep({ settings }: { settings: Settings }) {
     <ConfigSection title="Connection" apply="now">
       <p className="hint">
         Choose Wi‑Fi for network control, or USB-only for corporate desks where unverified Wi‑Fi
-        devices are blocked. USB-only disables Wi‑Fi and the HTTP API; use the CLI over serial.
+        devices are blocked. USB-only disables Wi‑Fi and the HTTP API; use the CLI over serial (
+        <code>tiny-engineer ui</code> opens this panel over USB).
       </p>
       <div className="form-group" role="radiogroup" aria-label="Connection mode">
         <label className="toggle">

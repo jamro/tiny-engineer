@@ -126,6 +126,12 @@ export function fakeRobot({
         return json({
           ok: true,
           version: "test",
+          uptime_ms: 61_000,
+          free_heap: 100_000,
+          heap_size: 200_000,
+          cpu_temp_c: null,
+          wifi: { connected: true, ip: "192.168.1.10", rssi: -50, hostname: "tiny-engineer.local" },
+          link_mode: robot.settings.link_mode,
           provisioning: robot.provisioning,
           wifi_configured: robot.settings.wifi_configured,
         });
