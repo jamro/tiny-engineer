@@ -59,12 +59,15 @@ paths:
       summary: Web control panel
       description: |
         Control-panel shell. Always public. No hardware side effects.
-        Returns `text/html; charset=utf-8`, gzip-encoded.
+        On STA Wi-Fi, returns `text/html; charset=utf-8`, gzip-encoded.
+        During setup AP, returns **302** with `Location` `http://<setup-ap-ip>/config`.
         The page is built from [`ui/`](../../ui/) with Vite and embedded in the firmware.
       security: []
       responses:
         "200":
           $ref: "#/components/responses/HtmlPanel"
+        "302":
+          description: Setup AP. `Location` is `http://<setup-ap-ip>/config`. Body is `Redirecting to setup`.
         "405":
           $ref: "#/components/responses/MethodNotAllowed"
   /animations:
@@ -210,6 +213,7 @@ paths:
                       rssi: -42
                       hostname: tiny-engineer.local
                     wifi_configured: true
+                    link_mode: wifi
                     provisioning: false
                     setup_ap_ssid: ""
                     setup_ap_ip: ""
@@ -241,6 +245,7 @@ paths:
                       rssi: 0
                       hostname: tiny-engineer.local
                     wifi_configured: false
+                    link_mode: ""
                     provisioning: true
                     setup_ap_ssid: TinyEngineer-A1B2
                     setup_ap_ip: 192.168.4.1
@@ -1669,7 +1674,7 @@ components:
 
     Health:
       type: object
-      required: [ok, version, uptime_ms, free_heap, heap_size, wifi, wifi_configured, provisioning, oled, i2c]
+      required: [ok, version, uptime_ms, free_heap, heap_size, wifi, wifi_configured, link_mode, provisioning, oled, i2c]
       properties:
         ok:
           type: boolean
@@ -1715,6 +1720,8 @@ components:
         wifi_configured:
           type: boolean
           description: "`true` when Wi-Fi credentials are saved in NVS."
+        link_mode:
+          $ref: "#/components/schemas/LinkMode"
         provisioning:
           type: boolean
           description: "`true` when setup AP mode is active."

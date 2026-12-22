@@ -52,7 +52,7 @@
       <!-- websocket-doc:start -->
       <div class="faq-body api-layout">
         <section class="api-doc api-quick-start" aria-labelledby="quick-start">
-          <p>Use WebSocket for live events and audio. Connect on <strong>port 81</strong> while the robot’s HTTP server is running (Wi‑Fi or the setup network). Use <code class="mono">ws://</code>, not <code class="mono">wss://</code>: the device does not offer TLS. In USB-only mode, use <a href="../serial/">USB serial</a>.</p>
+          <p>Use WebSocket for live events and audio. Connect on <strong>port 81</strong> while the robot’s HTTP server is running (Wi‑Fi or the setup network). Use <code class="mono">ws://</code>, not <code class="mono">wss://</code>: the device does not offer TLS. The robot accepts <strong>6</strong> WebSocket clients in total across <code class="mono">/events</code>, <code class="mono">/mic</code>, and <code class="mono">/play</code>. In USB-only mode, use <a href="../serial/">USB serial</a>.</p>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Channel</th><th>Direction</th><th>What it carries</th></tr></thead>
           <tbody>

@@ -249,7 +249,7 @@ function successResponse(spec, operation) {
 function statusRows(spec, operation) {
   const rows = [];
   for (const [code, raw] of Object.entries(operation.responses || {})) {
-    if (!/^[45]/.test(code) || code === "401" || code === "405") continue;
+    if (!/^[345]/.test(code) || code === "401" || code === "405") continue;
     const response = resolveRef(spec, raw);
     rows.push([backtick(code), oneLine(response.description || "")]);
   }

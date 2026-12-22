@@ -1,11 +1,19 @@
 // SPDX-License-Identifier: MIT
 // Shared markdown → HTML helpers for public API pages.
-import { marked } from "marked";
+import { marked, Tokenizer } from "marked";
 
 const GH = "https://github.com/jamro/tiny-engineer/blob/main";
 const GH_TREE = "https://github.com/jamro/tiny-engineer/tree/main";
 
 const PUNCT = /[\u2000-\u206F\u2E00-\u2E7F\\'\''!"#$%&()*+,./:;<=>?@[\]^`{|}~]/g;
+
+// marked.parse replaces the whole tokenizer when options.tokenizer is set, so
+// start from a full Tokenizer and only disable del. GFM `del` matches a single
+// `~` pair; docs use `~` for approximation (`~3.4 s`). GitHub needs `~~`.
+const tokenizer = new Tokenizer();
+tokenizer.del = function del() {
+  return undefined;
+};
 
 /**
  * GitHub-style heading id (same rules as docs/api markdown anchors).
@@ -55,6 +63,7 @@ export function markdownToHtml(markdown, siteApi, pageRel) {
 
   return marked.parse(markdown, {
     renderer,
+    tokenizer,
     gfm: true,
     breaks: false,
   });

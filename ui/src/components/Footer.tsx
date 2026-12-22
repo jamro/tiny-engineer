@@ -9,7 +9,7 @@ export function Footer() {
         <a href="https://tinyengineer.dev" target="_blank" rel="noopener">
           tinyengineer.dev
         </a>
-        <a href="http://tinyengineer.dev/docs/api/" target="_blank" rel="noopener">
+        <a href="https://tinyengineer.dev/docs/api/" target="_blank" rel="noopener">
           API docs
         </a>
       </p>

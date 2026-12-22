@@ -12,7 +12,7 @@ info:
     Setting or rotating a non-empty token disconnects current WebSocket subscribers; they must
     reconnect with the new `?token=…`. Clearing the token does not disconnect.
 
-    Cap is **6** clients per path. Prose for producers, button timing, and push-to-talk cut-off
+    Cap is **6** clients total across `/events`, `/mic`, and `/play`. Prose for producers, button timing, and push-to-talk cut-off
     lives in `docs/api/websocket.md`. REST and USB serial are separate documents.
   license:
     name: MIT

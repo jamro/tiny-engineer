@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { markdownToHtml } from "./md-html.js";
 import { loadRestDoc, renderRestMarkdown } from "./rest-doc.js";
 
 test("PUT /settings/actions expands Action row fields from items.$ref", () => {
@@ -14,4 +15,15 @@ test("PUT /settings/actions expands Action row fields from items.$ref", () => {
   for (const field of ["`actions[].on`", "`actions[].do`", "`actions[].sound`", "`actions[].anim`"]) {
     assert.ok(section.includes(field), `missing ${field}`);
   }
+});
+
+test("approximation tildes stay text instead of strikethrough", () => {
+  const html = markdownToHtml(
+    "dead.wav (~3.4 s) then squeeze (~300 ms)",
+    {},
+    "rest.md",
+  );
+  assert.equal(html.includes("<del>"), false);
+  assert.ok(html.includes("~3.4 s"));
+  assert.ok(html.includes("~300 ms"));
 });

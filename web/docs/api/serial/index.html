@@ -52,11 +52,11 @@
       <!-- serial-doc:start -->
       <div class="faq-body api-layout">
         <section class="api-doc api-quick-start" aria-labelledby="quick-start">
-          <p>Control Tiny Engineer through a USB data cable, even if the robot is in USB-only mode or cannot join your Wi‑Fi.</p>
+          <p>Control Tiny Engineer through a USB data cable in USB-only mode after setup. If saved Wi-Fi cannot connect, the robot opens the setup AP and serial then accepts only <code class="mono">ping</code>, <code class="mono">sync</code>, and <code class="mono">servos_park</code>.</p>
           <h2 id="quick-start">Quick start</h2>
-          <p>Finish <a href="https://tinyengineer.dev/build/setup/" target="_blank" rel="noopener noreferrer">robot setup</a>, connect the data cable, and run this with Node.js 18 or later:</p>
+          <p>Finish <a href="https://tinyengineer.dev/build/setup/" target="_blank" rel="noopener noreferrer">robot setup</a> — Wi-Fi or USB-only on the Connection step — connect the data cable, and run this with Node.js 18 or later:</p>
           <pre class="code-block"><code class="language-bash">npx -y tiny-engineer health --transport serial</code></pre>
-          <p>Expect a health summary with the robot’s firmware version. If the CLI cannot find or open the port, see <a href="../cli/#host-transport-and-ports">Host transport and ports</a>. The <a href="../cli/">CLI</a> handles framing and port access for scripts and terminal commands. Read on if you’re building a client that opens the USB serial port itself.</p>
+          <p>Expect a health summary with the robot’s firmware version. While the setup AP is up, <code class="mono">health</code> returns <strong>503</strong> <code class="mono">provisioning</code>; <code class="mono">ping</code> still works. See <a href="#provisioning-and-behaviour">Provisioning and behaviour</a>. If the CLI cannot find or open the port, see <a href="../cli/#host-transport-and-ports">Host transport and ports</a>. The <a href="../cli/">CLI</a> handles framing and port access for scripts and terminal commands. Read on if you’re building a client that opens the USB serial port itself.</p>
         </section>
         <details class="faq-nav api-toc">
           <summary>On this page</summary>

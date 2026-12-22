@@ -83,6 +83,7 @@ the robot booted without a display.
 | `wifi.rssi` | dBm, or 0 when down. |
 | `wifi.hostname` | mDNS name from settings (`{hostname}.local`). |
 | `wifi_configured` | `true` when Wi-Fi credentials are saved in NVS. |
+| `link_mode` | Empty (`""`) until a connection mode is chosen, then `wifi` or `usb`. |
 | `provisioning` | `true` when setup AP mode is active. |
 | `setup_ap_ssid` | Setup AP SSID when `provisioning` is true, otherwise empty. |
 | `setup_ap_ip` | Setup AP IP when `provisioning` is true, usually `192.168.4.1`, otherwise empty. |
@@ -120,6 +121,7 @@ Joined Wi-Fi.
     "hostname": "tiny-engineer.local"
   },
   "wifi_configured": true,
+  "link_mode": "wifi",
   "provisioning": false,
   "setup_ap_ssid": "",
   "setup_ap_ip": "",
@@ -159,6 +161,7 @@ Setup access point.
     "hostname": "tiny-engineer.local"
   },
   "wifi_configured": false,
+  "link_mode": "",
   "provisioning": true,
   "setup_ap_ssid": "TinyEngineer-A1B2",
   "setup_ap_ip": "192.168.4.1",
@@ -186,12 +189,17 @@ Setup access point.
 Web control panel.
 
 Control-panel shell. Always public. No hardware side effects.
-Returns `text/html; charset=utf-8`, gzip-encoded.
+On STA Wi-Fi, returns `text/html; charset=utf-8`, gzip-encoded.
+During setup AP, returns **302** with `Location` `http://<setup-ap-ip>/config`.
 The page is built from [`ui/`](../../ui/) with Vite and embedded in the firmware.
 
 ```bash
 curl http://tiny-engineer.local/
 ```
+
+| Status | When |
+| --- | --- |
+| `302` | Setup AP. `Location` is `http://<setup-ap-ip>/config`. Body is `Redirecting to setup`. |
 
 ### `GET /anim`
 
@@ -1560,7 +1568,7 @@ Requests with an `Origin` header get `Access-Control-Allow-Origin: *`, `Access-C
 
 ### Setup and connection modes
 
-Control routes such as `/anim`, `/test/*`, and `/play` return **503** `{"ok":false,"error":"not provisioned"}` until a connection mode is chosen. Setup routes stay available on the setup network: `/`, `/config`, `/auth`, `/health`, `/settings`, `/setup/servo`, `/setup/led`, `/setup/audio`, `/setup/oled`, and `/servos/park`. Settings, auth, and health report the chosen mode as `link_mode`: `wifi` or `usb`. USB-only mode disables Wi‑Fi and HTTP; use the [USB serial protocol](serial.md).
+Control routes such as `/anim`, `/test/*`, and `/play` return **503** `{"ok":false,"error":"not provisioned"}` until a connection mode is chosen. Setup routes stay available on the setup network: `/`, `/config`, `/auth`, `/health`, `/settings`, `/setup/servo`, `/setup/led`, `/setup/audio`, `/setup/oled`, and `/servos/park`. On the setup AP, `GET /` redirects to `/config`. Settings, auth, and health report the chosen mode as `link_mode`: `wifi` or `usb`. USB-only mode disables Wi‑Fi and HTTP; use the [USB serial protocol](serial.md).
 
 If Wi‑Fi credentials are missing or fail, the robot opens `TinyEngineer-XXXX` and serves the [setup wizard](https://tinyengineer.dev/build/setup/) at `/config`. The phone can open it as a captive portal: DHCP advertises the portal URL (option 114), and DNS resolves names to the setup IP. See also [hardware tests](../hardware/testing.md) and [IDE integration](../integration.md).
 ## Animation behaviour
