@@ -1,6 +1,6 @@
 # Kawaii eye style
 
-Round eyes with big moving pupils, a small talking mouth, and dithered blush, selected with `eyes_style=kawaii`. User-facing behavior (which mood each animation shows) is documented in [docs/api/rest.md](../../../../../docs/api/rest.md).
+Round eyes with big moving pupils, a small talking mouth, and dithered blush, selected with `eyes_style=kawaii`. User-facing behavior (which mood each animation shows) is documented in [docs/api/rest.md](../../../../../docs/api/rest.md#kawaii-eyes).
 
 Everything in this folder is plain C++ with no Arduino dependencies. It builds in the `native` environment and is tested in [`test/test_kawaii`](../../../../../test/test_kawaii/test_kawaii.cpp). The firmware glue is [`../kawaii.cpp`](../kawaii.cpp).
 

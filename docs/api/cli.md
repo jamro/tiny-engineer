@@ -29,7 +29,7 @@ Connection prefs live in the user config env (`~/.config/tiny-engineer/env` on m
 
 When `TINY_ENGINEER_TOKEN` is set, HTTP sends `Authorization: Bearer <token>`. Bearer is skipped when the URL came only from project `.env` and the token from user/process (request continues without Bearer; stderr warns). Serial transport never sends Bearer.
 
-`setup` / `uninstall --global` write Cursor (`~/.cursor/hooks.json`) and Claude Code (`~/.claude/settings.json`) user hooks. Antigravity and `--all` are not supported for `--global`. Without `--global`, IDE hooks stay in the project.
+`setup` / `uninstall --global` write Cursor (`~/.cursor/hooks.json`) and Claude Code (`~/.claude/settings.json`) user hooks. Antigravity and `--all` are not supported for `--global`. Interactive `setup` asks for hook scope and defaults to global; answer `project` to keep hooks in the project. `setup --yes` without `--global` writes project hooks. `uninstall` without `--global` removes only project hooks.
 
 `rules add <type> -- <program> [args...]` stores an absolute program path. A relative program path is resolved from the current directory. The daemon does not search `PATH`. `sh -c` scripts see the login agent's PATH (`/usr/bin:/bin` on macOS and Linux), so call programs by absolute path there too. HTTP `anim` and hooks do not go through the daemon.
 
@@ -89,7 +89,8 @@ Config / auth:
   their sign-in steps. Antigravity has no budget monitor. Needs lcd1602 and lcd_cabinet.
   setup/uninstall --global writes Cursor (~/.cursor/hooks.json) and Claude Code
   (~/.claude/settings.json) user hooks. Antigravity and --all error (not supported).
-  Without --global, IDE hooks stay in the project.
+  Interactive setup asks hook scope (default global). setup --yes without --global
+  writes project hooks. uninstall without --global removes project hooks.
   Load: flag > process env > project .env > user env > defaults.
   If TINY_ENGINEER_TOKEN is set, HTTP sends Authorization: Bearer <token>
   (not sent when URL came only from project .env and token from user/process —

@@ -128,7 +128,7 @@
           </tbody>
           </table></div>
           <p>When <code class="mono">TINY_ENGINEER_TOKEN</code> is set, HTTP sends <code class="mono">Authorization: Bearer &lt;token&gt;</code>. Bearer is skipped when the URL came only from project <code class="mono">.env</code> and the token from user/process (request continues without Bearer; stderr warns). Serial transport never sends Bearer.</p>
-          <p><code class="mono">setup</code> / <code class="mono">uninstall --global</code> write Cursor (<code class="mono">~/.cursor/hooks.json</code>) and Claude Code (<code class="mono">~/.claude/settings.json</code>) user hooks. Antigravity and <code class="mono">--all</code> are not supported for <code class="mono">--global</code>. Without <code class="mono">--global</code>, IDE hooks stay in the project.</p>
+          <p><code class="mono">setup</code> / <code class="mono">uninstall --global</code> write Cursor (<code class="mono">~/.cursor/hooks.json</code>) and Claude Code (<code class="mono">~/.claude/settings.json</code>) user hooks. Antigravity and <code class="mono">--all</code> are not supported for <code class="mono">--global</code>. Interactive <code class="mono">setup</code> asks for hook scope and defaults to global; answer <code class="mono">project</code> to keep hooks in the project. <code class="mono">setup --yes</code> without <code class="mono">--global</code> writes project hooks. <code class="mono">uninstall</code> without <code class="mono">--global</code> removes only project hooks.</p>
           <p><code class="mono">rules add &lt;type&gt; -- &lt;program&gt; [args...]</code> stores an absolute program path. A relative program path is resolved from the current directory. The daemon does not search <code class="mono">PATH</code>. <code class="mono">sh -c</code> scripts see the login agent&#39;s PATH (<code class="mono">/usr/bin:/bin</code> on macOS and Linux), so call programs by absolute path there too. HTTP <code class="mono">anim</code> and hooks do not go through the daemon.</p>
           <h2 id="commands">Commands</h2>
           <div class="table-scroll"><table class="data-table">
@@ -200,7 +200,8 @@ Config / auth:
   their sign-in steps. Antigravity has no budget monitor. Needs lcd1602 and lcd_cabinet.
   setup/uninstall --global writes Cursor (~/.cursor/hooks.json) and Claude Code
   (~/.claude/settings.json) user hooks. Antigravity and --all error (not supported).
-  Without --global, IDE hooks stay in the project.
+  Interactive setup asks hook scope (default global). setup --yes without --global
+  writes project hooks. uninstall without --global removes project hooks.
   Load: flag &gt; process env &gt; project .env &gt; user env &gt; defaults.
   If TINY_ENGINEER_TOKEN is set, HTTP sends Authorization: Bearer &lt;token&gt;
   (not sent when URL came only from project .env and token from user/process —

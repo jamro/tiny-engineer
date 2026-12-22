@@ -139,9 +139,9 @@ tiny-engineer play /tmp/clip.wav
 tiny-engineer play /tmp/clip.wav --name thinking
 ```
 
-WAV for `/play`: 16-bit mono PCM at 22050 Hz. Details: [`api/rest.md`](api/rest.md).
+WAV for `/play`: 16-bit mono PCM at 22050 Hz. Details: [`api/rest.md`](api/rest.md#post-play).
 
-**Voice cues.** Agents can write cue files with the shared [`tiny-engineer-play`](../skills/tiny-engineer-play/SKILL.md) skill below (cue rules in its [`cues.md`](../skills/tiny-engineer-play/cues.md)). Put a `clip.cues` file next to `clip.wav` to time moves, eye cues and pose changes to the words, like the `.cue` files of the stock clips. `play` checks it and sends it with the audio (HTTP and serial). Grammar and actions: [`api/rest.md`](api/rest.md).
+**Voice cues.** Agents can write cue files with the shared [`tiny-engineer-play`](../skills/tiny-engineer-play/SKILL.md) skill below (cue rules in its [`cues.md`](../skills/tiny-engineer-play/cues.md)). Put a `clip.cues` file next to `clip.wav` to time moves, eye cues and pose changes to the words, like the `.cue` files of the stock clips. `play` checks it and sends it with the audio (HTTP and serial). Grammar and actions: [`api/rest.md`](api/rest.md#voice-cues).
 
 ```text
 # clip.cues

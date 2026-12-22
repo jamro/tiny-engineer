@@ -61,7 +61,8 @@ Config / auth:
   their sign-in steps. Antigravity has no budget monitor. Needs lcd1602 and lcd_cabinet.
   setup/uninstall --global writes Cursor (~/.cursor/hooks.json) and Claude Code
   (~/.claude/settings.json) user hooks. Antigravity and --all error (not supported).
-  Without --global, IDE hooks stay in the project.
+  Interactive setup asks hook scope (default global). setup --yes without --global
+  writes project hooks. uninstall without --global removes project hooks.
   Load: flag > process env > project .env > user env > defaults.
   If TINY_ENGINEER_TOKEN is set, HTTP sends Authorization: Bearer <token>
   (not sent when URL came only from project .env and token from user/process —

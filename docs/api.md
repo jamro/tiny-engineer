@@ -24,10 +24,10 @@ Audio is not a separate API. PCM is 22050 Hz, mono, signed 16-bit little-endian.
 | Direction | REST | WebSocket | Serial |
 | --- | --- | --- | --- |
 | Microphone, device to host | — | [`/mic`](api/websocket.md#websocket-wshost81mic) | stream kind 5 ([serial](api/serial.md#protocol-overview)) |
-| Speaker, WAV file | [`POST /play`](api/rest.md) | — | op `play` ([serial](api/serial.md#protocol-overview)) |
+| Speaker, WAV file | [`POST /play`](api/rest.md#post-play) | — | op `play` ([serial](api/serial.md#protocol-overview)) |
 | Speaker, live | chunked `POST /play` holds the HTTP connection | [`/play`](api/websocket.md#websocket-wshost81play) | same `play` stream |
 
-Voice cues travel inside the WAV (`tecu` chunk) on `POST /play` and serial `play`. Grammar: [Voice cues](api/rest.md). WebSocket `/play` sends raw PCM after a JSON name frame and does not carry cues. Push-to-talk cuts a clip on every transport: [Play cut off by push-to-talk](api/websocket.md#play-cut-off-by-push-to-talk).
+Voice cues travel inside the WAV (`tecu` chunk) on `POST /play` and serial `play`. Grammar: [Voice cues](api/rest.md#voice-cues). WebSocket `/play` sends raw PCM after a JSON name frame and does not carry cues. Push-to-talk cuts a clip on every transport: [Play cut off by push-to-talk](api/websocket.md#play-cut-off-by-push-to-talk).
 
 ## Where to change code
 

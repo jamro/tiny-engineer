@@ -9,6 +9,8 @@ test("rootHelp includes known global flags", () => {
   assert.match(text, /--transport <http\|serial>/);
   assert.match(text, /-h, --help/);
   assert.match(text, /tiny-engineer anim ring/);
+  assert.match(text, /Interactive setup asks hook scope \(default global\)/);
+  assert.doesNotMatch(text, /Without --global, IDE hooks stay in the project/);
 });
 
 test("daemonHelp includes release --yield", () => {

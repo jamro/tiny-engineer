@@ -1383,7 +1383,7 @@ curl http://tiny-engineer.local/extensions/lcd1602/text
 
 | Status | When |
 | --- | --- |
-| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, `lcd not found` when the display does not ACK, or `backlight not found` when a brightness or color write finds no backlight chip. |
+| `503` | `not provisioned` before a connection mode is chosen, or `extension disabled` when `lcd1602` is off. |
 
 ### `POST /extensions/lcd1602/text`
 
@@ -1415,7 +1415,7 @@ curl -X POST http://tiny-engineer.local/extensions/lcd1602/text -H 'Content-Type
 | Status | When |
 | --- | --- |
 | `400` | `invalid text`, `invalid align`, `invalid line`, `send at least one line`, or `unknown field …`. |
-| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, `lcd not found` when the display does not ACK, or `backlight not found` when a brightness or color write finds no backlight chip. |
+| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, or `lcd not found` when the display does not ACK. |
 
 ### `DELETE /extensions/lcd1602/text`
 
@@ -1434,7 +1434,7 @@ curl -X DELETE http://tiny-engineer.local/extensions/lcd1602/text
 
 | Status | When |
 | --- | --- |
-| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, `lcd not found` when the display does not ACK, or `backlight not found` when a brightness or color write finds no backlight chip. |
+| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, or `lcd not found` when the display does not ACK. |
 
 ### `GET /extensions/lcd1602/brightness`
 
@@ -1456,7 +1456,7 @@ curl http://tiny-engineer.local/extensions/lcd1602/brightness
 
 | Status | When |
 | --- | --- |
-| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, `lcd not found` when the display does not ACK, or `backlight not found` when a brightness or color write finds no backlight chip. |
+| `503` | `not provisioned` before a connection mode is chosen, or `extension disabled` when `lcd1602` is off. |
 
 ### `POST /extensions/lcd1602/brightness`
 
@@ -1486,7 +1486,7 @@ curl -X POST http://tiny-engineer.local/extensions/lcd1602/brightness -H 'Conten
 | Status | When |
 | --- | --- |
 | `400` | `invalid brightness` or `unknown field …` |
-| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, `lcd not found` when the display does not ACK, or `backlight not found` when a brightness or color write finds no backlight chip. |
+| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, or `backlight not found` when no backlight chip ACKs. |
 
 ### `GET /extensions/lcd1602/color`
 
@@ -1513,7 +1513,7 @@ curl http://tiny-engineer.local/extensions/lcd1602/color
 | Status | When |
 | --- | --- |
 | `400` | `rgb not supported` when the backlight is not RGB |
-| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, `lcd not found` when the display does not ACK, or `backlight not found` when a brightness or color write finds no backlight chip. |
+| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, or `backlight not found` when no backlight chip ACKs. |
 
 ### `POST /extensions/lcd1602/color`
 
@@ -1550,7 +1550,7 @@ curl -X POST http://tiny-engineer.local/extensions/lcd1602/color -H 'Content-Typ
 | Status | When |
 | --- | --- |
 | `400` | `invalid r`, `invalid g`, `invalid b`, `unknown field …`, or `rgb not supported` |
-| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, `lcd not found` when the display does not ACK, or `backlight not found` when a brightness or color write finds no backlight chip. |
+| `503` | `not provisioned` before a connection mode is chosen, `extension disabled` when `lcd1602` is off, or `backlight not found` when no backlight chip ACKs. |
 
 ## Connection and request rules
 

@@ -1059,12 +1059,12 @@ requests.post(&quot;http://tiny-engineer.local/anim?name=ring&quot;, timeout=5).
           <article class="faq-item">
             <h3 id="can-i-create-a-custom-animation-by-combining-head-movements-typing-and-facial-expressions">Can I create a custom animation by combining head movements, typing and facial expressions?</h3>
             <p>Yes. You can combine Tiny Engineer’s built-in animations without writing firmware. Try “reading” to look around, “thinking” to look up and “typing” to tap the keyboard. Leave at least a second between separate animation commands. <a href="../../customise/eyes/">Preview the available eye styles</a>.</p>
-            <p>For a voiceover, use <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md" target="_blank" rel="noopener noreferrer">timed cues</a> to match gestures, eye movements and poses to specific words. For example, Tiny Engineer could look up as it says “Let me think…” and start typing on “I’ve got it!”</p>
+            <p>For a voiceover, use <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#voice-cues" target="_blank" rel="noopener noreferrer">timed cues</a> to match gestures, eye movements and poses to specific words. For example, Tiny Engineer could look up as it says “Let me think…” and start typing on “I’ve got it!”</p>
             <p>Save the timing instructions in a plain text file called <code class="mono">clip.cues</code> next to your recording, <code class="mono">clip.wav</code>. Run <code class="mono">tiny-engineer play clip.wav</code> and the command automatically loads both files. Creating entirely new movements may require firmware changes.</p>
           </article>
           <article class="faq-item">
             <h3 id="how-can-i-make-the-robot-speak-a-message-and-move-in-sync-with-it">How can I make the robot speak a message and move in sync with it?</h3>
-            <p>To make Tiny Engineer look up just before it says your name, first record or generate a spoken message. Mark the moment when you want the robot to move. These timing marks are called cues. Use the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md" target="_blank" rel="noopener noreferrer">POST /play</a> command to send the audio with its cues to the robot.</p>
+            <p>To make Tiny Engineer look up just before it says your name, first record or generate a spoken message. Mark the moment when you want the robot to move. These timing marks are called cues. Use the <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md#post-play" target="_blank" rel="noopener noreferrer">POST /play</a> command to send the audio with its cues to the robot.</p>
           </article>
         </section>
         <section class="faq-group" id="automation-beyond-coding" aria-labelledby="automation-beyond-coding-title">

@@ -1367,7 +1367,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
-          $ref: "#/components/responses/ExtensionUnavailable"
+          $ref: "#/components/responses/LcdTextUnavailable"
     delete:
       tags: [LCD]
       operationId: deleteLcdText
@@ -1383,7 +1383,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
-          $ref: "#/components/responses/ExtensionUnavailable"
+          $ref: "#/components/responses/LcdTextUnavailable"
 
   /extensions/lcd1602/brightness:
     get:
@@ -1437,7 +1437,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
-          $ref: "#/components/responses/ExtensionUnavailable"
+          $ref: "#/components/responses/BacklightUnavailable"
 
   /extensions/lcd1602/color:
     get:
@@ -1464,7 +1464,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
-          $ref: "#/components/responses/ExtensionUnavailable"
+          $ref: "#/components/responses/BacklightUnavailable"
     post:
       tags: [LCD]
       operationId: postLcdColor
@@ -1503,7 +1503,7 @@ paths:
         "401":
           $ref: "#/components/responses/Unauthorized"
         "503":
-          $ref: "#/components/responses/ExtensionUnavailable"
+          $ref: "#/components/responses/BacklightUnavailable"
 
 components:
   securitySchemes:
@@ -1574,9 +1574,24 @@ components:
             error: not provisioned
     ExtensionUnavailable:
       description: |
+        `not provisioned` before a connection mode is chosen, or `extension disabled`
+        when `lcd1602` is off.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    LcdTextUnavailable:
+      description: |
         `not provisioned` before a connection mode is chosen, `extension disabled` when
-        `lcd1602` is off, `lcd not found` when the display does not ACK, or
-        `backlight not found` when a brightness or color write finds no backlight chip.
+        `lcd1602` is off, or `lcd not found` when the display does not ACK.
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Error"
+    BacklightUnavailable:
+      description: |
+        `not provisioned` before a connection mode is chosen, `extension disabled` when
+        `lcd1602` is off, or `backlight not found` when no backlight chip ACKs.
       content:
         application/json:
           schema:

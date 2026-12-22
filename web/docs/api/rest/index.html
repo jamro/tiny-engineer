@@ -1360,7 +1360,7 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, or <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off.</td></tr>
           </tbody>
           </table></div>
           <h3 id="post-extensionslcd1602text"><code class="mono">POST /extensions/lcd1602/text</code></h3>
@@ -1392,7 +1392,7 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">400</code></td><td><code class="mono">invalid text</code>, <code class="mono">invalid align</code>, <code class="mono">invalid line</code>, <code class="mono">send at least one line</code>, or <code class="mono">unknown field …</code>.</td></tr>
-          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, or <code class="mono">lcd not found</code> when the display does not ACK.</td></tr>
           </tbody>
           </table></div>
           <h3 id="delete-extensionslcd1602text"><code class="mono">DELETE /extensions/lcd1602/text</code></h3>
@@ -1410,7 +1410,7 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, or <code class="mono">lcd not found</code> when the display does not ACK.</td></tr>
           </tbody>
           </table></div>
           <h3 id="get-extensionslcd1602brightness"><code class="mono">GET /extensions/lcd1602/brightness</code></h3>
@@ -1428,7 +1428,7 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, or <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off.</td></tr>
           </tbody>
           </table></div>
           <h3 id="post-extensionslcd1602brightness"><code class="mono">POST /extensions/lcd1602/brightness</code></h3>
@@ -1455,7 +1455,7 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">400</code></td><td><code class="mono">invalid brightness</code> or <code class="mono">unknown field …</code></td></tr>
-          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, or <code class="mono">backlight not found</code> when no backlight chip ACKs.</td></tr>
           </tbody>
           </table></div>
           <h3 id="get-extensionslcd1602color"><code class="mono">GET /extensions/lcd1602/color</code></h3>
@@ -1478,7 +1478,7 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">400</code></td><td><code class="mono">rgb not supported</code> when the backlight is not RGB</td></tr>
-          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, or <code class="mono">backlight not found</code> when no backlight chip ACKs.</td></tr>
           </tbody>
           </table></div>
           <h3 id="post-extensionslcd1602color"><code class="mono">POST /extensions/lcd1602/color</code></h3>
@@ -1512,7 +1512,7 @@ curl -X POST http://192.168.4.1/setup/oled</code></pre>
           <thead><tr><th>Status</th><th>When</th></tr></thead>
           <tbody>
           <tr><td><code class="mono">400</code></td><td><code class="mono">invalid r</code>, <code class="mono">invalid g</code>, <code class="mono">invalid b</code>, <code class="mono">unknown field …</code>, or <code class="mono">rgb not supported</code></td></tr>
-          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, <code class="mono">lcd not found</code> when the display does not ACK, or <code class="mono">backlight not found</code> when a brightness or color write finds no backlight chip.</td></tr>
+          <tr><td><code class="mono">503</code></td><td><code class="mono">not provisioned</code> before a connection mode is chosen, <code class="mono">extension disabled</code> when <code class="mono">lcd1602</code> is off, or <code class="mono">backlight not found</code> when no backlight chip ACKs.</td></tr>
           </tbody>
           </table></div>
           <h2 id="connection-and-request-rules">Connection and request rules</h2>
