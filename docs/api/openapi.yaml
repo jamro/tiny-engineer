@@ -56,11 +56,10 @@ paths:
     get:
       tags: [Panel]
       operationId: getIndex
-      summary: HTML endpoint index
+      summary: Web control panel
       description: |
-        Lists routes and supported parameters for `/anim`, `/settings`, `/test/servo`,
-        `/setup/servo`, `/setup/led`, `/setup/audio`, `/setup/oled`, and `/servos/park`.
-        Always public. No hardware side effects. Returns `text/html; charset=utf-8`, gzip-encoded.
+        Control-panel shell. Always public. No hardware side effects.
+        Returns `text/html; charset=utf-8`, gzip-encoded.
         The page is built from [`ui/`](../../ui/) with Vite and embedded in the firmware.
       security: []
       responses:
@@ -123,18 +122,6 @@ paths:
       x-doc: false
       summary: Actions panel shell
       description: HTML shell. The JSON list is `GET /settings/actions`.
-      security: []
-      responses:
-        "200":
-          $ref: "#/components/responses/HtmlPanel"
-        "405":
-          $ref: "#/components/responses/MethodNotAllowed"
-  /api:
-    get:
-      tags: [Panel]
-      operationId: getApiPage
-      x-doc: false
-      summary: API reference panel
       security: []
       responses:
         "200":

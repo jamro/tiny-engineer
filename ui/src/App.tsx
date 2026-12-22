@@ -9,7 +9,6 @@ import { RobotProvider, useRobot } from "./robot";
 import { StatusProvider } from "./status/status";
 import { Actions } from "./views/Actions";
 import { Animations } from "./views/Animations";
-import { ApiReference } from "./views/ApiReference";
 import { Extensions } from "./views/Extensions";
 import { Home } from "./views/Home";
 import { ServoControl } from "./views/ServoControl";
@@ -50,7 +49,6 @@ function Shell() {
         <Route path="/extensions" component={Extensions} />
         <Route path="/actions" component={Actions} />
         <Route path="/config" component={ConfigPage} />
-        <Route path="/api" component={ApiReference} />
         <Route component={Home} />
       </Switch>
       <Footer />

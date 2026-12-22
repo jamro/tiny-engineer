@@ -183,11 +183,10 @@ Setup access point.
 
 ### `GET /`
 
-HTML endpoint index.
+Web control panel.
 
-Lists routes and supported parameters for `/anim`, `/settings`, `/test/servo`,
-`/setup/servo`, `/setup/led`, `/setup/audio`, `/setup/oled`, and `/servos/park`.
-Always public. No hardware side effects. Returns `text/html; charset=utf-8`, gzip-encoded.
+Control-panel shell. Always public. No hardware side effects.
+Returns `text/html; charset=utf-8`, gzip-encoded.
 The page is built from [`ui/`](../../ui/) with Vite and embedded in the firmware.
 
 ```bash

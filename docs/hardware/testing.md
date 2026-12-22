@@ -107,7 +107,7 @@ curl -X POST "http://tiny-engineer.local/test/servo" -H "Content-Type: applicati
 
 | Method | Path | Body |
 | --- | --- | --- |
-| `GET` | `/` | HTML endpoint index |
+| `GET` | `/` | Web control panel |
 | `GET` | `/auth` | Auth status (`ok`, `version`, `required`, `wifi_configured`, `provisioning`) — always public |
 | `GET` | `/health` | Health JSON — full field list in [rest.md](../api/rest.md) |
 | `GET` / `POST` | `/anim` | Current animation / start one (`name`, optional `interrupt`) — full params in [rest.md](../api/rest.md) |

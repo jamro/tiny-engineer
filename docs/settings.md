@@ -46,8 +46,7 @@ Call the getter wherever the value affects behavior (e.g. `settingsVolume()` in 
 
 1. Add the field to `Settings` in [`ui/src/api/types.ts`](../ui/src/api/types.ts).
 2. Add a control to `ConfigForm` in [`ui/src/config/ConfigForm.tsx`](../ui/src/config/ConfigForm.tsx): read it in `draftFrom()` and send it from `save()`. Use `.range-row` + range/number for 0–N scales (see volume). Exception: extension toggles/fields (`push_button` / `push_button_pin`, `mic` / `mic_data_pin` / `mic_ptt_pin`, `lcd1602` / …) live on the Extensions page; event→effect bindings live on the Actions page (`/settings/actions`).
-3. API reference table under POST `/settings` in [`ui/src/views/ApiReference.tsx`](../ui/src/views/ApiReference.tsx): param, type, range.
-4. Home Config card blurb if the setting is user-facing.
+3. Home Config card blurb if the setting is user-facing.
 
 ### 5. Docs (required with the same change)
 
@@ -81,7 +80,7 @@ Flash only when you want to try it on hardware (`pio run -t upload`).
 - **Factory reset:** `factoryResetSettings()` in [`nvs.cpp`](../src/settings/nvs.cpp) clears NVS namespace `te` and writes defaults, which clears every saved WiFi network. Servo min/max (`sranges`), face pose (`face_pose`), RGB LED mapping (`rgb_ord`), and OLED rotation (`oled_rot`) are written back unchanged. Internal pose blob (`spose`) is not rewritten (next boot uses mid). Exposed as `POST /settings/reset`. After reset, power-cycle into setup AP mode to configure WiFi again. Servo ranges, face me, LED mapping, and screen rotation can be retuned in that wizard.
 - **Hostname-style settings:** freeze the boot value separately if live change cannot apply (see `g_bootSettings` and `settingsRebootRequired()`).
 - **UI size:** the panel is embedded gzipped in the firmware; keep controls compact.
-- **Doc drift:** HTML param tables must match `api/rest.md` exactly.
+- **Doc drift:** OpenAPI field descriptions, examples, and ranges must match the firmware handlers.
 
 ## Related
 

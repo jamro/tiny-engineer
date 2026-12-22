@@ -282,10 +282,9 @@ curl http://tiny-engineer.local/health -H &quot;Authorization: Bearer YOUR_TOKEN
   }
 }</code></pre>
           <h3 id="get-"><code class="mono">GET /</code></h3>
-          <p>HTML endpoint index.</p>
-          <p>Lists routes and supported parameters for <code class="mono">/anim</code>, <code class="mono">/settings</code>, <code class="mono">/test/servo</code>,
-          <code class="mono">/setup/servo</code>, <code class="mono">/setup/led</code>, <code class="mono">/setup/audio</code>, <code class="mono">/setup/oled</code>, and <code class="mono">/servos/park</code>.
-          Always public. No hardware side effects. Returns <code class="mono">text/html; charset=utf-8</code>, gzip-encoded.
+          <p>Web control panel.</p>
+          <p>Control-panel shell. Always public. No hardware side effects.
+          Returns <code class="mono">text/html; charset=utf-8</code>, gzip-encoded.
           The page is built from <a href="https://github.com/jamro/tiny-engineer/tree/main/ui/" target="_blank" rel="noopener noreferrer"><code class="mono">ui/</code></a> with Vite and embedded in the firmware.</p>
           <pre class="code-block"><code class="language-bash">curl http://tiny-engineer.local/</code></pre>
           <h3 id="get-anim"><code class="mono">GET /anim</code></h3>
