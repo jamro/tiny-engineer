@@ -343,7 +343,7 @@ export async function runSetup(
   }
 
   if (args.yes && !args.all && args.ides.length === 0) {
-    out.error("setup --yes requires --all or at least one ide id (cursor, claude-code, antigravity, codex)");
+    out.error("setup --yes requires --all or at least one ide id (claude-code, cursor, codex, antigravity)");
     process.exitCode = 1;
     return;
   }
@@ -667,6 +667,7 @@ function codexTrustLines(scope) {
   const lines = [
     "Codex skips new or changed hooks until you review and trust them. Trust follows the hook definition, so review again after setup writes or edits hooks.",
     "In the Codex CLI run /hooks. In the Codex desktop app use Review hooks or Settings → Hooks.",
+    "Codex hooks run in the Codex CLI and in ChatGPT Desktop Work mode. Chat mode does not run hooks.",
   ];
   if (scope === "project") {
     lines.push("Project Codex hooks run only after the project is trusted.");

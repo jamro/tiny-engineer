@@ -16,7 +16,7 @@ npx -y tiny-engineer daemon status
 npx -y tiny-engineer rules list
 ```
 
-Supported IDEs: **Cursor**, **Claude Code**, **Antigravity**, **Codex**.
+Supported IDEs: **Claude Code**, **Cursor**, **Codex**, **Antigravity**.
 
 Cold `npx` can be slow: `setup` writes hook **`timeout` ≥ 30**. Prefer registry `npx -y tiny-engineer` over `npx github:…` (SSH often fails in IDE hooks). Codex setup pins the Node binary that ran setup, because the Codex desktop `PATH` often omits `node`.
 

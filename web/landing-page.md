@@ -15,7 +15,7 @@ Canonical product copy also lives in [`README.md`](../README.md). Prefer README 
 
 ## Audience
 
-Software engineers who already use AI coding agents (Cursor, Claude Code, Antigravity, Codex, Windsurf, or custom scripts). They understand HTTP and CLI; many have never built a servo robot. Speak to that gap without condescension.
+Software engineers who already use AI coding agents (Claude Code, Cursor, Codex, Antigravity, Windsurf, or custom scripts). They understand HTTP and CLI; many have never built a servo robot. Speak to that gap without condescension.
 
 ---
 
@@ -200,7 +200,7 @@ curl -X POST \
   "http://tiny-engineer.local/anim?name=thinking"
 ```
 
-**Supported via CLI (factual, not partnership):** Cursor · Claude Code · Antigravity · Codex  
+**Supported via CLI (factual, not partnership):** Claude Code · Cursor · Codex · Antigravity  
 
 **Escape hatch line:**
 
@@ -394,7 +394,7 @@ Link licenses to [`LICENSE`](https://github.com/jamro/tiny-engineer/blob/main/LI
 **Title:** `Tiny Engineer`  
 **Description (near-final):**
 
-> Tiny Engineer — a desk robot for AI coding agents. Build one from open hardware, flash firmware in the browser, and hook Cursor, Claude Code, or any script that can POST.
+> Tiny Engineer — a desk robot for AI coding agents. Build one from open hardware, flash firmware in the browser, and hook Claude Code, Cursor, Codex, Antigravity, or any script that can POST.
 
 ---
 
@@ -415,7 +415,7 @@ Do **not** claim on `/`:
 **Do** claim (accurate):
 
 - Open source (with dual license scope above)  
-- Works with Cursor, Claude Code, Antigravity, Codex via `npx -y tiny-engineer setup`  
+- Works with Claude Code, Cursor, Codex, Antigravity via `npx -y tiny-engineer setup`  
 - Any agent/script via `POST /anim` / USB serial  
 - Browser web flash for stock firmware (Chromium + HTTPS; detail on `/build/flash/`)  
 - 5 V / ≥2 A power requirement  

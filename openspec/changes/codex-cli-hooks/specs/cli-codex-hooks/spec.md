@@ -138,15 +138,15 @@ Doctor MUST report whether the project `.codex/hooks.json` contains a Tiny Engin
 - **THEN** the Codex user-hooks line names `$CODEX_HOME/hooks.json`
 
 ### Requirement: Setup tells the user to trust Codex hooks
-After writing Codex hooks, setup MUST tell the user that Codex skips untrusted hooks until they are reviewed, and MUST name `/hooks` in the Codex CLI and Settings → Hooks in the Codex desktop app. For a project install, setup MUST also say that project hooks run only after the project is trusted.
+After writing Codex hooks, setup MUST tell the user that Codex skips untrusted hooks until they are reviewed and trusted, and MUST name `/hooks` in the Codex CLI and Settings → Hooks in the Codex desktop app. Setup MUST also say that Codex hooks run in the Codex CLI and in ChatGPT Desktop Work mode, and that Chat mode does not run hooks. For a project install, setup MUST also say that project hooks run only after the project is trusted.
 
 #### Scenario: Project setup prints the trust reminder
 - **WHEN** project Codex setup writes hooks
-- **THEN** the output tells the user to review hooks with `/hooks` or Settings → Hooks, and that project hooks need a trusted project
+- **THEN** the output tells the user to review and trust hooks with `/hooks` or Settings → Hooks, that project hooks need a trusted project, and that Chat mode does not run hooks
 
 #### Scenario: Global setup prints the hook trust reminder
 - **WHEN** `setup codex --global` writes user hooks
-- **THEN** the output tells the user to review hooks with `/hooks` or Settings → Hooks
+- **THEN** the output tells the user to review and trust hooks with `/hooks` or Settings → Hooks, and that Chat mode does not run hooks
 
 ### Requirement: Interactive Codex setup requires an understanding confirm
 Interactive Codex setup MUST print the review rules under an `IMPORTANT` header before writing hooks and MUST ask the user to confirm they understand. The confirm default MUST be no. A no answer MUST print the `IMPORTANT` block again and ask again. Setup MUST NOT write Codex hooks until the user confirms. `setup --yes` MUST print the rules and MUST NOT prompt.
@@ -175,7 +175,7 @@ CLI help, generated CLI docs, README, the integration guide, and public site pag
 
 #### Scenario: FAQ points Codex users at setup
 - **WHEN** a user reads the site FAQ answer about OpenAI Codex
-- **THEN** the answer tells them to run `tiny-engineer setup` and does not instruct a homemade notify script
+- **THEN** the answer tells them to run `tiny-engineer setup`, mark the hooks trusted, and use Work mode rather than Chat mode, and does not instruct a homemade notify script
 
 #### Scenario: Site IDE lists include Codex
 - **WHEN** a user reads the home page, setup guide, or API docs intro that lists setup-supported IDEs

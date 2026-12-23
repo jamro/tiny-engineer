@@ -30,6 +30,9 @@ test("help lists Codex and the Codex user hooks path", () => {
   assert.match(setupHelp(), /codex/);
   assert.match(setupHelp(), /\$CODEX_HOME\/hooks\.json or ~\/\.codex\/hooks\.json/);
   assert.match(setupHelp(), /\/hooks/);
+  assert.match(setupHelp(), /trust them/);
+  assert.match(setupHelp(), /Work mode/);
+  assert.match(setupHelp(), /Chat mode does not run hooks/);
   assert.match(setupHelp(), /confirm you understand/);
   assert.match(setupHelp(), /IMPORTANT/);
   assert.match(uninstallHelp(), /codex/);

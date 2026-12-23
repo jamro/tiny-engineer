@@ -7,7 +7,7 @@ This is a desk robot: firmware on an ESP32-C3, 3D-printed mechanics, and HTTP cl
 ## Ways to help
 
 - Firmware (`src/`, `include/`, `lib/`, `data/`)
-- Integrations: Cursor hooks, Antigravity CLI, Claude Code hooks, Codex hooks, or any REST client ([docs/integration.md](docs/integration.md))
+- Integrations: Claude Code hooks, Cursor hooks, Codex hooks, Antigravity CLI, or any REST client ([docs/integration.md](docs/integration.md))
 - Docs, wiring, BOM corrections
 - CAD / printables (`3d_models/`)
 - Optional mods (`mods/`)
@@ -103,7 +103,7 @@ Format: `type(scope): summary`
 
 Scopes: `firmware`, `http`, `settings`, `anim`, `servos`, `wifi`, `integrations`, `cad`, `mods`, `pcb`, `docs`, `scripts`, `ci`, `web`, `cli`.
 
-`integrations` is anything under `packages/` (Cursor, Antigravity, Claude Code, Codex, later agent CLIs), `skills/`, or `.claude-plugin/`. Do not add a new scope per package.
+`integrations` is anything under `packages/` (Claude Code, Cursor, Codex, Antigravity, later agent CLIs), `skills/`, or `.claude-plugin/`. Do not add a new scope per package.
 
 `mods` is anything under `mods/`. Name the mod in the summary. Do not add a new scope per mod.
 

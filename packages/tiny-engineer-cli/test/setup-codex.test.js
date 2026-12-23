@@ -166,6 +166,8 @@ test("runSetup Codex prints the trust reminder", async () => {
     assert.match(projectText, /Settings → Hooks/);
     assert.match(projectText, /project is trusted/);
     assert.match(projectText, /review again after setup/);
+    assert.match(projectText, /Work mode/);
+    assert.match(projectText, /Chat mode does not run hooks/);
 
     infos.length = 0;
     await runSetup(out, ["codex", "--yes", "--global", "--dry-run", "--url", "http://robot.test"], {
@@ -175,6 +177,7 @@ test("runSetup Codex prints the trust reminder", async () => {
     const dryText = infos.join("\n");
     assert.match(dryText, /\/hooks/);
     assert.match(dryText, /Settings → Hooks/);
+    assert.match(dryText, /Work mode/);
     assert.doesNotMatch(dryText, /project is trusted/);
 
     infos.length = 0;
@@ -186,6 +189,7 @@ test("runSetup Codex prints the trust reminder", async () => {
     assert.match(globalText, /\/hooks/);
     assert.match(globalText, /Settings → Hooks/);
     assert.match(globalText, /untrusted project/);
+    assert.match(globalText, /Chat mode does not run hooks/);
     assert.doesNotMatch(globalText, /project is trusted/);
   } finally {
     if (prevCfg === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
@@ -239,6 +243,8 @@ test("interactive Codex setup asks the user to confirm they understand hook revi
     assert.match(text, /IMPORTANT/);
     assert.match(text, /\/hooks/);
     assert.match(text, /project is trusted/);
+    assert.match(text, /Work mode/);
+    assert.match(text, /Chat mode does not run hooks/);
     assert.equal(existsSync(join(dir, ".codex", "hooks.json")), true);
   } finally {
     if (prev === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;

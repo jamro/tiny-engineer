@@ -84,7 +84,7 @@ Tests pass `home` and can set `CODEX_HOME` in the process env for that case.
 
 ### 6. Trust reminder after Codex setup, including dry-run
 
-After a successful Codex install, and in the dry-run plan, print that Codex skips new or changed hooks until review, name `/hooks` and Review hooks or Settings → Hooks, say a later hook change needs another review, and for project scope also say the project must be trusted. User scope says the hooks still need review in an untrusted project. Interactive setup prints the same rules under an `IMPORTANT` header before writing and asks the user to confirm they understand, default no. A no answer reprints the block and asks again. `--yes` prints the rules and does not prompt. Other IDEs stay unchanged.
+After a successful Codex install, and in the dry-run plan, print that Codex skips new or changed hooks until review and trust, name `/hooks` and Review hooks or Settings → Hooks, say a later hook change needs another review, and for project scope also say the project must be trusted. User scope says the hooks still need review in an untrusted project. Also say Codex hooks run in the Codex CLI and in ChatGPT Desktop Work mode, and that Chat mode does not run hooks. Interactive setup prints the same rules under an `IMPORTANT` header before writing and asks the user to confirm they understand, default no. A no answer reprints the block and asks again. `--yes` prints the rules and does not prompt. Other IDEs stay unchanged.
 
 ### 7. Repo dogfood uses the git root
 

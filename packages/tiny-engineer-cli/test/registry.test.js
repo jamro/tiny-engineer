@@ -2,12 +2,12 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { all, get, list } from "../src/integrations/registry.js";
 
-test("list includes cursor, claude-code, antigravity, codex", () => {
-  assert.deepEqual(list(), ["cursor", "claude-code", "antigravity", "codex"]);
+test("list includes claude-code, cursor, codex, antigravity", () => {
+  assert.deepEqual(list(), ["claude-code", "cursor", "codex", "antigravity"]);
 });
 
 test("get returns each registered integration", () => {
-  for (const id of ["cursor", "claude-code", "antigravity", "codex"]) {
+  for (const id of ["claude-code", "cursor", "codex", "antigravity"]) {
     const integration = get(id);
     assert.ok(integration, id);
     assert.equal(integration.id, id);
@@ -30,6 +30,6 @@ test("all returns registered integrations", () => {
   assert.equal(integrations.length, 4);
   assert.deepEqual(
     integrations.map((i) => i.id),
-    ["cursor", "claude-code", "antigravity", "codex"],
+    ["claude-code", "cursor", "codex", "antigravity"],
   );
 });

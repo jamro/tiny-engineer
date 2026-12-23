@@ -7,10 +7,10 @@ export function setupHelp() {
 Merge Tiny Engineer hook commands into the current project (project-local).
 Interactive setup asks which IDE, then hook scope (global or project, default global).
 --yes skips that question. --global skips it and writes user hooks:
-Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+Claude Code ~/.claude/settings.json, Cursor ~/.cursor/hooks.json,
 Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json
 (antigravity and --all: not supported).
-Codex skips new or changed hooks until you review them with /hooks in the CLI, or Review hooks / Settings → Hooks in the desktop app. Project hooks also need a trusted project. Interactive setup prints these rules under an IMPORTANT header and asks you to confirm you understand. A no answer shows the block again. --yes prints the rules and does not prompt.
+Codex skips new or changed hooks until you review and trust them with /hooks in the CLI, or Review hooks / Settings → Hooks in the desktop app. Project hooks also need a trusted project. Codex hooks run in the Codex CLI and in ChatGPT Desktop Work mode. Chat mode does not run hooks. Interactive setup prints these rules under an IMPORTANT header and asks you to confirm you understand. A no answer shows the block again. --yes prints the rules and does not prompt.
 Connection prefs (transport, URL, port, token, optional LCD AI budget) go to user config (global).
 LCD AI budget (TINY_ENGINEER_AI_USAGE_LCD) is offered only for Cursor and Claude Code.
 Antigravity and Codex skip the question and ignore --ai-usage-lcd / --no-ai-usage-lcd.
@@ -19,9 +19,9 @@ already signed in on this machine. Claude Code needs /login (a subscription logi
 not an API key). Both need the lcd1602 extension and the lcd_cabinet mod.
 
 Options:
-  --all                   Install all integrations (cursor, claude-code, antigravity, codex)
+  --all                   Install all integrations (claude-code, cursor, codex, antigravity)
   --yes, -y               Non-interactive (requires --all or ide args); keeps existing user config on conflict
-  --global                Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+  --global                Claude Code ~/.claude/settings.json, Cursor ~/.cursor/hooks.json,
                           Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json.
                           Antigravity and --all are not supported
   --dry-run               Print plan without writing files

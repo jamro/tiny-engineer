@@ -5,8 +5,8 @@ export function uninstallHelp() {
   return `Usage: tiny-engineer uninstall [ide...] [options]
 
 Remove Tiny Engineer hook entries from the current project.
---global removes Cursor entries from ~/.cursor/hooks.json, Claude Code
-entries from ~/.claude/settings.json, and Codex entries from
+--global removes Claude Code entries from ~/.claude/settings.json, Cursor
+entries from ~/.cursor/hooks.json, and Codex entries from
 $CODEX_HOME/hooks.json or ~/.codex/hooks.json (antigravity and --all: not supported).
 Only commands matching Tiny Engineer markers are removed; other hooks stay.
 Config files are never deleted. Connection prefs (user config / .env) are not touched.
@@ -14,7 +14,7 @@ Config files are never deleted. Connection prefs (user config / .env) are not to
 Options:
   --all              Target all integrations
   --yes, -y          Non-interactive (requires --all or ide args)
-  --global           Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+  --global           Claude Code ~/.claude/settings.json, Cursor ~/.cursor/hooks.json,
                      Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json.
                      Antigravity and --all are not supported
   --dry-run          Print plan without writing files

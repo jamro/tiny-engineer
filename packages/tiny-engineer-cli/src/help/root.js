@@ -7,15 +7,15 @@ import { DEFAULT_URL } from "../config/env.js";
  * without installing serialport.
  * @param {string} [integrations] comma-separated ids (CLI passes registry.list())
  */
-export function rootHelp(integrations = "cursor, claude-code, antigravity, codex") {
+export function rootHelp(integrations = "claude-code, cursor, codex, antigravity") {
   return `Usage: tiny-engineer <command> [options]
 
 Unified CLI for the Tiny Engineer desk robot.
 
 Commands:
   setup [ide...]          Project hooks + user config (URL/transport/token).
-                          --global writes Cursor hooks to ~/.cursor/hooks.json,
-                          Claude Code hooks to ~/.claude/settings.json, and
+                          --global writes Claude Code hooks to ~/.claude/settings.json,
+                          Cursor hooks to ~/.cursor/hooks.json, and
                           Codex hooks to $CODEX_HOME/hooks.json or ~/.codex/hooks.json
   uninstall [ide...]      Remove Tiny Engineer hook entries (keeps other hooks).
                           --global removes those user-hook entries

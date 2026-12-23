@@ -21,6 +21,7 @@
 - [x] 3.2 Run `npm ci --prefix scripts/docs` if needed, then `node scripts/docs/render-api.js`. Verify `node scripts/docs/render-api.js --check` passes and generated `docs/api/cli.md` plus `web/docs/api/cli/index.html` list Codex.
 - [x] 3.3 Update README, `docs/integration.md`, `docs/hooks.md` `--global` note, `CONTRIBUTING.md`, `AGENTS.md`, `CLAUDE.md`, and `.cursor/rules/conventional-commits.mdc` so CLI-supported lists include Codex. Leave Cursor-only hook-body text, LCD copy, and plugin docs unchanged. Verify those files name Codex on the setup-supported lists.
 - [x] 3.4 Update `web/index.html`, `web/landing-page.md`, `web/STYLE.md`, `web/build/setup/index.html`, `web/docs/api/index.html`, and `web/docs/faq/index.html` (JSON-LD and visible copy). FAQ Codex answer must tell users to run `tiny-engineer setup`. Windsurf stays POST-only. Verify the listed pages include Codex on setup-supported lists and the FAQ no longer describes a homemade notify script.
+- [x] 3.5 Document that Codex hooks must be trusted and run in Codex CLI and ChatGPT Desktop Work mode, not Chat mode. Update `docs/integration.md`, `docs/getting-started.md`, setup help, the setup trust reminder, the FAQ Codex answer, and the public setup page. Verify those texts name Work mode, Chat mode, and trusted hooks.
 
 ## 4. Integration check
 

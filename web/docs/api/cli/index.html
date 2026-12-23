@@ -153,8 +153,8 @@ Unified CLI for the Tiny Engineer desk robot.
 
 Commands:
   setup [ide...]          Project hooks + user config (URL/transport/token).
-                          --global writes Cursor hooks to ~/.cursor/hooks.json,
-                          Claude Code hooks to ~/.claude/settings.json, and
+                          --global writes Claude Code hooks to ~/.claude/settings.json,
+                          Cursor hooks to ~/.cursor/hooks.json, and
                           Codex hooks to $CODEX_HOME/hooks.json or ~/.codex/hooks.json
   uninstall [ide...]      Remove Tiny Engineer hook entries (keeps other hooks).
                           --global removes those user-hook entries
@@ -222,7 +222,7 @@ Output:
   anim / play             Friendly one-line success; exit 1 on errors.
 
 Integrations (hook &lt;ide&gt;):
-  cursor, claude-code, antigravity, codex
+  claude-code, cursor, codex, antigravity
 
 Examples:
   tiny-engineer setup cursor --yes
@@ -246,9 +246,9 @@ Examples:
           <div class="table-scroll"><table class="data-table">
           <thead><tr><th>Flag</th><th>Description</th></tr></thead>
           <tbody>
-          <tr><td><code class="mono">--all</code></td><td>Install all integrations (cursor, claude-code, antigravity, codex)</td></tr>
+          <tr><td><code class="mono">--all</code></td><td>Install all integrations (claude-code, cursor, codex, antigravity)</td></tr>
           <tr><td><code class="mono">--yes, -y</code></td><td>Non-interactive (requires --all or ide args); keeps existing user config on conflict</td></tr>
-          <tr><td><code class="mono">--global</code></td><td>Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json, Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json. Antigravity and --all are not supported</td></tr>
+          <tr><td><code class="mono">--global</code></td><td>Claude Code ~/.claude/settings.json, Cursor ~/.cursor/hooks.json, Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json. Antigravity and --all are not supported</td></tr>
           <tr><td><code class="mono">--dry-run</code></td><td>Print plan without writing files</td></tr>
           <tr><td><code class="mono">--transport &lt;http|serial&gt;</code></td><td>Host transport for user config (default: http)</td></tr>
           <tr><td><code class="mono">--url &lt;base&gt;</code></td><td>Robot URL when transport is http (user config)</td></tr>
@@ -267,10 +267,10 @@ Examples:
 Merge Tiny Engineer hook commands into the current project (project-local).
 Interactive setup asks which IDE, then hook scope (global or project, default global).
 --yes skips that question. --global skips it and writes user hooks:
-Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+Claude Code ~/.claude/settings.json, Cursor ~/.cursor/hooks.json,
 Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json
 (antigravity and --all: not supported).
-Codex skips new or changed hooks until you review them with /hooks in the CLI, or Review hooks / Settings → Hooks in the desktop app. Project hooks also need a trusted project. Interactive setup prints these rules under an IMPORTANT header and asks you to confirm you understand. A no answer shows the block again. --yes prints the rules and does not prompt.
+Codex skips new or changed hooks until you review and trust them with /hooks in the CLI, or Review hooks / Settings → Hooks in the desktop app. Project hooks also need a trusted project. Codex hooks run in the Codex CLI and in ChatGPT Desktop Work mode. Chat mode does not run hooks. Interactive setup prints these rules under an IMPORTANT header and asks you to confirm you understand. A no answer shows the block again. --yes prints the rules and does not prompt.
 Connection prefs (transport, URL, port, token, optional LCD AI budget) go to user config (global).
 LCD AI budget (TINY_ENGINEER_AI_USAGE_LCD) is offered only for Cursor and Claude Code.
 Antigravity and Codex skip the question and ignore --ai-usage-lcd / --no-ai-usage-lcd.
@@ -279,9 +279,9 @@ already signed in on this machine. Claude Code needs /login (a subscription logi
 not an API key). Both need the lcd1602 extension and the lcd_cabinet mod.
 
 Options:
-  --all                   Install all integrations (cursor, claude-code, antigravity, codex)
+  --all                   Install all integrations (claude-code, cursor, codex, antigravity)
   --yes, -y               Non-interactive (requires --all or ide args); keeps existing user config on conflict
-  --global                Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+  --global                Claude Code ~/.claude/settings.json, Cursor ~/.cursor/hooks.json,
                           Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json.
                           Antigravity and --all are not supported
   --dry-run               Print plan without writing files
@@ -313,7 +313,7 @@ Examples:
           <tbody>
           <tr><td><code class="mono">--all</code></td><td>Target all integrations</td></tr>
           <tr><td><code class="mono">--yes, -y</code></td><td>Non-interactive (requires --all or ide args)</td></tr>
-          <tr><td><code class="mono">--global</code></td><td>Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json, Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json. Antigravity and --all are not supported</td></tr>
+          <tr><td><code class="mono">--global</code></td><td>Claude Code ~/.claude/settings.json, Cursor ~/.cursor/hooks.json, Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json. Antigravity and --all are not supported</td></tr>
           <tr><td><code class="mono">--dry-run</code></td><td>Print plan without writing files</td></tr>
           <tr><td><code class="mono">-h, --help</code></td><td>Show this help</td></tr>
           </tbody>
@@ -323,8 +323,8 @@ Examples:
           <pre class="code-block"><code class="language-text">Usage: tiny-engineer uninstall [ide...] [options]
 
 Remove Tiny Engineer hook entries from the current project.
---global removes Cursor entries from ~/.cursor/hooks.json, Claude Code
-entries from ~/.claude/settings.json, and Codex entries from
+--global removes Claude Code entries from ~/.claude/settings.json, Cursor
+entries from ~/.cursor/hooks.json, and Codex entries from
 $CODEX_HOME/hooks.json or ~/.codex/hooks.json (antigravity and --all: not supported).
 Only commands matching Tiny Engineer markers are removed; other hooks stay.
 Config files are never deleted. Connection prefs (user config / .env) are not touched.
@@ -332,7 +332,7 @@ Config files are never deleted. Connection prefs (user config / .env) are not to
 Options:
   --all              Target all integrations
   --yes, -y          Non-interactive (requires --all or ide args)
-  --global           Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+  --global           Claude Code ~/.claude/settings.json, Cursor ~/.cursor/hooks.json,
                      Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json.
                      Antigravity and --all are not supported
   --dry-run          Print plan without writing files
@@ -351,7 +351,7 @@ Examples:
           <summary>Show full doctor help</summary>
           <pre class="code-block"><code class="language-text">Usage: tiny-engineer doctor [--transport http|serial] [--url] [--port]
 
-Report robot transport/URL/token, user config path, project overrides, IDE hooks, Cursor, Claude Code, and Codex user hooks, and health.</code></pre>
+Report robot transport/URL/token, user config path, project overrides, IDE hooks, Claude Code, Cursor, and Codex user hooks, and health.</code></pre>
           </details>
           <h2 id="daemon">Daemon</h2>
           <details class="api-cli-help">

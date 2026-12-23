@@ -4,6 +4,6 @@
 export function doctorHelp() {
   return `Usage: tiny-engineer doctor [--transport http|serial] [--url] [--port]
 
-Report robot transport/URL/token, user config path, project overrides, IDE hooks, Cursor, Claude Code, and Codex user hooks, and health.
+Report robot transport/URL/token, user config path, project overrides, IDE hooks, Claude Code, Cursor, and Codex user hooks, and health.
 `;
 }

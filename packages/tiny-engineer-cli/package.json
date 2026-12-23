@@ -23,10 +23,10 @@
     "robot",
     "hooks",
     "cli",
-    "cursor",
     "claude-code",
-    "antigravity",
-    "codex"
+    "cursor",
+    "codex",
+    "antigravity"
   ],
   "repository": {
     "type": "git",
