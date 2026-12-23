@@ -27,3 +27,23 @@ export function hookCommandFor(ideId, binPath) {
   }
   return `${NPX_CLI} hook ${ideId}`;
 }
+
+/**
+ * Codex desktop often starts hooks without nvm/Homebrew on PATH.
+ * Pin the Node binary that ran setup, and the local CLI file when present.
+ * @param {string} command
+ * @param {{ execPath?: string, binPath?: string }} [opts]
+ * @returns {string}
+ */
+export function pathSafeCodexCommand(command, opts = {}) {
+  const execPath = opts.execPath ?? process.execPath;
+  const binPath = opts.binPath ?? resolveCliBinPath();
+  const trimmed = String(command ?? "").trim();
+  if (trimmed === `${NPX_CLI} hook codex` || trimmed.startsWith("npx ")) {
+    return `${JSON.stringify(execPath)} ${JSON.stringify(binPath)} hook codex`;
+  }
+  if (trimmed === "node" || trimmed.startsWith("node ")) {
+    return `${JSON.stringify(execPath)}${trimmed.slice("node".length)}`;
+  }
+  return trimmed;
+}

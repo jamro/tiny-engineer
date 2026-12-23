@@ -9,7 +9,7 @@ import { delay } from "../src/daemon/proc.js";
 import { serveDaemon } from "../src/daemon/server.js";
 import { createOutput } from "../src/util/output.js";
 import { createStyle } from "../src/util/style.js";
-import { checkHealth, configHasHook, runDoctor } from "../src/wizard/doctor.js";
+import { checkHealth, configHasHook, configHasHookAt, runDoctor } from "../src/wizard/doctor.js";
 
 test("configHasHook finds hook cursor command", () => {
   const dir = mkdtempSync(join(tmpdir(), "te-doc-"));
@@ -26,6 +26,124 @@ test("configHasHook finds hook cursor command", () => {
     assert.equal(configHasHook(dir, "cursor", ".cursor/hooks.json"), true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("configHasHook finds hook codex and does not treat Codex as Antigravity", () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-doc-"));
+  try {
+    mkdirSync(join(dir, ".codex"), { recursive: true });
+    writeFileSync(
+      join(dir, ".codex", "hooks.json"),
+      JSON.stringify({
+        hooks: {
+          Stop: [{ hooks: [{ type: "command", command: 'node "/x" hook codex', async: true }] }],
+        },
+      }),
+      "utf8",
+    );
+    assert.equal(configHasHook(dir, "codex", ".codex/hooks.json"), true);
+    assert.equal(configHasHook(dir, "antigravity", ".codex/hooks.json"), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("runDoctor reports Codex project and default user hooks", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-doc-"));
+  const home = mkdtempSync(join(tmpdir(), "te-home-"));
+  const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
+  const prevCfg = process.env.TINY_ENGINEER_CONFIG_DIR;
+  const prevCodex = process.env.CODEX_HOME;
+  process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
+  delete process.env.CODEX_HOME;
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new Error("offline");
+  };
+  mkdirSync(join(dir, ".codex"), { recursive: true });
+  mkdirSync(join(home, ".codex"), { recursive: true });
+  const body = JSON.stringify({
+    hooks: {
+      Stop: [{ hooks: [{ type: "command", command: "npx -y tiny-engineer hook codex", async: true }] }],
+    },
+  });
+  writeFileSync(join(dir, ".codex", "hooks.json"), body, "utf8");
+  writeFileSync(join(home, ".codex", "hooks.json"), body, "utf8");
+  /** @type {string[]} */
+  const lines = [];
+  const out = createOutput({
+    quiet: false,
+    style: createStyle({ color: false }),
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  try {
+    await runDoctor(out, [], { projectRoot: dir, home });
+    assert.ok(lines.some((l) => l.includes("codex:") && l.includes("hooks ok")));
+    const userLine = lines.find((l) => l.includes("codex user:"));
+    assert.ok(userLine?.includes("hooks ok"));
+    assert.ok(userLine?.includes(join(home, ".codex", "hooks.json")));
+  } finally {
+    globalThis.fetch = original;
+    if (prevCfg === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
+    else process.env.TINY_ENGINEER_CONFIG_DIR = prevCfg;
+    if (prevCodex === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = prevCodex;
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+    rmSync(cfg, { recursive: true, force: true });
+    process.exitCode = 0;
+  }
+});
+
+test("runDoctor follows CODEX_HOME for user hooks", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-doc-"));
+  const home = mkdtempSync(join(tmpdir(), "te-home-"));
+  const codexHome = mkdtempSync(join(tmpdir(), "te-codex-home-"));
+  const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
+  const prevCfg = process.env.TINY_ENGINEER_CONFIG_DIR;
+  const prevCodex = process.env.CODEX_HOME;
+  process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
+  process.env.CODEX_HOME = codexHome;
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new Error("offline");
+  };
+  writeFileSync(
+    join(codexHome, "hooks.json"),
+    JSON.stringify({
+      hooks: {
+        Stop: [{ hooks: [{ type: "command", command: "npx -y tiny-engineer hook codex", async: true }] }],
+      },
+    }),
+    "utf8",
+  );
+  /** @type {string[]} */
+  const lines = [];
+  const out = createOutput({
+    quiet: false,
+    style: createStyle({ color: false }),
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  try {
+    await runDoctor(out, [], { projectRoot: dir, home });
+    const userLine = lines.find((l) => l.includes("codex user:"));
+    assert.ok(userLine?.includes("hooks ok"));
+    assert.ok(userLine?.includes(join(codexHome, "hooks.json")));
+    assert.equal(configHasHookAt(join(codexHome, "hooks.json"), "codex"), true);
+  } finally {
+    globalThis.fetch = original;
+    if (prevCfg === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
+    else process.env.TINY_ENGINEER_CONFIG_DIR = prevCfg;
+    if (prevCodex === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = prevCodex;
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+    rmSync(codexHome, { recursive: true, force: true });
+    rmSync(cfg, { recursive: true, force: true });
+    process.exitCode = 0;
   }
 });
 

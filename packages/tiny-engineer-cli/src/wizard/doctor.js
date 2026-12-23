@@ -12,6 +12,7 @@ import {
 } from "../config/env.js";
 import { userEnvPath } from "../config/paths.js";
 import { doctorHelp } from "../help/doctor.js";
+import { userCodexHooksPath } from "../integrations/codex/install.js";
 import { all as allIntegrations } from "../integrations/registry.js";
 import { robotHealth } from "../robot/transport.js";
 import { parseCommonArgs } from "../util/args.js";
@@ -37,10 +38,19 @@ function collectCommands(value) {
  * @returns {boolean}
  */
 export function configHasHook(projectRoot, ideId, relativePath) {
-  const data = readJsonFile(join(projectRoot, relativePath));
+  return configHasHookAt(join(projectRoot, relativePath), ideId);
+}
+
+/**
+ * @param {string} absPath
+ * @param {string} ideId
+ * @returns {boolean}
+ */
+export function configHasHookAt(absPath, ideId) {
+  const data = readJsonFile(absPath);
   if (!data) return false;
   const blob = collectCommands(data);
-  return blob.includes(`hook ${ideId}`) || blob.includes(`tiny-engineer-${ideId === "claude-code" ? "claude-code" : ideId === "cursor" ? "cursor" : "antigravity"}`);
+  return blob.includes(`hook ${ideId}`) || blob.includes(`tiny-engineer-${ideId}`);
 }
 
 /**
@@ -125,6 +135,12 @@ export async function runDoctor(out, argv, { projectRoot = process.cwd(), home =
   const claudeUserWired = configHasHook(home, "claude-code", ".claude/settings.json");
   out.info(
     `claude-code user: ${claudeUserWired ? "hooks ok" : "hooks absent"} (${claudeUserHooksPath})`,
+  );
+
+  const codexUserHooksPath = userCodexHooksPath({ home });
+  const codexUserWired = configHasHookAt(codexUserHooksPath, "codex");
+  out.info(
+    `codex user: ${codexUserWired ? "hooks ok" : "hooks absent"} (${codexUserHooksPath})`,
   );
 
   try {

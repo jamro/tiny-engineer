@@ -29,7 +29,7 @@ Connection prefs live in the user config env (`~/.config/tiny-engineer/env` on m
 
 When `TINY_ENGINEER_TOKEN` is set, HTTP sends `Authorization: Bearer <token>`. Bearer is skipped when the URL came only from project `.env` and the token from user/process (request continues without Bearer; stderr warns). Serial transport never sends Bearer.
 
-`setup` / `uninstall --global` write Cursor (`~/.cursor/hooks.json`) and Claude Code (`~/.claude/settings.json`) user hooks. Antigravity and `--all` are not supported for `--global`. Interactive `setup` asks for hook scope and defaults to global; answer `project` to keep hooks in the project. `setup --yes` without `--global` writes project hooks. `uninstall` without `--global` removes only project hooks.
+`setup` / `uninstall --global` write Cursor (`~/.cursor/hooks.json`), Claude Code (`~/.claude/settings.json`), and Codex (`$CODEX_HOME/hooks.json`, or `~/.codex/hooks.json` when `CODEX_HOME` is unset) user hooks. Antigravity and `--all` are not supported for `--global`. Interactive `setup` asks for hook scope and defaults to global; answer `project` to keep hooks in the project. `setup --yes` without `--global` writes project hooks. `uninstall` without `--global` removes only project hooks.
 
 `rules add <type> -- <program> [args...]` stores an absolute program path. A relative program path is resolved from the current directory. The daemon does not search `PATH`. `sh -c` scripts see the login agent's PATH (`/usr/bin:/bin` on macOS and Linux), so call programs by absolute path there too. HTTP `anim` and hooks do not go through the daemon.
 
@@ -42,8 +42,9 @@ Unified CLI for the Tiny Engineer desk robot.
 
 Commands:
   setup [ide...]          Project hooks + user config (URL/transport/token).
-                          --global writes Cursor hooks to ~/.cursor/hooks.json
-                          and Claude Code hooks to ~/.claude/settings.json
+                          --global writes Cursor hooks to ~/.cursor/hooks.json,
+                          Claude Code hooks to ~/.claude/settings.json, and
+                          Codex hooks to $CODEX_HOME/hooks.json or ~/.codex/hooks.json
   uninstall [ide...]      Remove Tiny Engineer hook entries (keeps other hooks).
                           --global removes those user-hook entries
   doctor                  Check transport, URL/token, user config, hooks, health
@@ -87,8 +88,9 @@ Config / auth:
   TINY_ENGINEER_AI_USAGE_LCD=1 shows remaining Cursor or Claude Code plan budget
   on LCD1602 after a completed turn. setup asks only for those IDEs and prints
   their sign-in steps. Antigravity has no budget monitor. Needs lcd1602 and lcd_cabinet.
-  setup/uninstall --global writes Cursor (~/.cursor/hooks.json) and Claude Code
-  (~/.claude/settings.json) user hooks. Antigravity and --all error (not supported).
+  setup/uninstall --global writes Cursor (~/.cursor/hooks.json), Claude Code
+  (~/.claude/settings.json), and Codex ($CODEX_HOME/hooks.json or ~/.codex/hooks.json)
+  user hooks. Antigravity and --all error (not supported).
   Interactive setup asks hook scope (default global). setup --yes without --global
   writes project hooks. uninstall without --global removes project hooks.
   Load: flag > process env > project .env > user env > defaults.
@@ -109,16 +111,18 @@ Output:
   anim / play             Friendly one-line success; exit 1 on errors.
 
 Integrations (hook <ide>):
-  cursor, claude-code, antigravity
+  cursor, claude-code, antigravity, codex
 
 Examples:
   tiny-engineer setup cursor --yes
   tiny-engineer setup cursor --yes --global
   tiny-engineer setup claude-code --yes --global
+  tiny-engineer setup codex --yes --global
   tiny-engineer setup cursor --yes --transport serial
   tiny-engineer uninstall cursor --yes
   tiny-engineer uninstall cursor --yes --global
   tiny-engineer uninstall claude-code --yes --global
+  tiny-engineer uninstall codex --yes --global
   tiny-engineer doctor
   tiny-engineer anim ring
   tiny-engineer settings get --transport serial
@@ -148,19 +152,22 @@ Usage: tiny-engineer setup [ide...] [options]
 Merge Tiny Engineer hook commands into the current project (project-local).
 Interactive setup asks which IDE, then hook scope (global or project, default global).
 --yes skips that question. --global skips it and writes user hooks:
-Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json
+Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json
 (antigravity and --all: not supported).
+Codex skips new or changed hooks until you review them with /hooks in the CLI, or Review hooks / Settings → Hooks in the desktop app. Project hooks also need a trusted project. Interactive setup prints these rules under an IMPORTANT header and asks you to confirm you understand. A no answer shows the block again. --yes prints the rules and does not prompt.
 Connection prefs (transport, URL, port, token, optional LCD AI budget) go to user config (global).
 LCD AI budget (TINY_ENGINEER_AI_USAGE_LCD) is offered only for Cursor and Claude Code.
-Antigravity skips the question and ignores --ai-usage-lcd / --no-ai-usage-lcd.
+Antigravity and Codex skip the question and ignore --ai-usage-lcd / --no-ai-usage-lcd.
 Enabling prints the sign-in steps for the IDE you picked. Cursor uses the account
 already signed in on this machine. Claude Code needs /login (a subscription login,
 not an API key). Both need the lcd1602 extension and the lcd_cabinet mod.
 
 Options:
-  --all                   Install all integrations (cursor, claude-code, antigravity)
+  --all                   Install all integrations (cursor, claude-code, antigravity, codex)
   --yes, -y               Non-interactive (requires --all or ide args); keeps existing user config on conflict
-  --global                Cursor ~/.cursor/hooks.json and Claude Code ~/.claude/settings.json.
+  --global                Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+                          Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json.
                           Antigravity and --all are not supported
   --dry-run               Print plan without writing files
   --transport <http|serial>
@@ -178,6 +185,7 @@ Examples:
   npx -y tiny-engineer setup cursor --yes
   npx -y tiny-engineer setup cursor --yes --global
   npx -y tiny-engineer setup claude-code --yes --global
+  npx -y tiny-engineer setup codex --yes --global
   npx -y tiny-engineer setup --all --yes --url http://192.168.1.10
   npx -y tiny-engineer setup cursor --yes --transport serial
   npx -y tiny-engineer setup cursor --yes --ai-usage-lcd
@@ -187,9 +195,9 @@ Examples:
 
 | Flag | Description |
 | --- | --- |
-| `--all` | Install all integrations (cursor, claude-code, antigravity) |
+| `--all` | Install all integrations (cursor, claude-code, antigravity, codex) |
 | `--yes, -y` | Non-interactive (requires --all or ide args); keeps existing user config on conflict |
-| `--global` | Cursor ~/.cursor/hooks.json and Claude Code ~/.claude/settings.json. Antigravity and --all are not supported |
+| `--global` | Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json, Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json. Antigravity and --all are not supported |
 | `--dry-run` | Print plan without writing files |
 | `--transport <http\|serial>` | Host transport for user config (default: http) |
 | `--url <base>` | Robot URL when transport is http (user config) |
@@ -206,15 +214,17 @@ Examples:
 Usage: tiny-engineer uninstall [ide...] [options]
 
 Remove Tiny Engineer hook entries from the current project.
---global removes Cursor entries from ~/.cursor/hooks.json and Claude Code
-entries from ~/.claude/settings.json (antigravity and --all: not supported).
+--global removes Cursor entries from ~/.cursor/hooks.json, Claude Code
+entries from ~/.claude/settings.json, and Codex entries from
+$CODEX_HOME/hooks.json or ~/.codex/hooks.json (antigravity and --all: not supported).
 Only commands matching Tiny Engineer markers are removed; other hooks stay.
 Config files are never deleted. Connection prefs (user config / .env) are not touched.
 
 Options:
   --all              Target all integrations
   --yes, -y          Non-interactive (requires --all or ide args)
-  --global           Cursor ~/.cursor/hooks.json and Claude Code ~/.claude/settings.json.
+  --global           Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json,
+                     Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json.
                      Antigravity and --all are not supported
   --dry-run          Print plan without writing files
   -h, --help         Show this help
@@ -224,6 +234,7 @@ Examples:
   tiny-engineer uninstall cursor --yes
   tiny-engineer uninstall cursor --yes --global
   tiny-engineer uninstall claude-code --yes --global
+  tiny-engineer uninstall codex --yes --global
   tiny-engineer uninstall --all --yes --dry-run
 ```
 
@@ -231,7 +242,7 @@ Examples:
 | --- | --- |
 | `--all` | Target all integrations |
 | `--yes, -y` | Non-interactive (requires --all or ide args) |
-| `--global` | Cursor ~/.cursor/hooks.json and Claude Code ~/.claude/settings.json. Antigravity and --all are not supported |
+| `--global` | Cursor ~/.cursor/hooks.json, Claude Code ~/.claude/settings.json, Codex $CODEX_HOME/hooks.json or ~/.codex/hooks.json. Antigravity and --all are not supported |
 | `--dry-run` | Print plan without writing files |
 | `-h, --help` | Show this help |
 
@@ -240,7 +251,7 @@ Examples:
 ```text
 Usage: tiny-engineer doctor [--transport http|serial] [--url] [--port]
 
-Report robot transport/URL/token, user config path, project overrides, IDE hooks, Cursor and Claude Code user hooks, and health.
+Report robot transport/URL/token, user config path, project overrides, IDE hooks, Cursor, Claude Code, and Codex user hooks, and health.
 ```
 
 ## Daemon

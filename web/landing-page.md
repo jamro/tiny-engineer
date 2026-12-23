@@ -200,11 +200,11 @@ curl -X POST \
   "http://tiny-engineer.local/anim?name=thinking"
 ```
 
-**Supported via CLI (factual, not partnership):** Cursor · Claude Code · Antigravity  
+**Supported via CLI (factual, not partnership):** Cursor · Claude Code · Antigravity · Codex  
 
 **Escape hatch line:**
 
-> Codex, Windsurf, CI, or a custom agent: `POST /anim` over Wi‑Fi, or USB serial when the network is locked down.
+> Windsurf, CI, or a custom agent: `POST /anim` over Wi‑Fi, or USB serial when the network is locked down.
 
 **Optional comparison strip (STYLE):**
 
@@ -415,7 +415,7 @@ Do **not** claim on `/`:
 **Do** claim (accurate):
 
 - Open source (with dual license scope above)  
-- Works with Cursor, Claude Code, Antigravity via `npx -y tiny-engineer setup`  
+- Works with Cursor, Claude Code, Antigravity, Codex via `npx -y tiny-engineer setup`  
 - Any agent/script via `POST /anim` / USB serial  
 - Browser web flash for stock firmware (Chromium + HTTPS; detail on `/build/flash/`)  
 - 5 V / ≥2 A power requirement  

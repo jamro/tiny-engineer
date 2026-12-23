@@ -25,7 +25,8 @@
     "cli",
     "cursor",
     "claude-code",
-    "antigravity"
+    "antigravity",
+    "codex"
   ],
   "repository": {
     "type": "git",

@@ -69,7 +69,7 @@ export function parseUninstallArgs(argv) {
 }
 
 /** Integrations that can remove user-level hooks via `--global`. */
-const GLOBAL_HOOK_IDES = new Set(["cursor", "claude-code"]);
+const GLOBAL_HOOK_IDES = new Set(["cursor", "claude-code", "codex"]);
 
 /**
  * @param {import("../util/output.js").Output} out

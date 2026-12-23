@@ -60,7 +60,7 @@
             "name": "What is Tiny Engineer?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tiny Engineer is an open-source, 3D-printed desktop robot that gives your AI coding agent a physical presence. You can build it without soldering using the assembled board and plug-in parts. It looks around as the agent reads files, taps a miniature keyboard as it writes code and rings a bell when the turn ends. It works with Claude Code, Cursor and Google Antigravity. You can also program the robot yourself over Wi-Fi or USB. See what you need to build one."
+              "text": "Tiny Engineer is an open-source, 3D-printed desktop robot that gives your AI coding agent a physical presence. You can build it without soldering using the assembled board and plug-in parts. It looks around as the agent reads files, taps a miniature keyboard as it writes code and rings a bell when the turn ends. It works with Claude Code, Cursor, Google Antigravity and OpenAI Codex. You can also program the robot yourself over Wi-Fi or USB. See what you need to build one."
             }
           },
           {
@@ -68,7 +68,7 @@
             "name": "How can I tell when my AI coding agent is done without watching the terminal?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tiny Engineer gives you a physical notification on your desk. When Claude Code, Cursor or Google Antigravity finishes a turn, the robot strikes its miniature bell and the speaker plays a ding. You can switch windows and listen for it. The signal means it’s time to check the result, even if the tests haven’t run. Watch the demo."
+              "text": "Tiny Engineer gives you a physical notification on your desk. When Claude Code, Cursor, Google Antigravity or OpenAI Codex finishes a turn, the robot strikes its miniature bell and the speaker plays a ding. You can switch windows and listen for it. The signal means it’s time to check the result, even if the tests haven’t run. Watch the demo."
             }
           },
           {
@@ -164,7 +164,7 @@
             "name": "How does my coding tool tell the robot that a task has started or finished?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Your coding tool uses hooks to tell Tiny Engineer when a task starts or finishes. The project includes a setup wizard that configures these hooks for Cursor, Claude Code and Google Antigravity, so you don’t have to write any code. A hook is a command that runs automatically when something happens. For example, when your agent finishes a task, a hook tells the robot to ring its bell."
+              "text": "Your coding tool uses hooks to tell Tiny Engineer when a task starts or finishes. The project includes a setup wizard that configures these hooks for Cursor, Claude Code, Google Antigravity and OpenAI Codex, so you don’t have to write any code. A hook is a command that runs automatically when something happens. For example, when your agent finishes a task, a hook tells the robot to ring its bell."
             }
           },
           {
@@ -220,7 +220,7 @@
             "name": "Which AI coding tools have built-in Tiny Engineer setup support and which need a custom integration?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Tiny Engineer’s setup wizard for coding tools connects Claude Code, Cursor and Google Antigravity. For Codex, Windsurf or another agent, you’ll need a small program that tells the robot what to do over Wi-Fi or USB. A good first step is to make it ring when the agent finishes."
+              "text": "Tiny Engineer’s setup wizard for coding tools connects Claude Code, Cursor, Google Antigravity and OpenAI Codex. For Windsurf or another agent, you’ll need a small program that tells the robot what to do over Wi-Fi or USB. A good first step is to make it ring when the agent finishes."
             }
           },
           {
@@ -244,7 +244,7 @@
             "name": "Can I use Tiny Engineer with OpenAI Codex?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "OpenAI Codex can make Tiny Engineer ring, but you’ll need a small program on your computer. Set it up to listen for a notification that Codex has finished a task. When that arrives, have the program send the ring command to the robot."
+              "text": "Yes. To connect OpenAI Codex to Tiny Engineer, install Node.js and open a terminal in your project folder. Run the command below, choose Codex and decide whether the robot should react in one project or all of them. After setup, review the hooks in Codex with /hooks, or in the Codex app under Settings → Hooks. Project hooks also need a trusted project.\nnpx -y tiny-engineer setup"
             }
           },
           {
@@ -895,11 +895,11 @@
           <h2 id="meet-tiny-engineer-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-bot"></use></svg> Meet Tiny Engineer</h2>
           <article class="faq-item">
             <h3 id="what-is-tiny-engineer">What is Tiny Engineer?</h3>
-            <p>Tiny Engineer is an open-source, 3D-printed desktop robot that gives your AI coding agent a physical presence. You can build it without soldering using the assembled board and plug-in parts. It looks around as the agent reads files, taps a miniature keyboard as it writes code and rings a bell when the turn ends. It works with Claude Code, Cursor and Google Antigravity. You can also <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">program the robot yourself</a> over Wi-Fi or USB. <a href="../../build/shop/">See what you need to build one</a>.</p>
+            <p>Tiny Engineer is an open-source, 3D-printed desktop robot that gives your AI coding agent a physical presence. You can build it without soldering using the assembled board and plug-in parts. It looks around as the agent reads files, taps a miniature keyboard as it writes code and rings a bell when the turn ends. It works with Claude Code, Cursor, Google Antigravity and OpenAI Codex. You can also <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api.md" target="_blank" rel="noopener noreferrer">program the robot yourself</a> over Wi-Fi or USB. <a href="../../build/shop/">See what you need to build one</a>.</p>
           </article>
           <article class="faq-item">
             <h3 id="how-can-i-tell-when-my-ai-coding-agent-is-done-without-watching-the-terminal">How can I tell when my AI coding agent is done without watching the terminal?</h3>
-            <p>Tiny Engineer gives you a physical notification on your desk. When Claude Code, Cursor or Google Antigravity finishes a turn, the robot strikes its miniature bell and the speaker plays a ding. You can switch windows and listen for it. The signal means it’s time to check the result, even if the tests haven’t run. <a href="https://youtu.be/RX_QRxdXMjg" target="_blank" rel="noopener noreferrer">Watch the demo</a>.</p>
+            <p>Tiny Engineer gives you a physical notification on your desk. When Claude Code, Cursor, Google Antigravity or OpenAI Codex finishes a turn, the robot strikes its miniature bell and the speaker plays a ding. You can switch windows and listen for it. The signal means it’s time to check the result, even if the tests haven’t run. <a href="https://youtu.be/RX_QRxdXMjg" target="_blank" rel="noopener noreferrer">Watch the demo</a>.</p>
           </article>
           <article class="faq-item">
             <h3 id="what-does-tiny-engineer-do-when-my-coding-agent-reads-files-writes-code-or-pauses-to-think">What does Tiny Engineer do when my coding agent reads files, writes code or pauses to think?</h3>
@@ -955,7 +955,7 @@
           </article>
           <article class="faq-item">
             <h3 id="how-does-my-coding-tool-tell-the-robot-that-a-task-has-started-or-finished">How does my coding tool tell the robot that a task has started or finished?</h3>
-            <p>Your coding tool uses hooks to tell Tiny Engineer when a task starts or finishes. The project includes a <a href="../../build/setup/">setup wizard</a> that configures these hooks for Cursor, Claude Code and Google Antigravity, so you don’t have to write any code. A hook is a command that runs automatically when something happens. For example, when your agent finishes a task, a hook tells the robot to ring its bell.</p>
+            <p>Your coding tool uses hooks to tell Tiny Engineer when a task starts or finishes. The project includes a <a href="../../build/setup/">setup wizard</a> that configures these hooks for Cursor, Claude Code, Google Antigravity and OpenAI Codex, so you don’t have to write any code. A hook is a command that runs automatically when something happens. For example, when your agent finishes a task, a hook tells the robot to ring its bell.</p>
           </article>
           <article class="faq-item">
             <h3 id="what-information-about-my-code-and-prompts-reaches-the-robot">What information about my code and prompts reaches the robot?</h3>
@@ -987,7 +987,7 @@
           <h2 id="connecting-ai-coding-agents-title"><svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-brain"></use></svg> Connecting AI coding agents</h2>
           <article class="faq-item">
             <h3 id="which-ai-coding-tools-have-built-in-tiny-engineer-setup-support-and-which-need-a-custom-integration">Which AI coding tools have built-in Tiny Engineer setup support and which need a custom integration?</h3>
-            <p>Tiny Engineer’s <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">setup wizard for coding tools</a> connects Claude Code, Cursor and Google Antigravity. For Codex, Windsurf or another agent, you’ll need a small program that tells the robot what to do over Wi-Fi or USB. A good first step is to make it ring when the agent finishes.</p>
+            <p>Tiny Engineer’s <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/integration.md" target="_blank" rel="noopener noreferrer">setup wizard for coding tools</a> connects Claude Code, Cursor, Google Antigravity and OpenAI Codex. For Windsurf or another agent, you’ll need a small program that tells the robot what to do over Wi-Fi or USB. A good first step is to make it ring when the agent finishes.</p>
           </article>
           <article class="faq-item">
             <h3 id="can-i-get-a-desk-robot-to-ring-a-bell-when-claude-code-finishes-a-task">Can I get a desk robot to ring a bell when Claude Code finishes a task?</h3>
@@ -1003,7 +1003,9 @@
           </article>
           <article class="faq-item">
             <h3 id="can-i-use-tiny-engineer-with-openai-codex">Can I use Tiny Engineer with OpenAI Codex?</h3>
-            <p>OpenAI Codex can make Tiny Engineer ring, but you’ll need a small program on your computer. Set it up to listen for a notification that Codex has finished a task. When that arrives, have the program send <a href="https://github.com/jamro/tiny-engineer/blob/main/docs/api/rest.md" target="_blank" rel="noopener noreferrer">the ring command</a> to the robot.</p>
+            <p>Yes. To connect OpenAI Codex to Tiny Engineer, install Node.js and open a terminal in your project folder. Run the command below, choose Codex and decide whether the robot should react in one project or all of them.</p>
+            <pre class="code-block"><code>npx -y tiny-engineer setup</code></pre>
+            <p>After setup, review the hooks in Codex with <code class="mono">/hooks</code>, or in the Codex app under Settings → Hooks. Project hooks also need a trusted project.</p>
           </article>
           <article class="faq-item">
             <h3 id="how-do-i-set-up-tiny-engineer-with-google-antigravity">How do I set up Tiny Engineer with Google Antigravity?</h3>
