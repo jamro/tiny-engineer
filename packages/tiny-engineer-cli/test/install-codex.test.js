@@ -110,3 +110,24 @@ test("applyInstall keeps an unrelated command that mentions hook codex", () => {
   assert.equal(once.hooks.Stop[0].hooks[0].command, 'logger "hook codex finished"');
   assert.equal(once.hooks.Stop[1].hooks[0].command, ctx.cliCommand);
 });
+
+test("applyInstall refreshes a hook command with trailing --url", () => {
+  const once = applyInstall(ctx, {
+    hooks: {
+      Stop: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "npx -y tiny-engineer hook codex --url http://192.168.1.10",
+              async: true,
+              timeout: 30,
+            },
+          ],
+        },
+      ],
+    },
+  });
+  assert.equal(once.hooks.Stop.length, 1);
+  assert.equal(once.hooks.Stop[0].hooks[0].command, ctx.cliCommand);
+});

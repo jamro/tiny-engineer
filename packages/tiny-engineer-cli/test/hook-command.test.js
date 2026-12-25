@@ -19,6 +19,31 @@ test("isOurHookCommand matches published, pinned, and local CLI invocations", ()
   );
 });
 
+test("isOurHookCommand matches supported flags after the hook id", () => {
+  assert.equal(
+    isOurHookCommand("npx -y tiny-engineer hook cursor --url http://192.168.1.10", "cursor"),
+    true,
+  );
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor --quiet", "cursor"), true);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor --url=http://192.168.1.10", "cursor"), true);
+  assert.equal(
+    isOurHookCommand("npx -y tiny-engineer hook claude-code --url http://192.168.1.10", "claude-code"),
+    true,
+  );
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook claude-code -q", "claude-code"), true);
+  assert.equal(
+    isOurHookCommand("npx -y tiny-engineer hook codex --url http://192.168.1.10", "codex"),
+    true,
+  );
+  assert.equal(
+    isOurHookCommand(
+      "node packages/tiny-engineer-cli/bin/tiny-engineer.js hook antigravity Stop --url http://192.168.1.10",
+      "antigravity",
+    ),
+    true,
+  );
+});
+
 test("isOurHookCommand matches wrappers and deprecated bins", () => {
   assert.equal(isOurHookCommand(".cursor/hooks/tiny-engineer-cursor.sh", "cursor"), true);
   assert.equal(isOurHookCommand("tiny-engineer-cursor", "cursor"), true);
@@ -46,6 +71,8 @@ test("isOurHookCommand rejects substring hits and other IDEs", () => {
   assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor", "claude-code"), false);
   assert.equal(isOurHookCommand("npx -y tiny-engineer hook codex", "cursor"), false);
   assert.equal(isOurHookCommand('node "/x" hook cursor', "cursor"), false);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor && echo done", "cursor"), false);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor --unknown", "cursor"), false);
   assert.equal(isOurHookCommand("", "cursor"), false);
   assert.equal(isOurHookCommand(null, "cursor"), false);
 });

@@ -55,3 +55,17 @@ test("applyUninstall keeps an unrelated command that mentions hook cursor", () =
   assert.equal(next.hooks.stop.length, 1);
   assert.equal(next.hooks.stop[0].command, 'logger "hook cursor finished"');
 });
+
+test("applyUninstall removes a hook command with trailing --url", () => {
+  const existing = {
+    hooks: {
+      stop: [
+        { command: "npx -y tiny-engineer hook cursor --url http://192.168.1.10", timeout: 30 },
+        { command: 'logger "hook cursor finished"', timeout: 2 },
+      ],
+    },
+  };
+  const next = applyUninstall(existing);
+  assert.equal(next.hooks.stop.length, 1);
+  assert.equal(next.hooks.stop[0].command, 'logger "hook cursor finished"');
+});

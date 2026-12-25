@@ -1,4 +1,12 @@
+import { isQuietFlag } from "../util/args.js";
+import { ANTIGRAVITY_EVENTS } from "./antigravity/install.js";
+
 /** @typedef {"cursor" | "claude-code" | "codex" | "antigravity"} HookIdeId */
+
+const ANTIGRAVITY_EVENT_SET = new Set(ANTIGRAVITY_EVENTS);
+
+/** Flags from parseCommonArgs that take a following value. */
+const VALUE_FLAGS = new Set(["--url", "--transport", "--port"]);
 
 /** Deprecated bins and repo dogfood wrappers, keyed by integration id. */
 const LEGACY_BASENAMES = {
@@ -50,18 +58,61 @@ function identifiesTinyEngineerCli(token) {
 }
 
 /**
+ * @param {string} arg
+ * @returns {boolean}
+ */
+function isEqualsValueFlag(arg) {
+  return (
+    (arg.startsWith("--url=") && arg.length > "--url=".length) ||
+    (arg.startsWith("--transport=") && arg.length > "--transport=".length) ||
+    (arg.startsWith("--port=") && arg.length > "--port=".length)
+  );
+}
+
+/**
+ * Tokens after `hook <ideId>`: CLI common flags, plus one Antigravity event name.
+ * @param {string[]} tokens
+ * @param {number} start
+ * @param {string} ideId
+ * @returns {boolean}
+ */
+function trailingHookArgsOk(tokens, start, ideId) {
+  let i = start;
+  let sawAntigravityEvent = false;
+  while (i < tokens.length) {
+    const arg = tokens[i];
+    if (ideId === "antigravity" && !sawAntigravityEvent && ANTIGRAVITY_EVENT_SET.has(arg)) {
+      sawAntigravityEvent = true;
+      i++;
+      continue;
+    }
+    if (arg === "-h" || arg === "--help" || isQuietFlag(arg) || isEqualsValueFlag(arg)) {
+      i++;
+      continue;
+    }
+    if (VALUE_FLAGS.has(arg)) {
+      const value = tokens[i + 1];
+      if (!value || value.startsWith("-")) return false;
+      i += 2;
+      continue;
+    }
+    return false;
+  }
+  return true;
+}
+
+/**
  * @param {string[]} tokens
  * @param {string} ideId
  * @returns {boolean}
  */
 function invokesHook(tokens, ideId) {
-  if (ideId === "antigravity") {
-    for (let i = 0; i < tokens.length - 1; i++) {
-      if (tokens[i] === "hook" && tokens[i + 1] === "antigravity") return true;
+  for (let i = 0; i < tokens.length - 1; i++) {
+    if (tokens[i] === "hook" && tokens[i + 1] === ideId) {
+      return trailingHookArgsOk(tokens, i + 2, ideId);
     }
-    return false;
   }
-  return tokens.length >= 2 && tokens[tokens.length - 2] === "hook" && tokens[tokens.length - 1] === ideId;
+  return false;
 }
 
 /**

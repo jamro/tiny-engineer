@@ -73,3 +73,15 @@ test("applyInstall keeps an unrelated command that mentions hook cursor", () => 
   assert.equal(once.hooks.stop[0].command, 'logger "hook cursor finished"');
   assert.equal(once.hooks.stop[1].command, ctx.cliCommand);
 });
+
+test("applyInstall does not duplicate a hook command with trailing --url", () => {
+  const existingCommand = "npx -y tiny-engineer hook cursor --url http://192.168.1.10";
+  const once = applyInstall(ctx, {
+    version: 1,
+    hooks: {
+      stop: [{ command: existingCommand, timeout: 30 }],
+    },
+  });
+  assert.equal(once.hooks.stop.length, 1);
+  assert.equal(once.hooks.stop[0].command, existingCommand);
+});

@@ -81,3 +81,26 @@ test("applyUninstall keeps an unrelated command that mentions hook codex", () =>
   assert.equal(next.hooks.Stop[0].hooks.length, 1);
   assert.equal(next.hooks.Stop[0].hooks[0].command, 'logger "hook codex finished"');
 });
+
+test("applyUninstall removes a hook command with trailing --url", () => {
+  const existing = {
+    hooks: {
+      Stop: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "npx -y tiny-engineer hook codex --url http://192.168.1.10",
+              async: true,
+            },
+            { type: "command", command: 'logger "hook codex finished"', async: true },
+          ],
+        },
+      ],
+    },
+  };
+  const next = applyUninstall(existing);
+  assert.equal(next.hooks.Stop.length, 1);
+  assert.equal(next.hooks.Stop[0].hooks.length, 1);
+  assert.equal(next.hooks.Stop[0].hooks[0].command, 'logger "hook codex finished"');
+});
