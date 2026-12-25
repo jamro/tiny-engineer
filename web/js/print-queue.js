@@ -11,6 +11,13 @@ const CHECKED_KEY = "tiny-engineer.print.checked";
 
 const el = (id) => document.getElementById(id);
 
+/** Prefix to web/ from the current page (`data-root` on the site header). */
+function siteRoot() {
+  const root =
+    document.querySelector(".site-header")?.getAttribute("data-root") || "./";
+  return root.endsWith("/") ? root : `${root}/`;
+}
+
 const hexColor = (hex, fallback = 0x888888) => {
   const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || ""));
   return m ? parseInt(m[1], 16) : fallback;
@@ -501,7 +508,7 @@ function makeTile(item, { filesBase, servoId, swatch, checked, onToggle, preview
     icon.setAttribute("class", "icon");
     icon.setAttribute("aria-hidden", "true");
     const use = document.createElementNS("http://www.w3.org/2000/svg", "use");
-    use.setAttribute("href", "../../media/icons.svg#i-download");
+    use.setAttribute("href", `${siteRoot()}media/icons.svg#i-download`);
     icon.appendChild(use);
     const span = document.createElement("span");
     span.textContent = fmt.toUpperCase();
