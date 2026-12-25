@@ -15,6 +15,7 @@ on:
       - "3d_models/parts/*/step/**"
       - "mods/bell_button/3d_models/parts/**"
       - "mods/lcd_cabinet/3d_models/parts/**"
+      - "mods/ptt_microphone/3d_models/parts/**"
       - "3d_models/fusion/TinyEngineerTools/servos.json"
       - "scripts/web/**"
       - ".github/workflows/pages.yml"
@@ -181,10 +182,11 @@ jobs:
       - name: Sync print mesh files
         run: |
           set -euo pipefail
-          chmod +x scripts/web/sync-print-files.sh scripts/web/sync-bell-button-files.sh scripts/web/sync-lcd-cabinet-files.sh
+          chmod +x scripts/web/sync-print-files.sh scripts/web/sync-bell-button-files.sh scripts/web/sync-lcd-cabinet-files.sh scripts/web/sync-microphone-files.sh
           ./scripts/web/sync-print-files.sh
           ./scripts/web/sync-bell-button-files.sh
           ./scripts/web/sync-lcd-cabinet-files.sh
+          ./scripts/web/sync-microphone-files.sh
           test -s web/build/print/files/sg90/Head.3mf
           test -s web/build/print/files/sg90/Head.stl
           test -s web/build/print/files/fs0307/Head.stl
@@ -197,6 +199,8 @@ jobs:
           test -s web/customise/lcd-cabinet/files/Printer.stl
           test -s web/customise/lcd-cabinet/files/Drawer.3mf
           test -s web/customise/lcd-cabinet/files/Drawer.stl
+          test -s web/customise/microphone/files/Base.3mf
+          test -s web/customise/microphone/files/Base.stl
       - name: Inject Umami
         env:
           UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
