@@ -182,11 +182,9 @@ jobs:
       - name: Sync print mesh files
         run: |
           set -euo pipefail
-          chmod +x scripts/web/sync-print-files.sh scripts/web/sync-bell-button-files.sh scripts/web/sync-lcd-cabinet-files.sh scripts/web/sync-microphone-files.sh
+          chmod +x scripts/web/sync-print-files.sh scripts/web/sync-mod-print-files.sh
           ./scripts/web/sync-print-files.sh
-          ./scripts/web/sync-bell-button-files.sh
-          ./scripts/web/sync-lcd-cabinet-files.sh
-          ./scripts/web/sync-microphone-files.sh
+          ./scripts/web/sync-mod-print-files.sh
           test -s web/build/print/files/sg90/Head.3mf
           test -s web/build/print/files/sg90/Head.stl
           test -s web/build/print/files/fs0307/Head.stl
