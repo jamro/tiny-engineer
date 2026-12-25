@@ -493,6 +493,43 @@ a:hover {
   margin-bottom: 0.25rem;
 }
 
+/* Bell button print tiles (after mod facts, before the build-guide CTA). */
+.mod-print {
+  margin: 0 0 1.75rem;
+}
+
+.mod-print-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.mod-print-copy {
+  min-width: 0;
+}
+
+.mod-print h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.mod-print .shop-step-lede {
+  margin-bottom: 0;
+}
+
+.mod-print .print-item .shop-item-name {
+  cursor: default;
+}
+
+.mod-print-head .btn.print-motion {
+  flex: 0 0 auto;
+  min-width: 2rem;
+}
+
 main {
   flex: 1;
   display: flex;
