@@ -12,6 +12,11 @@ test("pathSafeCodexCommand pins node and local CLI for default npx", () => {
   );
 });
 
+test("pathSafeCodexCommand leaves an explicit npx override unchanged", () => {
+  const command = "npx -y tiny-engineer@next hook codex";
+  assert.equal(pathSafeCodexCommand(command, { execPath, binPath }), command);
+});
+
 test("pathSafeCodexCommand replaces a bare node prefix", () => {
   assert.equal(
     pathSafeCodexCommand(`node ${JSON.stringify(binPath)} hook codex`, { execPath, binPath }),

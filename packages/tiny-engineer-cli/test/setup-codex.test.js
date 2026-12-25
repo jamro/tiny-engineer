@@ -47,6 +47,29 @@ test("runSetup codex --yes writes project .codex/hooks.json", async () => {
   }
 });
 
+test("runSetup codex --command keeps an explicit npx override", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-setup-"));
+  const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
+  const prev = process.env.TINY_ENGINEER_CONFIG_DIR;
+  process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
+  try {
+    await runSetup(
+      quietOut(),
+      ["codex", "--yes", "--url", "http://robot.test", "--command", "npx -y tiny-engineer@next"],
+      { projectRoot: dir },
+    );
+    assert.equal(process.exitCode, 0);
+    const hooks = JSON.parse(readFileSync(join(dir, ".codex", "hooks.json"), "utf8"));
+    assert.equal(hooks.hooks.Stop[0].hooks[0].command, "npx -y tiny-engineer@next hook codex");
+  } finally {
+    if (prev === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
+    else process.env.TINY_ENGINEER_CONFIG_DIR = prev;
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(cfg, { recursive: true, force: true });
+    process.exitCode = 0;
+  }
+});
+
 test("runSetup --global --yes writes only user Codex hooks", async () => {
   const dir = mkdtempSync(join(tmpdir(), "te-setup-"));
   const home = mkdtempSync(join(tmpdir(), "te-home-"));
