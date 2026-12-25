@@ -1,7 +1,7 @@
 /**
- * Bell button print tiles: attach shared STL previews to the parts already
- * in the HTML, and bind the pause control. Names, roles, and download links
- * stay in the page so they still show when this module does not run.
+ * Mod print tiles: attach shared STL previews to the parts already in the
+ * HTML, and bind the pause control. Names, roles, and download links stay
+ * in the page so they still show when this module does not run.
  */
 import {
   bindPrintMotion,
@@ -9,7 +9,7 @@ import {
 } from "./print-preview.js";
 
 const previews = createPreviewPool();
-bindPrintMotion(previews, document.getElementById("bell-print-motion"));
+bindPrintMotion(previews, document.querySelector(".mod-print .print-motion"));
 
 for (const host of document.querySelectorAll(".print-preview[data-stl]")) {
   const tile = host.closest(".print-item");

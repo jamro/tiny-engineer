@@ -5,23 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>LCD cabinet · Tiny Engineer</title>
-  <meta name="description" content="Print a Tiny Engineer desk cabinet for a Waveshare LCD1602. Write any text through the API, or show a plan budget on the screen.">
+  <meta name="description" content="Print a Tiny Engineer desk cabinet for a Waveshare LCD1602 and download 3MF and STL files for each printable part. Write any text through the API, or show a plan budget on the screen.">
   <!-- social-meta:start -->
   <link rel="canonical" href="https://tinyengineer.dev/customise/lcd-cabinet/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tinyengineer.dev/customise/lcd-cabinet/">
   <meta property="og:title" content="LCD cabinet · Tiny Engineer">
-  <meta property="og:description" content="Print a Tiny Engineer desk cabinet for a Waveshare LCD1602. Write any text through the API, or show a plan budget on the screen.">
+  <meta property="og:description" content="Print a Tiny Engineer desk cabinet for a Waveshare LCD1602 and download 3MF and STL files for each printable part. Write any text through the API, or show a plan budget on the screen.">
   <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="LCD cabinet · Tiny Engineer">
-  <meta name="twitter:description" content="Print a Tiny Engineer desk cabinet for a Waveshare LCD1602. Write any text through the API, or show a plan budget on the screen.">
+  <meta name="twitter:description" content="Print a Tiny Engineer desk cabinet for a Waveshare LCD1602 and download 3MF and STL files for each printable part. Write any text through the API, or show a plan budget on the screen.">
   <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/base.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
   <script src="../../js/umami-consent.js"></script>
 </head>
 <body class="page-mod">
@@ -63,6 +71,330 @@
         </li>
       </ul>
 
+      <section class="mod-print" aria-labelledby="lcd-print-heading">
+        <div class="mod-print-head">
+          <div class="mod-print-copy">
+            <h2 id="lcd-print-heading">Print files</h2>
+            <p class="shop-step-lede">
+              Prefer 3MF for a home printer. STL works with many print services.
+            </p>
+          </div>
+          <button type="button" class="btn print-motion" aria-pressed="true" aria-label="Pause previews">
+            <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-pause"></use></svg>
+          </button>
+        </div>
+        <div class="shop-lanes print-lanes">
+          <section class="panel shop-lane" aria-labelledby="lcd-print-copper">
+            <div class="shop-lane-head">
+              <p class="panel-label" id="lcd-print-copper">
+                <span class="print-swatch" style="background: #d4a84b"></span>
+                Copper
+              </p>
+            </div>
+            <p class="shop-step-lede">Print in any order within this color. Silk copper / gold (or your pick).</p>
+            <ul class="print-check-list">
+              <li class="shop-item print-item" data-id="DisplayCover" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/DisplayCover.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">DisplayCover</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Bezel over the module</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/DisplayCover.3mf" download="DisplayCover.3mf" title="Download DisplayCover.3mf" data-umami-event="print-download" data-umami-event-id="DisplayCover" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/DisplayCover.stl" download="DisplayCover.stl" title="Download DisplayCover.stl" data-umami-event="print-download" data-umami-event-id="DisplayCover" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="CabinetBottom" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/CabinetBottom.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">CabinetBottom</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Base</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/CabinetBottom.3mf" download="CabinetBottom.3mf" title="Download CabinetBottom.3mf" data-umami-event="print-download" data-umami-event-id="CabinetBottom" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/CabinetBottom.stl" download="CabinetBottom.stl" title="Download CabinetBottom.stl" data-umami-event="print-download" data-umami-event-id="CabinetBottom" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="CabinetTopPad" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/CabinetTopPad.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">CabinetTopPad</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Top deck</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/CabinetTopPad.3mf" download="CabinetTopPad.3mf" title="Download CabinetTopPad.3mf" data-umami-event="print-download" data-umami-event-id="CabinetTopPad" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/CabinetTopPad.stl" download="CabinetTopPad.stl" title="Download CabinetTopPad.stl" data-umami-event="print-download" data-umami-event-id="CabinetTopPad" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="CabinetEmblem" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/CabinetEmblem.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">CabinetEmblem</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Dollar badge</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/CabinetEmblem.3mf" download="CabinetEmblem.3mf" title="Download CabinetEmblem.3mf" data-umami-event="print-download" data-umami-event-id="CabinetEmblem" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/CabinetEmblem.stl" download="CabinetEmblem.stl" title="Download CabinetEmblem.stl" data-umami-event="print-download" data-umami-event-id="CabinetEmblem" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="Binder" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/Binder.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">Binder</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Front file prop</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/Binder.3mf" download="Binder.3mf" title="Download Binder.3mf" data-umami-event="print-download" data-umami-event-id="Binder" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/Binder.stl" download="Binder.stl" title="Download Binder.stl" data-umami-event="print-download" data-umami-event-id="Binder" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="Papers" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/Papers.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">Papers</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Front paper stack</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/Papers.3mf" download="Papers.3mf" title="Download Papers.3mf" data-umami-event="print-download" data-umami-event-id="Papers" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/Papers.stl" download="Papers.stl" title="Download Papers.stl" data-umami-event="print-download" data-umami-event-id="Papers" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="Bin" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/Bin.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">Bin</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Front bin</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/Bin.3mf" download="Bin.3mf" title="Download Bin.3mf" data-umami-event="print-download" data-umami-event-id="Bin" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/Bin.stl" download="Bin.stl" title="Download Bin.stl" data-umami-event="print-download" data-umami-event-id="Bin" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="Printer" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/Printer.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">Printer</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Receipt printer</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/Printer.3mf" download="Printer.3mf" title="Download Printer.3mf" data-umami-event="print-download" data-umami-event-id="Printer" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/Printer.stl" download="Printer.stl" title="Download Printer.stl" data-umami-event="print-download" data-umami-event-id="Printer" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="Drawer" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/Drawer.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">Drawer</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Front drawer</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/Drawer.3mf" download="Drawer.3mf" title="Download Drawer.3mf" data-umami-event="print-download" data-umami-event-id="Drawer" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/Drawer.stl" download="Drawer.stl" title="Download Drawer.stl" data-umami-event="print-download" data-umami-event-id="Drawer" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </section>
+          <section class="panel shop-lane" aria-labelledby="lcd-print-black">
+            <div class="shop-lane-head">
+              <p class="panel-label" id="lcd-print-black">
+                <span class="print-swatch" style="background: #262624"></span>
+                Black
+              </p>
+            </div>
+            <p class="shop-step-lede">Print in any order within this color. Black.</p>
+            <ul class="print-check-list">
+              <li class="shop-item print-item" data-id="DisplayCase" data-color="#262624">
+                <div class="shop-item-media print-item-media is-dark-part">
+                  <div class="print-preview" data-stl="files/DisplayCase.stl" data-color="#262624"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">DisplayCase</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">LCD housing</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/DisplayCase.3mf" download="DisplayCase.3mf" title="Download DisplayCase.3mf" data-umami-event="print-download" data-umami-event-id="DisplayCase" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/DisplayCase.stl" download="DisplayCase.stl" title="Download DisplayCase.stl" data-umami-event="print-download" data-umami-event-id="DisplayCase" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="CabinetBody" data-color="#262624">
+                <div class="shop-item-media print-item-media is-dark-part">
+                  <div class="print-preview" data-stl="files/CabinetBody.stl" data-color="#262624"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">CabinetBody</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Main shell</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/CabinetBody.3mf" download="CabinetBody.3mf" title="Download CabinetBody.3mf" data-umami-event="print-download" data-umami-event-id="CabinetBody" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/CabinetBody.stl" download="CabinetBody.stl" title="Download CabinetBody.stl" data-umami-event="print-download" data-umami-event-id="CabinetBody" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="CabinetTop" data-color="#262624">
+                <div class="shop-item-media print-item-media is-dark-part">
+                  <div class="print-preview" data-stl="files/CabinetTop.stl" data-color="#262624"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">CabinetTop</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Lid</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/CabinetTop.3mf" download="CabinetTop.3mf" title="Download CabinetTop.3mf" data-umami-event="print-download" data-umami-event-id="CabinetTop" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/CabinetTop.stl" download="CabinetTop.stl" title="Download CabinetTop.stl" data-umami-event="print-download" data-umami-event-id="CabinetTop" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="Header" data-color="#262624">
+                <div class="shop-item-media print-item-media is-dark-part">
+                  <div class="print-preview" data-stl="files/Header.stl" data-color="#262624"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">Header</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Trim above the display</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/Header.3mf" download="Header.3mf" title="Download Header.3mf" data-umami-event="print-download" data-umami-event-id="Header" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/Header.stl" download="Header.stl" title="Download Header.stl" data-umami-event="print-download" data-umami-event-id="Header" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
       <div class="cta-row">
         <a
           class="btn btn-primary"
@@ -91,5 +423,6 @@
     </footer>
     <script src="../../js/site-footer.js"></script>
   </div>
+  <script type="module" src="../../js/mod-print.js"></script>
 </body>
 </html>
