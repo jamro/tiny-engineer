@@ -123,6 +123,19 @@ function blockHasOurs(eventBlock) {
 }
 
 /**
+ * True when a Codex hooks object contains a Tiny Engineer command or the dogfood wrapper.
+ * Metadata strings such as `description` do not count.
+ * @param {unknown} existing
+ * @returns {boolean}
+ */
+export function configHasOurHook(existing) {
+  if (!existing || typeof existing !== "object") return false;
+  const hooks = /** @type {{ hooks?: unknown }} */ (existing).hooks;
+  if (!hooks || typeof hooks !== "object") return false;
+  return Object.values(hooks).some(blockHasOurs);
+}
+
+/**
  * @param {string} path
  * @returns {object | null}
  */

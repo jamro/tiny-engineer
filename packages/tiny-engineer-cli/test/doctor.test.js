@@ -37,13 +37,79 @@ test("configHasHook finds hook codex and does not treat Codex as Antigravity", (
       join(dir, ".codex", "hooks.json"),
       JSON.stringify({
         hooks: {
-          Stop: [{ hooks: [{ type: "command", command: 'node "/x" hook codex', async: true }] }],
+          Stop: [{ hooks: [{ type: "command", command: 'node "/x/tiny-engineer.js" hook codex', async: true }] }],
         },
       }),
       "utf8",
     );
     assert.equal(configHasHook(dir, "codex", ".codex/hooks.json"), true);
     assert.equal(configHasHook(dir, "antigravity", ".codex/hooks.json"), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("configHasHook ignores Codex metadata and unrelated marker text", () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-doc-"));
+  try {
+    mkdirSync(join(dir, ".codex"), { recursive: true });
+    const path = join(dir, ".codex", "hooks.json");
+    writeFileSync(path, JSON.stringify({ description: "tiny-engineer hook codex", hooks: {} }), "utf8");
+    assert.equal(configHasHook(dir, "codex", ".codex/hooks.json"), false);
+    assert.equal(configHasHookAt(path, "codex"), false);
+
+    writeFileSync(
+      path,
+      JSON.stringify({
+        hooks: {
+          Stop: [{ hooks: [{ type: "command", command: 'logger "hook codex finished"', async: true }] }],
+        },
+      }),
+      "utf8",
+    );
+    assert.equal(configHasHookAt(path, "codex"), false);
+
+    writeFileSync(
+      path,
+      JSON.stringify({
+        hooks: {
+          Stop: [
+            {
+              hooks: [
+                {
+                  type: "command",
+                  command: '"/opt/node/bin/node" "/repo/bin/tiny-engineer.js" hook codex',
+                  async: true,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+      "utf8",
+    );
+    assert.equal(configHasHookAt(path, "codex"), true);
+
+    writeFileSync(
+      path,
+      JSON.stringify({
+        hooks: {
+          Stop: [
+            {
+              hooks: [
+                {
+                  type: "command",
+                  command: '"$(git rev-parse --show-toplevel)/.codex/hooks/tiny-engineer-codex.sh"',
+                  async: true,
+                },
+              ],
+            },
+          ],
+        },
+      }),
+      "utf8",
+    );
+    assert.equal(configHasHookAt(path, "codex"), true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -84,6 +150,49 @@ test("runDoctor reports Codex project and default user hooks", async () => {
     const userLine = lines.find((l) => l.includes("codex user:"));
     assert.ok(userLine?.includes("hooks ok"));
     assert.ok(userLine?.includes(join(home, ".codex", "hooks.json")));
+  } finally {
+    globalThis.fetch = original;
+    if (prevCfg === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
+    else process.env.TINY_ENGINEER_CONFIG_DIR = prevCfg;
+    if (prevCodex === undefined) delete process.env.CODEX_HOME;
+    else process.env.CODEX_HOME = prevCodex;
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(home, { recursive: true, force: true });
+    rmSync(cfg, { recursive: true, force: true });
+    process.exitCode = 0;
+  }
+});
+
+test("runDoctor does not treat Codex metadata as wired hooks", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-doc-"));
+  const home = mkdtempSync(join(tmpdir(), "te-home-"));
+  const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
+  const prevCfg = process.env.TINY_ENGINEER_CONFIG_DIR;
+  const prevCodex = process.env.CODEX_HOME;
+  process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
+  delete process.env.CODEX_HOME;
+  const original = globalThis.fetch;
+  globalThis.fetch = async () => {
+    throw new Error("offline");
+  };
+  mkdirSync(join(dir, ".codex"), { recursive: true });
+  mkdirSync(join(home, ".codex"), { recursive: true });
+  const body = JSON.stringify({ description: "tiny-engineer hook codex", hooks: {} });
+  writeFileSync(join(dir, ".codex", "hooks.json"), body, "utf8");
+  writeFileSync(join(home, ".codex", "hooks.json"), body, "utf8");
+  /** @type {string[]} */
+  const lines = [];
+  const out = createOutput({
+    quiet: false,
+    style: createStyle({ color: false }),
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  try {
+    await runDoctor(out, [], { projectRoot: dir, home });
+    assert.ok(lines.some((l) => l.includes("codex:") && l.includes("hooks missing")));
+    const userLine = lines.find((l) => l.includes("codex user:"));
+    assert.ok(userLine?.includes("hooks absent"));
   } finally {
     globalThis.fetch = original;
     if (prevCfg === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
