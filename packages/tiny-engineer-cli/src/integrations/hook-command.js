@@ -10,6 +10,9 @@ const VALUE_FLAGS = new Set(["--url", "--transport", "--port"]);
 
 const SHELL_INTERPRETERS = new Set(["bash", "sh", "zsh"]);
 
+/** Node flags that do not take a value and still launch a following script. */
+const NODE_BOOLEAN_FLAGS = new Set(["--no-warnings", "--trace-warnings", "--enable-source-maps"]);
+
 /** Deprecated bins and repo dogfood wrappers, keyed by integration id. */
 const LEGACY_BASENAMES = {
   cursor: new Set(["tiny-engineer-cursor", "tiny-engineer-cursor.sh", "tiny-engineer-cursor.js"]),
@@ -41,8 +44,7 @@ function commandTokens(command) {
 }
 
 /**
- * True when `;`, `|`, backtick, `$(`, `&&`, or `||` appear outside quotes.
- * A lone `&` in a query string is left alone.
+ * True when `;`, `|`, backtick, `$(`, `&`, `>`, `<`, or a newline appear outside quotes.
  * @param {string} command
  * @returns {boolean}
  */
@@ -59,8 +61,8 @@ function hasUnquotedShellOperator(command) {
       quote = c;
       continue;
     }
-    if (c === ";" || c === "|" || c === "`") return true;
-    if (c === "&" && command[i + 1] === "&") return true;
+    if (c === ";" || c === "|" || c === "`" || c === "&" || c === ">" || c === "<") return true;
+    if (c === "\n" || c === "\r") return true;
     if (c === "$" && command[i + 1] === "(") return true;
   }
   return false;
@@ -129,8 +131,9 @@ function cliLaunchIndex(tokens) {
     return i < tokens.length && identifiesTinyEngineerCli(tokens[i]) ? i : -1;
   }
   if (isNodeLauncher(tokens[i])) {
-    const next = tokens[i + 1];
-    return next && identifiesTinyEngineerCli(next) ? i + 1 : -1;
+    i++;
+    while (i < tokens.length && NODE_BOOLEAN_FLAGS.has(tokens[i])) i++;
+    return i < tokens.length && identifiesTinyEngineerCli(tokens[i]) ? i : -1;
   }
   return identifiesTinyEngineerCli(tokens[i]) ? i : -1;
 }

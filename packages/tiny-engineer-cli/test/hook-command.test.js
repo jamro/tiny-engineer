@@ -17,6 +17,10 @@ test("isOurHookCommand matches published, pinned, and local CLI invocations", ()
     isOurHookCommand("node packages/tiny-engineer-cli/bin/tiny-engineer.js hook antigravity Stop", "antigravity"),
     true,
   );
+  assert.equal(
+    isOurHookCommand("node --no-warnings /repo/bin/tiny-engineer.js hook cursor", "cursor"),
+    true,
+  );
 });
 
 test("isOurHookCommand matches supported flags after the hook id", () => {
@@ -99,8 +103,17 @@ test("isOurHookCommand rejects substring hits and other IDEs", () => {
   );
   assert.equal(
     isOurHookCommand("npx -y tiny-engineer hook cursor --url http://x?a=1&b=2", "cursor"),
+    false,
+  );
+  assert.equal(
+    isOurHookCommand('npx -y tiny-engineer hook cursor --url "http://x?a=1&b=2"', "cursor"),
     true,
   );
+  assert.equal(isOurHookCommand("tiny-engineer-codex.sh & other-cmd", "codex"), false);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook codex --url http://x>log", "codex"), false);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor --url http://x<in", "cursor"), false);
+  assert.equal(isOurHookCommand("tiny-engineer-codex.sh\nother-cmd", "codex"), false);
+  assert.equal(isOurHookCommand("node -e tiny-engineer.js hook cursor", "cursor"), false);
   assert.equal(isOurHookCommand("", "cursor"), false);
   assert.equal(isOurHookCommand(null, "cursor"), false);
 });
