@@ -8,6 +8,8 @@ const ANTIGRAVITY_EVENT_SET = new Set(ANTIGRAVITY_EVENTS);
 /** Flags from parseCommonArgs that take a following value. */
 const VALUE_FLAGS = new Set(["--url", "--transport", "--port"]);
 
+const SHELL_INTERPRETERS = new Set(["bash", "sh", "zsh"]);
+
 /** Deprecated bins and repo dogfood wrappers, keyed by integration id. */
 const LEGACY_BASENAMES = {
   cursor: new Set(["tiny-engineer-cursor", "tiny-engineer-cursor.sh", "tiny-engineer-cursor.js"]),
@@ -39,6 +41,32 @@ function commandTokens(command) {
 }
 
 /**
+ * True when `;`, `|`, backtick, `$(`, `&&`, or `||` appear outside quotes.
+ * A lone `&` in a query string is left alone.
+ * @param {string} command
+ * @returns {boolean}
+ */
+function hasUnquotedShellOperator(command) {
+  /** @type {string | null} */
+  let quote = null;
+  for (let i = 0; i < command.length; i++) {
+    const c = command[i];
+    if (quote) {
+      if (c === quote) quote = null;
+      continue;
+    }
+    if (c === '"' || c === "'") {
+      quote = c;
+      continue;
+    }
+    if (c === ";" || c === "|" || c === "`") return true;
+    if (c === "&" && command[i + 1] === "&") return true;
+    if (c === "$" && command[i + 1] === "(") return true;
+  }
+  return false;
+}
+
+/**
  * @param {string} token
  * @returns {string}
  */
@@ -58,6 +86,56 @@ function identifiesTinyEngineerCli(token) {
 }
 
 /**
+ * @param {string} token
+ * @returns {boolean}
+ */
+function isAssignment(token) {
+  return /^[A-Za-z_][A-Za-z0-9_]*=/.test(token);
+}
+
+/**
+ * @param {string} token
+ * @returns {boolean}
+ */
+function isNpxLauncher(token) {
+  const base = tokenBasename(token);
+  return base === "npx" || base === "npx.cmd";
+}
+
+/**
+ * @param {string} token
+ * @returns {boolean}
+ */
+function isNodeLauncher(token) {
+  const base = tokenBasename(token).toLowerCase();
+  return base === "node" || base === "node.exe";
+}
+
+/**
+ * Index of the Tiny Engineer CLI token if this command actually launches it.
+ * @param {string[]} tokens
+ * @returns {number}
+ */
+function cliLaunchIndex(tokens) {
+  let i = 0;
+  while (i < tokens.length && isAssignment(tokens[i])) i++;
+  if (tokens[i] === "env") i++;
+  while (i < tokens.length && isAssignment(tokens[i])) i++;
+  if (i >= tokens.length) return -1;
+
+  if (isNpxLauncher(tokens[i])) {
+    i++;
+    while (i < tokens.length && tokens[i].startsWith("-")) i++;
+    return i < tokens.length && identifiesTinyEngineerCli(tokens[i]) ? i : -1;
+  }
+  if (isNodeLauncher(tokens[i])) {
+    const next = tokens[i + 1];
+    return next && identifiesTinyEngineerCli(next) ? i + 1 : -1;
+  }
+  return identifiesTinyEngineerCli(tokens[i]) ? i : -1;
+}
+
+/**
  * @param {string} arg
  * @returns {boolean}
  */
@@ -67,6 +145,31 @@ function isEqualsValueFlag(arg) {
     (arg.startsWith("--transport=") && arg.length > "--transport=".length) ||
     (arg.startsWith("--port=") && arg.length > "--port=".length)
   );
+}
+
+/**
+ * Skip parseCommonArgs flags. Returns the next index, or -1 if a value flag is incomplete.
+ * @param {string[]} tokens
+ * @param {number} start
+ * @returns {number}
+ */
+function skipCommonFlags(tokens, start) {
+  let i = start;
+  while (i < tokens.length) {
+    const arg = tokens[i];
+    if (arg === "-h" || arg === "--help" || isQuietFlag(arg) || isEqualsValueFlag(arg)) {
+      i++;
+      continue;
+    }
+    if (VALUE_FLAGS.has(arg)) {
+      const value = tokens[i + 1];
+      if (!value || value.startsWith("-")) return -1;
+      i += 2;
+      continue;
+    }
+    break;
+  }
+  return i;
 }
 
 /**
@@ -104,15 +207,33 @@ function trailingHookArgsOk(tokens, start, ideId) {
 /**
  * @param {string[]} tokens
  * @param {string} ideId
+ * @param {number} cliIndex
  * @returns {boolean}
  */
-function invokesHook(tokens, ideId) {
-  for (let i = 0; i < tokens.length - 1; i++) {
-    if (tokens[i] === "hook" && tokens[i + 1] === ideId) {
-      return trailingHookArgsOk(tokens, i + 2, ideId);
-    }
+function invokesHook(tokens, ideId, cliIndex) {
+  for (let i = cliIndex + 1; i < tokens.length; i++) {
+    if (tokens[i] !== "hook") continue;
+    const idIndex = skipCommonFlags(tokens, i + 1);
+    if (idIndex < 0 || tokens[idIndex] !== ideId) return false;
+    return trailingHookArgsOk(tokens, idIndex + 1, ideId);
   }
   return false;
+}
+
+/**
+ * Known wrapper / deprecated bin as the executed command, optionally via bash/sh/zsh.
+ * @param {string[]} tokens
+ * @param {Set<string>} legacy
+ * @returns {boolean}
+ */
+function isLegacyWrapperCommand(tokens, legacy) {
+  let i = 0;
+  while (i < tokens.length && isAssignment(tokens[i])) i++;
+  if (i >= tokens.length) return false;
+  if (legacy.has(tokenBasename(tokens[i]))) return true;
+  if (!SHELL_INTERPRETERS.has(tokenBasename(tokens[i]))) return false;
+  const next = tokens[i + 1];
+  return Boolean(next && legacy.has(tokenBasename(next)));
 }
 
 /**
@@ -124,16 +245,19 @@ function invokesHook(tokens, ideId) {
  */
 export function isOurHookCommand(command, ideId) {
   if (typeof command !== "string") return false;
-  const tokens = commandTokens(command.trim());
+  const trimmed = command.trim();
+  if (!trimmed || hasUnquotedShellOperator(trimmed)) return false;
+  const tokens = commandTokens(trimmed);
   if (tokens.length === 0) return false;
 
   const legacy = LEGACY_BASENAMES[/** @type {HookIdeId} */ (ideId)];
-  if (legacy && tokens.some((token) => legacy.has(tokenBasename(token)))) {
+  if (legacy && isLegacyWrapperCommand(tokens, legacy)) {
     return true;
   }
 
-  if (!invokesHook(tokens, ideId)) return false;
-  return tokens.some(identifiesTinyEngineerCli);
+  const cliIndex = cliLaunchIndex(tokens);
+  if (cliIndex < 0) return false;
+  return invokesHook(tokens, ideId, cliIndex);
 }
 
 /**

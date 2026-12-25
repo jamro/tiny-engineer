@@ -111,6 +111,42 @@ test("applyInstall keeps an unrelated command that mentions hook codex", () => {
   assert.equal(once.hooks.Stop[1].hooks[0].command, ctx.cliCommand);
 });
 
+test("applyInstall does not duplicate a hook command with flags before the IDE id", () => {
+  const existingCommand = "npx -y tiny-engineer hook --quiet codex";
+  const once = applyInstall(ctx, {
+    hooks: {
+      Stop: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: existingCommand,
+              async: true,
+              timeout: 30,
+            },
+          ],
+        },
+      ],
+    },
+  });
+  assert.equal(once.hooks.Stop.length, 1);
+  assert.equal(once.hooks.Stop[0].hooks[0].command, ctx.cliCommand);
+  const twice = applyInstall(ctx, once);
+  assert.equal(twice.hooks.Stop.length, 1);
+});
+
+test("applyInstall keeps an echo command that only mentions the CLI", () => {
+  const echoCommand = "echo tiny-engineer hook codex --quiet";
+  const once = applyInstall(ctx, {
+    hooks: {
+      Stop: [{ hooks: [{ type: "command", command: echoCommand }] }],
+    },
+  });
+  assert.equal(once.hooks.Stop.length, 2);
+  assert.equal(once.hooks.Stop[0].hooks[0].command, echoCommand);
+  assert.equal(once.hooks.Stop[1].hooks[0].command, ctx.cliCommand);
+});
+
 test("applyInstall refreshes a hook command with trailing --url", () => {
   const once = applyInstall(ctx, {
     hooks: {

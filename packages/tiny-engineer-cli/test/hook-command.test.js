@@ -44,6 +44,19 @@ test("isOurHookCommand matches supported flags after the hook id", () => {
   );
 });
 
+test("isOurHookCommand matches common flags between hook and the IDE id", () => {
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook --quiet codex", "codex"), true);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook --url http://x codex", "codex"), true);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook --quiet cursor --url http://192.168.1.10", "cursor"), true);
+  assert.equal(
+    isOurHookCommand(
+      "node packages/tiny-engineer-cli/bin/tiny-engineer.js hook --quiet antigravity Stop",
+      "antigravity",
+    ),
+    true,
+  );
+});
+
 test("isOurHookCommand matches wrappers and deprecated bins", () => {
   assert.equal(isOurHookCommand(".cursor/hooks/tiny-engineer-cursor.sh", "cursor"), true);
   assert.equal(isOurHookCommand("tiny-engineer-cursor", "cursor"), true);
@@ -53,6 +66,7 @@ test("isOurHookCommand matches wrappers and deprecated bins", () => {
     true,
   );
   assert.equal(isOurHookCommand("tiny-engineer-antigravity", "antigravity"), true);
+  assert.equal(isOurHookCommand("bash .codex/hooks/tiny-engineer-codex.sh", "codex"), true);
 });
 
 test("isOurHookCommand normalizes Windows paths", () => {
@@ -73,6 +87,20 @@ test("isOurHookCommand rejects substring hits and other IDEs", () => {
   assert.equal(isOurHookCommand('node "/x" hook cursor', "cursor"), false);
   assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor && echo done", "cursor"), false);
   assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor --unknown", "cursor"), false);
+  assert.equal(isOurHookCommand("echo tiny-engineer hook codex", "codex"), false);
+  assert.equal(isOurHookCommand("echo tiny-engineer hook codex --quiet", "codex"), false);
+  assert.equal(isOurHookCommand("echo tiny-engineer-codex.sh", "codex"), false);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook codex --url http://robot;./log-event.sh", "codex"), false);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook codex --url=http://robot;./log-event.sh", "codex"), false);
+  assert.equal(isOurHookCommand("npx -y tiny-engineer hook cursor --url http://x|tee", "cursor"), false);
+  assert.equal(
+    isOurHookCommand('npx -y tiny-engineer hook codex --url "http://robot;./log-event.sh"', "codex"),
+    true,
+  );
+  assert.equal(
+    isOurHookCommand("npx -y tiny-engineer hook cursor --url http://x?a=1&b=2", "cursor"),
+    true,
+  );
   assert.equal(isOurHookCommand("", "cursor"), false);
   assert.equal(isOurHookCommand(null, "cursor"), false);
 });

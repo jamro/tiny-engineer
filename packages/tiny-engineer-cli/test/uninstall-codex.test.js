@@ -82,6 +82,29 @@ test("applyUninstall keeps an unrelated command that mentions hook codex", () =>
   assert.equal(next.hooks.Stop[0].hooks[0].command, 'logger "hook codex finished"');
 });
 
+test("applyUninstall removes a hook command with flags before the IDE id", () => {
+  const existing = {
+    hooks: {
+      Stop: [
+        {
+          hooks: [
+            {
+              type: "command",
+              command: "npx -y tiny-engineer hook --quiet codex",
+              async: true,
+            },
+            { type: "command", command: "echo tiny-engineer hook codex --quiet", async: true },
+          ],
+        },
+      ],
+    },
+  };
+  const next = applyUninstall(existing);
+  assert.equal(next.hooks.Stop.length, 1);
+  assert.equal(next.hooks.Stop[0].hooks.length, 1);
+  assert.equal(next.hooks.Stop[0].hooks[0].command, "echo tiny-engineer hook codex --quiet");
+});
+
 test("applyUninstall removes a hook command with trailing --url", () => {
   const existing = {
     hooks: {
