@@ -24,6 +24,11 @@ test("setupHelp and uninstallHelp include --global", () => {
   assert.match(uninstallHelp(), /--global/);
 });
 
+test("setupHelp says --command must identify as Tiny Engineer", () => {
+  assert.match(setupHelp(), /--command <prefix>/);
+  assert.match(setupHelp(), /must identify as Tiny Engineer/);
+});
+
 test("help lists Codex and the Codex user hooks path", () => {
   assert.match(rootHelp(), /codex/);
   assert.match(rootHelp(), /\$CODEX_HOME\/hooks\.json or ~\/\.codex\/hooks\.json/);

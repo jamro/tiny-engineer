@@ -70,6 +70,38 @@ test("runSetup codex --command keeps an explicit npx override", async () => {
   }
 });
 
+test("runSetup codex rejects --command that detection cannot identify", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-setup-"));
+  const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
+  const prev = process.env.TINY_ENGINEER_CONFIG_DIR;
+  process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
+  /** @type {string[]} */
+  const errs = [];
+  const out = createOutput({
+    quiet: false,
+    style: createStyle({ color: false }),
+    log: () => {},
+    error: (m) => errs.push(String(m)),
+  });
+  try {
+    await runSetup(
+      out,
+      ["codex", "--yes", "--url", "http://robot.test", "--command", "te-dev"],
+      { projectRoot: dir },
+    );
+    assert.equal(process.exitCode, 1);
+    assert.ok(errs.some((e) => e.includes("--command te-dev") && e.includes("Tiny Engineer launcher")));
+    assert.equal(existsSync(join(dir, ".codex", "hooks.json")), false);
+    assert.equal(existsSync(join(cfg, "env")), false);
+  } finally {
+    if (prev === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
+    else process.env.TINY_ENGINEER_CONFIG_DIR = prev;
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(cfg, { recursive: true, force: true });
+    process.exitCode = 0;
+  }
+});
+
 test("runSetup --global --yes writes only user Codex hooks", async () => {
   const dir = mkdtempSync(join(tmpdir(), "te-setup-"));
   const home = mkdtempSync(join(tmpdir(), "te-home-"));

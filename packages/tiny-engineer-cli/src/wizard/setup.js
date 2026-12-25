@@ -21,6 +21,7 @@ import {
   budgetIdeIds,
 } from "./ai-usage-lcd.js";
 import { setupHelp } from "../help/setup.js";
+import { isOurHookCommand } from "../integrations/hook-command.js";
 import { all as allIntegrations, get as getIntegration } from "../integrations/registry.js";
 import { hookCommandFor, pathSafeCodexCommand } from "./cliPath.js";
 import { mergeEnvKey, readEnvKey, readJsonFile, writeJsonFile } from "./merge.js";
@@ -35,6 +36,31 @@ import { ask, confirm, multiSelect } from "./prompt.js";
 function setupHookCommand(id, command) {
   const base = command ? `${command} hook ${id}` : hookCommandFor(id);
   return id === "codex" ? pathSafeCodexCommand(base) : base;
+}
+
+/**
+ * Setup, uninstall, and doctor identify hooks by Tiny Engineer launcher name.
+ * An override that detection cannot see would write hooks that later look missing.
+ * @param {import("../util/output.js").Output} out
+ * @param {string[]} ids
+ * @param {string} [command]
+ * @returns {boolean} true when the caller must stop
+ */
+function rejectUnidentifiableCommand(out, ids, command) {
+  for (const id of ids) {
+    const cliCommand = setupHookCommand(id, command);
+    if (isOurHookCommand(cliCommand, id)) continue;
+    if (command) {
+      out.error(
+        `--command ${command} is not a Tiny Engineer launcher (use tiny-engineer, tiny-engineer.js, tiny-engineer@<tag>, or a known tiny-engineer wrapper)`,
+      );
+    } else {
+      out.error(`hook command for ${id} is not identifiable as Tiny Engineer: ${cliCommand}`);
+    }
+    process.exitCode = 1;
+    return true;
+  }
+  return false;
 }
 
 /** Cold `npx` can exceed a few seconds; keep hook timeout comfortable. */
@@ -388,6 +414,8 @@ export async function runSetup(
     process.exitCode = 1;
     return;
   }
+
+  if (rejectUnidentifiableCommand(out, selected, args.command)) return;
 
   if (!args.yes && !args.global) {
     const globalChoice = await askHookScope(out, askFn);

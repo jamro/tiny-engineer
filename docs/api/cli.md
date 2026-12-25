@@ -177,7 +177,8 @@ Options:
   --token <value>         Optional HTTP access token (user config; omit to skip)
   --ai-usage-lcd          Cursor or Claude Code only. Enable LCD AI budget and print sign-in steps
   --no-ai-usage-lcd       Cursor or Claude Code only. Disable LCD AI budget
-  --command <prefix>      Override CLI launcher (default: npx -y tiny-engineer)
+  --command <prefix>      Override CLI launcher; must identify as Tiny Engineer
+                          (default: npx -y tiny-engineer)
   -h, --help              Show this help
 
 Examples:
@@ -205,7 +206,7 @@ Examples:
 | `--token <value>` | Optional HTTP access token (user config; omit to skip) |
 | `--ai-usage-lcd` | Cursor or Claude Code only. Enable LCD AI budget and print sign-in steps |
 | `--no-ai-usage-lcd` | Cursor or Claude Code only. Disable LCD AI budget |
-| `--command <prefix>` | Override CLI launcher (default: npx -y tiny-engineer) |
+| `--command <prefix>` | Override CLI launcher; must identify as Tiny Engineer (default: npx -y tiny-engineer) |
 | `-h, --help` | Show this help |
 
 ## Uninstall

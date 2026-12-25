@@ -185,6 +185,78 @@ test("runSetup --yes writes cursor hooks and user env not project .env", async (
   }
 });
 
+test("runSetup rejects --command that detection cannot identify", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-setup-"));
+  const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
+  const prev = process.env.TINY_ENGINEER_CONFIG_DIR;
+  process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
+  /** @type {string[]} */
+  const errs = [];
+  const out = createOutput({
+    quiet: false,
+    style: createStyle({ color: false }),
+    log: () => {},
+    error: (m) => errs.push(String(m)),
+  });
+  try {
+    await runSetup(out, ["cursor", "--yes", "--url", "http://robot.test", "--command", "te-dev"], {
+      projectRoot: dir,
+    });
+    assert.equal(process.exitCode, 1);
+    assert.ok(errs.some((e) => e.includes("--command te-dev") && e.includes("Tiny Engineer launcher")));
+    assert.equal(existsSync(join(dir, ".cursor", "hooks.json")), false);
+    assert.equal(existsSync(join(dir, ".claude", "settings.json")), false);
+    assert.equal(existsSync(join(dir, ".agents", "hooks.json")), false);
+    assert.equal(existsSync(join(cfg, "env")), false);
+
+    process.exitCode = 0;
+    errs.length = 0;
+    await runSetup(
+      out,
+      ["claude-code", "antigravity", "--yes", "--url", "http://robot.test", "--command", "te-dev"],
+      { projectRoot: dir },
+    );
+    assert.equal(process.exitCode, 1);
+    assert.ok(errs.some((e) => e.includes("--command te-dev")));
+    assert.equal(existsSync(join(dir, ".claude", "settings.json")), false);
+    assert.equal(existsSync(join(dir, ".agents", "hooks.json")), false);
+  } finally {
+    if (prev === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
+    else process.env.TINY_ENGINEER_CONFIG_DIR = prev;
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(cfg, { recursive: true, force: true });
+    process.exitCode = 0;
+  }
+});
+
+test("runSetup --command keeps a local tiny-engineer.js launcher", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-setup-"));
+  const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
+  const prev = process.env.TINY_ENGINEER_CONFIG_DIR;
+  process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
+  const launcher = "node packages/tiny-engineer-cli/bin/tiny-engineer.js";
+  const out = createOutput({
+    quiet: true,
+    style: createStyle({ color: false }),
+    log: () => {},
+    error: () => {},
+  });
+  try {
+    await runSetup(out, ["cursor", "--yes", "--url", "http://robot.test", "--command", launcher], {
+      projectRoot: dir,
+    });
+    assert.equal(process.exitCode, 0);
+    const hooks = JSON.parse(readFileSync(join(dir, ".cursor", "hooks.json"), "utf8"));
+    assert.equal(hooks.hooks.stop[0].command, `${launcher} hook cursor`);
+  } finally {
+    if (prev === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
+    else process.env.TINY_ENGINEER_CONFIG_DIR = prev;
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(cfg, { recursive: true, force: true });
+    process.exitCode = 0;
+  }
+});
+
 test("runSetup --yes --transport serial writes transport without URL", async () => {
   const dir = mkdtempSync(join(tmpdir(), "te-setup-"));
   const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
