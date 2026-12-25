@@ -4,6 +4,7 @@ import { join } from "node:path";
 import {
   CODEX_EVENTS,
   applyInstall,
+  isOurCommand,
   planInstall,
   userCodexHooksPath,
 } from "../src/integrations/codex/install.js";
@@ -61,8 +62,8 @@ test("applyInstall writes command shape, SessionEnd sync, timeouts, and is idemp
 test("applyInstall refreshes an existing Tiny Engineer handler", () => {
   const stale = applyInstall(ctx, null);
   stale.hooks.SessionEnd[0].hooks[0].async = true;
-  stale.hooks.Stop[0].hooks[0].command = 'node "/old" hook codex';
-  const nextCommand = 'node "/new" hook codex';
+  stale.hooks.Stop[0].hooks[0].command = 'node "/old/tiny-engineer.js" hook codex';
+  const nextCommand = 'node "/new/tiny-engineer.js" hook codex';
   const repaired = applyInstall({ ...ctx, cliCommand: nextCommand }, stale);
   assert.equal(repaired.hooks.SessionEnd.length, 1);
   assert.equal(repaired.hooks.SessionEnd[0].hooks[0].async, false);
@@ -82,4 +83,30 @@ test("applyInstall keeps unrelated hooks", () => {
   assert.equal(once.description, "keep me");
   assert.equal(once.hooks.SessionStart.length, 2);
   assert.equal(once.hooks.SessionStart[0].hooks[0].command, "echo other");
+});
+
+test("isOurCommand matches published, pinned, and wrapper commands", () => {
+  assert.equal(isOurCommand("npx -y tiny-engineer hook codex"), true);
+  assert.equal(isOurCommand("npx -y tiny-engineer@next hook codex"), true);
+  assert.equal(
+    isOurCommand('"/opt/node/bin/node" "/repo/packages/tiny-engineer-cli/bin/tiny-engineer.js" hook codex'),
+    true,
+  );
+  assert.equal(
+    isOurCommand('"$(git rev-parse --show-toplevel)/.codex/hooks/tiny-engineer-codex.sh"'),
+    true,
+  );
+  assert.equal(isOurCommand('logger "hook codex finished"'), false);
+  assert.equal(isOurCommand("echo other"), false);
+});
+
+test("applyInstall keeps an unrelated command that mentions hook codex", () => {
+  const once = applyInstall(ctx, {
+    hooks: {
+      Stop: [{ hooks: [{ type: "command", command: 'logger "hook codex finished"' }] }],
+    },
+  });
+  assert.equal(once.hooks.Stop.length, 2);
+  assert.equal(once.hooks.Stop[0].hooks[0].command, 'logger "hook codex finished"');
+  assert.equal(once.hooks.Stop[1].hooks[0].command, ctx.cliCommand);
 });

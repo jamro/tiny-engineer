@@ -18,7 +18,7 @@ test("applyUninstall keeps unrelated Stop hook and strips ours", () => {
           hooks: [
             {
               type: "command",
-              command: 'node "/x" hook codex',
+              command: 'node "/x/tiny-engineer.js" hook codex',
               async: true,
               timeout: 30,
             },
@@ -61,4 +61,23 @@ test("applyUninstall strips the dogfood wrapper command", () => {
   };
   const next = applyUninstall(existing);
   assert.equal(next.hooks.Stop, undefined);
+});
+
+test("applyUninstall keeps an unrelated command that mentions hook codex", () => {
+  const existing = {
+    hooks: {
+      Stop: [
+        {
+          hooks: [
+            { type: "command", command: 'node "/x/tiny-engineer.js" hook codex', async: true },
+            { type: "command", command: 'logger "hook codex finished"', async: true },
+          ],
+        },
+      ],
+    },
+  };
+  const next = applyUninstall(existing);
+  assert.equal(next.hooks.Stop.length, 1);
+  assert.equal(next.hooks.Stop[0].hooks.length, 1);
+  assert.equal(next.hooks.Stop[0].hooks[0].command, 'logger "hook codex finished"');
 });

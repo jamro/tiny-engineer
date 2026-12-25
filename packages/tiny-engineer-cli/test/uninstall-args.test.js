@@ -183,7 +183,7 @@ test("runUninstall --yes removes Codex project hooks and keeps others", async ()
       hooks: {
         Stop: [
           { hooks: [{ type: "command", command: "echo other" }] },
-          { hooks: [{ type: "command", command: 'node "/x" hook codex', async: true, timeout: 30 }] },
+          { hooks: [{ type: "command", command: 'node "/x/tiny-engineer.js" hook codex', async: true, timeout: 30 }] },
         ],
       },
     }),
@@ -219,7 +219,7 @@ test("runUninstall --global removes Codex user hooks only", async () => {
     hooks: {
       Stop: [
         { hooks: [{ type: "command", command: "log.sh" }] },
-        { hooks: [{ type: "command", command: 'node "/x" hook codex', async: true, timeout: 30 }] },
+        { hooks: [{ type: "command", command: 'node "/x/tiny-engineer.js" hook codex', async: true, timeout: 30 }] },
       ],
     },
   });

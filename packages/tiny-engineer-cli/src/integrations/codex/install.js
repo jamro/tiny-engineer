@@ -14,8 +14,6 @@ export const CODEX_EVENTS = [
   "Interrupt",
 ];
 
-export const MARKERS = ["hook codex", "tiny-engineer-codex"];
-
 const SHORT_TIMEOUT_EVENTS = new Set(["SessionEnd", "Interrupt"]);
 /** Codex always runs SessionEnd synchronously and warns when async is true. */
 const SYNC_EVENTS = new Set(["SessionEnd"]);
@@ -53,12 +51,59 @@ export function configRelativePath() {
 }
 
 /**
+ * Split a hook command into shell-ish tokens, keeping quoted strings intact.
+ * @param {string} command
+ * @returns {string[]}
+ */
+function commandTokens(command) {
+  /** @type {string[]} */
+  const tokens = [];
+  const re = /"([^"]*)"|'([^']*)'|(\S+)/g;
+  let match = re.exec(command);
+  while (match) {
+    tokens.push(match[1] ?? match[2] ?? match[3]);
+    match = re.exec(command);
+  }
+  return tokens;
+}
+
+/**
+ * @param {string} token
+ * @returns {string}
+ */
+function tokenBasename(token) {
+  const normalized = token.replaceAll("\\", "/");
+  const slash = normalized.lastIndexOf("/");
+  return slash >= 0 ? normalized.slice(slash + 1) : normalized;
+}
+
+/**
+ * @param {string} token
+ * @returns {boolean}
+ */
+function identifiesTinyEngineer(token) {
+  const base = tokenBasename(token);
+  return base === "tiny-engineer" || base === "tiny-engineer.js" || base.startsWith("tiny-engineer@");
+}
+
+/**
+ * True for a Tiny Engineer Codex CLI invocation or the repo dogfood wrapper.
+ * Substring hits in unrelated arguments do not count.
  * @param {string} command
  * @returns {boolean}
  */
 export function isOurCommand(command) {
   if (typeof command !== "string") return false;
-  return MARKERS.some((m) => command.includes(m));
+  const tokens = commandTokens(command.trim());
+  if (tokens.length === 0) return false;
+  if (tokens.some((token) => tokenBasename(token) === "tiny-engineer-codex.sh")) {
+    return true;
+  }
+  if (tokens.length < 2) return false;
+  if (tokens[tokens.length - 2] !== "hook" || tokens[tokens.length - 1] !== "codex") {
+    return false;
+  }
+  return tokens.some(identifiesTinyEngineer);
 }
 
 /**
