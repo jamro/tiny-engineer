@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import { isOurHookCommand } from "../hook-command.js";
+
 export const CURSOR_EVENTS = [
   "sessionStart",
   "beforeSubmitPrompt",
@@ -18,8 +20,6 @@ export const CURSOR_EVENTS = [
   "afterFileEdit",
   "stop",
 ];
-
-export const MARKERS = ["hook cursor", "tiny-engineer-cursor"];
 
 /**
  * @param {string} projectRoot
@@ -44,8 +44,7 @@ export function configRelativePath() {
  * @returns {boolean}
  */
 export function isOurCommand(command) {
-  if (typeof command !== "string") return false;
-  return MARKERS.some((m) => command.includes(m));
+  return isOurHookCommand(command, "cursor");
 }
 
 /**

@@ -45,7 +45,7 @@ npx -y tiny-engineer setup cursor --yes
 npx -y tiny-engineer setup cursor --yes --global
 ```
 
-`setup --yes` without `--global` writes that project’s `.cursor/hooks.json`. Interactive setup asks which IDE, then `global` or `project` (default `global`). `--global`, or answering `global`, writes `~/.cursor/hooks.json` so the same hooks run in every local Cursor project. Claude Code user hooks use `setup claude-code --global` (`~/.claude/settings.json`). Antigravity rejects `--global` (`not supported`). Or hand-edit that project’s `.cursor/hooks.json`. Use this command for every anim hook:
+`setup --yes` without `--global` writes that project’s `.cursor/hooks.json`. Interactive setup asks which IDE, then `global` or `project` (default `global`). `--global`, or answering `global`, writes `~/.cursor/hooks.json` so the same hooks run in every local Cursor project. Claude Code user hooks use `setup claude-code --global` (`~/.claude/settings.json`). Codex user hooks use `setup codex --global` (`$CODEX_HOME/hooks.json`, or `~/.codex/hooks.json` when `CODEX_HOME` is unset). Antigravity rejects `--global` (`not supported`). Or hand-edit that project’s `.cursor/hooks.json`. Use this command for every anim hook:
 
 ```text
 npx -y tiny-engineer hook cursor

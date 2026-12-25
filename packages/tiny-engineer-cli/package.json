@@ -23,8 +23,9 @@
     "robot",
     "hooks",
     "cli",
-    "cursor",
     "claude-code",
+    "cursor",
+    "codex",
     "antigravity"
   ],
   "repository": {

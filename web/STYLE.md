@@ -433,7 +433,7 @@ Show:
 
 #### 3. Control It
 
-Show API examples and agent integrations (Cursor, Claude Code, Antigravity, raw HTTP).
+Show API examples and agent integrations (Claude Code, Cursor, Codex, Antigravity, raw HTTP).
 
 #### 4. How It Works
 

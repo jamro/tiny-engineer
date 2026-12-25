@@ -7,15 +7,16 @@ import { DEFAULT_URL } from "../config/env.js";
  * without installing serialport.
  * @param {string} [integrations] comma-separated ids (CLI passes registry.list())
  */
-export function rootHelp(integrations = "cursor, claude-code, antigravity") {
+export function rootHelp(integrations = "claude-code, cursor, codex, antigravity") {
   return `Usage: tiny-engineer <command> [options]
 
 Unified CLI for the Tiny Engineer desk robot.
 
 Commands:
   setup [ide...]          Project hooks + user config (URL/transport/token).
-                          --global writes Cursor hooks to ~/.cursor/hooks.json
-                          and Claude Code hooks to ~/.claude/settings.json
+                          --global writes Claude Code hooks to ~/.claude/settings.json,
+                          Cursor hooks to ~/.cursor/hooks.json, and
+                          Codex hooks to $CODEX_HOME/hooks.json or ~/.codex/hooks.json
   uninstall [ide...]      Remove Tiny Engineer hook entries (keeps other hooks).
                           --global removes those user-hook entries
   doctor                  Check transport, URL/token, user config, hooks, health
@@ -59,8 +60,9 @@ Config / auth:
   TINY_ENGINEER_AI_USAGE_LCD=1 shows remaining Cursor or Claude Code plan budget
   on LCD1602 after a completed turn. setup asks only for those IDEs and prints
   their sign-in steps. Antigravity has no budget monitor. Needs lcd1602 and lcd_cabinet.
-  setup/uninstall --global writes Cursor (~/.cursor/hooks.json) and Claude Code
-  (~/.claude/settings.json) user hooks. Antigravity and --all error (not supported).
+  setup/uninstall --global writes Cursor (~/.cursor/hooks.json), Claude Code
+  (~/.claude/settings.json), and Codex ($CODEX_HOME/hooks.json or ~/.codex/hooks.json)
+  user hooks. Antigravity and --all error (not supported).
   Interactive setup asks hook scope (default global). setup --yes without --global
   writes project hooks. uninstall without --global removes project hooks.
   Load: flag > process env > project .env > user env > defaults.
@@ -87,10 +89,12 @@ Examples:
   tiny-engineer setup cursor --yes
   tiny-engineer setup cursor --yes --global
   tiny-engineer setup claude-code --yes --global
+  tiny-engineer setup codex --yes --global
   tiny-engineer setup cursor --yes --transport serial
   tiny-engineer uninstall cursor --yes
   tiny-engineer uninstall cursor --yes --global
   tiny-engineer uninstall claude-code --yes --global
+  tiny-engineer uninstall codex --yes --global
   tiny-engineer doctor
   tiny-engineer anim ring
   tiny-engineer settings get --transport serial

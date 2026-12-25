@@ -1,11 +1,13 @@
 import { antigravity } from "./antigravity/index.js";
 import { claudeCode } from "./claude-code/index.js";
+import { codex } from "./codex/index.js";
 import { cursor } from "./cursor/index.js";
 
 /** @type {Map<string, import("./types.js").Integration>} */
 const byId = new Map([
-  [cursor.id, cursor],
   [claudeCode.id, claudeCode],
+  [cursor.id, cursor],
+  [codex.id, codex],
   [antigravity.id, antigravity],
 ]);
 

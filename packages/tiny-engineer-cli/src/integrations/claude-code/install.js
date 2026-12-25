@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
+import { isOurHookCommand } from "../hook-command.js";
+
 export const CLAUDE_EVENTS = [
   "SessionStart",
   "SessionEnd",
@@ -17,8 +19,6 @@ export const CLAUDE_EVENTS = [
   "Stop",
   "StopFailure",
 ];
-
-export const MARKERS = ["hook claude-code", "tiny-engineer-claude-code"];
 
 /**
  * @param {string} projectRoot
@@ -43,8 +43,7 @@ export function configRelativePath() {
  * @returns {boolean}
  */
 export function isOurCommand(command) {
-  if (typeof command !== "string") return false;
-  return MARKERS.some((m) => command.includes(m));
+  return isOurHookCommand(command, "claude-code");
 }
 
 /**

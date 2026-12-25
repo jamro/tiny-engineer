@@ -21,10 +21,47 @@ import {
   budgetIdeIds,
 } from "./ai-usage-lcd.js";
 import { setupHelp } from "../help/setup.js";
+import { isOurHookCommand } from "../integrations/hook-command.js";
 import { all as allIntegrations, get as getIntegration } from "../integrations/registry.js";
-import { hookCommandFor } from "./cliPath.js";
+import { hookCommandFor, pathSafeCodexCommand } from "./cliPath.js";
 import { mergeEnvKey, readEnvKey, readJsonFile, writeJsonFile } from "./merge.js";
 import { ask, confirm, multiSelect } from "./prompt.js";
+
+/**
+ * Hook command written into IDE config. Codex pins Node because desktop PATH often omits nvm.
+ * @param {string} id
+ * @param {string} [command]
+ * @returns {string}
+ */
+function setupHookCommand(id, command) {
+  const base = command ? `${command} hook ${id}` : hookCommandFor(id);
+  return id === "codex" ? pathSafeCodexCommand(base) : base;
+}
+
+/**
+ * Setup, uninstall, and doctor identify hooks by Tiny Engineer launcher name.
+ * An override that detection cannot see would write hooks that later look missing.
+ * @param {import("../util/output.js").Output} out
+ * @param {string[]} ids
+ * @param {string} [command]
+ * @returns {boolean} true when the caller must stop
+ */
+function rejectUnidentifiableCommand(out, ids, command) {
+  for (const id of ids) {
+    const cliCommand = setupHookCommand(id, command);
+    if (isOurHookCommand(cliCommand, id)) continue;
+    if (command) {
+      out.error(
+        `--command ${command} is not a Tiny Engineer launcher (use tiny-engineer, tiny-engineer.js, tiny-engineer@<tag>, or a known tiny-engineer wrapper)`,
+      );
+    } else {
+      out.error(`hook command for ${id} is not identifiable as Tiny Engineer: ${cliCommand}`);
+    }
+    process.exitCode = 1;
+    return true;
+  }
+  return false;
+}
 
 /** Cold `npx` can exceed a few seconds; keep hook timeout comfortable. */
 const DEFAULT_TIMEOUT = 30;
@@ -192,7 +229,7 @@ export function parseSetupArgs(argv) {
 }
 
 /** Integrations that can install user-level hooks via `--global`. */
-const GLOBAL_HOOK_IDES = new Set(["cursor", "claude-code"]);
+const GLOBAL_HOOK_IDES = new Set(["cursor", "claude-code", "codex"]);
 
 /**
  * Antigravity (and therefore `--all`) cannot install user-level hooks.
@@ -332,7 +369,7 @@ export async function runSetup(
   }
 
   if (args.yes && !args.all && args.ides.length === 0) {
-    out.error("setup --yes requires --all or at least one ide id (cursor, claude-code, antigravity)");
+    out.error("setup --yes requires --all or at least one ide id (claude-code, cursor, codex, antigravity)");
     process.exitCode = 1;
     return;
   }
@@ -378,6 +415,8 @@ export async function runSetup(
     return;
   }
 
+  if (rejectUnidentifiableCommand(out, selected, args.command)) return;
+
   if (!args.yes && !args.global) {
     const globalChoice = await askHookScope(out, askFn);
     if (globalChoice === null) return;
@@ -388,6 +427,10 @@ export async function runSetup(
 
   /** @type {"project" | "user"} */
   const scope = args.global ? "user" : "project";
+
+  if (!(await confirmCodexTrustUnderstood(out, selected, scope, args.yes, confirmFn))) {
+    return;
+  }
 
   if (!args.yes) {
     out.info(`\nConnection, saved in ${userEnv}`);
@@ -469,9 +512,7 @@ export async function runSetup(
       return;
     }
 
-    const cliCommand = args.command
-      ? `${args.command} hook ${id}`
-      : hookCommandFor(id);
+    const cliCommand = setupHookCommand(id, args.command);
 
     const ctx = {
       projectRoot,
@@ -522,15 +563,22 @@ export async function runSetup(
         for (const line of aiUsageLcdGuide(budgetIdes)) out.info(line);
       }
     }
+    printCodexTrustReminder(out, selected, scope);
     process.exitCode = 0;
     return;
   }
 
+  let codexWrote = false;
+  let codexTrustReminderPrinted = false;
+  const remindCodexTrust = () => {
+    if (codexTrustReminderPrinted || !selected.includes("codex")) return;
+    printCodexTrustReminder(out, selected, scope);
+    codexTrustReminderPrinted = true;
+  };
+
   for (const plan of plans) {
     const integration = getIntegration(plan.ide);
-    const cliCommand = args.command
-      ? `${args.command} hook ${plan.ide}`
-      : hookCommandFor(plan.ide);
+    const cliCommand = setupHookCommand(plan.ide, args.command);
     const ctx = {
       projectRoot,
       cliCommand,
@@ -542,11 +590,13 @@ export async function runSetup(
     const abs = plan.path;
     const existing = readJsonFile(abs);
     if (existing === null && existsSync(abs)) {
+      if (codexWrote) remindCodexTrust();
       out.error(`${plan.relativePath} is not valid JSON; fix it before running setup`);
       process.exitCode = 1;
       return;
     }
     if (!integration?.applyInstall) {
+      if (codexWrote) remindCodexTrust();
       out.error(`integration ${plan.ide} does not support setup`);
       process.exitCode = 1;
       return;
@@ -554,6 +604,10 @@ export async function runSetup(
     const merged = integration.applyInstall(ctx, existing);
     writeJsonFile(abs, merged);
     out.ok(plan.relativePath);
+    if (plan.ide === "codex") {
+      codexWrote = true;
+      remindCodexTrust();
+    }
   }
 
   if (args.yes) out.info(`User config: ${userEnv}`);
@@ -614,7 +668,79 @@ export async function runSetup(
     }
   }
 
+  remindCodexTrust();
   out.ok("setup complete — run: tiny-engineer doctor");
   process.exitCode = 0;
+}
+
+/**
+ * Codex skips unreviewed hooks. Remind after a Codex install or dry-run.
+ * @param {import("../util/output.js").Output} out
+ * @param {string[]} selected
+ * @param {"project" | "user"} scope
+ */
+function printCodexTrustReminder(out, selected, scope) {
+  if (!selected.includes("codex")) return;
+  printCodexImportant(out, scope);
+}
+
+/**
+ * Print the Codex trust block under an IMPORTANT header so it stands apart
+ * from the rest of setup output. Quiet mode still shows this required notice.
+ * @param {import("../util/output.js").Output} out
+ * @param {"project" | "user"} scope
+ */
+function printCodexImportant(out, scope) {
+  const write = (line) => {
+    if (out.quiet) console.error(line);
+    else out.info(line);
+  };
+  write("");
+  write(out.style.bold("IMPORTANT"));
+  for (const line of codexTrustLines(scope)) write(line);
+  write("");
+}
+
+/**
+ * @param {"project" | "user"} scope
+ * @returns {string[]}
+ */
+function codexTrustLines(scope) {
+  const lines = [
+    "Codex skips new or changed hooks until you review and trust them. Trust follows the hook definition, so review again after setup writes or edits hooks.",
+    "In the Codex CLI run /hooks. In the Codex desktop app use Review hooks or Settings → Hooks.",
+    "Codex hooks run in the Codex CLI and in ChatGPT Desktop Work mode. Chat mode does not run hooks.",
+  ];
+  if (scope === "project") {
+    lines.push("Project Codex hooks run only after the project is trusted.");
+  } else {
+    lines.push(
+      "User Codex hooks load in an untrusted project, but Codex still skips them until you review them.",
+    );
+  }
+  return lines;
+}
+
+/**
+ * Interactive Codex setup prints the trust rules and waits for an explicit yes.
+ * A no or empty answer reprints the IMPORTANT block and asks again.
+ * `--yes` prints the same rules later and does not prompt.
+ * @param {import("../util/output.js").Output} out
+ * @param {string[]} selected
+ * @param {"project" | "user"} scope
+ * @param {boolean} yes
+ * @param {typeof confirm} confirmFn
+ * @returns {Promise<boolean>}
+ */
+async function confirmCodexTrustUnderstood(out, selected, scope, yes, confirmFn) {
+  if (!selected.includes("codex") || yes) return true;
+  for (;;) {
+    printCodexImportant(out, scope);
+    const ok = await confirmFn(
+      "I understand Codex will skip these hooks until I review them",
+      false,
+    );
+    if (ok) return true;
+  }
 }
 
