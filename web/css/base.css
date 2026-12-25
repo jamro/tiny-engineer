@@ -5569,7 +5569,8 @@ esp-web-install-button .button,
   }
 }
 
-/* --- Print queue (/build/print/) — extends shop stage patterns --- */
+/* --- Print queue (/build/print/) — extends shop stage patterns.
+   Print tiles, previews, and download buttons are unscoped for reuse on .page-mod. --- */
 
 .page-print main {
   display: flex;
@@ -5654,7 +5655,7 @@ esp-web-install-button .button,
 }
 
 /* Qty ×N must not vanish next to long part names (e.g. Upper Arm ×2). */
-.page-print .shop-item-qty {
+.print-item .shop-item-qty {
   min-width: 2.35rem;
   min-height: 1.7rem;
   padding: 0.22rem 0.55rem;
