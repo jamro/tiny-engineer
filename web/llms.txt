@@ -17,7 +17,7 @@ The FAQ is the long answer page: 99 questions on building, connecting coding age
 - [Customise](https://tinyengineer.dev/customise/)
 - [Eye styles](https://tinyengineer.dev/customise/eyes/)
 - [Laptop screens](https://tinyengineer.dev/customise/screens/)
-- [Bell button](https://tinyengineer.dev/customise/bell-button/)
+- [Bell button](https://tinyengineer.dev/customise/bell-button/) — desk bell mod; 3MF and STL print files for the bell parts are on this page
 - [LCD cabinet](https://tinyengineer.dev/customise/lcd-cabinet/)
 - [Magnetic hats](https://tinyengineer.dev/customise/magnetic-hats/)
 - [Halloween](https://tinyengineer.dev/customise/halloween/)
