@@ -540,6 +540,14 @@ export async function runSetup(
     return;
   }
 
+  let codexWrote = false;
+  let codexTrustReminderPrinted = false;
+  const remindCodexTrust = () => {
+    if (codexTrustReminderPrinted || !selected.includes("codex")) return;
+    printCodexTrustReminder(out, selected, scope);
+    codexTrustReminderPrinted = true;
+  };
+
   for (const plan of plans) {
     const integration = getIntegration(plan.ide);
     const cliCommand = setupHookCommand(plan.ide, args.command);
@@ -554,11 +562,13 @@ export async function runSetup(
     const abs = plan.path;
     const existing = readJsonFile(abs);
     if (existing === null && existsSync(abs)) {
+      if (codexWrote) remindCodexTrust();
       out.error(`${plan.relativePath} is not valid JSON; fix it before running setup`);
       process.exitCode = 1;
       return;
     }
     if (!integration?.applyInstall) {
+      if (codexWrote) remindCodexTrust();
       out.error(`integration ${plan.ide} does not support setup`);
       process.exitCode = 1;
       return;
@@ -566,6 +576,10 @@ export async function runSetup(
     const merged = integration.applyInstall(ctx, existing);
     writeJsonFile(abs, merged);
     out.ok(plan.relativePath);
+    if (plan.ide === "codex") {
+      codexWrote = true;
+      remindCodexTrust();
+    }
   }
 
   if (args.yes) out.info(`User config: ${userEnv}`);
@@ -626,7 +640,7 @@ export async function runSetup(
     }
   }
 
-  printCodexTrustReminder(out, selected, scope);
+  remindCodexTrust();
   out.ok("setup complete — run: tiny-engineer doctor");
   process.exitCode = 0;
 }

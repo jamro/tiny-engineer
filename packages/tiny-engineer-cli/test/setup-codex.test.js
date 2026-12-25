@@ -191,6 +191,7 @@ test("runSetup Codex prints the trust reminder", async () => {
     assert.match(projectText, /review again after setup/);
     assert.match(projectText, /Work mode/);
     assert.match(projectText, /Chat mode does not run hooks/);
+    assert.equal(infos.filter((line) => line === "IMPORTANT").length, 1);
 
     infos.length = 0;
     await runSetup(out, ["codex", "--yes", "--global", "--dry-run", "--url", "http://robot.test"], {
@@ -403,6 +404,39 @@ test("runSetup project Codex keeps unrelated hooks", async () => {
     const hooks = JSON.parse(readFileSync(join(dir, ".codex", "hooks.json"), "utf8"));
     assert.equal(hooks.hooks.Stop.length, 2);
     assert.equal(hooks.hooks.Stop[0].hooks[0].command, "echo other");
+  } finally {
+    if (prev === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
+    else process.env.TINY_ENGINEER_CONFIG_DIR = prev;
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(cfg, { recursive: true, force: true });
+    process.exitCode = 0;
+  }
+});
+
+test("runSetup --all --yes prints Codex trust reminder when a later IDE file is invalid", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-setup-"));
+  const cfg = mkdtempSync(join(tmpdir(), "te-ucfg-"));
+  const prev = process.env.TINY_ENGINEER_CONFIG_DIR;
+  process.env.TINY_ENGINEER_CONFIG_DIR = cfg;
+  mkdirSync(join(dir, ".agents"), { recursive: true });
+  writeFileSync(join(dir, ".agents", "hooks.json"), "{not json", "utf8");
+  /** @type {string[]} */
+  const lines = [];
+  const out = createOutput({
+    quiet: false,
+    style: createStyle({ color: false }),
+    log: (m) => lines.push(String(m)),
+    error: (m) => lines.push(String(m)),
+  });
+  try {
+    await runSetup(out, ["--all", "--yes", "--url", "http://robot.test"], { projectRoot: dir });
+    assert.equal(process.exitCode, 1);
+    assert.equal(existsSync(join(dir, ".codex", "hooks.json")), true);
+    const text = lines.join("\n");
+    assert.match(text, /IMPORTANT/);
+    assert.match(text, /\/hooks/);
+    assert.match(text, /Chat mode does not run hooks/);
+    assert.ok(lines.some((line) => line.includes("not valid JSON")));
   } finally {
     if (prev === undefined) delete process.env.TINY_ENGINEER_CONFIG_DIR;
     else process.env.TINY_ENGINEER_CONFIG_DIR = prev;
