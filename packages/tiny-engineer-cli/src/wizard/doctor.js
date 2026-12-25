@@ -12,24 +12,12 @@ import {
 } from "../config/env.js";
 import { userEnvPath } from "../config/paths.js";
 import { doctorHelp } from "../help/doctor.js";
-import { configHasOurHook, userCodexHooksPath } from "../integrations/codex/install.js";
+import { userCodexHooksPath } from "../integrations/codex/install.js";
+import { configHasOurHookCommand } from "../integrations/hook-command.js";
 import { all as allIntegrations } from "../integrations/registry.js";
 import { robotHealth } from "../robot/transport.js";
 import { parseCommonArgs } from "../util/args.js";
 import { readJsonFile } from "./merge.js";
-
-/**
- * @param {unknown} value
- * @returns {string}
- */
-function collectCommands(value) {
-  if (typeof value === "string") return value;
-  if (Array.isArray(value)) return value.map(collectCommands).join("\n");
-  if (value && typeof value === "object") {
-    return Object.values(value).map(collectCommands).join("\n");
-  }
-  return "";
-}
 
 /**
  * @param {string} projectRoot
@@ -49,9 +37,7 @@ export function configHasHook(projectRoot, ideId, relativePath) {
 export function configHasHookAt(absPath, ideId) {
   const data = readJsonFile(absPath);
   if (!data) return false;
-  if (ideId === "codex") return configHasOurHook(data);
-  const blob = collectCommands(data);
-  return blob.includes(`hook ${ideId}`) || blob.includes(`tiny-engineer-${ideId}`);
+  return configHasOurHookCommand(data, ideId);
 }
 
 /**

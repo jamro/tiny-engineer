@@ -8,9 +8,9 @@ test("applyUninstall keeps foreign hooks and removes ours", () => {
     hooks: {
       sessionStart: [
         { command: ".cursor/hooks/log-event.sh sessionStart", timeout: 2 },
-        { command: 'node "/x" hook cursor', timeout: 5 },
+        { command: 'node "/x/tiny-engineer.js" hook cursor', timeout: 5 },
       ],
-      stop: [{ command: 'node "/x" hook cursor', timeout: 5 }],
+      stop: [{ command: 'node "/x/tiny-engineer.js" hook cursor', timeout: 5 }],
     },
   };
   const once = applyUninstall(existing);
@@ -40,4 +40,18 @@ test("planUninstall counts our entries", () => {
 test("planUninstall missing file is zero", () => {
   const plan = planUninstall("/tmp/te-uninstall-missing-cursor-root-xyz");
   assert.equal(plan.removeCount, 0);
+});
+
+test("applyUninstall keeps an unrelated command that mentions hook cursor", () => {
+  const existing = {
+    hooks: {
+      stop: [
+        { command: 'node "/x/tiny-engineer.js" hook cursor', timeout: 5 },
+        { command: 'logger "hook cursor finished"', timeout: 2 },
+      ],
+    },
+  };
+  const next = applyUninstall(existing);
+  assert.equal(next.hooks.stop.length, 1);
+  assert.equal(next.hooks.stop[0].command, 'logger "hook cursor finished"');
 });

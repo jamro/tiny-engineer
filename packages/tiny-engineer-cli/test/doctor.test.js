@@ -11,6 +11,39 @@ import { createOutput } from "../src/util/output.js";
 import { createStyle } from "../src/util/style.js";
 import { checkHealth, configHasHook, configHasHookAt, runDoctor } from "../src/wizard/doctor.js";
 
+test("configHasHook ignores Cursor metadata and unrelated marker text", () => {
+  const dir = mkdtempSync(join(tmpdir(), "te-doc-"));
+  try {
+    mkdirSync(join(dir, ".cursor"), { recursive: true });
+    const path = join(dir, ".cursor", "hooks.json");
+    writeFileSync(path, JSON.stringify({ description: "tiny-engineer hook cursor", hooks: {} }), "utf8");
+    assert.equal(configHasHook(dir, "cursor", ".cursor/hooks.json"), false);
+    assert.equal(configHasHookAt(path, "cursor"), false);
+
+    writeFileSync(
+      path,
+      JSON.stringify({
+        version: 1,
+        hooks: { stop: [{ command: 'logger "hook cursor finished"', timeout: 5 }] },
+      }),
+      "utf8",
+    );
+    assert.equal(configHasHookAt(path, "cursor"), false);
+
+    writeFileSync(
+      path,
+      JSON.stringify({
+        version: 1,
+        hooks: { stop: [{ command: ".cursor/hooks/tiny-engineer-cursor.sh", timeout: 30 }] },
+      }),
+      "utf8",
+    );
+    assert.equal(configHasHookAt(path, "cursor"), true);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("configHasHook finds hook cursor command", () => {
   const dir = mkdtempSync(join(tmpdir(), "te-doc-"));
   try {
@@ -19,7 +52,7 @@ test("configHasHook finds hook cursor command", () => {
       join(dir, ".cursor", "hooks.json"),
       JSON.stringify({
         version: 1,
-        hooks: { stop: [{ command: 'node "/x" hook cursor', timeout: 5 }] },
+        hooks: { stop: [{ command: 'node "/x/tiny-engineer.js" hook cursor', timeout: 5 }] },
       }),
       "utf8",
     );
@@ -271,7 +304,7 @@ test("runDoctor reports cursor user hooks when present", async () => {
     join(home, ".cursor", "hooks.json"),
     JSON.stringify({
       version: 1,
-      hooks: { stop: [{ command: 'node "/x" hook cursor', timeout: 5 }] },
+      hooks: { stop: [{ command: 'node "/x/tiny-engineer.js" hook cursor', timeout: 5 }] },
     }),
     "utf8",
   );

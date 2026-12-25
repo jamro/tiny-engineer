@@ -43,7 +43,7 @@ test("runUninstall --dry-run does not write", async () => {
     hooksPath,
     JSON.stringify({
       version: 1,
-      hooks: { stop: [{ command: 'node "/x" hook cursor', timeout: 5 }] },
+      hooks: { stop: [{ command: 'node "/x/tiny-engineer.js" hook cursor', timeout: 5 }] },
     }),
     "utf8",
   );
@@ -75,7 +75,7 @@ test("runUninstall --yes removes cursor hooks", async () => {
       hooks: {
         sessionStart: [
           { command: "log.sh", timeout: 2 },
-          { command: 'node "/x" hook cursor', timeout: 5 },
+          { command: 'node "/x/tiny-engineer.js" hook cursor', timeout: 5 },
         ],
       },
     }),
@@ -110,7 +110,7 @@ test("runUninstall --global removes cursor user hooks only", async () => {
     hooks: {
       stop: [
         { command: "log.sh", timeout: 2 },
-        { command: 'node "/x" hook cursor', timeout: 5 },
+        { command: 'node "/x/tiny-engineer.js" hook cursor', timeout: 5 },
       ],
     },
   });
@@ -147,7 +147,7 @@ test("runUninstall --global removes claude user hooks only", async () => {
     hooks: {
       Stop: [
         { hooks: [{ type: "command", command: "log.sh" }] },
-        { hooks: [{ type: "command", command: 'node "/x" hook claude-code', async: true }] },
+        { hooks: [{ type: "command", command: 'node "/x/tiny-engineer.js" hook claude-code', async: true }] },
       ],
     },
   });
