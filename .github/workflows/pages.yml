@@ -193,6 +193,10 @@ jobs:
           test -s web/customise/bell-button/files/Bell.stl
           test -s web/customise/lcd-cabinet/files/CabinetBody.3mf
           test -s web/customise/lcd-cabinet/files/CabinetBody.stl
+          test -s web/customise/lcd-cabinet/files/Printer.3mf
+          test -s web/customise/lcd-cabinet/files/Printer.stl
+          test -s web/customise/lcd-cabinet/files/Drawer.3mf
+          test -s web/customise/lcd-cabinet/files/Drawer.stl
       - name: Inject Umami
         env:
           UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}

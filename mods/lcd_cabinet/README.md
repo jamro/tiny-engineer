@@ -20,7 +20,9 @@ Fusion source: [`3d_models/cad/TinyEngineerLcdCabinet.f3d`](3d_models/cad/TinyEn
 | `CabinetEmblem` | Dollar badge |
 | `Binder` | Front file prop |
 | `Papers` | Front paper stack |
-| `Bin` | Front drawer prop |
+| `Bin` | Front bin |
+| `Printer` | Receipt printer |
+| `Drawer` | Front drawer |
 
 `lcd_cabinet_receipt.pdf` is the slip for the paper slot.
 

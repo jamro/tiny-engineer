@@ -6,7 +6,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SRC_ROOT="${ROOT}/mods/lcd_cabinet/3d_models/parts/all"
 OUT_ROOT="${ROOT}/web/customise/lcd-cabinet/files"
-PARTS=(DisplayCase DisplayCover CabinetBody CabinetBottom CabinetTop CabinetTopPad Header CabinetEmblem Binder Papers Bin)
+PARTS=(DisplayCase DisplayCover CabinetBody CabinetBottom CabinetTop CabinetTopPad Header CabinetEmblem Binder Papers Bin Printer Drawer)
 
 rm -rf "${OUT_ROOT}"
 mkdir -p "${OUT_ROOT}"
