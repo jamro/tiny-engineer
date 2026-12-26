@@ -1,6 +1,9 @@
 /** Live 3D preview of the current emblem mesh. */
 
 const PREVIEW_DPR_CAP = 2;
+const EMBLEM_COLOR = 0xe0b84f;
+const EDGE_COLOR = 0x2a2112;
+const EDGE_ANGLE = 24;
 
 export function createEmblemPreview(canvas, fallback) {
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -10,7 +13,7 @@ export function createEmblemPreview(canvas, fallback) {
   let scene = null;
   let camera = null;
   let controls = null;
-  let mesh = null;
+  let model = null;
   let raf = 0;
   let inFrame = false;
   let autoSpin = !reduceMotion.matches;
@@ -153,18 +156,17 @@ export function createEmblemPreview(canvas, fallback) {
     return true;
   }
 
-  function setMesh(manifoldMesh) {
-    if (!ready || !THREE || !scene) return;
-    if (mesh) {
-      scene.remove(mesh);
-      mesh.geometry.dispose();
-      mesh.material.dispose();
-      mesh = null;
-    }
-    if (!manifoldMesh) {
-      renderer.render(scene, camera);
-      return;
-    }
+  const clearModel = () => {
+    if (!model) return;
+    scene.remove(model);
+    model.traverse((child) => {
+      child.geometry?.dispose();
+      child.material?.dispose();
+    });
+    model = null;
+  };
+
+  const geometryFromManifold = (manifoldMesh) => {
     const geometry = new THREE.BufferGeometry();
     const numProp = manifoldMesh.numProp || 3;
     const src = manifoldMesh.vertProperties;
@@ -179,16 +181,45 @@ export function createEmblemPreview(canvas, fallback) {
     }
     geometry.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     geometry.computeVertexNormals();
-    mesh = new THREE.Mesh(
+    return geometry;
+  };
+
+  const addPart = (manifoldMesh) => {
+    if (!manifoldMesh) return;
+    const geometry = geometryFromManifold(manifoldMesh);
+    const mesh = new THREE.Mesh(
       geometry,
       new THREE.MeshStandardMaterial({
-        color: 0xe0b84f,
+        color: EMBLEM_COLOR,
         metalness: 0.38,
         roughness: 0.38,
         flatShading: true,
+        polygonOffset: true,
+        polygonOffsetFactor: 1,
+        polygonOffsetUnits: 1,
       }),
     );
-    scene.add(mesh);
+    // Top faces of the ring and logo share one light; dark creases keep the outline readable.
+    const edges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(geometry, EDGE_ANGLE),
+      new THREE.LineBasicMaterial({ color: EDGE_COLOR }),
+    );
+    model.add(mesh);
+    model.add(edges);
+  };
+
+  function setModel(parts) {
+    if (!ready || !THREE || !scene) return;
+    clearModel();
+    if (!parts?.blank) {
+      renderer.render(scene, camera);
+      return;
+    }
+    model = new THREE.Group();
+    addPart(parts.blank);
+    addPart(parts.logo);
+    addPart(parts.bridges);
+    scene.add(model);
     startLoop();
   }
 
@@ -209,7 +240,7 @@ export function createEmblemPreview(canvas, fallback) {
 
   return {
     init,
-    setMesh,
+    setModel,
     webglAvailable: () => webglOk,
   };
 }

@@ -1,5 +1,5 @@
 import { loadManifold, loadOrientedBlank, buildEmblem, downloadStl } from "./emblem/build.js";
-import { MIN_WALL_MM } from "./emblem/layout.js";
+import { BRIDGE_HEIGHT_MM, LOGO_HEIGHT_MM, MIN_WALL_MM } from "./emblem/layout.js";
 import { createEmblemPreview } from "./emblem/preview.js";
 
 const fileInput = document.getElementById("emb-svg");
@@ -73,7 +73,19 @@ function disposeCurrent() {
 }
 
 function showBlank() {
-  if (blank?.solid) preview.setMesh(blank.solid.getMesh());
+  if (blank?.solid) preview.setModel({ blank: blank.solid.getMesh() });
+}
+
+function showBuilt(result) {
+  const logoSolid = result.logo.extrude(LOGO_HEIGHT_MM);
+  const bridgeSolid = result.bridges ? result.bridges.extrude(BRIDGE_HEIGHT_MM) : null;
+  preview.setModel({
+    blank: blank.solid.getMesh(),
+    logo: logoSolid.getMesh(),
+    bridges: bridgeSolid ? bridgeSolid.getMesh() : null,
+  });
+  logoSolid.delete();
+  bridgeSolid?.delete();
 }
 
 function rebuild() {
@@ -98,7 +110,7 @@ function rebuild() {
     return;
   }
   current = result;
-  preview.setMesh(result.mesh);
+  showBuilt(result);
   setDownload(true);
   setStatus("Printable emblem ready. Logo height 4.5 mm.", "ok");
   if (result.bridged) {
