@@ -16,11 +16,19 @@ const MARGIN = 12;
 const GAP_X = 4;
 const LABEL_H = 4;
 const MARKUP = /\{([a-z][a-z0-9_-]*|\/)\}/g;
+const MIN_READABLE_MM = 0.9;
+const PRINT_RESULT = {
+  colour: 'Colour ink on a printed background. Most ink.',
+  mono: 'Greys on a printed background. Heavy on toner.',
+  tinted: 'Colour ink on your paper. Use pale paper.',
+  paper: 'Black and grey ink on your paper. Least ink.',
+};
 
 const $ = (id) => document.getElementById(id);
 const state = {
   presets: [], designs: [], preset: null, source: 'text', design: null,
   image: null, imageError: '', zoom: 1, panX: 0.5, panY: 0.5, print: 'colour', paperColour: '#fff1a8', mask: true,
+  templateIndex: 0, textSizeMm: Infinity,
 };
 
 // ------------------------------------------------------------ .screen format
@@ -149,6 +157,7 @@ function drawInsert(ctx, preset, scale, { mask = false } = {}) {
   const d = state.design;
   const mm = (v) => v * scale;
   const paper = onPaper();
+  if (state.source !== 'text') state.textSizeMm = Infinity;
   ctx.save();
   ctx.fillStyle = paper ? '#ffffff' : d.background;
   ctx.fillRect(0, 0, mm(w), mm(h));
@@ -178,6 +187,7 @@ function drawInsert(ctx, preset, scale, { mask = false } = {}) {
     ctx.font = '100px "IBM Plex Mono", monospace';
     const charW = ctx.measureText('M').width / 100;
     const size = Math.min(aw / (cols * charW), ah / (Math.max(1, lines.length) * LINE_H));
+    state.textSizeMm = size;
     if (d.align === 'center') {
       ax += (aw - cols * charW * size) / 2;
       ay += (ah - lines.length * LINE_H * size) / 2;
@@ -252,6 +262,9 @@ function renderPreview() {
     status.className = 'status-message';
   } else if (weak.length) {
     status.textContent = `Low contrast: ${weak.join(', ')} may vanish on a black-only printer.`;
+    status.className = 'status-message is-err';
+  } else if (state.source === 'text' && state.textSizeMm < MIN_READABLE_MM) {
+    status.textContent = 'This text is very small on the laptop screen. Shorten lines or use fewer rows.';
     status.className = 'status-message is-err';
   } else {
     status.textContent = 'Ready. Preview matches the printed insert.';
@@ -357,13 +370,115 @@ async function buildPdf() {
 
 // ------------------------------------------------------------ UI
 
+function designKey(d) {
+  return JSON.stringify({
+    title: d.title, body: d.body, align: d.align, background: d.background,
+    foreground: d.foreground, outline: d.outline, paperDim: d.paperDim, palette: d.palette,
+  });
+}
+
+function currentDesign() {
+  return {
+    ...state.design,
+    title: $('scr-title').value,
+    body: $('scr-body').value,
+    align: document.querySelector('input[name="scr-align"]:checked')?.value || state.design.align,
+  };
+}
+
+function isDirty() {
+  if (!state.designs[state.templateIndex] || !state.design) return false;
+  if (state.source === 'image' && state.image) return true;
+  const stock = structuredClone(state.designs[state.templateIndex]);
+  ensureTags(stock);
+  return designKey(currentDesign()) !== designKey(stock);
+}
+
+function syncTemplateUi() {
+  $('scr-template').value = String(state.templateIndex);
+  document.querySelectorAll('#scr-design-grid [data-index]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', btn.dataset.index === String(state.templateIndex) ? 'true' : 'false');
+  });
+}
+
+function applyTemplate(index) {
+  state.templateIndex = index;
+  setDesign(state.designs[index]);
+  syncTemplateUi();
+}
+
+function requestTemplate(index) {
+  if (index === state.templateIndex && state.source === 'text' && !isDirty()) return;
+  if (isDirty() && !window.confirm('Replace your edits with this design?')) {
+    syncTemplateUi();
+    return;
+  }
+  if (state.source !== 'text') {
+    $('scr-source-text').checked = true;
+    setSource('text');
+  }
+  applyTemplate(index);
+}
+
 function setDesign(d) {
   state.design = structuredClone(d);
   ensureTags(state.design);
   $('scr-body').value = d.body;
   $('scr-title').value = d.title;
+  const align = d.align === 'center' ? 'center' : 'top-left';
+  const alignInput = document.querySelector(`input[name="scr-align"][value="${align}"]`);
+  if (alignInput) alignInput.checked = true;
   syncColours();
   renderPreview();
+}
+
+function fillDesignGrid() {
+  const grid = $('scr-design-grid');
+  grid.replaceChildren(...state.designs.map((d, i) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'design-pick';
+    btn.dataset.index = String(i);
+    btn.textContent = d.title;
+    btn.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+    btn.addEventListener('click', () => requestTemplate(i));
+    return btn;
+  }));
+  grid.hidden = false;
+}
+
+function syncPrintCopy() {
+  const result = $('scr-print-result');
+  if (result) result.textContent = PRINT_RESULT[state.print];
+  const noneHint = $('scr-bg-none-hint');
+  if (noneHint) {
+    noneHint.textContent = state.source === 'image'
+      ? 'Only the image ink prints; paper shows.'
+      : 'Only ink prints; paper shows.';
+  }
+}
+
+function insertColour() {
+  const ta = $('scr-body');
+  const used = new Set(usedTags(ta.value));
+  let n = 1;
+  let name = 'c1';
+  while (used.has(name)) {
+    n += 1;
+    name = `c${n}`;
+  }
+  const start = ta.selectionStart ?? ta.value.length;
+  const end = ta.selectionEnd ?? start;
+  const selected = ta.value.slice(start, end) || 'text';
+  ta.value = `${ta.value.slice(0, start)}{${name}}${selected}{/}${ta.value.slice(end)}`;
+  ta.focus();
+  ta.setSelectionRange(start + name.length + 2, start + name.length + 2 + selected.length);
+  ta.dispatchEvent(new Event('input'));
+}
+
+function syncPanInputs() {
+  $('scr-pan-x').value = String(Math.round(state.panX * 100));
+  $('scr-pan-y').value = String(Math.round(state.panY * 100));
 }
 
 const onPaper = () => state.print === 'tinted' || state.print === 'paper';
@@ -470,7 +585,10 @@ function setSource(source) {
   $('scr-text-fields').hidden = source !== 'text';
   $('scr-image-fields').hidden = source !== 'image';
   $('scr-template-field').hidden = source !== 'text';
+  $('scr-design-grid').hidden = source !== 'text';
+  $('scr-preview').classList.toggle('is-draggable', source === 'image');
   if (source === 'image' && $('scr-title').value === state.design.title) $('scr-title').value = 'Custom';
+  syncPrintCopy();
   renderPreview();
 }
 
@@ -481,18 +599,64 @@ function tagScreenDownload() {
   button.setAttribute('data-umami-event-id', state.preset.id);
 }
 
+const SCREEN_STEP_IDS = ['scr-step-size', 'scr-step-screen', 'scr-step-print'];
+
+function paintScreenSteps(index) {
+  document.querySelectorAll('.screen-steps .build-timeline-item').forEach((item, i) => {
+    item.classList.toggle('is-done', i < index);
+    item.classList.toggle('is-current', i === index);
+    item.classList.toggle('is-todo', i > index);
+    const link = item.querySelector('.build-timeline-link');
+    if (!link) return;
+    if (i === index) link.setAttribute('aria-current', 'step');
+    else link.removeAttribute('aria-current');
+  });
+}
+
+function screenStepIndex() {
+  const marker = window.innerHeight * 0.55;
+  let index = 0;
+  SCREEN_STEP_IDS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (el && el.getBoundingClientRect().top <= marker) index = i;
+  });
+  return index;
+}
+
+function bindScreenSteps() {
+  const nav = document.querySelector('.screen-steps');
+  if (!nav) return;
+  const sync = () => paintScreenSteps(screenStepIndex());
+  nav.querySelectorAll('.build-timeline-link').forEach((link, i) => {
+    link.addEventListener('click', () => paintScreenSteps(i));
+  });
+  window.addEventListener('scroll', sync, { passive: true });
+  window.addEventListener('resize', sync);
+  window.addEventListener('hashchange', sync);
+  sync();
+}
+
 function bind() {
+  bindScreenSteps();
   $('scr-preset').addEventListener('change', (e) => {
     state.preset = state.presets.find((p) => p.id === e.target.value);
     const [w, h] = state.preset.insert;
     const [, , ww, wh] = state.preset.window;
     $('scr-insert-size').textContent = `${w.toFixed(1)} × ${h.toFixed(1)} mm`;
     $('scr-window-size').textContent = `${ww.toFixed(1)} × ${wh.toFixed(1)} mm`;
+    const sizeLine = $('scr-size-line');
+    sizeLine.hidden = false;
+    sizeLine.textContent = `${state.preset.id} · paper ${w.toFixed(1)} × ${h.toFixed(1)} mm`;
     $('scr-stock-pdf').href = `https://github.com/jamro/tiny-engineer/raw/main/3d_models/laptop_screens/laptop-screens-${state.preset.id}.pdf`;
     tagScreenDownload();
     renderPreview();
   });
-  $('scr-template').addEventListener('change', (e) => setDesign(state.designs[Number(e.target.value)]));
+  $('scr-template').addEventListener('change', (e) => requestTemplate(Number(e.target.value)));
+  $('scr-insert-colour').addEventListener('click', insertColour);
+  document.querySelectorAll('input[name="scr-align"]').forEach((r) => r.addEventListener('change', () => {
+    state.design.align = r.value;
+    renderPreview();
+  }));
   let tagSet = '';
   $('scr-body').addEventListener('input', (e) => {
     state.design.body = e.target.value;
@@ -527,6 +691,7 @@ function bind() {
   });
   $('scr-pan-x').addEventListener('input', (e) => { state.panX = Number(e.target.value) / 100; renderPreview(); });
   $('scr-pan-y').addEventListener('input', (e) => { state.panY = Number(e.target.value) / 100; renderPreview(); });
+  bindImageDrag($('scr-preview'));
   // Printer x background -> print mode.
   const MODES = { 'colour/printed': 'colour', 'mono/printed': 'mono', 'colour/none': 'tinted', 'mono/none': 'paper' };
   document.querySelectorAll('input[name="scr-printer"], input[name="scr-bgmode"]').forEach((r) => r.addEventListener('change', () => {
@@ -534,6 +699,7 @@ function bind() {
     const bg = document.querySelector('input[name="scr-bgmode"]:checked').value;
     state.print = MODES[`${printer}/${bg}`];
     syncColours();
+    syncPrintCopy();
     renderPreview();
   }));
   $('scr-bg').addEventListener('input', (e) => {
@@ -577,7 +743,7 @@ function bind() {
       out.hidden = false;
       out.focus();
       out.select();
-      $('scr-status').textContent = 'Clipboard blocked. Copy the selected source under the buttons by hand.';
+      $('scr-status').textContent = 'Clipboard blocked. Copy the selected source in For contributors by hand.';
       $('scr-status').className = 'status-message is-err';
     }
   });
@@ -600,12 +766,41 @@ async function init() {
     return;
   }
   const preset = $('scr-preset');
-  preset.replaceChildren(...state.presets.map((p) => new Option(`${p.name} (${p.id})`, p.id)));
+  preset.replaceChildren(...state.presets.map((p) => {
+    const [w, h] = p.insert;
+    return new Option(`${p.id} — ${p.name} · ${w.toFixed(1)} × ${h.toFixed(1)} mm`, p.id);
+  }));
   preset.disabled = false;
   $('scr-template').replaceChildren(...state.designs.map((d, i) => new Option(d.title, String(i))));
+  fillDesignGrid();
   await document.fonts.load('10px "IBM Plex Mono"').catch(() => {});
-  setDesign(state.designs[0]);
+  applyTemplate(0);
+  syncPrintCopy();
   preset.dispatchEvent(new Event('change'));
+}
+
+function bindImageDrag(canvas) {
+  let drag = null;
+  canvas.addEventListener('pointerdown', (e) => {
+    if (state.source !== 'image' || !state.image) return;
+    canvas.setPointerCapture(e.pointerId);
+    drag = { x: e.clientX, y: e.clientY, panX: state.panX, panY: state.panY };
+    canvas.classList.add('is-dragging');
+  });
+  canvas.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const rect = canvas.getBoundingClientRect();
+    state.panX = Math.min(1, Math.max(0, drag.panX - (e.clientX - drag.x) / rect.width));
+    state.panY = Math.min(1, Math.max(0, drag.panY - (e.clientY - drag.y) / rect.height));
+    syncPanInputs();
+    renderPreview();
+  });
+  const stop = () => {
+    drag = null;
+    canvas.classList.remove('is-dragging');
+  };
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointercancel', stop);
 }
 
 void init();

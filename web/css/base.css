@@ -3664,21 +3664,79 @@ esp-web-install-button .button,
   gap: 1.25rem;
 }
 
-/* Setup once across the top; below it the editor and the preview start at
-   the same height, and the preview stays in view while the text scrolls. */
-.setup-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
-  gap: 0.85rem 1.1rem;
-  align-items: start;
+.page-screens .screen-head {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
 }
 
-.setup .choice-row {
-  grid-template-columns: 1fr 1fr;
+.page-screens .flash-intro {
+  max-width: none;
 }
 
-.setup .choice {
-  padding: 0.45rem 0.6rem;
+.page-screens .flash-intro .lede {
+  max-width: 52ch;
+  margin-bottom: 0;
+}
+
+@media (min-width: 720px) {
+  .page-screens .screen-head {
+    flex-direction: row;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.5rem;
+  }
+
+  .page-screens .flash-intro {
+    order: 1;
+  }
+
+  .page-screens .build-timeline {
+    order: 2;
+    flex: 0 0 auto;
+    padding-bottom: 0.15rem;
+  }
+}
+
+#scr-step-size,
+#scr-step-screen,
+#scr-step-print {
+  scroll-margin-top: calc(var(--header-stick) + 0.75rem);
+}
+
+.page-screens h2.panel-label {
+  margin: 0 0 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.page-screens .build-timeline-link:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.screen-stock {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.85rem;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0.95rem 0 0;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.screen-stock p {
+  margin: 0;
+  color: var(--muted);
+}
+
+.setup .select {
+  max-width: 36rem;
 }
 
 .workspace {
@@ -3687,6 +3745,7 @@ esp-web-install-button .button,
   align-items: start;
 }
 
+.left-stack,
 .side,
 .preview-stack {
   display: flex;
@@ -3700,6 +3759,74 @@ esp-web-install-button .button,
   grid-template-columns: auto minmax(0, 1fr);
   gap: 0.85rem;
   align-items: end;
+}
+
+.design-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.design-pick {
+  min-height: 1.75rem;
+  padding: 0.2rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.design-pick[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.design-pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.field-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.btn-small {
+  min-height: 2rem;
+  padding: 0.3rem 0.7rem;
+  font-size: 0.82rem;
+}
+
+.choice-row-compact {
+  grid-template-columns: 1fr 1fr;
+}
+
+.screen-help {
+  margin: 0;
+}
+
+.screen-help > summary {
+  min-height: 1.75rem;
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.screen-help > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.screen-help .hint,
+.screen-help .btn,
+.screen-help .textarea {
+  margin-top: 0.55rem;
 }
 
 .preview-panel {
@@ -3718,6 +3845,12 @@ esp-web-install-button .button,
   font-size: 0.8rem;
 }
 
+.preview-size-line {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
 .muted-label {
   color: var(--muted);
   text-transform: uppercase;
@@ -3729,12 +3862,53 @@ esp-web-install-button .button,
   font-size: 0.8rem;
 }
 
+.print-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.print-panel .choice-row {
+  grid-template-columns: 1fr 1fr;
+}
+
+.print-panel .choice {
+  padding: 0.45rem 0.6rem;
+}
+
+.print-result {
+  margin: 0.85rem 0 0;
+  color: var(--text);
+  font-size: 0.9rem;
+}
+
 .actions {
   gap: 0.85rem;
 }
 
+.preview-panel .cta-row {
+  margin-top: 0.15rem;
+}
+
+.fit-steps {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}
+
+.fit-steps li + li {
+  margin-top: 0.35rem;
+}
+
 .page-screens .textarea {
-  min-height: 20rem;
+  min-height: 16rem;
+}
+
+.preview-frame canvas.is-draggable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.preview-frame canvas.is-dragging {
+  cursor: grabbing;
 }
 
 @media (min-width: 760px) {
@@ -3742,37 +3916,41 @@ esp-web-install-button .button,
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   }
 
-  /* The side column is as tall as the editor, so the preview and its
-     controls stay pinned until the editor ends. */
   .side {
     align-self: stretch;
   }
 
-  /* The download buttons sit below, under the preview column. */
-  .workspace-foot .actions {
-    grid-column: 2;
+  .preview-stack {
+    flex: 1;
+    min-height: 100%;
   }
 
-  .preview-stack {
+  .preview-panel {
     position: sticky;
     top: calc(var(--header-stick) + 1rem);
+    z-index: 2;
+  }
+
+  .preview-size-line {
+    display: none;
   }
 }
 
 /* Phones: the preview sticks to the top of the screen until the editor
    ends, with the text box right under it. */
 @media (max-width: 759px) {
+  .screen-stock {
+    width: 100%;
+  }
+
+  .screen-stock .btn {
+    width: 100%;
+  }
+
+  .left-stack,
   .side,
   .preview-stack {
     display: contents;
-  }
-
-  .source {
-    order: 0;
-  }
-
-  .editor {
-    order: 1;
   }
 
   .preview-panel {
@@ -3780,12 +3958,12 @@ esp-web-install-button .button,
     position: sticky;
     top: var(--header-stick);
     z-index: 2;
-    padding: 0.6rem 0.75rem;
+    padding: 0.6rem 0.75rem 0.75rem;
   }
 
-  /* Keep the pinned preview short so the text under it stays usable. */
   .preview-panel .panel-label,
-  .preview-panel .preview-meta {
+  .preview-meta .muted-label,
+  .preview-meta > .mono {
     display: none;
   }
 
@@ -3795,17 +3973,60 @@ esp-web-install-button .button,
 
   .preview-panel .preview-frame canvas {
     width: auto;
-    max-height: 30vh;
+    max-height: 18vh;
     margin: 0 auto;
+  }
+
+  .preview-panel .cta-row {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 4;
+    padding: 0.65rem 1rem calc(0.65rem + env(safe-area-inset-bottom));
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+  }
+
+  .preview-panel .cta-row .btn {
+    width: 100%;
+  }
+
+  .page-screens main {
+    padding-bottom: 5.5rem;
+  }
+
+  .editor,
+  .print-panel,
+  .actions,
+  #scr-step-screen,
+  #scr-step-print {
+    scroll-margin-top: calc(var(--header-stick) + 16rem);
   }
 
   .preview-panel .status-message {
     font-size: 0.8rem;
   }
 
+  .editor {
+    order: 1;
+  }
+
+  .print-panel {
+    order: 2;
+  }
+
+  .actions {
+    order: 3;
+  }
+
+  .source-row {
+    grid-template-columns: 1fr;
+  }
+
   .page-screens .textarea {
     min-height: 14rem;
-    scroll-margin-top: calc(30vh + 4.5rem);
+    scroll-margin-top: calc(28vh + 4.5rem);
   }
 }
 
