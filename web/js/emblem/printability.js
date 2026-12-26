@@ -1,0 +1,321 @@
+import { MIN_WALL_MM } from "./layout.js";
+
+const BRIDGE_STEP_MM = 0.45;
+const OPPOSITE_MIN_RAD = (120 * Math.PI) / 180;
+const OPPOSITE_FALLBACK_RAD = (90 * Math.PI) / 180;
+
+function densifySection(section, step = BRIDGE_STEP_MM) {
+  const points = [];
+  for (const poly of section.toPolygons()) {
+    if (poly.length < 2) continue;
+    for (let i = 0; i < poly.length; i += 1) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const n = Math.max(1, Math.round(len / step));
+      for (let k = 0; k < n; k += 1) {
+        const t = k / n;
+        points.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      }
+    }
+  }
+  return points;
+}
+
+function centroidOf(points) {
+  let x = 0;
+  let y = 0;
+  for (const point of points) {
+    x += point[0];
+    y += point[1];
+  }
+  return [x / points.length, y / points.length];
+}
+
+function angleSep(a, b) {
+  let delta = Math.abs(a - b) % (Math.PI * 2);
+  if (delta > Math.PI) delta = Math.PI * 2 - delta;
+  return delta;
+}
+
+function nearestPairs(fromPts, targets) {
+  const toPts = [];
+  for (const target of targets) toPts.push(...densifySection(target));
+  const pairs = [];
+  for (const from of fromPts) {
+    let best = null;
+    let bestDist = Infinity;
+    for (const to of toPts) {
+      const dist = Math.hypot(from[0] - to[0], from[1] - to[1]);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = to;
+      }
+    }
+    if (best) pairs.push({ from, to: best, dist: bestDist });
+  }
+  pairs.sort((a, b) => a.dist - b.dist);
+  return pairs;
+}
+
+function pickOppositePair(pairs, first, center, minSep) {
+  const firstAngle = Math.atan2(first.from[1] - center[1], first.from[0] - center[0]);
+  let best = null;
+  for (const pair of pairs) {
+    const sep = angleSep(
+      Math.atan2(pair.from[1] - center[1], pair.from[0] - center[0]),
+      firstAngle,
+    );
+    if (sep + 1e-6 < minSep) continue;
+    if (!best || pair.dist < best.dist) best = pair;
+  }
+  return best;
+}
+
+function makeBridge(wasm, pair, mask) {
+  let bridge = wasm.CrossSection.nonZero([bridgePolygon(pair.from, pair.to, MIN_WALL_MM)]);
+  const clipped = bridge.intersect(mask);
+  bridge.delete();
+  if (clipped.area() < MIN_WALL_MM * MIN_WALL_MM * 0.5) {
+    clipped.delete();
+    return null;
+  }
+  return clipped;
+}
+
+function bridgePolygon(a, b, width) {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const len = Math.hypot(dx, dy) || 1;
+  const ux = dx / len;
+  const uy = dy / len;
+  const px = (-uy * width) / 2;
+  const py = (ux * width) / 2;
+  const extend = width / 2;
+  const a2 = [a[0] - ux * extend, a[1] - uy * extend];
+  const b2 = [b[0] + ux * extend, b[1] + uy * extend];
+  return [
+    [a2[0] + px, a2[1] + py],
+    [b2[0] + px, b2[1] + py],
+    [b2[0] - px, b2[1] - py],
+    [a2[0] - px, a2[1] - py],
+  ];
+}
+
+function touches(section, other) {
+  const hit = section.intersect(other);
+  const area = hit.area();
+  hit.delete();
+  return area > 1e-3;
+}
+
+function disposeAll(items) {
+  for (const item of items) item.delete();
+}
+
+/**
+ * Connect kept islands that miss the ring with min-wall bottom bridges.
+ * A loose island gets a second bridge on the opposite side so it cannot hinge.
+ * Then reject remaining features thinner than MIN_WALL_MM.
+ */
+export function makePrintableLogo(wasm, logo, mask, ring) {
+  if (logo.isEmpty() || logo.area() < 1e-4) {
+    return { ok: false, reason: "Nothing of the SVG remains inside the gear.", logo: null, bridges: null, bridged: false };
+  }
+
+  const islands = logo.decompose();
+  // Keep the artwork separate from bridges. Bridges are extruded shorter than the logo.
+  let artwork = islands[0].translate([0, 0]);
+  for (let i = 1; i < islands.length; i += 1) {
+    const next = artwork.add(islands[i]);
+    artwork.delete();
+    artwork = next;
+  }
+  const connected = [];
+  const loose = [];
+  for (const island of islands) {
+    if (touches(island, ring)) connected.push(island);
+    else loose.push(island);
+  }
+
+  const bridgeParts = [];
+  let weakHold = false;
+  let guard = 0;
+  while (loose.length && guard < 32) {
+    guard += 1;
+    const island = loose.shift();
+    const targets = connected.length ? connected : [ring];
+    const fromPts = densifySection(island);
+    const pairs = nearestPairs(fromPts, targets);
+    const first = pairs[0] || null;
+    if (!first) {
+      island.delete();
+      artwork.delete();
+      disposeAll(loose);
+      disposeAll(connected);
+      disposeAll(bridgeParts);
+      return { ok: false, reason: "Could not connect a logo island to the gear ring.", logo: null, bridges: null, bridged: false };
+    }
+    const bridge = makeBridge(wasm, first, mask);
+    if (!bridge) {
+      island.delete();
+      artwork.delete();
+      disposeAll(loose);
+      disposeAll(connected);
+      disposeAll(bridgeParts);
+      return {
+        ok: false,
+        reason: `A logo island needs a ${MIN_WALL_MM} mm bridge, but the gear has no room for it.`,
+        logo: null,
+        bridges: null,
+        bridged: false,
+      };
+    }
+    const center = centroidOf(fromPts);
+    const opposite = pickOppositePair(pairs, first, center, OPPOSITE_MIN_RAD)
+      || pickOppositePair(pairs, first, center, OPPOSITE_FALLBACK_RAD);
+    const second = opposite ? makeBridge(wasm, opposite, mask) : null;
+    if (!second) weakHold = true;
+    let joined = island.add(bridge);
+    island.delete();
+    bridgeParts.push(bridge);
+    if (second) {
+      const next = joined.add(second);
+      joined.delete();
+      joined = next;
+      bridgeParts.push(second);
+    }
+    connected.push(joined);
+    // Newly joined islands can now serve as anchors.
+    for (let i = loose.length - 1; i >= 0; i -= 1) {
+      if (touches(loose[i], joined)) {
+        connected.push(loose[i]);
+        loose.splice(i, 1);
+      }
+    }
+  }
+
+  if (loose.length) {
+    artwork.delete();
+    disposeAll(loose);
+    disposeAll(connected);
+    disposeAll(bridgeParts);
+    return { ok: false, reason: "Could not connect every logo island to the gear ring.", logo: null, bridges: null, bridged: false };
+  }
+
+  let printable = connected[0];
+  for (let i = 1; i < connected.length; i += 1) {
+    const next = printable.add(connected[i]);
+    printable.delete();
+    connected[i].delete();
+    printable = next;
+  }
+  if (connected.length === 1) connected[0] = printable;
+
+  let bridges = null;
+  if (bridgeParts.length) {
+    bridges = bridgeParts[0];
+    for (let i = 1; i < bridgeParts.length; i += 1) {
+      const next = bridges.add(bridgeParts[i]);
+      bridges.delete();
+      bridgeParts[i].delete();
+      bridges = next;
+    }
+  }
+
+  const checked = bridges ? artwork.add(bridges) : artwork;
+  const wall = checkMinWall(checked);
+  if (checked !== artwork) checked.delete();
+  if (!wall.ok) {
+    artwork.delete();
+    printable.delete();
+    bridges?.delete();
+    return { ok: false, reason: wall.reason, logo: null, bridges: null, bridged: false };
+  }
+
+  printable.delete();
+  return {
+    ok: true,
+    reason: !bridgeParts.length
+      ? ""
+      : weakHold
+        ? `Added a ${MIN_WALL_MM} mm bridge. A second opposite bridge did not fit, so that island can still twist.`
+        : `Added ${MIN_WALL_MM} mm bridges on opposite sides so loose logo islands stay fixed.`,
+    logo: artwork,
+    bridges,
+    bridged: bridgeParts.length > 0,
+  };
+}
+
+export function checkMinWall(section) {
+  const parts = section.decompose();
+  if (!parts.length) {
+    return { ok: false, reason: "Kept logo is empty after clipping." };
+  }
+  for (const part of parts) {
+    const eroded = part.offset(-MIN_WALL_MM / 2);
+    const thin = eroded.isEmpty() || eroded.area() < 1e-3;
+    eroded.delete();
+    if (thin) {
+      disposeAll(parts);
+      return {
+        ok: false,
+        reason: `A kept stroke or bridge is thinner than ${MIN_WALL_MM} mm. Thicken the artwork and try again.`,
+      };
+    }
+  }
+  disposeAll(parts);
+
+  const grown = section.offset(MIN_WALL_MM / 2);
+  const grownParts = grown.decompose();
+  const gapTooSmall = grownParts.length < parts.length;
+  grown.delete();
+  disposeAll(grownParts);
+  if (gapTooSmall) {
+    return {
+      ok: false,
+      reason: `A gap that must print is thinner than ${MIN_WALL_MM} mm. Open the artwork and try again.`,
+    };
+  }
+
+  const polygons = section.toPolygons();
+  for (const poly of polygons) {
+    let area = 0;
+    for (let i = 0; i < poly.length; i += 1) {
+      const [x1, y1] = poly[i];
+      const [x2, y2] = poly[(i + 1) % poly.length];
+      area += x1 * y2 - x2 * y1;
+    }
+    if (area >= 0) continue;
+    const hole = wasmHoleSection(poly);
+    const shrunk = hole.offset(-MIN_WALL_MM / 2);
+    const thinHole = shrunk.isEmpty() || shrunk.area() < 1e-3;
+    hole.delete();
+    shrunk.delete();
+    if (thinHole) {
+      return {
+        ok: false,
+        reason: `A gap that must print is thinner than ${MIN_WALL_MM} mm. Open the artwork and try again.`,
+      };
+    }
+  }
+
+  return { ok: true, reason: "" };
+}
+
+function wasmHoleSection(poly) {
+  // Hole contours are clockwise; reverse so offset treats them as a filled island.
+  const ccw = poly.slice().reverse();
+  // CrossSection is taken from the module that created `section`; callers pass
+  // polygons only. Build via evenOdd on a one-contour set using the same
+  // global CrossSection from the section's module is not available here, so
+  // the caller path uses offset on a reconstructed contour through the
+  // section's constructor stored on first use.
+  return holeFactory([ccw]);
+}
+
+let holeFactory = null;
+
+export function bindPrintability(wasm) {
+  holeFactory = (polygons) => wasm.CrossSection.evenOdd(polygons);
+}

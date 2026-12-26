@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Refresh web/vendor/ from pinned npm packages (three + esp-web-tools).
+# Refresh web/vendor/ from pinned npm packages (three + esp-web-tools + manifold-3d).
 # Usage (repo root): ./scripts/web/vendor-libs.sh
 set -euo pipefail
 
@@ -8,10 +8,12 @@ cd "$ROOT"
 
 THREE_VER="${THREE_VER:-0.186.0}"
 EWT_VER="${EWT_VER:-10.4.0}"
+MANIFOLD_VER="${MANIFOLD_VER:-4.0.0}"
 
 VENDOR="$ROOT/web/vendor"
 THREE_DST="$VENDOR/three"
 EWT_DST="$VENDOR/esp-web-tools"
+MANIFOLD_DST="$VENDOR/manifold"
 
 die() { echo "error: $*" >&2; exit 1; }
 command -v npm >/dev/null || die "npm required"
@@ -42,6 +44,18 @@ echo "Packing esp-web-tools@${EWT_VER}…"
 
 EWT_SRC="$TMP/ewt/package"
 [[ -f "$EWT_SRC/dist/web/install-button.js" ]] || die "esp-web-tools pack missing dist/web/install-button.js"
+
+echo "Packing manifold-3d@${MANIFOLD_VER}…"
+(
+  cd "$TMP"
+  mkdir -p manifold && cd manifold
+  npm pack "manifold-3d@${MANIFOLD_VER}" --silent
+  tar -xzf "manifold-3d-${MANIFOLD_VER}.tgz"
+)
+
+MANIFOLD_SRC="$TMP/manifold/package"
+[[ -f "$MANIFOLD_SRC/manifold.js" ]] || die "manifold-3d pack missing manifold.js"
+[[ -f "$MANIFOLD_SRC/manifold.wasm" ]] || die "manifold-3d pack missing manifold.wasm"
 
 # Minimal three.js addon closure used by Print / Assembly / Flash.
 THREE_ADDONS=(
@@ -91,10 +105,24 @@ else
   } >"$EWT_DST/LICENSE"
 fi
 
+echo "Writing ${MANIFOLD_DST}…"
+rm -rf "$MANIFOLD_DST"
+mkdir -p "$MANIFOLD_DST"
+cp "$MANIFOLD_SRC/manifold.js" "$MANIFOLD_DST/manifold.js"
+cp "$MANIFOLD_SRC/manifold.wasm" "$MANIFOLD_DST/manifold.wasm"
+if [[ -f "$MANIFOLD_SRC/LICENSE" ]]; then
+  cp "$MANIFOLD_SRC/LICENSE" "$MANIFOLD_DST/LICENSE"
+elif [[ -f "$MANIFOLD_SRC/LICENSE.md" ]]; then
+  cp "$MANIFOLD_SRC/LICENSE.md" "$MANIFOLD_DST/LICENSE"
+else
+  die "manifold-3d pack missing LICENSE"
+fi
+
 mkdir -p "$VENDOR"
 {
   echo "three=${THREE_VER}"
   echo "esp-web-tools=${EWT_VER}"
+  echo "manifold-3d=${MANIFOLD_VER}"
 } >"$VENDOR/VERSIONS.txt"
 
 cat >"$VENDOR/README.md" <<EOF
@@ -104,8 +132,9 @@ Pinned copies served by GitHub Pages (no CDN).
 
 | Package | Version | Path |
 | --- | --- | --- |
-| three | ${THREE_VER} | \`three/\` |
+| three | ${THREE_VER} | \`three/\` (\`build/three.module.js\` + \`three.core.js\` + used addons) |
 | esp-web-tools | ${EWT_VER} | \`esp-web-tools/\` |
+| manifold-3d | ${MANIFOLD_VER} | \`manifold/\` (\`manifold.js\` + \`manifold.wasm\`) |
 
 Regenerate from the repo root:
 
@@ -113,9 +142,9 @@ Regenerate from the repo root:
 ./scripts/web/vendor-libs.sh
 \`\`\`
 
-Override pins with \`THREE_VER\` / \`EWT_VER\` if needed, then update HTML import maps only when the three major/API changes.
+Override pins with \`THREE_VER\` / \`EWT_VER\` / \`MANIFOLD_VER\` if needed, then update HTML import maps only when the three major/API changes.
 EOF
 
 echo "Done:"
 cat "$VENDOR/VERSIONS.txt"
-du -sh "$THREE_DST" "$EWT_DST"
+du -sh "$THREE_DST" "$EWT_DST" "$MANIFOLD_DST"

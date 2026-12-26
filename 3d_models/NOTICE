@@ -2,10 +2,10 @@ Copyright (c) 2026 Krzysztof Jamroz
 
 SPDX-License-Identifier: CERN-OHL-S-2.0
 
-The hardware design files in this directory (including `cad/` and
-`parts/`) are licensed under the CERN Open Hardware Licence Version 2
-— Strongly Reciprocal (CERN-OHL-S-2.0). The full licence text is in
-[LICENSE](LICENSE).
+The hardware design files in this directory (including `cad/`,
+`parts/`, and `emblem/`) are licensed under the CERN Open Hardware
+Licence Version 2 — Strongly Reciprocal (CERN-OHL-S-2.0). The full
+licence text is in [LICENSE](LICENSE).
 
 Source Location
 ---------------
