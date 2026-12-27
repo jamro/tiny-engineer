@@ -25,6 +25,7 @@ const CUSTOMISE = [
   "media/customise/bell-button.jpg",
   "media/customise/halloween.jpg",
   "media/customise/screen_print.jpg",
+  "media/customise/custom-emblems.jpg",
 ];
 
 function fail(message) {
