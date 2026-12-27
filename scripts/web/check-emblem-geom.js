@@ -170,6 +170,32 @@ hole1.logo.delete();
 hole1.bridges?.delete();
 hole1.solid.delete();
 
+const hole03 = buildEmblem(
+  wasm,
+  blank,
+  mmSvg('<path fill="#000" fill-rule="evenodd" d="M1 1H22V22H1Z M11 11h0.3v0.3h-0.3z"/>'),
+);
+if (hole03.ok) fail("fitted 0.3 mm hole should block download");
+if (!/\b1 mm\b/.test(hole03.reason || "")) {
+  fail(`0.3 mm hole reason did not mention 1 mm: ${hole03.reason}`);
+}
+
+const holeSlot = '<path fill="#000" fill-rule="evenodd" d="M1 1H22V22H1Z M7.5 11.25h8v0.5h-8z"/>';
+const holeSlotAligned = buildEmblem(wasm, blank, mmSvg(holeSlot));
+if (holeSlotAligned.ok) fail("aligned 8×0.5 mm hole should block download");
+if (!/\b1 mm\b/.test(holeSlotAligned.reason || "")) {
+  fail(`aligned 8×0.5 mm hole reason did not mention 1 mm: ${holeSlotAligned.reason}`);
+}
+const holeSlotRotated = buildEmblem(
+  wasm,
+  blank,
+  mmSvg(`<g transform="rotate(45 11.5 11.5)">${holeSlot}</g>`),
+);
+if (holeSlotRotated.ok) fail("rotated 8×0.5 mm hole should block download");
+if (!/\b1 mm\b/.test(holeSlotRotated.reason || "")) {
+  fail(`rotated 8×0.5 mm hole reason did not mention 1 mm: ${holeSlotRotated.reason}`);
+}
+
 const tail = buildEmblem(
   wasm,
   blank,
@@ -271,6 +297,14 @@ for (const [name, parsed] of [["display none group", hiddenBg], ["style display 
 const faded = parseFilledSvg(svgDoc('<g opacity="0"><rect width="10" height="10" fill="#000" fill-opacity="1"/></g><circle cx="50" cy="50" r="10" fill="#000"/>'));
 if (Math.abs((faded.bounds.max[0] - faded.bounds.min[0]) - (circleOnly.bounds.max[0] - circleOnly.bounds.min[0])) > 0.05) {
   fail("opacity 0 group still contributed geometry");
+}
+const fadedPct = parseFilledSvg(svgDoc('<g opacity="0%"><rect width="10" height="10" fill="#000"/></g><circle cx="50" cy="50" r="10" fill="#000"/>'));
+const fadedFillPct = parseFilledSvg(svgDoc('<rect width="10" height="10" fill="#000" fill-opacity="0%"/><circle cx="50" cy="50" r="10" fill="#000"/>'));
+const fadedOpacityPct = parseFilledSvg(svgDoc('<rect width="10" height="10" fill="#000" opacity="0%"/><circle cx="50" cy="50" r="10" fill="#000"/>'));
+for (const [name, parsed] of [["group opacity 0%", fadedPct], ["fill-opacity 0%", fadedFillPct], ["opacity 0%", fadedOpacityPct]]) {
+  if (Math.abs((parsed.bounds.max[0] - parsed.bounds.min[0]) - (circleOnly.bounds.max[0] - circleOnly.bounds.min[0])) > 0.05) {
+    fail(`${name} still contributed geometry`);
+  }
 }
 
 const evenOddPair = parseFilledSvg(svgDoc('<rect width="10" height="10" fill="#000" fill-rule="evenodd"/><rect width="10" height="10" fill="#000" fill-rule="evenodd"/>'));

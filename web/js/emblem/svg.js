@@ -160,8 +160,11 @@ function isNone(value) {
 
 function opacityNumber(raw, fallback) {
   if (raw == null || raw === "") return fallback;
-  const n = Number(raw);
-  return Number.isFinite(n) ? n : fallback;
+  const text = String(raw).trim();
+  const pct = text.endsWith("%");
+  const n = Number(pct ? text.slice(0, -1) : text);
+  if (!Number.isFinite(n)) return fallback;
+  return Math.min(1, Math.max(0, pct ? n / 100 : n));
 }
 
 function token(value, fallback) {
