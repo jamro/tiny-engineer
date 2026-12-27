@@ -525,6 +525,38 @@ a:hover {
   margin: 0 0 1.1rem;
 }
 
+.hats-print-servo-heading {
+  margin: 0 0 0.45rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hats-print-servo-card .shop-step-lede {
+  margin: 0 0 1rem;
+}
+
+.hats-print-servo {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+  max-width: 28rem;
+}
+
+.hats-print-servo-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.hats-print-servo-select {
+  min-height: 2.75rem;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
 .mod-print .print-item .shop-item-name {
   cursor: default;
 }
