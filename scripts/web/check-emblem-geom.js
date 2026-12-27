@@ -201,6 +201,58 @@ if (Math.abs(outBox.max[2] - LOGO_HEIGHT_MM) > 0.05) {
   fail(`exported STL Z max is ${outBox.max[2]}, expected ${LOGO_HEIGHT_MM}`);
 }
 
+const rounded = parseFilledSvg('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" rx="5" fill="#000"/></svg>');
+if (rounded.polygons[0].length <= 5) fail("rounded rect rx=5 stayed a sharp rectangle");
+const roundedBox = rounded.bounds;
+const roundedW = roundedBox.max[0] - roundedBox.min[0];
+const roundedH = roundedBox.max[1] - roundedBox.min[1];
+if (Math.abs(roundedW - 10) > 0.2 || Math.abs(roundedH - 10) > 0.2) {
+  fail(`rounded rect bounds are ${roundedW.toFixed(2)}×${roundedH.toFixed(2)}, expected about 10×10`);
+}
+const roundedBuilt = buildEmblem(wasm, blank, svgDoc('<rect x="10" y="10" width="80" height="80" rx="40" fill="#000"/>'));
+if (!roundedBuilt.ok) fail(`rounded rect failed: ${roundedBuilt.reason}`);
+roundedBuilt.logo.delete();
+roundedBuilt.bridges?.delete();
+roundedBuilt.solid.delete();
+
+const circleOnly = parseFilledSvg(svgDoc('<circle cx="50" cy="50" r="10" fill="#000"/>'));
+const hiddenBg = parseFilledSvg(svgDoc('<g display="none"><rect width="100" height="100" fill="#000"/></g><circle cx="50" cy="50" r="10" fill="#000"/>'));
+const hiddenStyle = parseFilledSvg(svgDoc('<rect width="100" height="100" fill="#000" style="display:none"/><circle cx="50" cy="50" r="10" fill="#000"/>'));
+const hiddenVis = parseFilledSvg(svgDoc('<rect width="100" height="100" fill="#000" visibility="hidden"/><circle cx="50" cy="50" r="10" fill="#000"/>'));
+for (const [name, parsed] of [["display none group", hiddenBg], ["style display none", hiddenStyle], ["visibility hidden", hiddenVis]]) {
+  if (Math.abs((parsed.bounds.max[0] - parsed.bounds.min[0]) - (circleOnly.bounds.max[0] - circleOnly.bounds.min[0])) > 0.05) {
+    fail(`${name} changed fitted artwork bounds`);
+  }
+}
+
+const faded = parseFilledSvg(svgDoc('<g opacity="0"><rect width="10" height="10" fill="#000" fill-opacity="1"/></g><circle cx="50" cy="50" r="10" fill="#000"/>'));
+if (Math.abs((faded.bounds.max[0] - faded.bounds.min[0]) - (circleOnly.bounds.max[0] - circleOnly.bounds.min[0])) > 0.05) {
+  fail("opacity 0 group still contributed geometry");
+}
+
+const evenOddPair = parseFilledSvg(svgDoc('<rect width="10" height="10" fill="#000" fill-rule="evenodd"/><rect width="10" height="10" fill="#000" fill-rule="evenodd"/>'));
+const evenOddPairCs = crossSectionFromSvg(wasm, evenOddPair);
+if (evenOddPairCs.isEmpty() || evenOddPairCs.area() < 50) {
+  fail(`two identical evenodd rects cancelled, area ${evenOddPairCs.area()}`);
+}
+evenOddPairCs.delete();
+
+const evenOddHole = parseFilledSvg(svgDoc('<path fill="#000" fill-rule="evenodd" d="M0 0H10V10H0Z M2 2H8V8H2Z"/>'));
+const evenOddHoleCs = crossSectionFromSvg(wasm, evenOddHole);
+if (evenOddHoleCs.area() < 60 || evenOddHoleCs.area() > 68) {
+  fail(`evenodd compound path hole area is ${evenOddHoleCs.area()}, expected about 64`);
+}
+evenOddHoleCs.delete();
+
+const presetDir = path.join(root, "web/customise/emblem/presets");
+for (const file of fs.readdirSync(presetDir).filter((name) => name.endsWith(".svg"))) {
+  const presetBuilt = buildEmblem(wasm, blank, fs.readFileSync(path.join(presetDir, file), "utf8"));
+  if (!presetBuilt.ok) fail(`preset ${file} failed: ${presetBuilt.reason}`);
+  presetBuilt.logo.delete();
+  presetBuilt.bridges?.delete();
+  presetBuilt.solid.delete();
+}
+
 console.log("emblem-geom OK — fit, clip, bridge, hairline reject, one solid, open holes, 4.5 mm logo");
 
 overflowCs.delete();

@@ -145,16 +145,28 @@ function paint(attrs, inherited, key) {
   return inherited[key];
 }
 
+function localProp(attrs, key) {
+  const style = parseStyle(attrs.style);
+  if (style[key] != null && style[key] !== "") return style[key];
+  if (attrs[key] != null && attrs[key] !== "") return attrs[key];
+  return undefined;
+}
+
 function isNone(value) {
   if (value == null) return false;
   const v = String(value).trim().toLowerCase();
   return v === "none" || v === "transparent";
 }
 
-function opacityZero(attrs, inherited) {
-  const raw = paint(attrs, inherited, "fill-opacity") ?? paint(attrs, inherited, "opacity");
-  if (raw == null || raw === "") return false;
-  return Number(raw) === 0;
+function opacityNumber(raw, fallback) {
+  if (raw == null || raw === "") return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function token(value, fallback) {
+  if (value == null || value === "") return fallback;
+  return String(value).trim().toLowerCase();
 }
 
 function parseNumbers(text) {
@@ -429,13 +441,38 @@ function pathToPolygons(d) {
   return polygons.filter((poly) => poly.length >= 3);
 }
 
+function rectRadii(attrs, w, h) {
+  const rxRaw = attrs.rx;
+  const ryRaw = attrs.ry;
+  let rx = rxRaw == null || rxRaw === "" ? null : Number(rxRaw);
+  let ry = ryRaw == null || ryRaw === "" ? null : Number(ryRaw);
+  if (rx == null && ry == null) return { rx: 0, ry: 0 };
+  if (rx == null) rx = ry;
+  if (ry == null) ry = rx;
+  if (!(rx > 0) || !(ry > 0)) return { rx: 0, ry: 0 };
+  return { rx: Math.min(rx, w / 2), ry: Math.min(ry, h / 2) };
+}
+
 function rectPoly(attrs) {
   const x = Number(attrs.x || 0);
   const y = Number(attrs.y || 0);
   const w = Number(attrs.width || 0);
   const h = Number(attrs.height || 0);
   if (!(w > 0 && h > 0)) return [];
-  return [[[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]];
+  const { rx, ry } = rectRadii(attrs, w, h);
+  if (!(rx > 0 && ry > 0)) {
+    return [[[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]]];
+  }
+  const poly = [[x + rx, y]];
+  poly.push([x + w - rx, y]);
+  flattenArc([x + w - rx, y], rx, ry, 0, false, true, [x + w, y + ry], poly);
+  poly.push([x + w, y + h - ry]);
+  flattenArc([x + w, y + h - ry], rx, ry, 0, false, true, [x + w - rx, y + h], poly);
+  poly.push([x + rx, y + h]);
+  flattenArc([x + rx, y + h], rx, ry, 0, false, true, [x, y + h - ry], poly);
+  poly.push([x, y + ry]);
+  flattenArc([x, y + ry], rx, ry, 0, false, true, [x + rx, y], poly);
+  return [poly];
 }
 
 function ellipsePoly(cx, cy, rx, ry) {
@@ -484,6 +521,7 @@ function shapePolygons(node) {
 
 function walk(node, inherited, matrix, filled, strokes) {
   if (SKIP.has(node.name)) return;
+  if (token(localProp(node.attrs, "display"), "") === "none") return;
   if (node.name === "image" || node.name === "foreignobject") {
     fail("This SVG embeds a raster image. Use filled paths instead.");
   }
@@ -494,19 +532,28 @@ function walk(node, inherited, matrix, filled, strokes) {
     fail("This SVG uses <use>. Expand instances to filled paths.");
   }
 
+  const visibility = token(localProp(node.attrs, "visibility"), inherited.visibility || "visible");
+  const opacity = (inherited.opacity ?? 1) * opacityNumber(localProp(node.attrs, "opacity"), 1);
+  const fillOpacity = opacityNumber(
+    localProp(node.attrs, "fill-opacity"),
+    inherited["fill-opacity"] ?? 1,
+  );
   const nextInherited = {
     fill: paint(node.attrs, inherited, "fill") ?? inherited.fill,
     stroke: paint(node.attrs, inherited, "stroke") ?? inherited.stroke,
-    "fill-opacity": paint(node.attrs, inherited, "fill-opacity") ?? inherited["fill-opacity"],
+    "fill-opacity": fillOpacity,
     "fill-rule": paint(node.attrs, inherited, "fill-rule") ?? inherited["fill-rule"],
-    opacity: paint(node.attrs, inherited, "opacity") ?? inherited.opacity,
+    opacity,
+    visibility,
   };
   const nextMatrix = matMul(matrix, parseTransform(node.attrs.transform));
+  const visible = visibility !== "hidden" && visibility !== "collapse";
+  const opaque = opacity * fillOpacity !== 0;
 
-  if (SHAPES.has(node.name)) {
+  if (SHAPES.has(node.name) && visible && opaque) {
     const fill = paint(node.attrs, nextInherited, "fill") ?? "#000";
     const stroke = paint(node.attrs, nextInherited, "stroke");
-    const filledShape = !isNone(fill) && !opacityZero(node.attrs, nextInherited);
+    const filledShape = !isNone(fill);
     const stroked = stroke && !isNone(stroke);
     if (filledShape) {
       filled.push({
@@ -542,14 +589,26 @@ export function parseFilledSvg(svgText) {
   const root = parseXml(trimmed);
   const filled = [];
   const strokes = { count: 0 };
-  walk(root, { fill: "#000", stroke: "none", "fill-rule": "nonzero" }, matIdentity(), filled, strokes);
-  const polygons = filled.flatMap((item) => item.polygons).filter((poly) => poly.length >= 3);
+  walk(
+    root,
+    { fill: "#000", stroke: "none", "fill-rule": "nonzero", "fill-opacity": 1, opacity: 1, visibility: "visible" },
+    matIdentity(),
+    filled,
+    strokes,
+  );
+  // SVG y grows down. Flip to print Y-up so the preview matches the drawing.
+  const shapes = filled
+    .map((item) => ({
+      polygons: item.polygons
+        .filter((poly) => poly.length >= 3)
+        .map((poly) => poly.map(([x, y]) => [x, -y])),
+      fillRule: item.fillRule === "evenodd" ? "evenodd" : "nonzero",
+    }))
+    .filter((item) => item.polygons.length);
+  const polygons = shapes.flatMap((item) => item.polygons);
   if (!polygons.length) {
     if (strokes.count) fail("This SVG has strokes but no filled shapes. Convert strokes to filled paths.");
     fail("This SVG has no filled shapes.");
   }
-  const fillRule = filled.some((item) => item.fillRule === "evenodd") ? "evenodd" : "nonzero";
-  // SVG y grows down. Flip to print Y-up so the preview matches the drawing.
-  const yUp = polygons.map((poly) => poly.map(([x, y]) => [x, -y]));
-  return { polygons: yUp, fillRule, bounds: polygonBounds(yUp) };
+  return { shapes, polygons, bounds: polygonBounds(polygons) };
 }

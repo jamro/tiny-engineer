@@ -6,8 +6,8 @@ import {
   gearMaskFromBlank,
   ringBandFromBlank,
   gearCenter,
-  defaultFitPolygons,
-  applyScalePan,
+  defaultFitArtwork,
+  applyScalePanArtwork,
   crossSectionFromSvg,
   clipToGear,
 } from "./layout.js";
@@ -51,9 +51,11 @@ export function buildEmblem(wasm, blank, svgText, { scale = 1, panX = 0, panY = 
   const trash = [];
   try {
     const parsed = parseFilledSvg(svgText);
-    const fitted = defaultFitPolygons(parsed.polygons, blank.center);
-    const placed = applyScalePan(fitted, blank.center, scale, panX, panY);
-    const raw = deleteLater(trash, crossSectionFromSvg(wasm, { polygons: placed, fillRule: parsed.fillRule }));
+    const fittedArt = defaultFitArtwork(parsed, blank.center);
+    const placedArt = applyScalePanArtwork(fittedArt, blank.center, scale, panX, panY);
+    const fitted = fittedArt.polygons;
+    const placed = placedArt.polygons;
+    const raw = deleteLater(trash, crossSectionFromSvg(wasm, placedArt));
     const clipped = deleteLater(trash, clipToGear(raw, blank.mask));
     const printable = makePrintableLogo(wasm, clipped, blank.mask, blank.ring);
     if (!printable.ok) {
