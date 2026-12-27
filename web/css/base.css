@@ -6861,6 +6861,143 @@ a.community-card-media:hover {
   }
 }
 
+.page-emblem .emblem-presets {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.page-emblem .emblem-preset {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.4rem;
+  min-height: 7.4rem;
+  padding: 0.7rem 0.4rem 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.page-emblem .emblem-preset span {
+  display: block;
+  min-height: 2.4em;
+  color: var(--text);
+  font-size: 0.72rem;
+  line-height: 1.2;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.page-emblem .emblem-preset img {
+  width: 3.7rem;
+  height: 3.7rem;
+  object-fit: contain;
+}
+
+.page-emblem .emblem-preset:hover:not(:disabled) {
+  border-color: var(--line-hover);
+}
+
+.page-emblem .emblem-preset[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.page-emblem .emblem-preset:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.page-emblem .emblem-preset:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.page-emblem .emblem-file {
+  position: relative;
+}
+
+.page-emblem .emblem-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page-emblem .emblem-upload {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 4.6rem;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.page-emblem .emblem-upload .icon {
+  width: 1.7rem;
+  height: 1.7rem;
+  flex-shrink: 0;
+  color: var(--accent);
+}
+
+.page-emblem .emblem-upload-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.page-emblem .emblem-upload:hover {
+  border-color: var(--line-hover);
+}
+
+.page-emblem .emblem-upload.is-filled {
+  border-color: var(--accent);
+  background: var(--accent-dim);
+}
+
+.page-emblem .emblem-file-input:focus-visible + .emblem-upload {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.page-emblem .emblem-upload-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.page-emblem .emblem-file-name {
+  color: var(--muted);
+  font-size: 0.82rem;
+  overflow-wrap: anywhere;
+}
+
+.page-emblem .emblem-placement {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.page-emblem .emblem-placement[hidden] {
+  display: none;
+}
+
 .page-emblem .emblem-preview-frame {
   min-height: 18rem;
   position: relative;
@@ -6958,6 +7095,10 @@ a.community-card-media:hover {
     width: 100%;
     height: 12rem;
     max-height: 28vh;
+  }
+
+  .page-emblem .emblem-presets {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

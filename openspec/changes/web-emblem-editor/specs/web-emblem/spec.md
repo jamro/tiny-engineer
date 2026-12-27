@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a builder upload an SVG and download a printable desk emblem that keeps the stock wings, gear, and screw holes.
+Lets a builder pick a preset mark or upload an SVG and download a printable desk emblem that keeps the stock wings, gear, and screw holes.
 
 ## ADDED Requirements
 
@@ -11,18 +11,26 @@ The public site MUST serve the emblem editor at `/customise/emblem/`. The Custom
 
 #### Scenario: Open the editor
 - **WHEN** a visitor opens `/customise/emblem/`
-- **THEN** the page shows the emblem editor with an SVG upload control, scale and position controls, a 3D preview, and an STL download control
+- **THEN** the page shows the emblem editor with preset marks, an SVG upload control, scale and position controls, a 3D preview, and an STL download control
 
 #### Scenario: Hub tile
 - **WHEN** a visitor opens `/customise/`
 - **THEN** a tile navigates to `/customise/emblem/`
 
 ### Requirement: Local SVG stays in the browser
-The editor MUST accept a user SVG file and MUST process it in the browser. The uploaded SVG MUST NOT be sent to a server. A missing, empty, or unreadable SVG MUST leave the page usable and MUST explain the failure.
+The editor MUST accept a user SVG file and MUST process it in the browser. The uploaded SVG MUST NOT be sent to a server. The editor MUST also offer these preset marks, each a filled SVG placed on the stock gear: Powered by Coffee, Chief Engineer, Code Commander, Tiny Industries, Bug Hunter, Tiny Rebel, Rubber Duck Division, and High Voltage. Each preset MUST store a default scale, left/right offset, and bottom/top offset. Those defaults MUST be 100%, 0 mm, and 0 mm, except Powered by Coffee, whose left/right default MUST be 1.8 mm to the right. Choosing a preset MUST apply those defaults and MUST use the same scale, pan, clip, and printability rules as an upload. A missing, empty, or unreadable SVG MUST leave the page usable and MUST explain the failure.
 
 #### Scenario: Valid SVG
 - **WHEN** a visitor chooses a valid SVG with filled shapes
 - **THEN** the editor loads that artwork without uploading it
+
+#### Scenario: Preset mark
+- **WHEN** a visitor chooses one of the preset marks
+- **THEN** the editor loads that mark on the stock gear and keeps the stock wings
+
+#### Scenario: Preset placement
+- **WHEN** a visitor chooses a preset mark
+- **THEN** scale, left/right, and bottom/top start at that mark's stored defaults: 100%, 0 mm, and 0 mm, except Powered by Coffee which starts 1.8 mm to the right
 
 #### Scenario: Bad file
 - **WHEN** a visitor chooses a file that is not a usable SVG

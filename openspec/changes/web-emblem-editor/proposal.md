@@ -6,7 +6,7 @@ The desk emblem is the one printed part builders already replace with a custom m
 
 ## What Changes
 
-- Add `/customise/emblem/`: upload an SVG, scale and pan it, preview the result in 3D, and download a printable STL. The uploaded file stays in the browser.
+- Add `/customise/emblem/`: pick a preset mark or upload an SVG, scale and pan it, preview the result in 3D, and download a printable STL. The uploaded file stays in the browser.
 - Start from the letterless blank `3d_models/emblem/EmblemBlank.stl`. Wings, gear, and M2 holes stay stock. The editor orients that blank to print pose, back on the bed, with the wings level.
 - Fit the SVG by default into a 23 mm square on the gear. Clip everything outside the outer edge of the gear. Do not rotate the SVG. Do not change the wings.
 - Extrude the kept SVG 4.5 mm from the bed so it stands 1.5 mm above the 3.0 mm ring, matching the stock AI letters.

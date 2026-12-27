@@ -74,7 +74,7 @@ Alternative: validate only, no bridges. Rejected by the explore decision. Altern
 
 ### 5. Page, preview, and deploy copy
 
-`/customise/emblem/` follows Customise page chrome: header `data-page="emblem"`, import map for Three.js, preview canvas, scale and pan controls, file input, status text, download button. Scale and pan need keyboard-operable controls, not drag alone. Preview auto-rotates on open. A drag stops that spin; release keeps the drag inertia and lets it decay. No pause button. Reduced motion starts the preview still.
+`/customise/emblem/` follows Customise page chrome: header `data-page="emblem"`, import map for Three.js, preview canvas, preset marks, scale and pan controls, file input, status text, download button. Scale and pan need keyboard-operable controls, not drag alone. Preview auto-rotates on open. A drag stops that spin; release keeps the drag inertia and lets it decay. No pause button. Reduced motion starts the preview still.
 
 Pages copies `3d_models/emblem/EmblemBlank.stl` to a gitignored path such as `web/customise/emblem/EmblemBlank.stl`. Watch `3d_models/emblem/**` in the Pages workflow. Add a Customise tile and sitemap loc.
 

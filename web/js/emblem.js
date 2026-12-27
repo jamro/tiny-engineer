@@ -3,6 +3,8 @@ import { BRIDGE_HEIGHT_MM, LOGO_HEIGHT_MM, MIN_WALL_MM } from "./emblem/layout.j
 import { createEmblemPreview } from "./emblem/preview.js";
 
 const fileInput = document.getElementById("emb-svg");
+const fileNameEl = document.getElementById("emb-file-name");
+const placementEl = document.getElementById("emb-placement");
 const scaleInput = document.getElementById("emb-scale");
 const panXInput = document.getElementById("emb-pan-x");
 const panYInput = document.getElementById("emb-pan-y");
@@ -19,10 +21,25 @@ const canvas = document.getElementById("emb-preview");
 const fallback = document.getElementById("emb-preview-fallback");
 
 const preview = createEmblemPreview(canvas, fallback);
+const presetsEl = document.getElementById("emb-presets");
+
+const PRESETS = [
+  { id: "powered-by-coffee", name: "Powered by Coffee", file: "presets/powered-by-coffee.svg", scale: 100, panX: 1.8, panY: 0 },
+  { id: "chief-engineer", name: "Chief Engineer", file: "presets/chief-engineer.svg", scale: 85, panX: 0, panY: 0 },
+  { id: "code-commander", name: "Code Commander", file: "presets/code-commander.svg", scale: 110, panX: 0, panY: 0 },
+  { id: "tiny-industries", name: "Tiny Industries", file: "presets/tiny-industries.svg", scale: 105, panX: 0, panY: 0 },
+  { id: "bug-hunter", name: "Bug Hunter", file: "presets/bug-hunter.svg", scale: 95, panX: 0, panY: 1.0 },
+  { id: "tiny-rebel", name: "Tiny Rebel", file: "presets/tiny-rebel.svg", scale: 90, panX: 0, panY: -0.5 },
+  { id: "rubber-duck-division", name: "Rubber Duck Division", file: "presets/rubber-duck-division.svg", scale: 95, panX: 0, panY: -0.8 },
+  { id: "high-voltage", name: "High Voltage", file: "presets/high-voltage.svg", scale: 100, panX: 0, panY: 0 },
+];
+
+const DEFAULT_PLACEMENT = { scale: 100, panX: 0, panY: 0 };
 
 let wasm = null;
 let blank = null;
 let svgText = "";
+let selectedPreset = "";
 let current = null;
 let rebuildTimer = 0;
 
@@ -56,6 +73,33 @@ function setArtworkEnabled(enabled) {
   scaleInput.disabled = !enabled;
   panXInput.disabled = !enabled;
   panYInput.disabled = !enabled;
+  if (placementEl) placementEl.hidden = !enabled;
+}
+
+function paintFileName(name) {
+  if (fileNameEl) fileNameEl.textContent = name || "No file uploaded";
+  const upload = document.querySelector(".emblem-upload");
+  if (upload) upload.classList.toggle("is-filled", Boolean(name));
+}
+
+function paintPresets() {
+  if (!presetsEl) return;
+  for (const button of presetsEl.querySelectorAll("button")) {
+    const selected = button.dataset.preset === selectedPreset;
+    button.setAttribute("aria-pressed", selected ? "true" : "false");
+  }
+}
+
+function setPresetsEnabled(enabled) {
+  if (!presetsEl) return;
+  for (const button of presetsEl.querySelectorAll("button")) button.disabled = !enabled;
+}
+
+function applyPlacement(placement = DEFAULT_PLACEMENT) {
+  scaleInput.value = String(placement.scale);
+  panXInput.value = String(placement.panX);
+  panYInput.value = String(placement.panY);
+  paintControls();
 }
 
 function paintControls() {
@@ -96,7 +140,7 @@ function rebuild() {
   if (!blank) return;
   if (!svgText) {
     showBlank();
-    setStatus("Blank loaded. Choose a filled SVG to place a logo.");
+    setStatus("Blank loaded. Choose a preset mark or upload a filled SVG.");
     return;
   }
   const result = buildEmblem(wasm, blank, svgText, {
@@ -135,22 +179,68 @@ async function readSvg(file) {
   return text;
 }
 
-fileInput?.addEventListener("change", async () => {
-  const file = fileInput.files && fileInput.files[0];
+async function useArtwork(text, presetId, placement = DEFAULT_PLACEMENT) {
+  svgText = text;
+  selectedPreset = presetId;
+  paintPresets();
+  applyPlacement(placement);
+  setArtworkEnabled(true);
+  rebuild();
+}
+
+function clearArtwork() {
   svgText = "";
+  selectedPreset = "";
+  paintPresets();
   setArtworkEnabled(false);
   setDownload(false);
   setBridgeNotice("");
+}
+
+for (const preset of PRESETS) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "emblem-preset";
+  button.dataset.preset = preset.id;
+  button.setAttribute("aria-pressed", "false");
+  button.disabled = true;
+  const icon = document.createElement("img");
+  icon.src = preset.file;
+  icon.alt = "";
+  const label = document.createElement("span");
+  label.textContent = preset.name;
+  button.append(icon, label);
+  button.addEventListener("click", async () => {
+    if (!blank) return;
+    try {
+      const response = await fetch(preset.file);
+      if (!response.ok) throw new Error("That preset mark could not be loaded.");
+      if (fileInput) fileInput.value = "";
+      paintFileName("");
+      await useArtwork(await response.text(), preset.id, preset);
+    } catch (err) {
+      clearArtwork();
+      showBlank();
+      setStatus(err.message || "That preset mark could not be loaded.", "err");
+    }
+  });
+  presetsEl?.append(button);
+}
+
+fileInput?.addEventListener("change", async () => {
+  const file = fileInput.files && fileInput.files[0];
+  clearArtwork();
   if (!file) {
+    paintFileName("");
     rebuild();
     return;
   }
   try {
-    svgText = await readSvg(file);
-    setArtworkEnabled(true);
-    rebuild();
+    paintFileName(file.name);
+    await useArtwork(await readSvg(file), "");
   } catch (err) {
-    svgText = "";
+    clearArtwork();
+    paintFileName("");
     showBlank();
     setStatus(err.message || "That file is not a usable SVG.", "err");
   }
@@ -171,8 +261,9 @@ try {
   await preview.init();
   wasm = await loadManifold("manifold-3d");
   blank = await loadOrientedBlank(wasm, "EmblemBlank.stl");
+  setPresetsEnabled(true);
   showBlank();
-  setStatus("Blank loaded. Choose a filled SVG to place a logo.");
+  setStatus("Blank loaded. Choose a preset mark or upload a filled SVG.");
 } catch (err) {
   blank = null;
   setArtworkEnabled(false);

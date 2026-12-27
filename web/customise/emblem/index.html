@@ -5,17 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Emblem editor · Tiny Engineer</title>
-  <meta name="description" content="Upload an SVG and download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
+  <meta name="description" content="Pick a preset mark or upload an SVG, then download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
   <!-- social-meta:start -->
   <link rel="canonical" href="https://tinyengineer.dev/customise/emblem/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tinyengineer.dev/customise/emblem/">
   <meta property="og:title" content="Emblem editor · Tiny Engineer">
-  <meta property="og:description" content="Upload an SVG and download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
+  <meta property="og:description" content="Pick a preset mark or upload an SVG, then download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
   <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Emblem editor · Tiny Engineer">
-  <meta name="twitter:description" content="Upload an SVG and download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
+  <meta name="twitter:description" content="Pick a preset mark or upload an SVG, then download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
   <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
@@ -44,8 +44,8 @@
         <p class="eyebrow">Editor · Desk emblem</p>
         <h1>Emblem editor</h1>
         <p class="lede">
-          Upload a filled SVG, scale and place it on the gear, then download a printable STL.
-          Wings, gear, and screw holes stay stock. The file stays in your browser.
+          Pick a preset mark or upload a filled SVG, scale and place it on the gear, then download a printable STL.
+          Wings, gear, and screw holes stay stock. An uploaded file stays in your browser.
         </p>
       </div>
 
@@ -55,21 +55,37 @@
             <h2 class="panel-label">Artwork</h2>
             <div class="panel-body">
               <div class="field">
-                <label class="field-label" for="emb-svg">SVG file</label>
-                <input id="emb-svg" class="file" type="file" accept=".svg,image/svg+xml">
+                <p class="field-label" id="emb-preset-label">Preset mark</p>
+                <div class="emblem-presets" id="emb-presets" role="group" aria-labelledby="emb-preset-label"></div>
+                <p class="hint">Presets sit on the stock gear. Wings stay the blank wings.</p>
+              </div>
+              <div class="field">
+                <p class="field-label" id="emb-svg-label">Or upload SVG</p>
+                <div class="emblem-file">
+                  <input id="emb-svg" class="emblem-file-input" type="file" accept=".svg,image/svg+xml" aria-labelledby="emb-svg-label">
+                  <label class="emblem-upload" for="emb-svg">
+                    <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-upload"></use></svg>
+                    <span class="emblem-upload-copy">
+                      <span class="emblem-upload-title">Upload SVG</span>
+                      <span id="emb-file-name" class="emblem-file-name">No file uploaded</span>
+                    </span>
+                  </label>
+                </div>
                 <p class="hint">Filled paths only. Convert strokes and live text to fills first. Minimum printable feature is 1 mm.</p>
               </div>
-              <div class="field">
-                <label class="field-label" for="emb-scale">Scale <span id="emb-scale-val" class="mono">100%</span></label>
-                <input id="emb-scale" class="range" type="range" min="25" max="300" value="100" disabled>
-              </div>
-              <div class="field">
-                <label class="field-label" for="emb-pan-x">Left ↔ Right <span id="emb-pan-x-val" class="mono">0.0 mm</span></label>
-                <input id="emb-pan-x" class="range" type="range" min="-15" max="15" step="0.1" value="0" disabled>
-              </div>
-              <div class="field">
-                <label class="field-label" for="emb-pan-y">Bottom ↔ Top <span id="emb-pan-y-val" class="mono">0.0 mm</span></label>
-                <input id="emb-pan-y" class="range" type="range" min="-15" max="15" step="0.1" value="0" disabled>
+              <div class="emblem-placement" id="emb-placement" hidden>
+                <div class="field">
+                  <label class="field-label" for="emb-scale">Scale <span id="emb-scale-val" class="mono">100%</span></label>
+                  <input id="emb-scale" class="range" type="range" min="25" max="300" value="100" disabled>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="emb-pan-x">Left ↔ Right <span id="emb-pan-x-val" class="mono">0.0 mm</span></label>
+                  <input id="emb-pan-x" class="range" type="range" min="-15" max="15" step="0.1" value="0" disabled>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="emb-pan-y">Bottom ↔ Top <span id="emb-pan-y-val" class="mono">0.0 mm</span></label>
+                  <input id="emb-pan-y" class="range" type="range" min="-15" max="15" step="0.1" value="0" disabled>
+                </div>
               </div>
             </div>
           </section>
