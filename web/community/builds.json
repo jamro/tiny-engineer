@@ -2,6 +2,24 @@
   "published": true,
   "builds": [
     {
+      "id": "fcfranck",
+      "featured": true,
+      "title": "Larger custom OLED",
+      "description": "Grey helmet, cyan eyes, and a white laptop on a black desk.",
+      "author": {
+        "username": "fcfranck",
+        "profileUrl": "https://github.com/fcfranck"
+      },
+      "discussionUrl": "https://github.com/jamro/tiny-engineer/discussions/13#discussioncomment-20736884",
+      "publishedAt": "2026-12-25",
+      "cover": {
+        "src": "media/community/fcfranck.jpg",
+        "alt": "Grey Tiny Engineer with cyan eyes and a white laptop on a black desk, with a coffee mug and a lit lamp.",
+        "width": 1200,
+        "height": 960
+      }
+    },
+    {
       "id": "andresricardo",
       "featured": true,
       "title": "Robot with headphones",
