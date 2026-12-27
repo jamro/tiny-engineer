@@ -59,17 +59,29 @@ function makeTile(item, { filesBase, servoId, swatch, checked, onToggle, preview
   preview.dataset.preview = item.id;
   media.appendChild(preview);
 
-  if (item.id === "AiEmblem") {
+  const customise =
+    item.id === "AiEmblem"
+      ? {
+          href: "../../customise/emblem/",
+          label: "Customizable emblem. Open the emblem editor.",
+        }
+      : item.id === "Hat"
+        ? {
+            href: "../../customise/magnetic-hats/",
+            label: "Customizable hat. Open magnetic hats.",
+          }
+        : null;
+  if (customise) {
     const badge = document.createElement("a");
     badge.className = "print-item-badge mono";
-    badge.href = "../../customise/emblem/";
+    badge.href = customise.href;
     badge.append("Customizable");
     const arrow = document.createElement("span");
     arrow.className = "print-item-badge-arrow";
     arrow.setAttribute("aria-hidden", "true");
     arrow.textContent = "›";
     badge.appendChild(arrow);
-    badge.setAttribute("aria-label", "Customizable emblem. Open the emblem editor.");
+    badge.setAttribute("aria-label", customise.label);
     media.appendChild(badge);
   }
 

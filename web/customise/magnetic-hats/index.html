@@ -5,23 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <title>Magnetic hats · Tiny Engineer</title>
-  <meta name="description" content="Print magnetic hats for Tiny Engineer — top hat, Santa hat, and miner helmet — that snap onto a magnetic head cover.">
+  <meta name="description" content="Print magnetic hats for Tiny Engineer and download 3MF and STL files for each printable part. A top hat, a Santa hat, and a miner helmet snap onto a magnetic head cover.">
   <!-- social-meta:start -->
   <link rel="canonical" href="https://tinyengineer.dev/customise/magnetic-hats/">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tinyengineer.dev/customise/magnetic-hats/">
   <meta property="og:title" content="Magnetic hats · Tiny Engineer">
-  <meta property="og:description" content="Print magnetic hats for Tiny Engineer — top hat, Santa hat, and miner helmet — that snap onto a magnetic head cover.">
+  <meta property="og:description" content="Print magnetic hats for Tiny Engineer and download 3MF and STL files for each printable part. A top hat, a Santa hat, and a miner helmet snap onto a magnetic head cover.">
   <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Magnetic hats · Tiny Engineer">
-  <meta name="twitter:description" content="Print magnetic hats for Tiny Engineer — top hat, Santa hat, and miner helmet — that snap onto a magnetic head cover.">
+  <meta name="twitter:description" content="Print magnetic hats for Tiny Engineer and download 3MF and STL files for each printable part. A top hat, a Santa hat, and a miner helmet snap onto a magnetic head cover.">
   <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
   <!-- social-meta:end -->
   <link rel="preconnect" href="https://fonts.bunny.net">
   <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
   <link rel="stylesheet" href="../../css/tokens.css">
   <link rel="stylesheet" href="../../css/base.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
   <script src="../../js/umami-consent.js"></script>
 </head>
 <body class="page-mod">
@@ -114,6 +122,224 @@
         </li>
       </ul>
 
+      <section class="mod-print" aria-labelledby="hats-print-heading">
+        <div class="mod-print-head">
+          <div class="mod-print-copy">
+            <h2 id="hats-print-heading">Print files</h2>
+            <p class="shop-step-lede">
+              Prefer 3MF for a home printer. STL works with many print services.
+            </p>
+          </div>
+          <button type="button" class="btn print-motion" aria-pressed="true" aria-label="Pause previews">
+            <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-pause"></use></svg>
+          </button>
+        </div>
+        <div class="shop-lanes print-lanes">
+          <section class="panel hats-print-servo-card" aria-labelledby="hats-print-servo-heading">
+            <h3 class="hats-print-servo-heading" id="hats-print-servo-heading">Servo</h3>
+            <p class="shop-step-lede">
+              <span class="mono">MagneticHat</span> matches the servo size of this robot. The list starts on the servo selected in the assembly guide.
+            </p>
+            <label class="hats-print-servo" for="hats-print-servo">
+              <span class="hats-print-servo-label mono">Model</span>
+              <select id="hats-print-servo" class="select hats-print-servo-select">
+                <option value="sg90" selected>SG90</option>
+                <option value="fs0307">FS0307</option>
+                <option value="es9051">ES9051</option>
+              </select>
+            </label>
+          </section>
+          <section class="panel shop-lane" aria-labelledby="hats-print-cover">
+            <div class="shop-lane-head">
+              <p class="panel-label" id="hats-print-cover">Head cover</p>
+            </div>
+            <p class="shop-step-lede">
+              Print <span class="mono">MagneticHat</span> from the servo folder above.
+            </p>
+            <ul class="print-check-list">
+              <li class="shop-item print-item" data-id="MagneticHat" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/sg90/MagneticHat.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">MagneticHat</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Head cover with magnet pockets</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/sg90/MagneticHat.3mf" download="MagneticHat.3mf" title="Download MagneticHat.3mf" data-umami-event="print-download" data-umami-event-id="magnetic-hats-MagneticHat" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/sg90/MagneticHat.stl" download="MagneticHat.stl" title="Download MagneticHat.stl" data-umami-event="print-download" data-umami-event-id="magnetic-hats-MagneticHat" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </section>
+          <section class="panel shop-lane" aria-labelledby="hats-print-top">
+            <div class="shop-lane-head">
+              <p class="panel-label" id="hats-print-top">Top hat</p>
+            </div>
+            <p class="shop-step-lede">Print the base, then the accent. One hat or all three.</p>
+            <ul class="print-check-list">
+              <li class="shop-item print-item" data-id="TopHat_Base" data-color="#262624">
+                <div class="shop-item-media print-item-media is-dark-part">
+                  <div class="print-preview" data-stl="files/TopHat_Base.stl" data-color="#262624"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">TopHat_Base</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Crown and brim</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/TopHat_Base.3mf" download="TopHat_Base.3mf" title="Download TopHat_Base.3mf" data-umami-event="print-download" data-umami-event-id="magnetic-hats-TopHat_Base" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/TopHat_Base.stl" download="TopHat_Base.stl" title="Download TopHat_Base.stl" data-umami-event="print-download" data-umami-event-id="magnetic-hats-TopHat_Base" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="TopHat_Strap" data-color="#d4a84b">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/TopHat_Strap.stl" data-color="#d4a84b"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">TopHat_Strap</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Band around the crown</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/TopHat_Strap.3mf" download="TopHat_Strap.3mf" title="Download TopHat_Strap.3mf" data-umami-event="print-download" data-umami-event-id="magnetic-hats-TopHat_Strap" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/TopHat_Strap.stl" download="TopHat_Strap.stl" title="Download TopHat_Strap.stl" data-umami-event="print-download" data-umami-event-id="magnetic-hats-TopHat_Strap" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </section>
+          <section class="panel shop-lane" aria-labelledby="hats-print-santa">
+            <div class="shop-lane-head">
+              <p class="panel-label" id="hats-print-santa">Santa hat</p>
+            </div>
+            <p class="shop-step-lede">Print the base, then the accent. One hat or all three.</p>
+            <ul class="print-check-list">
+              <li class="shop-item print-item" data-id="SantaHat_Base" data-color="#c62828">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/SantaHat_Base.stl" data-color="#c62828"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">SantaHat_Base</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Cap</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/SantaHat_Base.3mf" download="SantaHat_Base.3mf" title="Download SantaHat_Base.3mf" data-umami-event="print-download" data-umami-event-id="magnetic-hats-SantaHat_Base" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/SantaHat_Base.stl" download="SantaHat_Base.stl" title="Download SantaHat_Base.stl" data-umami-event="print-download" data-umami-event-id="magnetic-hats-SantaHat_Base" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="SantaHat_Trim" data-color="#f2efe6">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/SantaHat_Trim.stl" data-color="#f2efe6"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">SantaHat_Trim</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Brim</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/SantaHat_Trim.3mf" download="SantaHat_Trim.3mf" title="Download SantaHat_Trim.3mf" data-umami-event="print-download" data-umami-event-id="magnetic-hats-SantaHat_Trim" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/SantaHat_Trim.stl" download="SantaHat_Trim.stl" title="Download SantaHat_Trim.stl" data-umami-event="print-download" data-umami-event-id="magnetic-hats-SantaHat_Trim" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </section>
+          <section class="panel shop-lane" aria-labelledby="hats-print-miner">
+            <div class="shop-lane-head">
+              <p class="panel-label" id="hats-print-miner">Miner helmet</p>
+            </div>
+            <p class="shop-step-lede">Print the base, then the accent. One hat or all three.</p>
+            <ul class="print-check-list">
+              <li class="shop-item print-item" data-id="MinerHelmet_Base" data-color="#262624">
+                <div class="shop-item-media print-item-media is-dark-part">
+                  <div class="print-preview" data-stl="files/MinerHelmet_Base.stl" data-color="#262624"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">MinerHelmet_Base</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Helmet shell</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/MinerHelmet_Base.3mf" download="MinerHelmet_Base.3mf" title="Download MinerHelmet_Base.3mf" data-umami-event="print-download" data-umami-event-id="magnetic-hats-MinerHelmet_Base" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/MinerHelmet_Base.stl" download="MinerHelmet_Base.stl" title="Download MinerHelmet_Base.stl" data-umami-event="print-download" data-umami-event-id="magnetic-hats-MinerHelmet_Base" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+              <li class="shop-item print-item" data-id="MinerHelmet_Light" data-color="#f2efe6">
+                <div class="shop-item-media print-item-media">
+                  <div class="print-preview" data-stl="files/MinerHelmet_Light.stl" data-color="#f2efe6"></div>
+                </div>
+                <div class="shop-item-body print-item-body">
+                  <div class="shop-item-head">
+                    <p class="shop-item-name">MinerHelmet_Light</p>
+                    <span class="shop-item-qty mono" title="Quantity: 1" aria-label="Quantity 1">×1</span>
+                  </div>
+                  <p class="shop-item-notes">Lamp on the brim</p>
+                  <div class="shop-item-actions print-item-actions">
+                    <a class="shop-item-buy print-dl" href="files/MinerHelmet_Light.3mf" download="MinerHelmet_Light.3mf" title="Download MinerHelmet_Light.3mf" data-umami-event="print-download" data-umami-event-id="magnetic-hats-MinerHelmet_Light" data-umami-event-format="3mf">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>3MF</span>
+                    </a>
+                    <a class="shop-item-buy print-dl print-dl--stl" href="files/MinerHelmet_Light.stl" download="MinerHelmet_Light.stl" title="Download MinerHelmet_Light.stl" data-umami-event="print-download" data-umami-event-id="magnetic-hats-MinerHelmet_Light" data-umami-event-format="stl">
+                      <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-download"></use></svg>
+                      <span>STL</span>
+                    </a>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
       <div class="cta-row">
         <a
           class="btn btn-primary"
@@ -142,5 +368,6 @@
     </footer>
     <script src="../../js/site-footer.js"></script>
   </div>
+  <script type="module" src="../../js/magnetic-hats-print.js"></script>
 </body>
 </html>

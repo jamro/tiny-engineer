@@ -17,6 +17,7 @@ on:
       - "mods/bell_button/3d_models/parts/**"
       - "mods/lcd_cabinet/3d_models/parts/**"
       - "mods/ptt_microphone/3d_models/parts/**"
+      - "mods/magnetic_hats/3d_models/parts/**"
       - "3d_models/fusion/TinyEngineerTools/servos.json"
       - "scripts/web/**"
       - ".github/workflows/pages.yml"
@@ -202,6 +203,12 @@ jobs:
           test -s web/customise/lcd-cabinet/files/Drawer.stl
           test -s web/customise/microphone/files/Base.3mf
           test -s web/customise/microphone/files/Base.stl
+          test -s web/customise/magnetic-hats/files/TopHat_Base.3mf
+          test -s web/customise/magnetic-hats/files/TopHat_Base.stl
+          test -s web/customise/magnetic-hats/files/sg90/MagneticHat.3mf
+          test -s web/customise/magnetic-hats/files/sg90/MagneticHat.stl
+          test -s web/customise/magnetic-hats/files/fs0307/MagneticHat.stl
+          test -s web/customise/magnetic-hats/files/es9051/MagneticHat.stl
       - name: Inject Umami
         env:
           UMAMI_WEBSITE_ID: ${{ vars.UMAMI_WEBSITE_ID }}
