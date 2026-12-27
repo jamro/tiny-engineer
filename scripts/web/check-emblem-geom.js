@@ -147,6 +147,49 @@ if (!/\b1 mm\b/.test(hair.reason || "")) {
   fail(`hairline fixture reason did not mention 1 mm: ${hair.reason}`);
 }
 
+const mmSvg = (inner) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 23">${inner}</svg>`;
+const stroke1 = buildEmblem(wasm, blank, mmSvg('<rect x="0" y="11" width="23" height="1" fill="#000"/>'));
+if (!stroke1.ok) fail(`fitted 1.00 mm stroke should pass: ${stroke1.reason}`);
+stroke1.logo.delete();
+stroke1.bridges?.delete();
+stroke1.solid.delete();
+
+const stroke08 = buildEmblem(wasm, blank, mmSvg('<rect x="0" y="11.1" width="23" height="0.8" fill="#000"/>'));
+if (stroke08.ok) fail("fitted 0.8 mm hairline should block download");
+if (!/\b1 mm\b/.test(stroke08.reason || "")) {
+  fail(`0.8 mm hairline reason did not mention 1 mm: ${stroke08.reason}`);
+}
+
+const hole1 = buildEmblem(
+  wasm,
+  blank,
+  mmSvg('<path fill="#000" fill-rule="evenodd" d="M1 1H22V22H1Z M11 11h1v1h-1z"/>'),
+);
+if (!hole1.ok) fail(`fitted 1.00 mm hole should pass: ${hole1.reason}`);
+hole1.logo.delete();
+hole1.bridges?.delete();
+hole1.solid.delete();
+
+const tail = buildEmblem(
+  wasm,
+  blank,
+  '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0H8V3.75H23V4.25H8V8H0Z" fill="#000"/></svg>',
+);
+if (tail.ok) fail("thin tail fixture should block download");
+if (!/\b1 mm\b/.test(tail.reason || "")) {
+  fail(`tail fixture reason did not mention 1 mm: ${tail.reason}`);
+}
+
+const slot = buildEmblem(
+  wasm,
+  blank,
+  '<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0H23V12H11.75V4H11.25V12H0Z" fill="#000"/></svg>',
+);
+if (slot.ok) fail("open-slot fixture should block download");
+if (!/\b1 mm\b/.test(slot.reason || "")) {
+  fail(`slot fixture reason did not mention 1 mm: ${slot.reason}`);
+}
+
 const midSvg = svgDoc('<rect x="10" y="47.9" width="80" height="4.2" fill="#000"/>');
 const mid = buildEmblem(wasm, blank, midSvg, { scale: 1, panX: 0, panY: 0 });
 if (!mid.ok) fail(`1.2 mm stroke should pass the 1 mm wall check: ${mid.reason}`);
@@ -244,6 +287,12 @@ if (evenOddHoleCs.area() < 60 || evenOddHoleCs.area() > 68) {
 }
 evenOddHoleCs.delete();
 
+const tinyCircleD = "M0.01 0 C0.01 0.005523 0.005523 0.01 0 0.01 C-0.005523 0.01 -0.01 0.005523 -0.01 0 C-0.01 -0.005523 -0.005523 -0.01 0 -0.01 C0.005523 -0.01 0.01 -0.005523 0.01 0 Z";
+const tinyCircle = parseFilledSvg(`<svg xmlns="http://www.w3.org/2000/svg"><path fill="#000" d="${tinyCircleD}"/></svg>`);
+const scaledTiny = parseFilledSvg(`<svg xmlns="http://www.w3.org/2000/svg"><g transform="scale(1000)"><path fill="#000" d="${tinyCircleD}"/></g></svg>`);
+if (tinyCircle.polygons[0].length <= 6) fail("tiny cubic circle tessellated to a diamond");
+if (scaledTiny.polygons[0].length <= 6) fail("scale(1000) tiny cubic circle tessellated to a diamond");
+
 const presetDir = path.join(root, "web/customise/emblem/presets");
 for (const file of fs.readdirSync(presetDir).filter((name) => name.endsWith(".svg"))) {
   const presetBuilt = buildEmblem(wasm, blank, fs.readFileSync(path.join(presetDir, file), "utf8"));
@@ -253,7 +302,7 @@ for (const file of fs.readdirSync(presetDir).filter((name) => name.endsWith(".sv
   presetBuilt.solid.delete();
 }
 
-console.log("emblem-geom OK — fit, clip, bridge, hairline reject, one solid, open holes, 4.5 mm logo");
+console.log("emblem-geom OK — fit, clip, bridge, 1 mm wall, curves, one solid, open holes, 4.5 mm logo");
 
 overflowCs.delete();
 wingProbe.delete();

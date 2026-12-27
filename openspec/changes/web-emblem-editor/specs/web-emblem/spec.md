@@ -18,7 +18,7 @@ The public site MUST serve the emblem editor at `/customise/emblem/`. The Custom
 - **THEN** a tile navigates to `/customise/emblem/`
 
 ### Requirement: Local SVG stays in the browser
-The editor MUST accept a user SVG file and MUST process it in the browser. The uploaded SVG MUST NOT be sent to a server. The editor MUST also offer these preset marks, each a filled SVG placed on the stock gear: Powered by Coffee, Chief Engineer, Code Commander, Tiny Industries, Bug Hunter, Tiny Rebel, Rubber Duck Division, High Voltage, Terminal Operator, Space Engineer, Git Pilot, and Clockwork. Each preset MUST store a default scale, left/right offset, and bottom/top offset. Those defaults MUST be 100%, 0 mm, and 0 mm, except Powered by Coffee, whose left/right default MUST be 1.8 mm to the right. Choosing a preset MUST apply those defaults and MUST use the same scale, pan, clip, and printability rules as an upload. A missing, empty, or unreadable SVG MUST leave the page usable and MUST explain the failure.
+The editor MUST accept a user SVG file and MUST process it in the browser. The uploaded SVG MUST NOT be sent to a server. The editor MUST also offer these preset marks, each a filled SVG placed on the stock gear: Powered by Coffee, Chief Engineer, Code Commander, Tiny Industries, Bug Hunter, Tiny Rebel, Rubber Duck Division, High Voltage, Terminal Operator, Space Engineer, Git Pilot, and Clockwork. Each preset MUST store a default scale, left/right offset, and bottom/top offset. Those defaults MUST be: Powered by Coffee 100%, +1.8 mm, 0; Chief Engineer 85%, 0, 0; Code Commander 110%, 0, 0; Tiny Industries 105%, 0, 0; Bug Hunter 95%, 0, +1.0 mm; Tiny Rebel 90%, 0, −0.5 mm; Rubber Duck Division 95%, 0, −0.8 mm; High Voltage 100%, 0, 0; Terminal Operator 80%, 0, 0; Space Engineer 90%, −1.2 mm, −1.2 mm; Git Pilot 84%, +0.7 mm, −0.7 mm; Clockwork 100%, 0, 0. Choosing a preset MUST apply those defaults and MUST use the same scale, pan, clip, and printability rules as an upload. A missing, empty, or unreadable SVG MUST leave the page usable and MUST explain the failure.
 
 #### Scenario: Valid SVG
 - **WHEN** a visitor chooses a valid SVG with filled shapes
@@ -30,7 +30,7 @@ The editor MUST accept a user SVG file and MUST process it in the browser. The u
 
 #### Scenario: Preset placement
 - **WHEN** a visitor chooses a preset mark
-- **THEN** scale, left/right, and bottom/top start at that mark's stored defaults: 100%, 0 mm, and 0 mm, except Powered by Coffee which starts 1.8 mm to the right
+- **THEN** scale, left/right, and bottom/top start at that mark's stored defaults: Powered by Coffee 100%, +1.8 mm, 0; Chief Engineer 85%, 0, 0; Code Commander 110%, 0, 0; Tiny Industries 105%, 0, 0; Bug Hunter 95%, 0, +1.0 mm; Tiny Rebel 90%, 0, −0.5 mm; Rubber Duck Division 95%, 0, −0.8 mm; High Voltage 100%, 0, 0; Terminal Operator 80%, 0, 0; Space Engineer 90%, −1.2 mm, −1.2 mm; Git Pilot 84%, +0.7 mm, −0.7 mm; Clockwork 100%, 0, 0
 
 #### Scenario: Bad file
 - **WHEN** a visitor chooses a file that is not a usable SVG

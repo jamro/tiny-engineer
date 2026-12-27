@@ -247,75 +247,105 @@ export function makePrintableLogo(wasm, logo, mask, ring) {
   };
 }
 
-export function checkMinWall(section) {
-  const parts = section.decompose();
-  if (!parts.length) {
-    return { ok: false, reason: "Kept logo is empty after clipping." };
-  }
-  for (const part of parts) {
-    const eroded = part.offset(-MIN_WALL_MM / 2);
-    const thin = eroded.isEmpty() || eroded.area() < 1e-3;
-    eroded.delete();
-    if (thin) {
-      disposeAll(parts);
-      return {
-        ok: false,
-        reason: `A kept stroke or bridge is thinner than ${MIN_WALL_MM} mm. Thicken the artwork and try again.`,
-      };
+const WALL_RADIUS_MM = MIN_WALL_MM / 2 - 0.01;
+const CORNER_LEFTOVER_MM2 = 0.16;
+const THIN_THICKNESS_MM = 0.28;
+const THIN_MIN_DIM_MM = MIN_WALL_MM - 0.01;
+const THIN_NARROW_DIM_MM = 0.65;
+
+function perimeterOf(section) {
+  let peri = 0;
+  for (const poly of section.toPolygons()) {
+    if (poly.length < 2) continue;
+    for (let i = 0; i < poly.length; i += 1) {
+      const a = poly[i];
+      const b = poly[(i + 1) % poly.length];
+      peri += Math.hypot(b[0] - a[0], b[1] - a[1]);
     }
   }
-  disposeAll(parts);
+  return peri;
+}
 
-  const grown = section.offset(MIN_WALL_MM / 2);
-  const grownParts = grown.decompose();
-  const gapTooSmall = grownParts.length < parts.length;
+function leftoverIsThin(part) {
+  const area = part.area();
+  if (!(area > CORNER_LEFTOVER_MM2)) return false;
+  const box = part.bounds();
+  const minDim = Math.min(box.max[0] - box.min[0], box.max[1] - box.min[1]);
+  if (!(minDim < THIN_MIN_DIM_MM)) return false;
+  const peri = perimeterOf(part);
+  const thick = peri > 0 ? (2 * area) / peri : 0;
+  return thick > THIN_THICKNESS_MM || minDim < THIN_NARROW_DIM_MM;
+}
+
+function diffHasThinFeature(diff) {
+  const parts = diff.decompose();
+  let thin = false;
+  for (const part of parts) {
+    if (leftoverIsThin(part)) thin = true;
+    part.delete();
+  }
+  return thin;
+}
+
+function strokeTooThin(section) {
+  const parts = section.decompose();
+  if (!parts.length) return true;
+  let thin = false;
+  for (const part of parts) {
+    const eroded = part.offset(-WALL_RADIUS_MM);
+    if (eroded.isEmpty()) thin = true;
+    eroded.delete();
+    part.delete();
+  }
+  if (thin) return true;
+
+  const eroded = section.offset(-WALL_RADIUS_MM);
+  if (eroded.isEmpty()) {
+    eroded.delete();
+    return true;
+  }
+  const opened = eroded.offset(WALL_RADIUS_MM);
+  eroded.delete();
+  const lost = section.subtract(opened);
+  opened.delete();
+  thin = diffHasThinFeature(lost);
+  lost.delete();
+  return thin;
+}
+
+function gapTooThin(section) {
+  const grown = section.offset(WALL_RADIUS_MM);
+  const closed = grown.offset(-WALL_RADIUS_MM);
   grown.delete();
-  disposeAll(grownParts);
-  if (gapTooSmall) {
+  const filled = closed.subtract(section);
+  closed.delete();
+  const thin = diffHasThinFeature(filled);
+  filled.delete();
+  return thin;
+}
+
+export function checkMinWall(section) {
+  const parts = section.decompose();
+  const empty = section.isEmpty() || !parts.length;
+  disposeAll(parts);
+  if (empty) {
+    return { ok: false, reason: "Kept logo is empty after clipping." };
+  }
+  if (strokeTooThin(section)) {
+    return {
+      ok: false,
+      reason: `A kept stroke or bridge is thinner than ${MIN_WALL_MM} mm. Thicken the artwork and try again.`,
+    };
+  }
+  if (gapTooThin(section)) {
     return {
       ok: false,
       reason: `A gap that must print is thinner than ${MIN_WALL_MM} mm. Open the artwork and try again.`,
     };
   }
-
-  const polygons = section.toPolygons();
-  for (const poly of polygons) {
-    let area = 0;
-    for (let i = 0; i < poly.length; i += 1) {
-      const [x1, y1] = poly[i];
-      const [x2, y2] = poly[(i + 1) % poly.length];
-      area += x1 * y2 - x2 * y1;
-    }
-    if (area >= 0) continue;
-    const hole = wasmHoleSection(poly);
-    const shrunk = hole.offset(-MIN_WALL_MM / 2);
-    const thinHole = shrunk.isEmpty() || shrunk.area() < 1e-3;
-    hole.delete();
-    shrunk.delete();
-    if (thinHole) {
-      return {
-        ok: false,
-        reason: `A gap that must print is thinner than ${MIN_WALL_MM} mm. Open the artwork and try again.`,
-      };
-    }
-  }
-
   return { ok: true, reason: "" };
 }
 
-function wasmHoleSection(poly) {
-  // Hole contours are clockwise; reverse so offset treats them as a filled island.
-  const ccw = poly.slice().reverse();
-  // CrossSection is taken from the module that created `section`; callers pass
-  // polygons only. Build via evenOdd on a one-contour set using the same
-  // global CrossSection from the section's module is not available here, so
-  // the caller path uses offset on a reconstructed contour through the
-  // section's constructor stored on first use.
-  return holeFactory([ccw]);
-}
-
-let holeFactory = null;
-
-export function bindPrintability(wasm) {
-  holeFactory = (polygons) => wasm.CrossSection.evenOdd(polygons);
+export function bindPrintability(_wasm) {
+  // Kept so callers can still bind the Manifold module after setup.
 }

@@ -233,8 +233,13 @@ function dist(a, b) {
 }
 
 function flattenCubic(p0, p1, p2, p3, out, depth = 0) {
+  const size = Math.max(
+    dist(p0, p3),
+    dist(p0, p1) + dist(p1, p2) + dist(p2, p3),
+  );
+  const tol = Math.max(size * 0.012, 1e-8);
   const flat =
-    dist(p0, p1) + dist(p1, p2) + dist(p2, p3) - dist(p0, p3) < 0.15 || depth > 8;
+    dist(p0, p1) + dist(p1, p2) + dist(p2, p3) - dist(p0, p3) < tol || depth > 12;
   if (flat) {
     out.push(p3);
     return;
@@ -317,7 +322,11 @@ function tokenizePath(d) {
   return tokens;
 }
 
-function pathToPolygons(d) {
+function mapPoint(matrix, x, y) {
+  return applyMat(matrix, x, y);
+}
+
+function pathToPolygons(d, matrix = matIdentity()) {
   const tokens = tokenizePath(d);
   const polygons = [];
   let i = 0;
@@ -342,7 +351,7 @@ function pathToPolygons(d) {
 
   const startPoly = (x, y) => {
     if (current.length > 1) polygons.push(current);
-    current = [[x, y]];
+    current = [mapPoint(matrix, x, y)];
     sx = x;
     sy = y;
   };
@@ -353,7 +362,7 @@ function pathToPolygons(d) {
       i += 1;
       if (cmd === "Z" || cmd === "z") {
         if (current.length) {
-          current.push([sx, sy]);
+          current.push(mapPoint(matrix, sx, sy));
           polygons.push(current);
           current = [];
         }
@@ -376,24 +385,30 @@ function pathToPolygons(d) {
       const [x, y] = take(2);
       cx = rel ? cx + x : x;
       cy = rel ? cy + y : y;
-      current.push([cx, cy]);
+      current.push(mapPoint(matrix, cx, cy));
       lastC = lastQ = null;
     } else if (kind === "H") {
       const [x] = take(1);
       cx = rel ? cx + x : x;
-      current.push([cx, cy]);
+      current.push(mapPoint(matrix, cx, cy));
       lastC = lastQ = null;
     } else if (kind === "V") {
       const [y] = take(1);
       cy = rel ? cy + y : y;
-      current.push([cx, cy]);
+      current.push(mapPoint(matrix, cx, cy));
       lastC = lastQ = null;
     } else if (kind === "C") {
       const [x1, y1, x2, y2, x, y] = take(6);
       const p1 = [rel ? cx + x1 : x1, rel ? cy + y1 : y1];
       const p2 = [rel ? cx + x2 : x2, rel ? cy + y2 : y2];
       const p3 = [rel ? cx + x : x, rel ? cy + y : y];
-      flattenCubic([cx, cy], p1, p2, p3, current);
+      flattenCubic(
+        mapPoint(matrix, cx, cy),
+        mapPoint(matrix, p1[0], p1[1]),
+        mapPoint(matrix, p2[0], p2[1]),
+        mapPoint(matrix, p3[0], p3[1]),
+        current,
+      );
       lastC = p2;
       lastQ = null;
       cx = p3[0];
@@ -403,7 +418,13 @@ function pathToPolygons(d) {
       const p1 = lastC ? [2 * cx - lastC[0], 2 * cy - lastC[1]] : [cx, cy];
       const p2 = [rel ? cx + x2 : x2, rel ? cy + y2 : y2];
       const p3 = [rel ? cx + x : x, rel ? cy + y : y];
-      flattenCubic([cx, cy], p1, p2, p3, current);
+      flattenCubic(
+        mapPoint(matrix, cx, cy),
+        mapPoint(matrix, p1[0], p1[1]),
+        mapPoint(matrix, p2[0], p2[1]),
+        mapPoint(matrix, p3[0], p3[1]),
+        current,
+      );
       lastC = p2;
       lastQ = null;
       cx = p3[0];
@@ -412,7 +433,12 @@ function pathToPolygons(d) {
       const [x1, y1, x, y] = take(4);
       const p1 = [rel ? cx + x1 : x1, rel ? cy + y1 : y1];
       const p2 = [rel ? cx + x : x, rel ? cy + y : y];
-      flattenQuad([cx, cy], p1, p2, current);
+      flattenQuad(
+        mapPoint(matrix, cx, cy),
+        mapPoint(matrix, p1[0], p1[1]),
+        mapPoint(matrix, p2[0], p2[1]),
+        current,
+      );
       lastQ = p1;
       lastC = null;
       cx = p2[0];
@@ -421,7 +447,12 @@ function pathToPolygons(d) {
       const [x, y] = take(2);
       const p1 = lastQ ? [2 * cx - lastQ[0], 2 * cy - lastQ[1]] : [cx, cy];
       const p2 = [rel ? cx + x : x, rel ? cy + y : y];
-      flattenQuad([cx, cy], p1, p2, current);
+      flattenQuad(
+        mapPoint(matrix, cx, cy),
+        mapPoint(matrix, p1[0], p1[1]),
+        mapPoint(matrix, p2[0], p2[1]),
+        current,
+      );
       lastQ = p1;
       lastC = null;
       cx = p2[0];
@@ -429,7 +460,9 @@ function pathToPolygons(d) {
     } else if (kind === "A") {
       const [rx, ry, rot, large, sweep, x, y] = take(7);
       const p1 = [rel ? cx + x : x, rel ? cy + y : y];
-      flattenArc([cx, cy], rx, ry, rot, large !== 0, sweep !== 0, p1, current);
+      const arc = [];
+      flattenArc([cx, cy], rx, ry, rot, large !== 0, sweep !== 0, p1, arc);
+      for (const point of arc) current.push(mapPoint(matrix, point[0], point[1]));
       cx = p1[0];
       cy = p1[1];
       lastC = lastQ = null;
@@ -499,8 +532,8 @@ function transformPolys(polys, matrix) {
   return polys.map((poly) => poly.map(([x, y]) => applyMat(matrix, x, y)));
 }
 
-function shapePolygons(node) {
-  if (node.name === "path") return pathToPolygons(node.attrs.d);
+function shapePolygons(node, matrix = matIdentity()) {
+  if (node.name === "path") return pathToPolygons(node.attrs.d, matrix);
   if (node.name === "rect") return rectPoly(node.attrs);
   if (node.name === "circle") {
     const r = Number(node.attrs.r || 0);
@@ -556,8 +589,9 @@ function walk(node, inherited, matrix, filled, strokes) {
     const filledShape = !isNone(fill);
     const stroked = stroke && !isNone(stroke);
     if (filledShape) {
+      const local = shapePolygons(node, nextMatrix);
       filled.push({
-        polygons: transformPolys(shapePolygons(node), nextMatrix),
+        polygons: node.name === "path" ? local : transformPolys(local, nextMatrix),
         fillRule: (paint(node.attrs, nextInherited, "fill-rule") || "nonzero").toLowerCase(),
       });
     } else if (stroked) {
