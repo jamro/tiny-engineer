@@ -6098,6 +6098,52 @@ esp-web-install-button .button,
   right: 0.35rem;
 }
 
+.print-item-badge {
+  position: absolute;
+  z-index: 4;
+  /* Match the printed-check ring: 1.55rem circle centered in the 2.35rem hit. */
+  top: calc(0.35rem + (2.35rem - 1.55rem) / 2);
+  left: calc(0.35rem + (2.35rem - 1.55rem) / 2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.18rem;
+  height: 1.55rem;
+  padding: 0 0.48rem 0 0.52rem;
+  border: 1px solid rgba(224, 184, 79, 0.55);
+  border-radius: 999px;
+  background: rgba(10, 10, 10, 0.72);
+  color: #e0b84f;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-decoration: underline;
+  text-decoration-color: rgba(224, 184, 79, 0.55);
+  text-underline-offset: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.print-item-badge-arrow {
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.print-item-badge:hover {
+  border-color: #e0b84f;
+  background: rgba(224, 184, 79, 0.16);
+  color: #f0d27a;
+  text-decoration: underline;
+}
+
+.print-item-badge:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .print-item-body.shop-item-body {
   flex: 1 1 auto;
   justify-content: flex-start;
