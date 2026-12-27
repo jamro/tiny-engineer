@@ -52,8 +52,10 @@ DEFAULT_F3D = ROOT / "3d_models" / "cad" / "TinyEngineer.f3d"
 DEFAULT_PARTS = ROOT / "3d_models" / "parts"
 FORMAT = 1
 
-#: Printed calibration pieces: exported with the parts, not part of the robot.
-NOT_IN_ROBOT = {"ServoSizingTester", "ScrewSizingTest"}
+#: Design pieces that are not part of the assembled robot.
+#: Calibration testers are exported with the parts. EmblemBlank is the
+#: letterless emblem template; the robot keeps stock AiEmblem.
+NOT_IN_ROBOT = {"ServoSizingTester", "ScrewSizingTest", "EmblemBlank"}
 #: Components that are bought hardware rather than printed parts.
 HARDWARE = {"Servo", "OLED", "MainControlBoard"}
 #: Servos are named by the joint that seats them.
