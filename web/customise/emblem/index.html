@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <title>Emblem editor · Tiny Engineer</title>
+  <meta name="description" content="Pick a preset mark or upload an SVG, then download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
+  <!-- social-meta:start -->
+  <link rel="canonical" href="https://tinyengineer.dev/customise/emblem/">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://tinyengineer.dev/customise/emblem/">
+  <meta property="og:title" content="Emblem editor · Tiny Engineer">
+  <meta property="og:description" content="Pick a preset mark or upload an SVG, then download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
+  <meta property="og:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Emblem editor · Tiny Engineer">
+  <meta name="twitter:description" content="Pick a preset mark or upload an SVG, then download a printable Tiny Engineer desk emblem that keeps the stock wings, gear, and screw holes.">
+  <meta name="twitter:image" content="https://tinyengineer.dev/media/tiny-engineer-closeup.jpg">
+  <!-- social-meta:end -->
+  <link rel="preconnect" href="https://fonts.bunny.net">
+  <link href="https://fonts.bunny.net/css?family=ibm-plex-mono:400,500|ibm-plex-sans:400,500,600" rel="stylesheet">
+  <link rel="stylesheet" href="../../css/tokens.css">
+  <link rel="stylesheet" href="../../css/base.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../../vendor/three/build/three.module.js",
+        "three/addons/": "../../vendor/three/examples/jsm/",
+        "manifold-3d": "../../vendor/manifold/manifold.js"
+      }
+    }
+  </script>
+  <script type="module" src="../../js/emblem.js"></script>
+  <script src="../../js/umami-consent.js"></script>
+</head>
+<body class="page-emblem">
+  <div class="wrap">
+    <header class="site-header" data-page="emblem" data-root="../../"></header>
+    <script src="../../js/site-header.js"></script>
+
+    <main>
+      <div class="flash-intro">
+        <p class="eyebrow">Editor · Desk emblem</p>
+        <h1>Emblem editor</h1>
+        <p class="lede">
+          Pick a preset mark or upload a filled SVG, scale and place it on the gear, then download a printable STL.
+          Wings, gear, and screw holes stay stock. An uploaded file stays in your browser.
+        </p>
+      </div>
+
+      <div class="workspace">
+        <div class="left-stack">
+          <section class="panel editor">
+            <h2 class="panel-label">Artwork</h2>
+            <div class="panel-body">
+              <div class="field">
+                <p class="field-label" id="emb-preset-label">Preset mark</p>
+                <div class="emblem-presets" id="emb-presets" role="group" aria-labelledby="emb-preset-label"></div>
+                <p class="hint">Presets sit on the stock gear. Wings stay the blank wings.</p>
+              </div>
+              <div class="field">
+                <p class="field-label" id="emb-svg-label">Or upload SVG</p>
+                <div class="emblem-file">
+                  <input id="emb-svg" class="emblem-file-input" type="file" accept=".svg,image/svg+xml" aria-labelledby="emb-svg-label">
+                  <label class="emblem-upload" for="emb-svg">
+                    <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-upload"></use></svg>
+                    <span class="emblem-upload-copy">
+                      <span class="emblem-upload-title">Upload SVG</span>
+                      <span id="emb-file-name" class="emblem-file-name">No file uploaded</span>
+                    </span>
+                  </label>
+                </div>
+                <p class="hint">Filled paths only. Convert strokes and live text to fills first. Minimum printable feature is 1 mm.</p>
+              </div>
+              <div class="emblem-placement" id="emb-placement" hidden>
+                <div class="field">
+                  <label class="field-label" for="emb-scale">Scale <span id="emb-scale-val" class="mono">100%</span></label>
+                  <input id="emb-scale" class="range" type="range" min="25" max="300" value="100" disabled>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="emb-pan-x">Left ↔ Right <span id="emb-pan-x-val" class="mono">0.0 mm</span></label>
+                  <input id="emb-pan-x" class="range" type="range" min="-15" max="15" step="0.1" value="0" disabled>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="emb-pan-y">Bottom ↔ Top <span id="emb-pan-y-val" class="mono">0.0 mm</span></label>
+                  <input id="emb-pan-y" class="range" type="range" min="-15" max="15" step="0.1" value="0" disabled>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="side">
+          <div class="preview-stack">
+            <section class="panel panel-raised preview-panel">
+              <p class="panel-label">Preview · print pose</p>
+              <div class="preview-frame emblem-preview-frame">
+                <canvas id="emb-preview" aria-label="Emblem 3D preview"></canvas>
+                <p id="emb-preview-fallback" class="hint" hidden></p>
+              </div>
+              <div class="emblem-notices">
+                <div id="emb-status" class="callout emblem-notice is-info" role="status" aria-live="polite">
+                  <svg class="icon" aria-hidden="true"><use id="emb-status-icon" href="../../media/icons.svg#i-circle-help"></use></svg>
+                  <p id="emb-status-text">Loading emblem blank…</p>
+                </div>
+                <div id="emb-bridge" class="callout emblem-notice is-note" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="../../media/icons.svg#i-lightbulb"></use></svg>
+                  <p id="emb-bridge-text"></p>
+                </div>
+              </div>
+              <div class="cta-row">
+                <button id="emb-download" class="btn btn-primary" type="button" disabled>Download Emblem.stl</button>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="site-footer" data-page="emblem" data-root="../../">
+      <p class="footer-tagline">Built because software engineers apparently needed another coworker.</p>
+      <div class="footer-bar">
+        <ul class="footer-licenses">
+          <li><span>Software</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSE">MIT</a></li>
+          <li><span>Hardware</span><a href="https://github.com/jamro/tiny-engineer/blob/main/LICENSING.md">CERN-OHL-S-2.0</a></li>
+          <li>Name and logo reserved</li>
+        </ul>
+        <a class="footer-privacy" href="../../privacy/">Privacy</a>
+      </div>
+    </footer>
+    <script src="../../js/site-footer.js"></script>
+  </div>
+</body>
+</html>

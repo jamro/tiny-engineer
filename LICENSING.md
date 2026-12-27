@@ -24,6 +24,7 @@ Mechanical CAD, printable manufacturing outputs, and PCB sources are licensed un
 | --- | --- |
 | `3d_models/cad/` | Source CAD (`.f3d`) |
 | `3d_models/parts/` | Printable part exports (`.3mf`) |
+| `3d_models/emblem/` | Letterless emblem blank (`EmblemBlank.stl`) |
 | `mods/*/3d_models/cad/`, `mods/*/3d_models/parts/` | Mod CAD and manufacturing exports |
 | `hardware/boards/` | KiCad PCB projects |
 

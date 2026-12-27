@@ -14,6 +14,11 @@ SPDX-FileCopyrightText = "2026 Krzysztof Jamroz"
 SPDX-License-Identifier = "CERN-OHL-S-2.0"
 
 [[annotations]]
+path = "3d_models/emblem/**"
+SPDX-FileCopyrightText = "2026 Krzysztof Jamroz"
+SPDX-License-Identifier = "CERN-OHL-S-2.0"
+
+[[annotations]]
 path = "mods/**/3d_models/cad/**"
 SPDX-FileCopyrightText = "2026 Krzysztof Jamroz"
 SPDX-License-Identifier = "CERN-OHL-S-2.0"
@@ -86,6 +91,11 @@ SPDX-License-Identifier = "CERN-OHL-S-2.0"
 path = "web/vendor/three/**"
 SPDX-FileCopyrightText = "2010-2026 three.js authors"
 SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "web/vendor/manifold/**"
+SPDX-FileCopyrightText = "Manifold authors"
+SPDX-License-Identifier = "Apache-2.0"
 
 [[annotations]]
 path = "web/vendor/esp-web-tools/**"

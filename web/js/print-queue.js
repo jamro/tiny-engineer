@@ -59,6 +59,20 @@ function makeTile(item, { filesBase, servoId, swatch, checked, onToggle, preview
   preview.dataset.preview = item.id;
   media.appendChild(preview);
 
+  if (item.id === "AiEmblem") {
+    const badge = document.createElement("a");
+    badge.className = "print-item-badge mono";
+    badge.href = "../../customise/emblem/";
+    badge.append("Customizable");
+    const arrow = document.createElement("span");
+    arrow.className = "print-item-badge-arrow";
+    arrow.setAttribute("aria-hidden", "true");
+    arrow.textContent = "›";
+    badge.appendChild(arrow);
+    badge.setAttribute("aria-label", "Customizable emblem. Open the emblem editor.");
+    media.appendChild(badge);
+  }
+
   const checkId = `print-check-${item.id}`;
   const input = document.createElement("input");
   input.type = "checkbox";

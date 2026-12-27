@@ -4,7 +4,7 @@
  * then <script src="…/js/site-header.js"></script> immediately after.
  *
  * data-page: home | build | shop | print | flash | assembly | setup | customise | screens | eyes
- *   | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | gallery
+ *   | emblem | bell-button | lcd-cabinet | magnetic-hats | halloween | microphone | gallery
  *   | gallery-community | docs | api | faq | privacy
  * data-root: relative prefix to web/ root
  *   ("./" on home, "../" one level down, "../../" under /build/, /customise/<page>/,
@@ -17,7 +17,7 @@
  * It does not add a nav link. Community builds live at /gallery/community/.
  * Build-stage pages (shop…setup) are not top-nav links — use the stage timeline.
  * Top-nav Build → /build/, which redirects to /build/shop/.
- * Customise → /customise/ (tile hub). Screens, eyes, and each mod page also highlight Customise.
+ * Customise → /customise/ (tile hub). Screens, eyes, emblem, and each mod page also highlight Customise.
  *
  * The bar stays one row. A ResizeObserver collapses the links into a Menu
  * panel when they do not fit the column. The GitHub star count stays on the row.
@@ -34,7 +34,7 @@
   const GALLERY_PAGES = new Set(["gallery", "gallery-community"]);
   const DOCS_PAGES = new Set(["docs", "api", "faq"]);
   const CUSTOMISE_PAGES = new Set([
-    "customise", "screens", "eyes",
+    "customise", "screens", "eyes", "emblem",
     "bell-button", "lcd-cabinet", "magnetic-hats", "halloween", "microphone",
   ]);
 

@@ -98,6 +98,10 @@ Same filenames in each `parts/{servo_id}/3mf/` folder (and matching `stl/` / `st
 | `ScrewSizingTest.3mf` | M2 screw pilot-hole diameter tester |
 | `AiEmblem.3mf` | AI emblem detail |
 
+## Custom emblem blank
+
+[`emblem/EmblemBlank.stl`](emblem/EmblemBlank.stl) is the letterless wings-and-gear body used by the site emblem editor at `/customise/emblem/`. It is not a stock Print part and is not listed on `/build/print/`. Stock `AiEmblem` stays the reserved AI mark. Pages copies the blank at deploy; the committed file stays the Fusion export.
+
 ## Next steps
 
 Return to the build checklist: [docs/getting-started.md](../docs/getting-started.md) ([§2 Print or order](../docs/getting-started.md#2-print-or-order) done). Connect and flash **before** opening the mechanical guide.
@@ -109,7 +113,7 @@ Return to the build checklist: [docs/getting-started.md](../docs/getting-started
 
 ## License
 
-CAD source (`.f3d`) in [`cad/`](cad/) and printable parts (`.3mf`) in [`parts/`](parts/) are licensed under [CERN-OHL-S-2.0](LICENSE). See [NOTICE](NOTICE) for copyright, Source Location, and product notice requirements.
+CAD source (`.f3d`) in [`cad/`](cad/), printable parts (`.3mf`) in [`parts/`](parts/), and the emblem blank in [`emblem/`](emblem/) are licensed under [CERN-OHL-S-2.0](LICENSE). See [NOTICE](NOTICE) for copyright, Source Location, and product notice requirements.
 
 Commercial use is allowed. If you modify and distribute Products based on these designs, reciprocal provisions require sharing your Complete Source under the same license. This documentation file is software documentation and remains under the MIT License — see [LICENSING.md](../LICENSING.md).
 
