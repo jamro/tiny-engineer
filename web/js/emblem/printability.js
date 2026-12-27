@@ -314,7 +314,6 @@ function minWidthOfPoints(points) {
   const hull = convexHull(points);
   if (hull.length < 2) return 0;
   if (hull.length === 2) return 0;
-  let bestArea = Infinity;
   let bestWidth = Infinity;
   for (let i = 0; i < hull.length; i += 1) {
     const a = hull[i];
@@ -322,29 +321,17 @@ function minWidthOfPoints(points) {
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const len = Math.hypot(dx, dy) || 1;
-    const ux = dx / len;
-    const uy = dy / len;
-    const vx = -uy;
-    const vy = ux;
-    let minU = Infinity;
-    let maxU = -Infinity;
+    const vx = -dy / len;
+    const vy = dx / len;
     let minV = Infinity;
     let maxV = -Infinity;
     for (const point of hull) {
-      const u = point[0] * ux + point[1] * uy;
       const v = point[0] * vx + point[1] * vy;
-      if (u < minU) minU = u;
-      if (u > maxU) maxU = u;
       if (v < minV) minV = v;
       if (v > maxV) maxV = v;
     }
-    const width = maxU - minU;
     const height = maxV - minV;
-    const area = width * height;
-    if (area < bestArea) {
-      bestArea = area;
-      bestWidth = Math.min(width, height);
-    }
+    if (height < bestWidth) bestWidth = height;
   }
   return bestWidth;
 }

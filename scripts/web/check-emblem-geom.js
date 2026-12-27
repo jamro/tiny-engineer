@@ -196,6 +196,16 @@ if (!/\b1 mm\b/.test(holeSlotRotated.reason || "")) {
   fail(`rotated 8×0.5 mm hole reason did not mention 1 mm: ${holeSlotRotated.reason}`);
 }
 
+const triangleHole = buildEmblem(
+  wasm,
+  blank,
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 23 23"><path fill="#000" fill-rule="evenodd" d="M0 0H23V23H0Z M8.117 4.973 L8.859 3.451 L9.333 4.693 Z"/></svg>',
+);
+if (triangleHole.ok) fail("triangle hole thinner than 1 mm should block download");
+if (!/\b1 mm\b/.test(triangleHole.reason || "")) {
+  fail(`triangle hole reason did not mention 1 mm: ${triangleHole.reason}`);
+}
+
 const tail = buildEmblem(
   wasm,
   blank,
