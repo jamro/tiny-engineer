@@ -46,6 +46,16 @@ let svgText = "";
 let selectedPreset = "";
 let current = null;
 let rebuildTimer = 0;
+let artworkGen = 0;
+
+function nextArtworkGen() {
+  artworkGen += 1;
+  return artworkGen;
+}
+
+function isCurrentArtwork(gen) {
+  return gen === artworkGen;
+}
 
 const STATUS_ICON = {
   info: "i-circle-help",
@@ -178,6 +188,7 @@ function rebuild() {
 }
 
 function scheduleRebuild() {
+  setDownload(false);
   window.clearTimeout(rebuildTimer);
   rebuildTimer = window.setTimeout(rebuild, 40);
 }
@@ -227,13 +238,18 @@ for (const preset of PRESETS) {
   button.append(icon, label);
   button.addEventListener("click", async () => {
     if (!blank) return;
+    const gen = nextArtworkGen();
     try {
       const response = await fetch(preset.file);
+      if (!isCurrentArtwork(gen)) return;
       if (!response.ok) throw new Error("That preset mark could not be loaded.");
+      const text = await response.text();
+      if (!isCurrentArtwork(gen)) return;
       if (fileInput) fileInput.value = "";
       paintFileName("");
-      await useArtwork(await response.text(), preset.id, preset);
+      await useArtwork(text, preset.id, preset);
     } catch (err) {
+      if (!isCurrentArtwork(gen)) return;
       clearArtwork();
       showBlank();
       setStatus(err.message || "That preset mark could not be loaded.", "err");
@@ -243,6 +259,7 @@ for (const preset of PRESETS) {
 }
 
 fileInput?.addEventListener("change", async () => {
+  const gen = nextArtworkGen();
   const file = fileInput.files && fileInput.files[0];
   clearArtwork();
   if (!file) {
@@ -252,8 +269,11 @@ fileInput?.addEventListener("change", async () => {
   }
   try {
     paintFileName(file.name);
-    await useArtwork(await readSvg(file), "");
+    const text = await readSvg(file);
+    if (!isCurrentArtwork(gen)) return;
+    await useArtwork(text, "");
   } catch (err) {
+    if (!isCurrentArtwork(gen)) return;
     clearArtwork();
     paintFileName("");
     showBlank();
@@ -277,8 +297,11 @@ try {
   wasm = await loadManifold("manifold-3d");
   blank = await loadOrientedBlank(wasm, "EmblemBlank.stl");
   setPresetsEnabled(true);
-  showBlank();
-  setStatus("Blank loaded. Choose a preset mark or upload a filled SVG.");
+  if (svgText) rebuild();
+  else {
+    showBlank();
+    setStatus("Blank loaded. Choose a preset mark or upload a filled SVG.");
+  }
 } catch (err) {
   blank = null;
   setArtworkEnabled(false);
