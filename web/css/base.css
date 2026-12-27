@@ -6872,9 +6872,9 @@ a.community-card-media:hover {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  gap: 0.4rem;
-  min-height: 7.4rem;
-  padding: 0.7rem 0.4rem 0.55rem;
+  gap: 0.32rem;
+  min-height: 5.92rem;
+  padding: 0.56rem 0.4rem 0.44rem;
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--raised);
@@ -6885,7 +6885,7 @@ a.community-card-media:hover {
 
 .page-emblem .emblem-preset span {
   display: block;
-  min-height: 2.4em;
+  min-height: 1.92em;
   color: var(--text);
   font-size: 0.72rem;
   line-height: 1.2;
@@ -6894,8 +6894,8 @@ a.community-card-media:hover {
 }
 
 .page-emblem .emblem-preset img {
-  width: 3.7rem;
-  height: 3.7rem;
+  width: 2.96rem;
+  height: 2.96rem;
   object-fit: contain;
 }
 
@@ -7076,6 +7076,40 @@ a.community-card-media:hover {
 
 .page-emblem .emblem-notice[hidden] {
   display: none;
+}
+
+.page-emblem main {
+  gap: 1.25rem;
+}
+
+@media (min-width: 760px) {
+  .page-emblem .workspace {
+    align-items: stretch;
+  }
+
+  .page-emblem .left-stack,
+  .page-emblem .side,
+  .page-emblem .preview-stack {
+    height: 100%;
+  }
+
+  .page-emblem .panel.editor,
+  .page-emblem .preview-panel {
+    height: 100%;
+  }
+
+  .page-emblem .emblem-preview-frame {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 18rem;
+  }
+
+  .page-emblem .emblem-preview-frame canvas {
+    flex: 1 1 auto;
+    height: auto;
+    min-height: 18rem;
+  }
 }
 
 @media (max-width: 759px) {

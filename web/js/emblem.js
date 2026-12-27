@@ -32,6 +32,10 @@ const PRESETS = [
   { id: "tiny-rebel", name: "Tiny Rebel", file: "presets/tiny-rebel.svg", scale: 90, panX: 0, panY: -0.5 },
   { id: "rubber-duck-division", name: "Rubber Duck Division", file: "presets/rubber-duck-division.svg", scale: 95, panX: 0, panY: -0.8 },
   { id: "high-voltage", name: "High Voltage", file: "presets/high-voltage.svg", scale: 100, panX: 0, panY: 0 },
+  { id: "terminal-operator", name: "Terminal Operator", file: "presets/terminal-operator.svg", scale: 80, panX: 0, panY: 0 },
+  { id: "space-engineer", name: "Space Engineer", file: "presets/space-engineer.svg", scale: 90, panX: -1.2, panY: -1.2 },
+  { id: "git-pilot", name: "Git Pilot", file: "presets/git-pilot.svg", scale: 84, panX: 0.7, panY: -0.7 },
+  { id: "clockwork", name: "Clockwork", file: "presets/clockwork.svg", scale: 100, panX: 0, panY: 0 },
 ];
 
 const DEFAULT_PLACEMENT = { scale: 100, panX: 0, panY: 0 };
@@ -65,8 +69,19 @@ function setBridgeNotice(message) {
   bridgeEl.hidden = false;
 }
 
+function tagEmblemDownload() {
+  if (!downloadBtn) return;
+  downloadBtn.setAttribute("data-umami-event", "emblem-download");
+  downloadBtn.setAttribute("data-umami-event-id", selectedPreset || "custom");
+}
+
 function setDownload(enabled) {
   downloadBtn.disabled = !enabled;
+  if (enabled) tagEmblemDownload();
+  else {
+    downloadBtn.removeAttribute("data-umami-event");
+    downloadBtn.removeAttribute("data-umami-event-id");
+  }
 }
 
 function setArtworkEnabled(enabled) {

@@ -238,6 +238,14 @@ export function createEmblemPreview(canvas, fallback) {
     if (renderer && scene && camera) renderer.render(scene, camera);
   });
 
+  if (typeof ResizeObserver !== "undefined" && canvas) {
+    const observer = new ResizeObserver(() => {
+      resize();
+      if (renderer && scene && camera) renderer.render(scene, camera);
+    });
+    observer.observe(canvas);
+  }
+
   return {
     init,
     setModel,
