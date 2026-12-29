@@ -199,6 +199,16 @@
       "height": 941,
       "thumbWidth": 1176,
       "thumbHeight": 941
+    },
+    {
+      "src": "media/gallery/assembly.jpg",
+      "thumb": "media/gallery-thumbs/assembly.jpg",
+      "alt": "Copper printed Tiny Engineer parts on a dark mat. An open head holds a servo labeled DF 9051, with a ribbon cable. Around it: a vented panel, a grey printed piece, a red mug, a pink laptop, and a black arm.",
+      "caption": "Still in pieces",
+      "width": 1672,
+      "height": 941,
+      "thumbWidth": 1176,
+      "thumbHeight": 941
     }
   ]
 }
