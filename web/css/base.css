@@ -6345,6 +6345,42 @@ esp-web-install-button .button,
   }
 }
 
+.community-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.25rem;
+}
+
+.community-more-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.community-more-status:empty {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .community-card.is-revealing {
+    animation: community-card-in 280ms var(--ease-mech) both;
+    animation-delay: calc(var(--reveal-i, 0) * 36ms);
+  }
+}
+
+@keyframes community-card-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.7rem);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 .page-home .community-carousel-head {
   display: flex;
   flex-wrap: wrap;

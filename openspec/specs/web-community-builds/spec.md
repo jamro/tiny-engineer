@@ -44,11 +44,11 @@ The homepage community section MUST offer "Explore community builds" to `/commun
 - **THEN** the row has no Share your build tile
 
 ### Requirement: Community gallery page
-The site MUST serve `/community/`. When the gallery is published, the page MUST list every non-placeholder build in metadata order and MUST read as a curated showcase with a title and introduction. When the gallery is not published, the page MUST NOT list builds, MUST link to Show and tell, and MUST be marked `noindex`.
+The site MUST serve `/community/`. When the gallery is published, the page MUST list every non-placeholder build in metadata order and MUST read as a curated showcase with a title and introduction. The first view MUST show the first twenty of those builds. When more remain, a Load more control MUST reveal the next twenty, and so on, until every listed build is shown. Load more MUST keep the visitor’s place on the page and MUST reveal the new cards with a short animation, unless the visitor prefers reduced motion. When twenty or fewer builds are listed, the page MUST omit Load more. A URL hash that names a later build MUST reveal enough builds for that card to be shown. When the gallery is not published, the page MUST NOT list builds, MUST link to Show and tell, and MUST be marked `noindex`.
 
 #### Scenario: Published gallery lists builds
 - **WHEN** the gallery is published and a visitor opens `/community/`
-- **THEN** the page lists each non-placeholder build in metadata order
+- **THEN** the page lists each non-placeholder build in metadata order, showing the first twenty and Load more when more remain
 
 #### Scenario: Unpublished gallery is quiet
 - **WHEN** the gallery is not published and a visitor opens `/community/`

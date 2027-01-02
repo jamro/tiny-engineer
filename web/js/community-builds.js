@@ -2,6 +2,8 @@
  * Community builds for the homepage section and /gallery/community/.
  * Mount: <element data-community="home|page" data-root="./"></element>
  * The community page list is static HTML. This script rebuilds it only for preview=1.
+ * The gallery shows the first twenty builds; Load more reveals the next twenty
+ * with a short stagger, and leaves the scroll position where it was.
  * The homepage carousel reads web/community/builds.json and uses the 960 px WebP.
  */
 (function () {
@@ -11,6 +13,7 @@
   const PAGE_LEDE = "A few builds chosen from Show and tell.";
   const QUIET = "Community builds are not listed yet.";
   const BANNER = "Sample content. Not real community builds.";
+  const PAGE_SIZE = 20;
 
   const mounts = document.querySelectorAll("[data-community]");
   for (const mount of mounts) render(mount);
@@ -21,6 +24,8 @@
     const preview = new URLSearchParams(location.search).get("preview") === "1";
     if (mode === "page" && !preview) {
       mount.querySelectorAll(".community-card-media img").forEach(armCardSpinner);
+      pageGallery(mount);
+      scrollToHash();
       return;
     }
     let data;
@@ -68,8 +73,119 @@
     mount.replaceChildren();
     if (preview && hasPlaceholder(visible)) mount.appendChild(banner());
     mount.append(grid);
+    pageGallery(mount);
+    scrollToHash();
+  }
+
+  function scrollToHash() {
     const target = location.hash.slice(1);
     if (target) document.getElementById(target)?.scrollIntoView();
+  }
+
+  function pageGallery(mount) {
+    const existing = mount.querySelector(".community-more");
+    if (existing) existing.remove();
+    const grid = mount.querySelector(".community-grid");
+    if (!grid) return;
+    const cards = Array.from(
+      grid.querySelectorAll(":scope > .community-card:not(.community-card-cta)")
+    );
+    cards.forEach((card) => {
+      card.hidden = false;
+    });
+    if (cards.length <= PAGE_SIZE) return;
+
+    let shown = PAGE_SIZE;
+    const hash = decodeURIComponent(location.hash.slice(1));
+    const hashIndex = hash ? cards.findIndex((card) => card.id === hash) : -1;
+    if (hashIndex >= shown) {
+      shown = Math.min(cards.length, Math.ceil((hashIndex + 1) / PAGE_SIZE) * PAGE_SIZE);
+    }
+
+    const more = document.createElement("div");
+    more.className = "community-more";
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "btn";
+    button.textContent = "Load more";
+    const status = document.createElement("p");
+    status.className = "community-more-status";
+    status.setAttribute("role", "status");
+    more.append(button, status);
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let revealing = false;
+
+    function clearReveal(card) {
+      card.classList.remove("is-revealing");
+      card.style.removeProperty("--reveal-i");
+    }
+
+    function apply() {
+      cards.forEach((card, index) => {
+        card.hidden = index >= shown;
+        if (card.hidden) clearReveal(card);
+      });
+      button.hidden = shown >= cards.length;
+    }
+
+    function finishReveal(before) {
+      revealing = false;
+      cards.forEach(clearReveal);
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
+      button.textContent = "Load more";
+      button.hidden = shown >= cards.length;
+      if (button.hidden) {
+        const firstNew = cards[before];
+        const heading = firstNew && firstNew.querySelector(".community-card-title");
+        if (heading) {
+          heading.tabIndex = -1;
+          heading.focus({ preventScroll: true });
+        }
+      } else {
+        button.focus({ preventScroll: true });
+      }
+    }
+
+    button.addEventListener("click", () => {
+      if (revealing) return;
+      const before = shown;
+      shown = Math.min(cards.length, shown + PAGE_SIZE);
+      const added = shown - before;
+      status.textContent =
+        shown >= cards.length
+          ? "All " + cards.length + " builds shown."
+          : added + " more builds shown.";
+
+      if (reduceMotion.matches) {
+        apply();
+        finishReveal(before);
+        return;
+      }
+
+      revealing = true;
+      button.disabled = true;
+      button.setAttribute("aria-busy", "true");
+      button.textContent = "Loading…";
+      cards.forEach((card, index) => {
+        if (index < shown) {
+          card.hidden = false;
+          if (index >= before) {
+            card.style.setProperty("--reveal-i", String(index - before));
+            card.classList.add("is-revealing");
+            card.querySelectorAll(".community-card-media img").forEach(armCardSpinner);
+          }
+        } else {
+          card.hidden = true;
+        }
+      });
+      const wait = 280 + Math.max(0, added - 1) * 36;
+      window.setTimeout(() => finishReveal(before), wait);
+    });
+
+    apply();
+    mount.appendChild(more);
   }
 
   function blank(anchor) {
