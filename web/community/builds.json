@@ -254,6 +254,24 @@
       }
     },
     {
+      "id": "messerschmidts-2",
+      "featured": true,
+      "title": "Custom color screen",
+      "description": "Orange laptop with a custom color screen.",
+      "author": {
+        "username": "Messerschmidts",
+        "profileUrl": "https://www.thingiverse.com/Messerschmidts/designs"
+      },
+      "discussionUrl": "https://www.thingiverse.com/make:1268657",
+      "publishedAt": "2026-10-25",
+      "cover": {
+        "src": "media/community/messerschmidts-2.jpg",
+        "alt": "Overhead view of an orange laptop with a custom color screen showing a space scene, black hands on the keys, and a red mug.",
+        "width": 950,
+        "height": 760
+      }
+    },
+    {
       "id": "rw-hex",
       "featured": true,
       "title": "White robot, copper top",
