@@ -2,6 +2,24 @@
   "published": true,
   "builds": [
     {
+      "id": "calst2",
+      "featured": true,
+      "title": "Two Tiny Engineers",
+      "description": "Two robots, two desks, one table. Still short a coworker.",
+      "author": {
+        "username": "calst2",
+        "profileUrl": "https://www.thingiverse.com/calst2/designs"
+      },
+      "discussionUrl": "https://www.thingiverse.com/make:1276347",
+      "publishedAt": "2026-12-31",
+      "cover": {
+        "src": "media/community/calst2.jpg",
+        "alt": "Two Tiny Engineer robots on a wooden table: grey one on a red desk labelled Erwin 60, cream one on a black desk labelled Lisa 252, both with a lit lamp.",
+        "width": 960,
+        "height": 768
+      }
+    },
+    {
       "id": "fcfranck",
       "featured": true,
       "title": "Larger custom OLED",
