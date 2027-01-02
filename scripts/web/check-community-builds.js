@@ -117,6 +117,7 @@ if (data) {
     fail("builds.json builds must be an array");
   } else {
     const ids = new Set();
+    let previousDate = "";
     for (const build of data.builds) {
       if (!build || typeof build.id !== "string" || !/^[a-z0-9-]+$/.test(build.id)) {
         fail(`build id must be a lowercase slug, got ${JSON.stringify(build && build.id)}`);
@@ -125,6 +126,14 @@ if (data) {
       if (ids.has(build.id)) fail(`duplicate build id ${build.id}`);
       ids.add(build.id);
       if (typeof build.featured !== "boolean") fail(`${build.id}: featured must be a boolean`);
+      const publishedAt = String(build.publishedAt || "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(publishedAt)) {
+        fail(`${build.id}: publishedAt must be YYYY-MM-DD`);
+      } else if (previousDate && publishedAt > previousDate) {
+        fail("builds.json must be sorted by publishedAt, newest first");
+      } else {
+        previousDate = publishedAt;
+      }
       const description = String(build.description || "").trim();
       if (description.length > 80) {
         fail(`${build.id}: description must be one short sentence (max 80 characters)`);

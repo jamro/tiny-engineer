@@ -1,8 +1,9 @@
 ---
 name: add-community-build
 description: >-
-  Adds one community build to the public site. Appends an entry to
-  web/community/builds.json for a photo already in web/media/community.
+  Adds one community build to the public site. Inserts an entry in
+  date order in web/community/builds.json for a photo already in
+  web/media/community.
   Use when the user asks to add, publish, or list a community build, or
   names a file under web/media/community. Suggests a missing title,
   description, alt, profile URL, or date when one can be grounded, and
@@ -50,7 +51,7 @@ Do not suggest a photo, a username, or a discussion URL. Ask for those with no d
 ## Derived — do not ask
 
 - `id`: lowercase slug of the username, `[a-z0-9-]+` only (runs of other characters become one hyphen, trim hyphens). If that id already exists, stop and ask whether this is another photo of the same builder (`<id>-2`) or a different build. Do not overwrite.
-- `featured`: `true`. Put the new object first in `builds`. Say which featured build leaves the homepage row. The homepage shows the first twelve featured builds, in file order. The gallery page lists every non-placeholder build.
+- `featured`: `true`. Insert the new object in `builds` by `publishedAt`, newest date first. If another build has the same date, put the new one after the last build with that date. After the insert, `builds` must stay sorted by `publishedAt`, newest first. Say which featured build leaves the homepage row. The homepage shows the first twelve featured builds, in file order. The gallery page lists every non-placeholder build.
 - `cover.width` and `cover.height`: real pixels. Do not guess. On macOS: `sips -g pixelWidth -g pixelHeight <file>`.
 
 The cover frame is 5:4. If `width * 4` is not `height * 5`, stop and ask. Do not crop until the user says to.
@@ -59,7 +60,7 @@ No avatar and no `images` array unless the user supplies those files already und
 
 ## Entry
 
-Insert at the start of the `builds` array in `web/community/builds.json`. Keep every other entry as it is.
+Insert into the `builds` array in `web/community/builds.json` by `publishedAt`, newest date first. Keep every other entry as it is. Do not leave the file unsorted.
 
 ```json
 {

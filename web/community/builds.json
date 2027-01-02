@@ -236,6 +236,24 @@
       }
     },
     {
+      "id": "messerschmidts",
+      "featured": true,
+      "title": "Blue Berry desk",
+      "description": "Tiny Engineer for the BlueBerry voice assistant.",
+      "author": {
+        "username": "Messerschmidts",
+        "profileUrl": "https://www.thingiverse.com/Messerschmidts/designs"
+      },
+      "discussionUrl": "https://www.thingiverse.com/make:1268657",
+      "publishedAt": "2026-10-25",
+      "cover": {
+        "src": "media/community/messerschmidts.jpg",
+        "alt": "Grey Tiny Engineer with cyan eyes and a red laptop on a grey desk labelled Blue Berry, under blue light.",
+        "width": 950,
+        "height": 760
+      }
+    },
+    {
       "id": "rw-hex",
       "featured": true,
       "title": "White robot, copper top",
